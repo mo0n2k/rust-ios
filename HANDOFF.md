@@ -15,7 +15,8 @@ performance overlay and watermark, optional cheats, and peer-to-peer multiplayer
 
 | Work | State | Next |
 | --- | --- | --- |
-| v1.0.0-beta.1 | Builds and starts on all four systems | Draft release, then the owner publishes |
+| v1.0.0-beta.1 | Published 2026-12-21 | Collect reports, mainly from Mac and Linux |
+| Next features | Starting | Faster loading, customisable fake friends, Shift to keep placing, achievement tracker, Rich Presence, auto-updater, crash reporter, profile viewer, news feed, friends list |
 | Multiplayer | 2 to 4 players tested live, see `docs/MULTIPLAYER_COMPAT.md` | Spells with 3+ players, Internet play, different systems together, a more reliable walk to the lobby when joining from the launcher |
 | Mac and Linux | Automated tests pass and the launcher opens | A full play-through on real machines |
 
