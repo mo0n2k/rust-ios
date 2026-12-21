@@ -57,6 +57,12 @@ static PING_SEL: AtomicU32 = AtomicU32::new(0);
 static FAILSAFE_SEL: AtomicU32 = AtomicU32::new(0);
 static DISARM_SEL: AtomicU32 = AtomicU32::new(0);
 static LOG_IN_OFFLINE_SEL: AtomicU32 = AtomicU32::new(0);
+/// A new player's data (level, spice, rank, the shop tables) is in the app's
+/// offline_data.dat. When the levels server looks reachable (it does once the
+/// server files are here) the game asks the dead server for it instead and
+/// starts with nothing: "(null)" everywhere. Always use the app's own copy.
+static DOWNLOAD_NEW_PLAYER_SEL: AtomicU32 = AtomicU32::new(0);
+static LOAD_NEW_PLAYER_SEL: AtomicU32 = AtomicU32::new(0);
 static LOGGED_IN_OFFLINE_SEL: AtomicU32 = AtomicU32::new(0);
 static SET_LOGGED_IN_SEL: AtomicU32 = AtomicU32::new(0);
 static LOGGED_IN_CHECK_SEL: AtomicU32 = AtomicU32::new(0);
@@ -161,6 +167,13 @@ pub fn install(objc: &crate::objc::ObjC) {
             INTRO_DONE_SEL.store(sel_bits(b), Ordering::Relaxed);
         }
     }
+    if let (Some(a), Some(b)) = (
+        objc.lookup_selector("downloadOfflineDataFile"),
+        objc.lookup_selector("loadOfflineDataFile"),
+    ) {
+        DOWNLOAD_NEW_PLAYER_SEL.store(sel_bits(a), Ordering::Relaxed);
+        LOAD_NEW_PLAYER_SEL.store(sel_bits(b), Ordering::Relaxed);
+    }
     change_name::install(objc);
     online_counts::install(objc);
     fake_friends::install(objc);
@@ -207,6 +220,14 @@ pub fn on_message(env: &mut Environment, receiver: id, selector: SEL) -> SEL {
     let bits = sel_bits(selector);
     if bits == 0 {
         return selector;
+    }
+    let load = LOAD_NEW_PLAYER_SEL.load(Ordering::Relaxed);
+    if load != 0
+        && bits == DOWNLOAD_NEW_PLAYER_SEL.load(Ordering::Relaxed)
+        && is_td_player(env, receiver)
+    {
+        log!("Spice Bandits: starting a new player from the app's own data");
+        return crate::abi::GuestArg::from_regs(&[load]);
     }
     if CRYSTAL_SELS.get().is_some_and(|v| v.contains(&bits)) {
         let class = crate::objc::ObjC::read_isa(receiver, &env.mem);
