@@ -200,7 +200,7 @@ fn tmp_for(dest: &Path) -> PathBuf {
 
 // ---------- curl ----------
 
-fn curl() -> Command {
+pub fn curl() -> Command {
     #[cfg(windows)]
     let mut cmd = {
         let sys = Path::new(r"C:\Windows\System32\curl.exe");

@@ -10,7 +10,7 @@ The fork is tuned for **Spice Bandits 1.14 (iPad)**. It adds the missing iOS pie
 
 * **touchHLE.exe** runs a game. You can still use it on its own from the command line.
 * **The launcher** (this window) picks the game, sets the options and patches, manages your saves and starts touchHLE for you.
-* Nothing is sent online. The game's old servers are gone, so the fork answers the game locally instead.
+* Nothing about you or your saves is sent online. The game's old servers are gone, so the fork answers the game locally instead. For the **News** card, the launcher downloads a public file from GitHub at most once an hour; you can turn that off (see **The launcher pages**).
 
 ## Bring your own IPA
 
@@ -60,7 +60,7 @@ The defaults are a good start: HD rendering at 2x, texture upscaling at 2x, 60 f
 
 The left side lists the pages. The box at the bottom left shows the selected game and the save being played; click it to switch saves.
 
-* **Library**: your games, the selected game's version and settings, **Refresh library** and **Open games folder**. For Spice Bandits 1.14 it also notes which levels the version includes.
+* **Library**: your games, the selected game's version and settings, **Refresh library** and **Open games folder**. For Spice Bandits 1.14 it also notes which levels the version includes. **News** shows the project's latest updates: a dot marks the ones you haven't opened, and the last ones stay readable offline. Turn it off with **Settings > News on the Library page**; then nothing is downloaded for it.
 * **Settings**: how games run. Display, window, folders, launcher size, sound and the see-through glass.
 * **Customise**: the launcher's colours.
 * **Debug**: game patches, save backups and quick save changes (level, spice, upgrade points, unlocks).
@@ -354,3 +354,4 @@ All paths are next to the launcher.
 * `touchHLE_server_assets`: recovered level and item downloads (you provide them).
 * `touchHLE_art_2017`: the optional 2017 menu art (you provide it).
 * `launcher_settings.txt`: the launcher's settings and colours.
+* `launcher_news.json`: the last news and which posts you have opened.
