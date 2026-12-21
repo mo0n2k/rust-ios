@@ -29,7 +29,10 @@ Last updated 2026-12-21.
 | Config | Map | Mode | Players | Result |
 | --- | --- | --- | --- | --- |
 | 11 | 300 Desert Freighter | Cooperative | 2 | Pass |
-| 12 | 300 Desert Freighter | Camps | 2 | @@12@@ |
+| 12 | 300 Desert Freighter | Camps | 2 | Pass (1 HP bases in beta 1) |
+| 9 | 300 Desert Freighter | Competition | 2 | Synced, but both bases share one tile, so the host wins |
+| 118 | 805 Parking | Cooperative | 2 | Pass (1 HP bases in beta 1) |
+| 76 | 805 Parking | Competition | 2 | Pass (1 HP bases in beta 1) |
 | 87 | 717 Aircraft Boneyard | Cooperative | 2 | Pass |
 | 56 | 500 Football (hard) | Competition | 3 | Pass |
 | 91 | 609 | Cooperative | 3 | Pass, including a guest leaving |
@@ -98,4 +101,5 @@ MP_LEVELS=target/mp-compat/levels.json cargo test --release --lib catalogue -- -
 - Joining from the launcher walks through the menus by tapping, and doesn't always reach the lobby. Then open the same mode by hand.
 - A player refused because the level is full shows on the host as "left the game".
 - If both bases fall at the same moment, both players are told they won.
+- Competition on a map with one base: every player's base is on the same tile, so the host wins when it falls.
 - The tower repair passed its unit test, but the original stray tower couldn't be reproduced live.
