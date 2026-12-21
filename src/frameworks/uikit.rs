@@ -109,6 +109,7 @@ pub fn handle_events(env: &mut Environment) -> Option<Instant> {
     use crate::window::TextInputEvent;
 
     // NSRunLoop will never call this function in headless mode.
+    crate::crash_test::tick();
     crate::hotkeys::tick(env);
     while let Some(event) = env.window_mut().pop_event() {
         match event {

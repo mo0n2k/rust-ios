@@ -48,6 +48,8 @@ built exe, and a **copy** of a sandbox folder. Never test on a real save.
 | `TOUCHHLE_TAP_FILE` | Read taps: `x,y,down`, then `x,y,up` about 300 ms later (fractions of the screen), or `key:<name>` |
 | `TOUCHHLE_WINDOW_DUMP` | Write the current frame to a BMP |
 | `TOUCHHLE_MP_HOST`, `_JOIN`, `_NAME`, `_DEBUG` | Host or join a multiplayer game, with detailed logs |
+| `TOUCHHLE_TEST_CRASH` | Crash on purpose after a few seconds: `panic`, `abort`, `segv` or `exit` in the game, `launcher-panic` or `launcher-segv` in the launcher |
+| `TOUCHHLE_LAUNCHER_COPY_LOG` | Write what the launcher copies to this file, not the clipboard |
 | `TOUCHHLE_LAUNCHER_DUMP`, `TOUCHHLE_LAUNCHER_OPEN_LOG` | Capture the launcher; log links instead of opening them |
 
 ## Where things are

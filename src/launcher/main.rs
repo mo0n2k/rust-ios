@@ -13,6 +13,7 @@
 
 mod assets;
 mod avatar;
+mod crash;
 mod dirs;
 mod editor;
 mod editor_page;
@@ -608,6 +609,7 @@ struct App {
     games: Vec<Game>,
     tab: Tab,
     child: Option<(Child, String)>,
+    crash: crash::State,
     status: String,
     status_ok: bool,
     status_at: Instant,
@@ -757,15 +759,14 @@ impl App {
             match child.try_wait() {
                 Ok(None) => return true,
                 Ok(Some(code)) => {
-                    let msg = if code.success() {
-                        format!("{name} closed.")
-                    } else {
-                        format!("{name} stopped with an error. Its log is in the logs folder.")
-                    };
-                    let ok = code.success();
+                    let name = name.clone();
                     self.child = None;
-                    self.set_status(ok, msg);
                     self.refresh_save();
+                    if self.game_ended(code, &name) {
+                        self.set_status(false, format!("{name} crashed. Its log is in the logs folder."));
+                    } else {
+                        self.set_status(true, format!("{name} closed."));
+                    }
                 }
                 Err(_) => self.child = None,
             }
@@ -898,7 +899,9 @@ impl App {
             .arg(format!("--render-scale={}", s.render_scale))
             .arg(format!("--texture-upscale={}", s.texture_upscale))
             .stdout(Stdio::from(log.try_clone().unwrap()))
-            .stderr(Stdio::from(log));
+            .stderr(Stdio::from(log))
+            // The launcher shows crashes itself.
+            .arg("--no-error-popup");
         if s.stretch {
             cmd.arg("--stretch");
         }
@@ -969,7 +972,7 @@ impl App {
         for (k, v) in mp_env.iter().chain(mp_stats.iter()) {
             cmd.env(k, v);
         }
-        cmd.env("RUST_BACKTRACE", "1")
+        cmd.env("RUST_BACKTRACE", "full")
             .env("TOUCHHLE_WINDOW_DISPLAY", s.display.to_string())
             .env("TOUCHHLE_PERF_LEVEL", s.fps_level.to_string())
             .env("TOUCHHLE_ACCENT", format!("{:06x}", s.theme[0]));
@@ -1040,6 +1043,7 @@ impl App {
         }
         match cmd.spawn() {
             Ok(child) => {
+                self.crash.game_started(&log_path, &s, &mp_env);
                 self.set_status(true, format!("{name} is running."));
                 self.child = Some((child, name));
             }
@@ -1138,6 +1142,11 @@ impl App {
         }
         // The window background is just the (blurred) backdrop.
         ui.canvas.draw_backdrop();
+        if self.crash.open() {
+            self.draw_crash(ui);
+            ui.end_frame();
+            return;
+        }
         if self.modification.is_some() {
             return self.draw_modification(ui);
         }
@@ -1346,6 +1355,7 @@ impl App {
             if ui.pill(px, 22, 110, 32, "Stop game", 0xb4403a) {
                 if let Some((child, _)) = &mut self.child {
                     let _ = child.kill();
+                    self.crash.stop_pressed();
                 }
             }
         } else if self.selected().is_some() && ui.pill(px, 22, 110, 32, "Play", accent()) {
@@ -2769,6 +2779,7 @@ fn main() {
         modification: None,
         mp_env: Vec::new(),
         child: None,
+        crash: Default::default(),
         status: String::new(),
         status_ok: true,
         status_at: Instant::now(),
@@ -2799,6 +2810,7 @@ fn main() {
     app.load_avatar();
     app.refresh_profiles();
     app.refresh_save();
+    app.check_launcher_crash();
     let mut ui = Ui::new(W, H);
     ui.canvas.see_through = see_through;
     video.text_input().start();
@@ -2940,7 +2952,11 @@ fn main() {
         {
             app.status.clear();
         }
+        crash::test_hook();
         app.draw(&mut ui);
+        if std::mem::take(&mut app.crash.raise) && window.is_minimized() {
+            window.restore();
+        }
         if app.want_quit {
             app.settings.save(&app.base);
             return;

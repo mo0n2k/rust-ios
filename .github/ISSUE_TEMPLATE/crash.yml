@@ -1,0 +1,31 @@
+name: Report a crash
+description: The game or the launcher crashed. The launcher's crash window fills in most of this for you.
+title: "Crash: "
+labels: ["crash"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The launcher copied a full report when you pressed **Report on GitHub**. Everything here is public. Names, folders and addresses were taken out, but please read it through before you submit.
+  - type: textarea
+    id: summary
+    attributes:
+      label: What crashed
+      description: The launcher fills this in.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What were you doing?
+      description: For example the level or screen you were on, and whether it happens every time.
+    validations:
+      required: false
+  - type: textarea
+    id: report
+    attributes:
+      label: Full report
+      description: Click here and paste (Ctrl+V, or Cmd+V on a Mac). It is also in the logs folder, as the newest file starting with "crash-".
+      render: text
+    validations:
+      required: false

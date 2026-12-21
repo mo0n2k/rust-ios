@@ -337,7 +337,11 @@ Press **It's not working** on the Multiplayer page. It checks the port, whether 
 * **"Close the game first"**: the launcher won't change the save while the game runs, because the game would write over it.
 * **A level or costume download fails**: check the `touchHLE_server_assets` folder (see **Recovered levels and costumes**).
 * **The game crashes at once**: turn off overlays such as RivaTuner Statistics Server, Steam or Discord overlays; they inject into the game and can break touchHLE.
-* **Crash dialog**: when touchHLE crashes it shows "touchHLE crashed!" with the error. **Open touchHLE directory** opens the folder with its files; **Close** just closes it.
+* **The crash window**: when the game crashes, the launcher says what happened and suggests a fix if it knows one. It does the same at its next start if the launcher itself crashed.
+  * **Report on GitHub** copies the report and opens a new issue in your browser with the start filled in. Paste the report there and submit it yourself. You need a GitHub account.
+  * **Copy report** only copies it, for example to send to someone who is helping you.
+  * **Nothing is sent by itself.** You see the whole report first. Your user name, folders, computer name, player and friend names, IP and server addresses, emails and keys are taken out of it.
+  * The last 5 reports are kept in the `logs` folder, named `crash-` and the date and time. Share those rather than the `play-` logs, which still have the private details in them.
 * **Logs**: every launch writes a log to the `logs` folder, named `play-` and the date and time. **Settings > Open logs folder** opens it. Turn on **Diagnostics logging** only when you need more detail.
 * **A change broke your save**: **Debug > Restore newest backup**, or pick an older backup from **Settings > Open save backups**.
 * **The launcher is too big or small**: change **Launcher size** on the Settings page and restart the launcher.
@@ -350,7 +354,7 @@ All paths are next to the launcher.
 * `touchHLE_sandbox/com.chillingo.spicepirateshd`: the save being played. The save file is in `Library/Preferences`. **Debug > Open save folder** opens it.
 * `profiles/com.chillingo.spicepirateshd`: your other save profiles, one folder each.
 * `save-backups`: backups made before every change.
-* `logs`: one log per launch.
+* `logs`: one log per launch, and the last 5 crash reports.
 * `touchHLE_server_assets`: recovered level and item downloads (you provide them).
 * `touchHLE_art_2017`: the optional 2017 menu art (you provide it).
 * `launcher_settings.txt`: the launcher's settings and colours.

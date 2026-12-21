@@ -87,6 +87,7 @@ Built for this fork by [mo0n2k](https://github.com/mo0n2k), on top of upstream t
 * A dark, frosted-glass menu with rounded panels, swappable colour themes, a Customise tab with a colour picker, a resolution picker, a DPI scaler, an FPS counter and volume controls.
 * Several save profiles, with backups before any change.
 * A Server files page that downloads or imports the level and costume files, and can share them with friends as a mirror.
+* A crash window that says what went wrong and makes a report you can post, with private details taken out. Nothing is sent by itself.
 * A first-time setup guide: add and check the IPA, get the server files, basic settings and the first save.
 * A save editor: player name, level, XP and rank (kept in step), spice, every medal tier with typed counts, levels, upgrades, towers, outfits and stats, with search, quick actions, and Apply and Revert.
 * A Debug page with typed level, max friend power and Upgrades yard, unlock-everything switches, and more.
@@ -187,7 +188,7 @@ While the pause menu is open, only `P` and `Esc` act. Shortcuts are ignored whil
 
 **Levels or outfits are missing.** Open **Server files** and click **Download game assets**. If downloads fail, import a folder or zip from a friend.
 
-**The game closes or crashes.** Open **Settings > Open logs folder** and read the end of the newest log. Turn off overlays such as Steam, Discord or RivaTuner if it closes right away.
+**The game closes or crashes.** The launcher shows what happened, a likely fix, and a report you can copy or take to GitHub. Turn off overlays such as Steam, Discord or RivaTuner if it closes right away.
 
 **A friend can't join.** Everyone needs the same version. Click **It's not working** on the **Multiplayer** page: it checks the port, the firewall and the address, and says what to do. For games over the Internet, the host must forward the port shown there.
 
