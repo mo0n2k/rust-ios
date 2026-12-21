@@ -29,7 +29,10 @@ Last updated 2026-12-21.
 | Config | Map | Mode | Players | Result |
 | --- | --- | --- | --- | --- |
 | 11 | 300 Desert Freighter | Cooperative | 2 | Pass |
-| 12 | 300 Desert Freighter | Camps | 2 | Pass |
+| 12 | 300 Desert Freighter | Camps | 2 | Pass (1 HP bases in beta 1) |
+| 9 | 300 Desert Freighter | Competition | 2 | Synced, but both bases share one tile, so the host wins |
+| 118 | 805 Parking | Cooperative | 2 | Pass (1 HP bases in beta 1) |
+| 76 | 805 Parking | Competition | 2 | Pass (1 HP bases in beta 1) |
 | 87 | 717 Aircraft Boneyard | Cooperative | 2 | Pass |
 | 56 | 500 Football (hard) | Competition | 3 | Pass |
 | 91 | 609 | Cooperative | 3 | Pass, including a guest leaving |
@@ -40,17 +43,32 @@ Last updated 2026-12-21.
 | 29 | 301 Containers | Camps | 2 | Pass |
 | 176 | 804 Factory Backyard | Camps | 2 | Pass |
 | 248 | 901 The Cave | Camps | 2 | Pass |
-| 43 | 304 Athens | Camps | 2 | Pass, before the last spawn changes |
+| 43 | 304 Athens | Camps | 2 | Pass |
 | 111 | 802 Berlin Wall | Camps | 2 | Pass |
-| 181 | 811 Concrete Jungle | Camps | 2 | Pass, before the last spawn changes |
+| 181 | 811 Concrete Jungle | Camps | 2 | Pass |
 | 306 | 1004 Skate Track | Camps | 2 | Pass (the camps were one tile apart before the fixes) |
 | 314 | 1008 Viking Surprise | Camps | 2 | Pass (the camps were side by side before the fixes) |
+| 60 | 607 French Castle | Camps | 2 | Pass |
+| 134 | 608 Castle Yard | Camps | 2 | Pass |
+| 186 | 810 The Wall | Camps | 2 | Pass |
+| 32 | 302 Sahara Desert | Camps | 2 | Pass |
+| 296 | 903 Rocky Patches | Camps | 2 | Pass |
+| 159 | 720 Barricade | Camps | 2 | Pass |
+| 114 | 611 Chess | Camps | 2 | Pass |
+| 37 | 303 The Head | Camps | 2 | Pass (the camps are close, so matches are short) |
+| 83 | 606 Hello Mario | Camps | 2 | Pass |
+| 155 | 719 Urban Portals | Camps | 2 | Pass |
+| 317 | 1010 Fracture | Camps | 2 | Pass |
+| 316 | 1009 Frozen Path | Camps | 2 | Pass |
+| 304 | 1003 Ice Trap | Camps | 2 | Pass |
+| 88 | 717 Aircraft Boneyard | Camps | 2 | Pass (the camps are close, so matches are short) |
+| 302 | 907 Double Fence | Camps | 2 | Works, but both players are told they won if the bases fall at the same moment |
 
 Any config not in this table has only had the data check.
 
 ## Data check of every level
 
-Every multiplayer config in the game (146 on 56 maps) is built for each player count it allows, 276 setups in all, and checked against the map: every player has a base, every spawn is on a tile bandits can walk on, no spawn sits on a base, no two camps are side by side, and every wave uses a spawn that exists.
+Every multiplayer config in the game (146 on 56 maps) is built for each player count it allows, 276 setups in all, and checked against the map: every player has a base, every spawn is on a tile bandits can walk on, no spawn sits on a base, no two camps are side by side, and every wave uses a spawn that exists, and no base starts almost dead.
 
 - Before the fixes: 61 setups had problems.
 - Now: 3, all the same thing. Map 802 (Berlin Wall) has its base on a blocked tile in the game's own data. It played fine live.
@@ -75,10 +93,13 @@ MP_LEVELS=target/mp-compat/levels.json cargo test --release --lib catalogue -- -
 | A guest kept a tower the host didn't have; 50 repairs didn't remove it | Repairs now remove extra towers and place missing ones |
 | A third player was told the game was full before a level was picked | Up to 8 can connect first |
 | Someone could end up without a base after a player left the lobby | Bases go to the slots that are filled |
+| Desert Freighter and Parking used the Sudden Death level, with 1 HP bases (beta 1 only) | Always the normal level; only its missing spawns come from another one |
 | Two "missed snapshots" at every start | The game ignores requests while loading; counting starts when it is ready |
 
 ## Known issues
 
 - Joining from the launcher walks through the menus by tapping, and doesn't always reach the lobby. Then open the same mode by hand.
 - A player refused because the level is full shows on the host as "left the game".
+- If both bases fall at the same moment, both players are told they won.
+- Competition on a map with one base: every player's base is on the same tile, so the host wins when it falls.
 - The tower repair passed its unit test, but the original stray tower couldn't be reproduced live.
