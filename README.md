@@ -91,6 +91,7 @@ Built for this fork by [mo0n2k](https://github.com/mo0n2k), on top of upstream t
 * A save editor: player name, level, XP and rank (kept in step), spice, every medal tier with typed counts, levels, upgrades, towers, outfits and stats, with search, quick actions, and Apply and Revert.
 * A Debug page with typed level, max friend power and Upgrades yard, unlock-everything switches, and more.
 * A Help page with a searchable guide to every feature.
+* An optional Discord status (off by default) that shows the level, mode, wave and time played on your profile.
 
 ## Help and how-tos
 

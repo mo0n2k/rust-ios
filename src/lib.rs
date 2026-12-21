@@ -54,6 +54,7 @@ mod options;
 pub mod p2p;
 mod perf_overlay;
 mod paths;
+pub mod presence; // Also used by the launcher (is it available?).
 mod spice_levels;
 mod stack;
 mod window;

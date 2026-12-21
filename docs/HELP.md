@@ -10,7 +10,7 @@ The fork is tuned for **Spice Bandits 1.14 (iPad)**. It adds the missing iOS pie
 
 * **touchHLE.exe** runs a game. You can still use it on its own from the command line.
 * **The launcher** (this window) picks the game, sets the options and patches, manages your saves and starts touchHLE for you.
-* Nothing is sent online. The game's old servers are gone, so the fork answers the game locally instead.
+* The game's old servers are gone, so the fork answers the game locally instead of going online. The **Discord status** shares what you play, but only if you turn it on.
 
 ## Bring your own IPA
 
@@ -118,6 +118,16 @@ All of these are on the **Settings** page and apply the next time a game starts.
 **DPI**: the game window is DPI-aware, so Windows display scaling doesn't blur it. For the launcher itself, **Launcher size** (75% to 200%) scales the whole launcher; restart the launcher to apply it.
 
 **Sound**: **Game volume** opens master, music and sound effects sliders.
+
+## Discord status
+
+**Settings > Discord > Show what I'm playing** shows on your Discord profile what you are doing: in the menus, or the level, its mode and the wave, how many play in multiplayer, and the time played.
+
+* **It is off by default**, because other people on Discord can see it. Your in-game name and any addresses are never shown.
+* It needs the Discord app open on the same computer. It doesn't matter which one you start first.
+* It changes at most every 15 seconds, and goes away when you close the game.
+* Nothing shows? Check that Discord's own **Activity Privacy** settings share your activity.
+* If the switch is greyed out, this version has no Discord status yet.
 
 ## Themes and Customise
 

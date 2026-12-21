@@ -74,6 +74,11 @@ pub fn install(objc: &crate::objc::ObjC) {
     }
 }
 
+/// True once Spice Bandits HD 1.14 is running.
+pub fn enabled() -> bool {
+    ENABLED.load(Ordering::Relaxed)
+}
+
 fn binds() -> &'static HashMap<String, Action> {
     BINDS.get_or_init(|| {
         let mut keys: Vec<String> = ACTIONS.iter().map(|a| a.1.to_string()).collect();
@@ -208,6 +213,16 @@ fn room(env: &Environment) -> Option<u32> {
         return None;
     }
     Some(room)
+}
+
+/// The current wave (0 before the first) and how many there are, while a
+/// level is being played. CRoom starts with its vector of waves, and +0x238
+/// is the number of the newest one launched.
+pub fn waves(env: &Environment) -> Option<(u32, u32)> {
+    let room = room(env)?;
+    let (begin, end) = (read_u32(env, room), read_u32(env, room + 4));
+    let total = end.saturating_sub(begin) / 4;
+    Some((read_u32(env, room + 0x238), total))
 }
 
 /// The selected tower and its panel, if the tower panel is open.

@@ -14,6 +14,7 @@
 mod assets;
 mod avatar;
 mod dirs;
+mod discord;
 mod editor;
 mod editor_page;
 mod help;
@@ -101,6 +102,8 @@ struct Settings {
     /// Profile picture: "" none, "p0".."p35" a preset, "custom" an upload.
     /// Either way the picture is avatar::FILE in the launcher folder.
     avatar: String,
+    /// Show what is being played on the Discord profile.
+    discord: bool,
 }
 
 /// Shown when someone turns on "Play every wave on timed levels".
@@ -156,6 +159,7 @@ impl Default for Settings {
             selected: String::new(),
             keys: keybinds::Keys::default(),
             avatar: String::new(),
+            discord: false,
         }
     }
 }
@@ -228,6 +232,7 @@ impl Settings {
                 "diagnostics" => s.diagnostics = b,
                 "selected" => s.selected = v,
                 "avatar" => s.avatar = v,
+                "discord" => s.discord = b,
                 k if s.keys.load_line(k, &v) => (),
                 _ => (),
             }
@@ -289,7 +294,7 @@ impl Settings {
             self.volume[2],
             self.avatar,
         );
-        let text = format!("{text}{}", self.keys.save_lines());
+        let text = format!("{text}discord={}\n{}", b(self.discord), self.keys.save_lines());
         let _ = fs::write(Self::path(base), text);
     }
 }
@@ -956,6 +961,7 @@ impl App {
             "TOUCHHLE_ACCENT",
             "TOUCHHLE_PLAYER_NAME",
             "TOUCHHLE_AVATAR",
+            discord::ENV,
         ]
         .into_iter()
         .chain(multiplayer::ENV_VARS)
@@ -981,6 +987,9 @@ impl App {
         let avatar = self.base.join(avatar::FILE);
         if !s.avatar.is_empty() && avatar.is_file() {
             cmd.env("TOUCHHLE_AVATAR", avatar);
+        }
+        if s.discord {
+            cmd.env(discord::ENV, "1");
         }
         if s.window_pos == "bottom" {
             cmd.env("TOUCHHLE_WINDOW_POS", "bottom");
@@ -1868,6 +1877,7 @@ impl App {
             self.settings.save(&self.base);
             self.set_status(true, "Restart the launcher to switch the glass.");
         }
+        self.draw_discord(ui, rx, sy + 18 + ROW + 4 + 26, colw);
     }
 
     /// Properties of the performance overlay, in a floating panel.

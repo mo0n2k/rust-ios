@@ -45,6 +45,23 @@ pub fn in_game() -> bool {
     IN_GAME.load(Ordering::Relaxed)
 }
 
+/// True while the lobby of an online game is open.
+pub fn lobby_open() -> bool {
+    super::active() && LOBBY_OPEN.load(Ordering::Relaxed)
+}
+
+/// How many players are connected, this one included.
+pub fn player_count() -> usize {
+    with(|s| {
+        if s.is_host() {
+            s.room.players.len()
+        } else {
+            s.peers.len()
+        }
+    })
+    .unwrap_or(0)
+}
+
 #[derive(Default)]
 struct Sels {
     noop: u32,
@@ -222,7 +239,7 @@ fn make_pump(env: &mut Environment) {
 
 /// A game object (dictionaries, arrays, strings, numbers) as JSON, walked
 /// on the host side (the game's own JSON writer is slow in the emulator).
-fn to_json(env: &mut Environment, obj: id) -> Value {
+pub(crate) fn to_json(env: &mut Environment, obj: id) -> Value {
     to_json_depth(env, obj, 0)
 }
 
@@ -316,7 +333,7 @@ fn player(env: &mut Environment) -> id {
     msg_class![env; TDSession player]
 }
 
-fn user_data_value(env: &mut Environment, key: &'static str) -> Value {
+pub(crate) fn user_data_value(env: &mut Environment, key: &'static str) -> Value {
     let p = player(env);
     if p == nil {
         return Value::Null;
