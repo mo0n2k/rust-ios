@@ -85,6 +85,7 @@ pub fn recomposite_if_necessary(env: &mut Environment, force: bool) -> Option<In
             .count_frame(format_args!("Core Animation compositor"));
     }
 
+    let label = crate::profile::switch("composition");
     let now = Instant::now();
     let interval = 1.0 / 60.0; // 60Hz
     let new_recomposite_next = if let Some(recomposite_next) = env
@@ -95,6 +96,7 @@ pub fn recomposite_if_necessary(env: &mut Environment, force: bool) -> Option<In
     {
         if !force && recomposite_next > now {
             log_dbg!("Not recompositing yet, wait {:?}", recomposite_next - now);
+            crate::profile::switch(label);
             return Some(recomposite_next);
         }
 
@@ -407,6 +409,7 @@ pub fn recomposite_if_necessary(env: &mut Environment, force: bool) -> Option<In
     crate::perf_overlay::add_present(present_start.elapsed());
 
     animation_state.update_started_and_finished_animations(env);
+    crate::profile::switch(label);
 
     new_recomposite_next
 }

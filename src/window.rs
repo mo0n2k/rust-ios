@@ -1577,7 +1577,8 @@ impl Window {
     /// presented.
     pub fn swap_window(&self) {
         self.debug_dump_frame_if_enabled();
-        self.window.gl_swap_window();
+        crate::profile::scope("swap", || self.window.gl_swap_window());
+        crate::profile::frame();
     }
 
     /// Debug aid: with `TOUCHHLE_FRAME_DUMP` set to a file path, write the

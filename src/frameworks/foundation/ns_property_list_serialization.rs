@@ -44,10 +44,13 @@ pub const CLASSES: ClassExports = objc_classes! {
     assert_eq!(format, NSPropertyListBinaryFormat_v1_0); // TODO
     assert!(error_string.is_null()); // TODO
 
+    let label = crate::profile::switch("plist collect");
     let value = serialize_plist(env, plist);
+    crate::profile::switch("plist write");
     log_dbg!("dataFromPropertyList value {:?}", value);
     let mut buf = Vec::new();
     value.to_writer_binary(&mut buf).unwrap();
+    crate::profile::switch(label);
     let len: u32 = buf.len().try_into().unwrap();
     log_dbg!("dataFromPropertyList buf len {}", len);
     let ptr = env.mem.alloc(len);

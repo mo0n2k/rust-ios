@@ -54,6 +54,7 @@ mod options;
 pub mod p2p;
 mod perf_overlay;
 mod paths;
+mod profile;
 mod spice_levels;
 mod stack;
 mod window;
