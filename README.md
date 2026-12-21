@@ -73,6 +73,7 @@ Built for this fork by [mo0n2k](https://github.com/mo0n2k), on top of upstream t
 * Stars on perfectly won levels, as in later versions of the game.
 * The Spicery and the Tech shop work offline, and purchases cost nothing.
 * Multiplayer: host or join Coop, Competition and Camps online, peer to peer.
+* Real friends in the launcher: add people by friend code, see who is around and invite them to your game. Off until you turn it on.
 * The career screen's Change name button opens a name box, and the name is kept.
 * Fitting room fixes: items stay inside their panel, the mouse wheel scrolls the list, and dragging the list doesn't put on an item.
 * Many crash fixes, including putting on full suits, the second level, the leaderboard, medals and the lobby.

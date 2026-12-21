@@ -43,6 +43,7 @@ The defaults are a good start: HD rendering at 2x, texture upscaling at 2x, 60 f
 * Stars on perfectly won levels, as in later versions of the game.
 * The Spicery and the Tech shop work offline, and purchases cost nothing.
 * Multiplayer: host or join Coop, Competition and Camps online, peer to peer.
+* Real friends in the launcher: add people by friend code, see who is around and invite them to your game. Off until you turn it on.
 * The career screen's **Change name** button opens a name box, and the name is kept.
 * The Twitter and Facebook share buttons give their post reward straight away, since those logins are gone.
 * The online social screens (leaderboards, friends, achievements) no longer crash when opened.
@@ -313,6 +314,32 @@ Press **Host**, then open a multiplayer mode in the game. Players who join appea
 **What stays in sync.** Towers (build, upgrade, sell, targeting), waves, bandits, base health and the end of the match. Each player has their own money. The host's game is the reference: every few seconds it sends a snapshot, and both sides compare their towers. A difference seen twice in a row counts as a desync; the host sends a correction at once, and keeps sending full snapshots until both sides match again.
 
 **Connection stats.** **Connection stats** on the page picks the in-game panel: Off, Simple (ping), Detailed (ping, jitter, loss, traffic, sync, desyncs found and fixed) or Full (adds a ping graph, missed snapshots and every player). F2 cycles it in game (change the key on the Hotkeys page).
+
+### Real friends
+
+Add people you know, see who is around, and invite them to your game. Open the **Multiplayer** page and pick **Friends** at the top, then **Turn on**. These are real people and have nothing to do with the game's fake friends on the Debug page. There is no server and no account: your launcher talks straight to theirs, so both launchers must be open.
+
+**Before you turn it on.** Friends can see your IP address, because your PCs connect to each other. A friend code can also contain your address if you choose so, and then everyone who gets the code can see it. The launcher listens on a port (TCP 8521 by default, and UDP 8521 to find friends at home), and your system's firewall may ask about it. The launcher never changes your firewall or router. The switch at the bottom of the page turns it all off again.
+
+**Add a friend.**
+
+1. Press **Copy** next to your friend code and send it to them yourself, in a way you trust.
+2. Paste their code under **Add a friend**, type your name for them and press **Add**.
+3. They add your code too. Until you have both added each other, neither side is told anything.
+
+**Address in it** decides what your code holds. **None**: friends on your home network find you by themselves. **Home**: your address on the home network, for networks where that doesn't work. **Other**: an address you type, such as your public IP, for friends on the Internet.
+
+**What the list shows.**
+
+* **Launcher open** or **Hosting**, with the mode and players: they answer. **Join** starts your game and takes you to their lobby. If you can't join, the row says why.
+* **Launcher open, but this PC can't reach theirs**: they get through to you, but not the other way round. Joining their game may not work.
+* **Can't be reached right now**: no answer. The launcher can't know why: theirs may be closed, they may not have added you, or a router or firewall is in the way. It doesn't mean they are offline.
+
+**Invite.** Host a game, then press **Invite** next to a friend whose launcher is open. They get a pop-up with **Join** and **Not now**. **Not now** also keeps that friend's invites away for five minutes. A friend can't do anything else on your PC: nothing starts unless you press Join.
+
+**Over the Internet.** Two players who are both behind home routers can't reach each other unless one of them has forwarded a port, the same as for joining a game. That player should host. They forward two TCP ports to their PC, the friends port (8521) and the game's port (8518), and put their public IP in their code with **Other**.
+
+**Safety.** Your launcher knows a friend by the key in their code, so someone who only uses a friend's name or address can't pass as them. Click a friend to rename, **Block** or **Remove** them. Blocked people and strangers get no answer and can't show you anything. What friends send each other is signed, so it can't be faked, but it isn't encrypted: someone on the same network could see that you are talking and what you host. Your private key is in `launcher_friends_key.txt` in the launcher's folder. Never share that file or a copy of the launcher folder that has it: whoever has it can pose as you. If you lose it you get a new code, and your friends have to add you again.
 
 ### It's not working
 

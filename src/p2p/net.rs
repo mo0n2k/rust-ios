@@ -114,10 +114,16 @@ impl Net {
     /// works, IPv6), and answers LAN discovery.
     pub fn host(port: u16) -> io::Result<Net> {
         let net = Net::empty();
-        let v4 = TcpListener::bind(("0.0.0.0", port))?;
+        // Test hook: TOUCHHLE_MP_BIND=127.0.0.1 keeps a test on this PC (and
+        // keeps the firewall from asking about it).
+        let only = std::env::var("TOUCHHLE_MP_BIND").ok();
+        let at = only.as_deref().unwrap_or("0.0.0.0");
+        let v4 = TcpListener::bind((at, port))?;
         let mut listeners = vec![v4];
-        if let Ok(v6) = TcpListener::bind(("::", port)) {
-            listeners.push(v6);
+        if only.is_none() {
+            if let Ok(v6) = TcpListener::bind(("::", port)) {
+                listeners.push(v6);
+            }
         }
         let next = Arc::new(std::sync::atomic::AtomicU32::new(1));
         for l in listeners {
@@ -133,7 +139,7 @@ impl Net {
             })?;
         }
         let beacon = net.beacon.clone();
-        if let Ok(udp) = UdpSocket::bind(("0.0.0.0", DISCOVERY_PORT)) {
+        if let Ok(udp) = UdpSocket::bind((at, DISCOVERY_PORT)) {
             std::thread::Builder::new().name("mp-discovery".into()).spawn(move || {
                 let mut buf = [0u8; 256];
                 loop {
