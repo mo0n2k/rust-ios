@@ -16,6 +16,7 @@ mod avatar;
 mod dirs;
 mod editor;
 mod editor_page;
+mod friends_page;
 mod help;
 mod keybinds;
 mod multiplayer;
@@ -87,6 +88,8 @@ struct Settings {
     fake_friends_seed: u64,
     /// Kind of names: one of FRIEND_STYLES' ids.
     fake_friends_style: String,
+    /// Show the friends from the editor (fake_friends.txt) instead.
+    fake_friends_custom: bool,
     unlimited_spells: bool,
     /// Timed levels (Madagascar) end when all waves are cleared, not
     /// when the survival clock runs out.
@@ -149,6 +152,7 @@ impl Default for Settings {
             fake_friends_count: 8,
             fake_friends_seed: 0,
             fake_friends_style: "mixed".into(),
+            fake_friends_custom: false,
             unlimited_spells: false,
             all_waves: false,
             infinite_range: false,
@@ -223,6 +227,7 @@ impl Settings {
                 "fake_friends_count" => s.fake_friends_count = v.parse().unwrap_or(8).clamp(3, 20),
                 "fake_friends_seed" => s.fake_friends_seed = v.parse().unwrap_or(0),
                 "fake_friends_style" => s.fake_friends_style = v,
+                "fake_friends_custom" => s.fake_friends_custom = b,
                 "unlimited_spells" => s.unlimited_spells = b,
                 "all_waves" => s.all_waves = b,
                 "infinite_range" => s.infinite_range = b,
@@ -269,7 +274,7 @@ impl Settings {
             self.selected,
         );
         let text = format!(
-            "{text}all_waves={}\nfake_online={}\nfake_online_count={}\nfake_online_random={}\nfake_friends={}\nfake_friends_count={}\nfake_friends_seed={}\nfake_friends_style={}\nfps_level={}\nfps_corner={}\nfps_size={}\nfps_color={:06x}\nfps_bg={}\ntheme={}\nui_scale={}\nvolume={},{},{}\navatar={}\n",
+            "{text}all_waves={}\nfake_online={}\nfake_online_count={}\nfake_online_random={}\nfake_friends={}\nfake_friends_count={}\nfake_friends_seed={}\nfake_friends_style={}\nfake_friends_custom={}\nfps_level={}\nfps_corner={}\nfps_size={}\nfps_color={:06x}\nfps_bg={}\ntheme={}\nui_scale={}\nvolume={},{},{}\navatar={}\n",
             b(self.all_waves),
             b(self.fake_online),
             self.fake_online_count,
@@ -278,6 +283,7 @@ impl Settings {
             self.fake_friends_count,
             self.fake_friends_seed,
             self.fake_friends_style,
+            b(self.fake_friends_custom),
             self.fps_level,
             self.fps_corner,
             self.fps_size,
@@ -585,6 +591,8 @@ enum Tab {
     Settings,
     Customise,
     Debug,
+    /// The fake friends editor, opened from the Debug page.
+    Friends,
     Editor,
     Assets,
     Help,
@@ -648,6 +656,8 @@ struct App {
     avatar_msg: Option<(bool, String)>,
     /// Save editor page: loaded fields and changes not applied yet.
     editor: editor_page::EditorState,
+    /// Fake friends editor.
+    friends: friends_page::Page,
     /// Server files page (download, import, mirror).
     assets: assets::Page,
     /// First-time setup guide, while it is open.
@@ -953,6 +963,7 @@ impl App {
             "TOUCHHLE_FAKE_FRIENDS",
             "TOUCHHLE_FAKE_FRIENDS_SEED",
             "TOUCHHLE_FAKE_FRIENDS_STYLE",
+            "TOUCHHLE_FAKE_FRIENDS_FILE",
             "TOUCHHLE_UNLIMITED_SPELLS",
             "TOUCHHLE_ALL_WAVES",
             "TOUCHHLE_INFINITE_RANGE",
@@ -1017,6 +1028,9 @@ impl App {
                 friends_seed(&self.prof_active, s.fake_friends_seed).to_string(),
             )
             .env("TOUCHHLE_FAKE_FRIENDS_STYLE", &s.fake_friends_style);
+            if s.fake_friends_custom {
+                cmd.env("TOUCHHLE_FAKE_FRIENDS_FILE", self.friends_file());
+            }
         }
         if s.unlimited_spells {
             cmd.env("TOUCHHLE_UNLIMITED_SPELLS", "1");
@@ -1188,7 +1202,7 @@ impl App {
                 Popup::Fps => 5 * ROW + 60 + 22,
                 Popup::Volume => 3 * ROW + 60,
                 Popup::Online => 2 * ROW + 60 + 34,
-                Popup::Friends => 3 * ROW + 60 + 34,
+                Popup::Friends => 5 * ROW + 60 + 34,
             };
             let px = (rx + rw + 10).min(w - pw - 10).max(10);
             let py = (ry - 20).min(h - ph - 10).max(10);
@@ -1227,7 +1241,7 @@ impl App {
                 // Same group as the item above: no heading, closer.
                 y -= 6;
             }
-            let active = self.tab == tab;
+            let active = self.tab == tab || (tab == Tab::Debug && self.tab == Tab::Friends);
             let clicked = ui.nav_item(m + 12, y, side - m - 24, 38, label, active);
             draw_icon(
                 &mut ui.canvas,
@@ -1304,6 +1318,7 @@ impl App {
             Tab::Settings => ("Settings", "How games run"),
             Tab::Customise => ("Customise", "Colours and profile picture"),
             Tab::Debug => ("Debug", "Patches and quick save changes"),
+            Tab::Friends => ("Fake friends", "Display only, never in multiplayer"),
             Tab::Editor => ("Save editor", "Every value in the save"),
             Tab::Assets => ("Server files", "Item and level downloads"),
             Tab::Help => ("Help", "Guides and how-tos"),
@@ -1376,6 +1391,7 @@ impl App {
             Tab::Settings => self.draw_settings(ui, area),
             Tab::Customise => self.draw_customise(ui, area),
             Tab::Debug => self.draw_debug(ui, area, running),
+            Tab::Friends => self.draw_friends(ui, area),
             Tab::Editor => self.draw_editor(ui, area, running),
             Tab::Assets => {
                 // The selected game if it is Spice Bandits, else the first copy.
@@ -2007,9 +2023,12 @@ impl App {
         let s = &mut self.settings;
         let mut changed = false;
         let r = y + 46;
-        ui.row(x, r, w, "Friends (3 to 20)", true);
+        // The first three make friends up; the edited ones don't need them.
+        let edited = self.base.join(touchHLE::fake_friends::FILE).is_file();
+        let random = !(s.fake_friends_custom && edited);
+        ui.row(x, r, w, "Friends (3 to 20)", random);
         let value = s.fake_friends_count.to_string();
-        if let Some(v) = ui.number_field(61, x, r, w, &value, true) {
+        if let Some(v) = ui.number_field(61, x, r, w, &value, random) {
             if let Ok(n) = v.trim().parse::<u32>() {
                 s.fake_friends_count = n.clamp(3, 20);
                 changed = true;
@@ -2027,7 +2046,7 @@ impl App {
             changed = true;
         }
         let rerolled =
-            ui.action_row(x, r + 2 * ROW, w, "Reroll names, outfits and stats", true);
+            ui.action_row(x, r + 2 * ROW, w, "Reroll names, outfits and stats", random);
         if rerolled {
             let t = std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
@@ -2035,14 +2054,24 @@ impl App {
             s.fake_friends_seed = s.fake_friends_seed.wrapping_add(t | 1);
             changed = true;
         }
+        ui.row(x, r + 3 * ROW, w, "Use my edited friends", edited);
+        if ui.toggle(x, r + 3 * ROW, w, !random) && edited {
+            s.fake_friends_custom = !s.fake_friends_custom;
+            changed = true;
+        }
+        let edit = ui.action_row(x, r + 4 * ROW, w, "Edit friends", true);
         let note = "Display only. Applies on the next launch.";
         ui.canvas
-            .text(x + 18, r + 3 * ROW + 8, 12.0, section_col(), note, false);
+            .text(x + 18, r + 5 * ROW + 8, 12.0, section_col(), note, false);
         if changed {
             self.settings.save(&self.base);
         }
         if rerolled {
             self.set_status(true, "New fake friends on the next launch.");
+        }
+        if edit {
+            self.popup = None;
+            self.open_friends();
         }
     }
 
@@ -2629,6 +2658,7 @@ fn draw_icon(c: &mut Canvas, tab: Tab, cx: f32, cy: f32, col: u32) {
             c.ring(cx + 3.5, cy - 3.5, 3.8, 1.8, col);
             c.line(cx + 0.8, cy - 0.8, cx - 6.5, cy + 6.5, 3.0, col);
         }
+        Tab::Friends => (), // Not in the sidebar.
         Tab::Editor => {
             // A pencil: body from the top right, a small tip at the bottom
             // left, and a line it has drawn.
@@ -2812,6 +2842,7 @@ fn main() {
         crop_drag: None,
         avatar_msg: None,
         editor: Default::default(),
+        friends: Default::default(),
         assets: Default::default(),
         setup: first_run.then(Default::default),
     };

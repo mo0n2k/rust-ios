@@ -1,5 +1,7 @@
 //! Debug option "Fake friends" (launcher: Debug > Fake friends;
-//! TOUCHHLE_FAKE_FRIENDS=<count>, TOUCHHLE_FAKE_FRIENDS_SEED=<n>).
+//! TOUCHHLE_FAKE_FRIENDS=<count>, TOUCHHLE_FAKE_FRIENDS_SEED=<n>). With
+//! TOUCHHLE_FAKE_FRIENDS_FILE=<path> the friends are the player's own, from
+//! the launcher's editor (see custom.rs), instead of made up.
 //!
 //! The friends server is gone, so the friends panels are always empty. This
 //! adds stand-in friends with made-up names, random outfits from the game's
@@ -25,7 +27,9 @@ use crate::frameworks::foundation::{ns_string, NSInteger, NSUInteger};
 use crate::objc::{id, msg, msg_class, nil, SEL};
 use crate::Environment;
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
-use std::sync::Mutex;
+use std::sync::{Mutex, OnceLock};
+
+pub mod custom;
 
 /// Set while a hook runs: its own sends must not re-enter it.
 static BUSY: AtomicBool = AtomicBool::new(false);
@@ -55,6 +59,9 @@ const SITES: [(u32, [u16; 2]); 6] = [
     (0x4d40e, [0xf31e, 0xed2e]), // MatchMakingViewController receivedFriendsList:
 ];
 
+/// The lobby's invite list, in SITES.
+const LOBBY_SITE: u32 = 0x4d40e;
+
 /// The stand-in friends, made once the game's tables can be read.
 static FRIENDS: Mutex<Option<Built>> = Mutex::new(None);
 
@@ -64,7 +71,26 @@ struct Built {
     list: u32,
 }
 
+/// The player's own friends, if the launcher passed a file. None (made-up
+/// friends) without one, or if it can't be read.
+fn edited() -> Option<&'static [custom::Custom]> {
+    static EDITED: OnceLock<Option<Vec<custom::Custom>>> = OnceLock::new();
+    EDITED
+        .get_or_init(|| {
+            let path = std::env::var_os("TOUCHHLE_FAKE_FRIENDS_FILE").filter(|p| !p.is_empty())?;
+            let friends = custom::load(std::path::Path::new(&path));
+            if friends.is_none() {
+                log!("Spice Bandits: the edited fake friends can't be read, using made-up ones");
+            }
+            friends
+        })
+        .as_deref()
+}
+
 pub fn count() -> usize {
+    if let Some(friends) = edited() {
+        return friends.len();
+    }
     std::env::var("TOUCHHLE_FAKE_FRIENDS")
         .ok()
         .and_then(|v| v.trim().parse::<usize>().ok())
@@ -74,19 +100,8 @@ pub fn count() -> usize {
 
 /// TOUCHHLE_FAKE_FRIENDS_STYLE: which kind of names.
 pub fn style() -> Style {
-    match std::env::var("TOUCHHLE_FAKE_FRIENDS_STYLE")
-        .as_deref()
-        .map(str::trim)
-    {
-        Ok("normal") => Style::Normal,
-        Ok("first") => Style::First,
-        Ok("gamer") => Style::Gamer,
-        Ok("hvh") => Style::Hvh,
-        Ok("gd") => Style::Gd,
-        Ok("furry") => Style::Furry,
-        Ok("pirate") => Style::Pirate,
-        _ => Style::Mixed,
-    }
+    std::env::var("TOUCHHLE_FAKE_FRIENDS_STYLE")
+        .map_or(Style::Mixed, |s| Style::from_id(&s))
 }
 
 fn seed() -> u64 {
@@ -120,9 +135,13 @@ pub fn install(objc: &crate::objc::ObjC) {
             );
         }
         log!(
-            "Spice Bandits: {} fake friends on (seed {})",
+            "Spice Bandits: {} fake friends on ({})",
             count(),
-            seed()
+            if edited().is_some() {
+                "edited in the launcher".to_string()
+            } else {
+                format!("seed {}", seed())
+            }
         );
     }
 }
@@ -167,6 +186,10 @@ fn dispatch(env: &mut Environment, receiver: id, bits: u32) -> Option<SEL> {
     if bits == ofk {
         let lr = env.cpu.regs()[14];
         let site = SITES.iter().find(|s| s.0 + 4 == lr & !1)?;
+        // A real multiplayer lobby only lists real friends.
+        if site.0 == LOBBY_SITE && crate::p2p::active() {
+            return None;
+        }
         return swap_list(env, receiver, site);
     }
     if bits == VIEW_TOUCHED.load(Ordering::Relaxed) {
@@ -460,7 +483,7 @@ fn tables(env: &mut Environment, user_data: id) -> Tables {
         let grants = get_text(env, c, "grantsunlock");
         let id = get_text(env, c, "configid");
         if !grants.is_empty() && !id.is_empty() {
-            t.levels.push((id, grants));
+            t.levels.push((id, grants, get_text(env, c, "location")));
         }
     }
     t
@@ -476,7 +499,10 @@ fn list(env: &mut Environment, user_data: id) -> id {
         return nil;
     }
     let t = tables(env, user_data);
-    let friends = make(seed(), count(), style(), &t);
+    let friends = match edited() {
+        Some(e) => e.iter().enumerate().map(|(i, c)| c.to_friend(i, &t)).collect(),
+        None => make(seed(), count(), style(), &t),
+    };
     let list: id = msg_class![env; NSMutableArray alloc];
     let list: id = msg![env; list init];
     for f in &friends {
@@ -540,11 +566,7 @@ fn profile(env: &mut Environment, _user_data: id, i: usize) -> id {
         let f = b.friends[i].clone();
         // A few of the other stand-in friends are their friends too.
         let n = b.friends.len();
-        let others: Vec<usize> = (1..n)
-            .map(|k| (i + k * 3) % n)
-            .filter(|&k| k != i)
-            .take(4)
-            .collect();
+        let others = others(i, n);
         (f, others)
     };
     let t = TABLES.lock().unwrap().clone().unwrap_or_default();
@@ -571,7 +593,12 @@ fn profile(env: &mut Environment, _user_data: id, i: usize) -> id {
     let unlocks: id = msg_class![env; NSMutableArray array];
     let stars: id = msg_class![env; NSMutableDictionary dictionary];
     let beaten = (t.levels.len() as f32 * f.progress).round() as usize;
-    for (k, (config, tag)) in t.levels.iter().take(beaten).enumerate() {
+    for tag in f.counts.iter().flat_map(|&c| unlock_tags(c, &t)) {
+        let s = ns_string::from_rust_string(env, tag);
+        () = msg![env; unlocks addObject:s];
+        crate::objc::release(env, s);
+    }
+    for (k, (config, tag, _)) in t.levels.iter().take(beaten).enumerate() {
         let s = ns_string::from_rust_string(env, tag.clone());
         () = msg![env; unlocks addObject:s];
         crate::objc::release(env, s);
@@ -611,6 +638,32 @@ fn profile(env: &mut Environment, _user_data: id, i: usize) -> id {
     d
 }
 
+/// Up to four of the other friends (of `n`) for friend `i`'s profile.
+fn others(i: usize, n: usize) -> Vec<usize> {
+    // A step that shares no factor with n never lands on a friend twice.
+    let step = [3, 2, 5, 7].into_iter().find(|s| n % s != 0).unwrap_or(1);
+    (1..n).map(|k| (i + k * step) % n).take(4).collect()
+}
+
+/// Unlock tags that make the profile count this many tower tiers and beaten
+/// places. It counts the tags that start with "T", plus the first two tiers
+/// everyone has, and the different locations of the beaten levels.
+fn unlock_tags((towers, places): (u32, u32), t: &Tables) -> Vec<String> {
+    let mut out: Vec<String> = (1..=18)
+        .flat_map(|tower| (1..=3).map(move |tier| format!("T{tower}L{tier}")))
+        .skip(2)
+        .take(towers.saturating_sub(2) as usize)
+        .collect();
+    let mut seen: Vec<&str> = vec![];
+    for (_, tag, place) in &t.levels {
+        if seen.len() < places as usize && !seen.contains(&place.as_str()) {
+            seen.push(place);
+            out.push(tag.clone());
+        }
+    }
+    out
+}
+
 // ---------------------------------------------------------------- generation
 
 #[derive(Clone, Default)]
@@ -618,8 +671,8 @@ pub struct Tables {
     /// (slot, item ids) from tower_dress.
     pub slots: Vec<(i32, Vec<i32>)>,
     pub medals: usize,
-    /// (config id, tag it grants), in the game's order.
-    pub levels: Vec<(String, String)>,
+    /// (config id, tag it grants, location), in the game's order.
+    pub levels: Vec<(String, String, String)>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -627,7 +680,7 @@ pub struct Friend {
     pub id: String,
     pub name: String,
     pub level: i32,
-    pub xp: f32,
+    pub xp: u32,
     pub online: bool,
     /// (slot, item id)
     pub dress: Vec<(i32, i32)>,
@@ -643,6 +696,9 @@ pub struct Friend {
     pub money: u32,
     /// Upgrades yard points per skill.
     pub upgrades: Vec<(&'static str, u32)>,
+    /// Edited friends: tower tiers owned and places beaten, in place of
+    /// `progress`.
+    pub counts: Option<(u32, u32)>,
 }
 
 struct Rng(u64);
@@ -686,6 +742,22 @@ pub enum Style {
     Gd = 5,
     Furry = 6,
     Pirate = 7,
+}
+
+impl Style {
+    /// The style of an id, as in the launcher's settings.
+    pub fn from_id(id: &str) -> Style {
+        match id.trim() {
+            "normal" => Style::Normal,
+            "first" => Style::First,
+            "gamer" => Style::Gamer,
+            "hvh" => Style::Hvh,
+            "gd" => Style::Gd,
+            "furry" => Style::Furry,
+            "pirate" => Style::Pirate,
+            _ => Style::Mixed,
+        }
+    }
 }
 
 const FIRST_NAMES: &[&str] = &[
@@ -842,7 +914,7 @@ fn wear_chance(slot: i32) -> f64 {
     }
 }
 
-const SKILLS: &[&str] = &[
+pub const SKILLS: &[&str] = &[
     "up_friends",
     "up_range",
     "up_damage",
@@ -891,7 +963,7 @@ pub fn make(seed: u64, count: usize, style: Style, t: &Tables) -> Vec<Friend> {
         let level = (1.0 + r.f().powf(1.7) * 64.0).round() as i32 + 1;
         let lo = super::xp_for_level(level);
         let hi = super::xp_for_level(level + 1);
-        let xp = (lo + (hi - lo) * r.f() as f32).floor();
+        let xp = (lo + (hi - lo) * r.f() as f32).floor() as u32;
         let mut dress = vec![];
         for (slot, ids) in &t.slots {
             if !ids.is_empty() && r.f() < wear_chance(*slot) {
@@ -943,6 +1015,7 @@ pub fn make(seed: u64, count: usize, style: Style, t: &Tables) -> Vec<Friend> {
             kills,
             money,
             upgrades,
+            counts: None,
         });
     }
     // Online friends first, as the old server listed them.
@@ -962,7 +1035,9 @@ mod tests {
                 (10, (0..24).collect()),
             ],
             medals: 78,
-            levels: (1..100).map(|i| (i.to_string(), format!("t{i}"))).collect(),
+            levels: (1..100)
+                .map(|i| (i.to_string(), format!("t{i}"), i.to_string()))
+                .collect(),
         }
     }
 
@@ -1006,8 +1081,8 @@ mod tests {
                 assert!(f.name.is_ascii(), "{}", f.name);
                 assert!(!f.name.starts_with("Player"));
                 assert!((2..=66).contains(&f.level), "{}", f.level);
-                assert!(f.xp >= crate::spice_levels::xp_for_level(f.level));
-                assert!(f.xp < crate::spice_levels::xp_for_level(f.level + 1));
+                assert!(f.xp as f32 >= crate::spice_levels::xp_for_level(f.level));
+                assert!((f.xp as f32) < crate::spice_levels::xp_for_level(f.level + 1));
                 assert!(f.dress.iter().any(|d| d.0 == 1) && f.dress.iter().any(|d| d.0 == 2));
                 assert!(f.medals.iter().all(|m| m.0 < 78));
                 let pts: u32 = f.upgrades.iter().map(|u| u.1).sum();
@@ -1018,6 +1093,36 @@ mod tests {
             names.dedup();
             assert_eq!(names.len(), 20);
         }
+    }
+
+    #[test]
+    fn other_friends_are_different() {
+        for n in 1..=50 {
+            for i in 0..n {
+                let mut o = others(i, n);
+                assert_eq!(o.len(), 4.min(n - 1));
+                o.push(i);
+                o.sort();
+                o.dedup();
+                assert_eq!(o.len(), 5.min(n), "{i} of {n}");
+            }
+        }
+    }
+
+    #[test]
+    fn unlock_tags_count_right() {
+        let mut t = tables();
+        t.levels.push(("200".into(), "again".into(), "1".into()));
+        let count = |c| {
+            let tags = unlock_tags(c, &t);
+            let towers = tags.iter().filter(|x| x.starts_with('T')).count();
+            (towers + 2, tags.len() - towers)
+        };
+        assert_eq!(count((2, 0)), (2, 0));
+        assert_eq!(count((30, 17)), (30, 17));
+        assert_eq!(count((54, 52)), (54, 52));
+        // Fewer places than asked for in the save: all there are.
+        assert_eq!(count((54, 5000)).1, 99);
     }
 
     #[test]

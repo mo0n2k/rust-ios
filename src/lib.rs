@@ -68,6 +68,8 @@ use environment::{Environment, MutexId, MutexType, ThreadId, PTHREAD_MUTEX_DEFAU
 use std::path::PathBuf;
 
 pub use touchHLE_version::*;
+#[doc(hidden)]
+pub use spice_levels::fake_friends::custom as fake_friends; // Also used by the launcher.
 
 /// This is the true entry point on Android (SDLActivity calls it after
 /// initialization). On other platforms the true entry point is in src/bin.rs.

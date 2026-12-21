@@ -91,6 +91,7 @@ Built for this fork by [mo0n2k](https://github.com/mo0n2k), on top of upstream t
 * A first-time setup guide: add and check the IPA, get the server files, basic settings and the first save.
 * A save editor: player name, level, XP and rank (kept in step), spice, every medal tier with typed counts, levels, upgrades, towers, outfits and stats, with search, quick actions, and Apply and Revert.
 * A Debug page with typed level, max friend power and Upgrades yard, unlock-everything switches, and more.
+* Fake friends for the game's empty friends lists, with an editor for their names, levels, outfits, medals and stats.
 * A Help page with a searchable guide to every feature.
 * A News card with the latest updates, read from a public file in this repo. It can be turned off.
 
