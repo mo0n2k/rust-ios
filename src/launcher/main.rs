@@ -19,6 +19,7 @@ mod editor_page;
 mod help;
 mod keybinds;
 mod multiplayer;
+mod news;
 mod profiles;
 mod save;
 mod setup;
@@ -101,6 +102,8 @@ struct Settings {
     /// Profile picture: "" none, "p0".."p35" a preset, "custom" an upload.
     /// Either way the picture is avatar::FILE in the launcher folder.
     avatar: String,
+    /// The News card on the Library page (off: nothing is fetched).
+    news: bool,
 }
 
 /// Shown when someone turns on "Play every wave on timed levels".
@@ -156,6 +159,7 @@ impl Default for Settings {
             selected: String::new(),
             keys: keybinds::Keys::default(),
             avatar: String::new(),
+            news: true,
         }
     }
 }
@@ -228,6 +232,7 @@ impl Settings {
                 "diagnostics" => s.diagnostics = b,
                 "selected" => s.selected = v,
                 "avatar" => s.avatar = v,
+                "news" => s.news = b,
                 k if s.keys.load_line(k, &v) => (),
                 _ => (),
             }
@@ -290,6 +295,7 @@ impl Settings {
             self.avatar,
         );
         let text = format!("{text}{}", self.keys.save_lines());
+        let text = format!("{text}news={}\n", b(self.news));
         let _ = fs::write(Self::path(base), text);
     }
 }
@@ -652,6 +658,8 @@ struct App {
     /// next launch passes for it.
     mp: multiplayer::Page,
     mp_env: Vec<(&'static str, String)>,
+    /// News card on the Library page.
+    news: news::News,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -1556,7 +1564,7 @@ impl App {
         }
     }
 
-    fn draw_library(&mut self, ui: &mut Ui, (x0, y0, w, _h): (i32, i32, i32, i32)) {
+    fn draw_library(&mut self, ui: &mut Ui, (x0, y0, w, h): (i32, i32, i32, i32)) {
         let colw = (w - 12) / 2;
         ui.section(x0, y0, "Installed games");
         let n = self.games.len().max(1) as i32;
@@ -1650,6 +1658,11 @@ impl App {
         }
         if ui.action_row(rx, r + ROW, colw, "Open games folder", true) {
             save::open(&self.base.join(&self.settings.apps_dir));
+        }
+        if self.settings.news {
+            let ny = ay + 18 + 2 * ROW + 4 + 26;
+            self.news
+                .draw(ui, (rx, ny, colw, y0 + h - ny), &self.base);
         }
 
         // Notes about the selected game's version.
@@ -1828,7 +1841,12 @@ impl App {
 
         let ay = y0 + 18 + 3 * ROW + 12 + 26 + 20;
         ui.section(rx, ay, "Launcher");
-        let r = ui.card(rx, ay + 18, colw, 3);
+        let r = ui.card(rx, ay + 18, colw, 4);
+        ui.row(rx, r + 3 * ROW, colw, "News on the Library page", true);
+        if ui.toggle(rx, r + 3 * ROW, colw, self.settings.news) {
+            self.settings.news = !self.settings.news;
+            self.settings.save(&self.base);
+        }
         if ui.action_row(rx, r + 2 * ROW, colw, "Run setup again", true) {
             self.setup = Some(Default::default());
         }
@@ -1843,7 +1861,7 @@ impl App {
             self.settings.save(&self.base);
             self.set_status(true, "Restart the launcher to change its size.");
         }
-        let sy = ay + 18 + 3 * ROW + 4 + 26;
+        let sy = ay + 18 + 4 * ROW + 4 + 26;
         ui.section(rx, sy, "Sound");
         let r2 = ui.card(rx, sy + 18, colw, 1);
         ui.row(rx, r2, colw, "Game volume", true);
@@ -2766,6 +2784,7 @@ fn main() {
         tab: Tab::Library,
         keybinds: keybinds::Page::default(),
         mp: multiplayer::Page::default(),
+        news: Default::default(),
         modification: None,
         mp_env: Vec::new(),
         child: None,

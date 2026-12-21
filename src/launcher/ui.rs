@@ -926,6 +926,11 @@ impl Canvas {
         }
     }
 
+    /// Whether the font can draw this character.
+    pub fn has_glyph(&self, ch: char) -> bool {
+        self.regular.glyph(ch).id().0 != 0
+    }
+
     pub fn text_width(&self, size: f32, s: &str, bold: bool) -> i32 {
         let font = if bold { &self.bold } else { &self.regular };
         let scale = Scale::uniform(size);
