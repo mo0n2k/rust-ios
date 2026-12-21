@@ -700,7 +700,11 @@ pub fn start_mirror(root: PathBuf, internet: bool, port: u16) -> Result<Mirror, 
                         let (root, served, active) = (root.clone(), served.clone(), active.clone());
                         std::thread::spawn(move || {
                             let _ = s.set_nonblocking(false);
+                            let end = s.try_clone();
                             let _ = handle(s, &root, &served);
+                            if let Ok(end) = end {
+                                hang_up(end);
+                            }
                             active.fetch_sub(1, Ordering::Relaxed);
                         });
                     }
@@ -779,6 +783,22 @@ fn index(root: &Path) -> String {
         .collect();
     lines.sort();
     lines.join("\n") + "\n"
+}
+
+/// Ends a connection after the reply: says so, then waits a moment for the
+/// other side to finish. Closing at once can reset the connection and lose
+/// the end of the reply.
+fn hang_up(mut s: TcpStream) {
+    if s.shutdown(std::net::Shutdown::Write).is_err() {
+        return;
+    }
+    let _ = s.set_read_timeout(Some(Duration::from_secs(2)));
+    let mut rest = [0u8; 1024];
+    for _ in 0..32 {
+        if !matches!(s.read(&mut rest), Ok(n) if n > 0) {
+            break;
+        }
+    }
 }
 
 fn handle(mut s: TcpStream, root: &Path, served: &AtomicU64) -> std::io::Result<()> {
