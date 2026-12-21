@@ -110,13 +110,13 @@ Pictures of the game itself aren't included, because its art belongs to its deve
 **v1.0.0-beta.1**, the first playable beta. You also need [your own copy of the game](#bring-your-own-ipa).
 
 <p>
-<a href="https://github.com/mo0n2k/spice-launcher/releases/download/v1.0.0-beta.1/SpiceLauncher-v1.0.0-beta.1-Windows-x64.zip"><img alt="Windows 10 and 11" src="https://img.shields.io/badge/Windows-10_and_11-179DFF?style=for-the-badge&logo=windows11&logoColor=white"></a>
-<a href="https://github.com/mo0n2k/spice-launcher/releases/download/v1.0.0-beta.1/SpiceLauncher-v1.0.0-beta.1-macOS-arm64.zip"><img alt="Mac Apple Silicon" src="https://img.shields.io/badge/Mac-Apple_Silicon-179DFF?style=for-the-badge&logo=apple&logoColor=white"></a>
-<a href="https://github.com/mo0n2k/spice-launcher/releases/download/v1.0.0-beta.1/SpiceLauncher-v1.0.0-beta.1-macOS-x64.zip"><img alt="Mac Intel" src="https://img.shields.io/badge/Mac-Intel-179DFF?style=for-the-badge&logo=apple&logoColor=white"></a>
-<a href="https://github.com/mo0n2k/spice-launcher/releases/download/v1.0.0-beta.1/SpiceLauncher-v1.0.0-beta.1-Linux-x64.tar.gz"><img alt="Linux x64" src="https://img.shields.io/badge/Linux-x64-179DFF?style=for-the-badge&logo=linux&logoColor=white"></a>
+<a href="https://github.com/mo0n2k/rust-ios/releases/download/v1.0.0-beta.1/SpiceLauncher-v1.0.0-beta.1-Windows-x64.zip"><img alt="Windows 10 and 11" src="https://img.shields.io/badge/Windows-10_and_11-179DFF?style=for-the-badge&logo=windows11&logoColor=white"></a>
+<a href="https://github.com/mo0n2k/rust-ios/releases/download/v1.0.0-beta.1/SpiceLauncher-v1.0.0-beta.1-macOS-arm64.zip"><img alt="Mac Apple Silicon" src="https://img.shields.io/badge/Mac-Apple_Silicon-179DFF?style=for-the-badge&logo=apple&logoColor=white"></a>
+<a href="https://github.com/mo0n2k/rust-ios/releases/download/v1.0.0-beta.1/SpiceLauncher-v1.0.0-beta.1-macOS-x64.zip"><img alt="Mac Intel" src="https://img.shields.io/badge/Mac-Intel-179DFF?style=for-the-badge&logo=apple&logoColor=white"></a>
+<a href="https://github.com/mo0n2k/rust-ios/releases/download/v1.0.0-beta.1/SpiceLauncher-v1.0.0-beta.1-Linux-x64.tar.gz"><img alt="Linux x64" src="https://img.shields.io/badge/Linux-x64-179DFF?style=for-the-badge&logo=linux&logoColor=white"></a>
 </p>
 
-All versions and `SHA256SUMS.txt` are on the [Releases page](https://github.com/mo0n2k/spice-launcher/releases).
+All versions and `SHA256SUMS.txt` are on the [Releases page](https://github.com/mo0n2k/rust-ios/releases).
 
 ### Install
 

@@ -67,4 +67,4 @@ MULTIPLAYER
 
 Spice Launcher is a modified version of touchHLE (https://touchhle.org).
 Licences are in the licenses folder. Source code of this version:
-https://github.com/mo0n2k/spice-launcher
+https://github.com/mo0n2k/rust-ios
