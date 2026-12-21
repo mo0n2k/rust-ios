@@ -48,6 +48,10 @@ impl EditorState {
         self.section = self.section.min(self.sections.len().saturating_sub(1));
     }
 
+    pub fn has_pending(&self) -> bool {
+        !self.pending.is_empty()
+    }
+
     pub fn drop_pending(&mut self) {
         self.pending.clear();
     }

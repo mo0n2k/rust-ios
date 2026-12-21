@@ -464,6 +464,36 @@ pub fn draw_lines(c: &mut Canvas, lines: &[Line], x: i32, y: i32, clip: (i32, i3
     }
 }
 
+/// Release notes, laid out with the same Markdown subset (without tables).
+pub struct Notes {
+    lines: Vec<Line>,
+    height: i32,
+}
+
+impl Notes {
+    pub fn new(c: &Canvas, md: &str, w: i32) -> Notes {
+        // Every heading becomes a small one, so it is all one block of text.
+        let md: Vec<String> = md
+            .lines()
+            .filter(|l| !l.trim_start().starts_with(['|', '<']))
+            .map(|l| l.chars().filter(|c| !c.is_control()).collect::<String>())
+            .map(|l| match l.trim_start_matches('#') {
+                t if t.len() < l.len() && t.starts_with(' ') => format!("###{t}"),
+                _ => l,
+            })
+            .collect();
+        let (lines, height) = layout(c, &parse(&md.join("\n")).intro, w, false);
+        Notes { lines, height }
+    }
+    pub fn height(&self) -> i32 {
+        self.height
+    }
+    /// Draws them at `(x, y)`, leaving out lines outside `clip` (top, bottom).
+    pub fn draw(&self, c: &mut Canvas, x: i32, y: i32, clip: (i32, i32)) {
+        draw_lines(c, &self.lines, x, y, clip);
+    }
+}
+
 // ---------------------------------------------------------------- page
 
 struct State {

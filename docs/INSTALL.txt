@@ -54,6 +54,9 @@ FIRST START (all systems)
 
 UPDATING
 
+  The launcher tells you when there is a new version, and installs it if you
+  choose Update. To do it by hand:
+
   Windows and Linux: unpack the new version, then copy its files over the old
   folder. Your saves and settings aren't in the download, so they stay.
   Mac: replace the app in Applications.
