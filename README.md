@@ -80,6 +80,9 @@ Built for this fork by [mo0n2k](https://github.com/mo0n2k), on top of upstream t
 **Optional patches** (switches in the launcher)
 * No ads, Skip intro movies, Unlimited money, Unlimited spells, Infinite tower range, 2017 menu art, Offline fix, Offline levelling and Diagnostics logging.
 
+**Speed**
+* No waiting for the dead servers at startup, faster level loading and fewer stutters.
+
 **HD**
 * Render scale for sharp 3D and text, a resizable letterboxed window, DPI awareness, and optional texture upscaling with bicubic or xBR filters.
 

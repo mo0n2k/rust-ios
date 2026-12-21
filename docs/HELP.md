@@ -52,6 +52,8 @@ The defaults are a good start: HD rendering at 2x, texture upscaling at 2x, 60 f
 
 **Optional patches**, switched on the Debug page: No ads, Skip intro movies, Unlimited money, Unlimited spells, Infinite tower range, 2017 menu art, Offline fix, Offline levelling, Diagnostics logging and Fake online player counts.
 
+**Speed**: the menu opens without the 5-second wait for the old servers, levels load faster and busy levels need about half the processor time.
+
 **HD**: render scale for sharp 3D and text, a resizable letterboxed window, DPI awareness, texture upscaling and an on-screen FPS counter.
 
 **The launcher**: frosted glass panels, colour themes with a colour picker, a resolution picker, a launcher size setting, game volume, save profiles with automatic backups, a full save editor and a Debug page with quick save changes.
@@ -103,7 +105,7 @@ All of these are on the **Settings** page and apply the next time a game starts.
 **Display**
 
 * **HD rendering** (1x to 4x): draws the game at a higher internal resolution, so 3D, text and menus are sharp on a big monitor. The game still sees its original iPad screen. 2x suits a 1440p or 4K monitor; higher values cost more GPU time.
-* **Texture upscaling** (Off, 2x, 3x, 4x): upscales the game's textures as they load so they keep their detail at a higher render scale. Costs some load time and video memory.
+* **Texture upscaling** (Off, 2x, 3x, 4x): upscales the game's textures as they load so they keep their detail at a higher render scale. Costs a little load time and some video memory.
 * **Frame rate limit**: 30, 60 (the default), 120 fps or No limit.
 * **Show FPS counter**: an on-screen frame rate counter. Its **...** button sets the corner, size, colour and background.
 
