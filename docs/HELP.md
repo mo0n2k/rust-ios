@@ -61,7 +61,7 @@ The defaults are a good start: HD rendering at 2x, texture upscaling at 2x, 60 f
 The left side lists the pages. The box at the bottom left shows the selected game and the save being played; click it to switch saves.
 
 * **Library**: your games, the selected game's version and settings, **Refresh library** and **Open games folder**. For Spice Bandits 1.14 it also notes which levels the version includes.
-* **Settings**: how games run. Display, window, folders, launcher size, sound and the see-through glass.
+* **Settings**: how games run. Display, window, folders, launcher size, sound, the see-through glass and updates.
 * **Customise**: the launcher's colours.
 * **Debug**: game patches, save backups and quick save changes (level, spice, upgrade points, unlocks).
 * **Save editor**: every value in the save, with search, section tabs and quick actions.
@@ -330,6 +330,18 @@ Press **It's not working** on the Multiplayer page. It checks the port, whether 
 
 **Port forwarding, in general.** Open your router's page (often `192.168.0.1` or `192.168.1.1`, see the label on the router), find **Port forwarding** (sometimes **Virtual server** or **NAT**), add a rule for **TCP** with the port you host on (8518 by default) to this PC's local address, and save. Give this PC a fixed local address (a DHCP reservation) so the rule keeps working.
 
+## Updates
+
+The launcher looks for a new version when it starts, at most once a day. **Settings > Check for updates** looks right away. When there is one, you see its release notes and size, and choose **Update** or **Later**. Nothing is installed until you choose **Update**.
+
+* **What it does**: downloads the version for your system from this project's GitHub page, compares it with the release's checksum, tries it out, replaces the program files and restarts. Settings, saves, profiles, backups, games, server files, logs and pictures are never touched.
+* **If something goes wrong**, the version you have stays or is put back. If the power fails halfway, the next start puts it back.
+* **Options**: the dots next to the button. Turn the daily check off there, or get betas while you use a full release. A beta always offers the next beta.
+* **What is sent**: a plain request to GitHub, without anything about you, your computer or your version. Like any website, GitHub sees your internet address.
+* **Going back**: until the second start of the new version, the replaced files are in `launcher-update/old` next to the launcher (on a Mac, in the hidden folder `.spice-launcher-update` next to the app). Close the launcher and copy them back.
+* **"The launcher isn't allowed to change the files"**: it is in a folder you can't write to. Update by hand: download the new version from the release page and copy it over the old one. On a Mac, move the app to Applications first.
+* Multiplayer needs the same version on every computer, so update together.
+
 ## Troubleshooting
 
 * **"touchHLE.exe was not found next to the launcher."**: put the launcher and `touchHLE.exe` in the same folder.
@@ -354,3 +366,5 @@ All paths are next to the launcher.
 * `touchHLE_server_assets`: recovered level and item downloads (you provide them).
 * `touchHLE_art_2017`: the optional 2017 menu art (you provide it).
 * `launcher_settings.txt`: the launcher's settings and colours.
+* `launcher_update.txt`: the update options and when it last looked.
+* `launcher-update`: only there during an update and until the second start after it.

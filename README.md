@@ -91,6 +91,7 @@ Built for this fork by [mo0n2k](https://github.com/mo0n2k), on top of upstream t
 * A save editor: player name, level, XP and rank (kept in step), spice, every medal tier with typed counts, levels, upgrades, towers, outfits and stats, with search, quick actions, and Apply and Revert.
 * A Debug page with typed level, max friend power and Upgrades yard, unlock-everything switches, and more.
 * A Help page with a searchable guide to every feature.
+* An updater: shows new versions with their release notes, and installs them when you say yes.
 
 ## Help and how-tos
 
@@ -137,7 +138,7 @@ The apps aren't signed with paid certificates, so Windows and macOS ask you to c
 
 Then follow the setup guide that opens (see [Getting started](#getting-started)).
 
-**Where your saves are:** next to the launcher on Windows and Linux, and in `~/Library/Application Support/Spice Launcher` on a Mac. To update on Windows or Linux, copy the new files over the old folder. On a Mac, replace the app. Your saves stay.
+**Where your saves are:** next to the launcher on Windows and Linux, and in `~/Library/Application Support/Spice Launcher` on a Mac. **Updates:** the launcher tells you when there is a new version and installs it if you say yes. By hand: on Windows or Linux, copy the new files over the old folder; on a Mac, replace the app. Your saves stay either way.
 
 ### System requirements
 

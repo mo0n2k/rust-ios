@@ -36,6 +36,11 @@ cd "$dir"
 grep -qi "touchHLE" help.txt || { cat help.txt; exit 1; }
 head -5 help.txt
 
+# The updater asks a new launcher for its version before installing it.
+test "v$("$bin/touchHLE-launcher$ext" --version | tr -d '\r')" = "$version"
+# And a release must not listen to the updater's test address.
+if grep -qa TOUCHHLE_UPDATE_BASE "$bin/touchHLE-launcher$ext"; then echo "Built with updater-test"; exit 1; fi
+
 # The launcher opens and draws its first frame.
 export TOUCHHLE_LAUNCHER_DUMP="$dir/first.bmp"
 [ "$ext" = .exe ] && TOUCHHLE_LAUNCHER_DUMP=$(cygpath -w "$dir/first.bmp")

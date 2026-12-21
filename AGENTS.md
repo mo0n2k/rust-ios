@@ -69,4 +69,5 @@ built exe, and a **copy** of a sandbox folder. Never test on a real save.
 5. The workflow builds, tests and packs all four systems and makes a **draft** release. The owner
    checks it and presses Publish.
 
-What goes in the downloads is listed file by file in `dev-scripts/package-release.sh`.
+What goes in the downloads is listed file by file in `dev-scripts/package-release.sh`. The launcher's
+updater depends on the file names, `SHA256SUMS.txt` and that list, so read its comment before changing them.
