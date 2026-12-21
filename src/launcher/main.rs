@@ -2910,8 +2910,10 @@ fn main() {
                     keymod,
                     ..
                 } => match {
-                    if !keymod.intersects(sdl2::keyboard::Mod::LCTRLMOD | sdl2::keyboard::Mod::RCTRLMOD | sdl2::keyboard::Mod::LGUIMOD | sdl2::keyboard::Mod::RGUIMOD) {
-                        ui.key = Some(k.name());
+                    // Ctrl with another key is a launcher shortcut; Ctrl alone is a key.
+                    let ctrl = matches!(k, Keycode::LCtrl | Keycode::RCtrl);
+                    if ctrl || !keymod.intersects(sdl2::keyboard::Mod::LCTRLMOD | sdl2::keyboard::Mod::RCTRLMOD | sdl2::keyboard::Mod::LGUIMOD | sdl2::keyboard::Mod::RGUIMOD) {
+                        ui.key = Some(touchHLE::hotkey_actions::key_name(&k.name()).to_string());
                     }
                     k
                 } {

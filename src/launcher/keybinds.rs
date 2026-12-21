@@ -20,7 +20,7 @@ const HEAD_H: i32 = 30;
 
 /// The groups the page shows, by the start of the action ids they hold.
 const GROUPS: &[(&str, &[&str])] = &[
-    ("Building", &["tower_", "prev_tower", "next_tower"]),
+    ("Building", &["tower_", "keep_placing", "prev_tower", "next_tower"]),
     ("Selected tower", &["upgrade", "sell", "target"]),
     ("Game", &["speed", "next_wave", "pause", "cancel"]),
     ("Magic", &["magic", "spell_"]),
@@ -44,7 +44,7 @@ impl Keys {
             return false;
         };
         if let Some(i) = ACTIONS.iter().position(|a| a.0 == id) {
-            self.0[i] = v.trim().to_string();
+            self.0[i] = hotkey_actions::key_name(v.trim()).to_string();
         }
         true
     }
@@ -385,5 +385,34 @@ mod tests {
         assert_eq!(parsed.len(), 2);
         assert_eq!(parsed[0], (ACTIONS[0].0.to_string(), ";".to_string()));
         assert_eq!(parsed[1], (ACTIONS[1].0.to_string(), String::new()));
+    }
+
+    #[test]
+    fn modifier_alone() {
+        let mut k = Keys::default();
+        let at = |id| ACTIONS.iter().position(|a| a.0 == id).unwrap();
+        // Either Shift key is "Shift", also in settings from older versions.
+        assert!(k.load_line("key_keep_placing", "Right Shift"));
+        assert!(k == Keys::default());
+        // Giving it to another action takes it from "Keep placing".
+        let mut page = Page::default();
+        let pressed = hotkey_actions::key_name("Left Shift");
+        assert!(page.assign(&mut k, at("speed"), pressed));
+        assert_eq!(k.0[at("speed")], "Shift");
+        assert_eq!(k.0[at("keep_placing")], "");
+        assert!(page.assign(&mut k, at("keep_placing"), hotkey_actions::key_name("Left Ctrl")));
+        assert_eq!(k.env().unwrap(), "keep_placing=Ctrl;speed=Shift");
+    }
+
+    #[test]
+    fn every_action_is_on_the_page() {
+        for a in ACTIONS {
+            let n = GROUPS
+                .iter()
+                .flat_map(|g| g.1)
+                .filter(|p| a.0.starts_with(**p))
+                .count();
+            assert_eq!(n, 1, "{}", a.0);
+        }
     }
 }

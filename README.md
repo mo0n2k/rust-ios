@@ -73,6 +73,7 @@ Built for this fork by [mo0n2k](https://github.com/mo0n2k), on top of upstream t
 * Stars on perfectly won levels, as in later versions of the game.
 * The Spicery and the Tech shop work offline, and purchases cost nothing.
 * Multiplayer: host or join Coop, Competition and Camps online, peer to peer.
+* Keyboard shortcuts for the whole game, all rebindable, including holding Shift to keep placing the same tower.
 * The career screen's Change name button opens a name box, and the name is kept.
 * Fitting room fixes: items stay inside their panel, the mouse wheel scrolls the list, and dragging the list doesn't put on an item.
 * Many crash fixes, including putting on full suits, the second level, the leaderboard, medals and the lobby.
@@ -163,6 +164,7 @@ Shortcuts work while a level of Spice Bandits is being played (F1 and F2 work in
 | Key | Action | What it does |
 | --- | --- | --- |
 | `1` to `9` | Tower 1 to 9 | Pick that tower in the build bar; another number switches straight to that tower, the same number again puts it back |
+| Hold `Shift` | Keep placing | While held, a tower you place stays picked, so you can place more of the same one. Stops when you let go or can't afford the next one |
 | `,` / `.` | Previous / next tower | Select the previous or next tower you built |
 | `U` | Upgrade (first path) | Upgrade the selected tower; when it can branch, take the first path (lower button) |
 | `I` | Upgrade (second path) | Upgrade the selected tower; when it can branch, take the second path (upper button). With one choice left, U and I both take it |

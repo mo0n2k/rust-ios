@@ -43,6 +43,7 @@ The defaults are a good start: HD rendering at 2x, texture upscaling at 2x, 60 f
 * Stars on perfectly won levels, as in later versions of the game.
 * The Spicery and the Tech shop work offline, and purchases cost nothing.
 * Multiplayer: host or join Coop, Competition and Camps online, peer to peer.
+* Keyboard shortcuts for the whole game, all rebindable, including holding Shift to keep placing the same tower.
 * The career screen's **Change name** button opens a name box, and the name is kept.
 * The Twitter and Facebook share buttons give their post reward straight away, since those logins are gone.
 * The online social screens (leaderboards, friends, achievements) no longer crash when opened.
@@ -215,6 +216,8 @@ There are 18 towers in six families, each with three levels. Build a tower in a 
 * **Electric**: Tesla Coil (1MV, 1.5MV, 3MV), Gravity Gun (makes enemies levitate; mk1 to mk3) and Power Gateway (continuous electrical damage; Ultra Gateway, BBQ).
 * **Anti-Aircraft**: AA turret (mk1 to mk3), AA Missiles (Candle Guided AAM, Ultimate AAM) and AA Sniper (mk1 to mk3).
 * **Buff towers**: Phonograph (boosts nearby towers; Megaphone, Triple-phone), Radar (boosts range; mk1 to mk3) and Ammo Supply (boosts rate of fire; mk1 to mk3).
+
+**Placing several of the same tower.** Hold **Shift** (either one) while you place a tower and it stays picked, so you can place the next one straight away. It works however you picked the tower: with its number key, a click or a drag. A spot where you can't build keeps the tower picked too. Let go of Shift to put the tower back. It also stops when you can't afford another one, and when you open the pause menu or the chat. The tutorial level is the exception: there the game decides which tower comes next. You can change the key on the **Hotkeys** page.
 
 Enemies include marines, tanks, mechs, spiders, planes and bombers. The Anti-Aircraft family is built to deal with air units.
 
