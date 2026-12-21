@@ -162,10 +162,9 @@ impl AudioFile {
                 let sample_count = wave_reader.len(); // position-independent
                 u64::from(sample_count) * self.bytes_per_sample()
             }
-            AudioFileInner::Symphonia(symphonia_formats::SymphoniaDecodedToPcm {
-                ref bytes,
-                ..
-            }) => bytes.len() as u64,
+            AudioFileInner::Symphonia(ref pcm) => {
+                pcm.with_bytes(u64::MAX, |bytes| bytes.len() as u64)
+            }
         }
     }
 
@@ -177,6 +176,20 @@ impl AudioFile {
                 self.byte_count() / u64::from(self.packet_size_fixed())
             }
         }
+    }
+
+    /// How many of the `wanted` packets starting at packet `start` exist. Unlike
+    /// [Self::packet_count] this doesn't need the whole file to be decoded.
+    pub fn packets_available(&self, start: u64, wanted: u32) -> u32 {
+        let count = match self.0 {
+            AudioFileInner::Wave(_) => self.packet_count(),
+            AudioFileInner::Symphonia(ref pcm) => {
+                let packet_size = u64::from(self.packet_size_fixed());
+                let needed = start.saturating_add(wanted.into()).saturating_mul(packet_size);
+                pcm.with_bytes(needed, |bytes| bytes.len() as u64 / packet_size)
+            }
+        };
+        count.saturating_sub(start).min(wanted.into()) as u32
     }
 
     /// Returns the packet size if this audio format has a constant packet size,
@@ -235,15 +248,14 @@ impl AudioFile {
                 }
                 Ok(byte_offset)
             }
-            AudioFileInner::Symphonia(symphonia_formats::SymphoniaDecodedToPcm {
-                ref bytes,
-                ..
-            }) => {
-                let bytes = bytes.get(offset as usize..).ok_or(())?;
-                let bytes_to_read = buffer.len().min(bytes.len());
-                let bytes = &bytes[..bytes_to_read];
-                buffer[..bytes_to_read].copy_from_slice(bytes);
-                Ok(bytes_to_read)
+            AudioFileInner::Symphonia(ref pcm) => {
+                pcm.with_bytes(offset.saturating_add(buffer.len() as u64), |bytes| {
+                    let bytes = bytes.get(offset as usize..).ok_or(())?;
+                    let bytes_to_read = buffer.len().min(bytes.len());
+                    let bytes = &bytes[..bytes_to_read];
+                    buffer[..bytes_to_read].copy_from_slice(bytes);
+                    Ok(bytes_to_read)
+                })
             }
         }
     }

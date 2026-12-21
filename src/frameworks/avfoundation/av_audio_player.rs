@@ -324,7 +324,10 @@ pub const CLASSES: ClassExports = objc_classes! {
     // TODO: Support setting current time before having an audio description
     let host_object = env.objc.borrow_mut::<AVAudioPlayerHostObject>(this);
     host_object.set_current_time = currentTime;
-    if let (Some(audio_desc), Some(audio_file_id)) = (host_object.audio_desc, host_object.audio_file_id) {
+    if currentTime <= 0.0 {
+        // Doesn't need the length, which for a song isn't known at once.
+        host_object.current_packet = 0;
+    } else if let (Some(audio_desc), Some(audio_file_id)) = (host_object.audio_desc, host_object.audio_file_id) {
         let total_packets = audio_file::State::get(&mut env.framework_state).audio_files.get(&audio_file_id).unwrap().audio_file.packet_count();
         let total_frames = total_packets * audio_desc.frames_per_packet as u64;
         let new_current_frame = audio_desc.sample_rate * currentTime;
