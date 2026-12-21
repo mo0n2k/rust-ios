@@ -512,6 +512,35 @@ fn json_list(v: Option<&Value>) -> Vec<Value> {
     .unwrap_or_default()
 }
 
+/// Some single-player levels' waves name a spawn their list doesn't have (map
+/// 300 has one spawn and uses two). Takes the missing ones from another level
+/// on the same map, or else sends those bandits to the spawns there are.
+fn add_missing_spawns(room: &mut Map<String, Value>, same_map: &[&Value]) {
+    if waves_fit(&Value::Object(room.clone())) {
+        return;
+    }
+    let mut spawns = json_list(room.get("sources"));
+    for other in same_map {
+        let theirs = json_list(other.get("sources"));
+        spawns.extend(theirs.into_iter().skip(spawns.len()));
+        room.insert("sources".into(), Value::Array(spawns.clone()));
+        if waves_fit(&Value::Object(room.clone())) {
+            return;
+        }
+    }
+    let count = spawns.len();
+    let waves = room.get_mut("waves").and_then(Value::as_array_mut);
+    for wave in waves.into_iter().flatten().filter(|_| count > 0) {
+        if let Some(list) = wave["sources"].as_str() {
+            let fixed: Vec<String> = list
+                .split(',')
+                .map(|i| (i.trim().parse::<usize>().unwrap_or(0) % count).to_string())
+                .collect();
+            wave["sources"] = json!(fixed.join(","));
+        }
+    }
+}
+
 /// Whether every spawn a level's waves name is in its spawn list.
 fn waves_fit(level: &Value) -> bool {
     let spawns = json_list(level.get("sources")).len();
@@ -866,16 +895,11 @@ pub fn template_for(config: &Value, offline: &Value) -> Option<Value> {
     let map = int(&config["map"]);
     let list = offline.as_array()?;
     let same_map: Vec<&Value> = list.iter().filter(|c| int(&c["map"]) == map).collect();
-    // Some single-player levels name a spawn their list doesn't have (map
-    // 300's waves use spawn 1 of 1). Prefer a level on the same map whose
-    // waves fit, single-player first.
-    let fits = |c: &&&Value| waves_fit(c);
+    // Always the normal single-player level: the other kinds have rules of
+    // their own (Sudden Death bases have 1 HP).
     let base = same_map
         .iter()
-        .filter(fits)
         .find(|c| int(&c["gametype"]) == 1)
-        .or(same_map.iter().find(fits))
-        .or(same_map.iter().find(|c| int(&c["gametype"]) == 1))
         .or(same_map.first())?;
     let mut room = Map::new();
     for key in ["location", "map", "wavedelay"] {
@@ -891,6 +915,7 @@ pub fn template_for(config: &Value, offline: &Value) -> Option<Value> {
         };
         room.insert(key.into(), v);
     }
+    add_missing_spawns(&mut room, &same_map);
     room.insert("gametype".into(), config["gametype"].clone());
     room.insert("configid".into(), config["configid"].clone());
     Some(Value::Object(room))
@@ -982,6 +1007,9 @@ mod tests {
                             notes.push(format!("player {p} has no base"));
                         }
                     }
+                }
+                if bases.iter().any(|b| int(&b["hp"]) < 10) {
+                    notes.push("a base has almost no health".into());
                 }
                 if gt == CAMPS {
                     if nearest(bases) < 9 {
@@ -1094,6 +1122,28 @@ mod tests {
         let xs: Vec<i64> = room["bases"].as_array().unwrap().iter().map(|b| int(&b["x"])).collect();
         assert_eq!(xs, [15, 1]);
         assert_eq!(room["sources"].as_array().unwrap().len(), 2);
+    }
+
+    #[test]
+    fn missing_spawns_never_change_the_level() {
+        // Desert Freighter: the waves use two spawns, the level has one, and
+        // the Sudden Death level that has both gives its base 1 HP.
+        let level = |gt: &str, hp: &str, spawns: &str| {
+            json!({"map": "300", "gametype": gt, "location": "2", "wavedelay": "1",
+                "sources": spawns, "bases": format!(r#"[{{"x":"16","y":"8","hp":"{hp}"}}]"#),
+                "waves": r#"[{"creeps":"1,1","sources":"0,1"}]"#})
+        };
+        let one = r#"[{"x":"4","y":"11"}]"#;
+        let two = r#"[{"x":"4","y":"11"},{"x":"5","y":"2"}]"#;
+        let config = json!({"map": "300", "gametype": "5", "configid": "12"});
+        let offline = json!([level("3", "1", two), level("1", "100", one)]);
+        let t = template_for(&config, &offline).unwrap();
+        assert_eq!(t["bases"][0]["hp"], "100");
+        assert_eq!(t["sources"].as_array().unwrap().len(), 2);
+        assert_eq!(t["waves"][0]["sources"], "0,1");
+        // Nobody has the second spawn: its bandits use the first.
+        let t = template_for(&config, &json!([level("1", "100", one)])).unwrap();
+        assert_eq!(t["waves"][0]["sources"], "0,0");
     }
 
     #[test]
