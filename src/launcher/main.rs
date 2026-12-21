@@ -1156,7 +1156,7 @@ impl App {
                 c.text_centered(42, 36, 15.0, 0xffffff, "RI", true);
             }
             c.text(72, 28, 15.0, text_col(), "Rust iOS", true);
-            c.text(72, 47, 11.0, section_col(), "touchHLE launcher", false);
+            c.text(72, 47, 11.0, section_col(), touchHLE::VERSION.trim(), false);
         }
 
         // The first-time setup guide replaces the pages while it is open.
