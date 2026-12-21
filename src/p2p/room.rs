@@ -4,7 +4,9 @@
 //! game sent them to its server; the answers are server events and
 //! responses for one player, everyone, or everyone but the sender.
 
+use super::competition;
 use serde_json::{json, Map, Value};
+use std::collections::HashMap;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum To {
@@ -59,6 +61,8 @@ pub struct Room {
     pub waves: u32,
     /// Snapshots relayed.
     pub syncs: u32,
+    /// Matches started.
+    pub matches: usize,
 }
 
 /// Config gametypes of the three multiplayer modes.
@@ -78,7 +82,7 @@ pub fn mode_name(gametype: i64) -> &'static str {
     }
 }
 
-fn int(v: &Value) -> i64 {
+pub(super) fn int(v: &Value) -> i64 {
     match v {
         Value::Number(n) => n.as_i64().unwrap_or(n.as_f64().unwrap_or(0.0) as i64),
         Value::String(s) => s.trim().parse::<f64>().map_or(0, |f| f as i64),
@@ -98,6 +102,7 @@ impl Default for Room {
             roomid: 1,
             waves: 0,
             syncs: 0,
+            matches: 0,
         }
     }
 }
@@ -247,8 +252,10 @@ impl Room {
         let gametype = int(&room.get("gametype").cloned().unwrap_or(Value::Null));
         if gametype == CAMPS {
             camps_routes(&mut room, n);
+        } else if gametype == COMPETITION {
+            competition::set_up(&mut room, n);
         }
-        // The map grid is only for placing camps; the game never sees it.
+        // The map grid is only for placing bases; the game never sees it.
         room.remove(GRID_KEY);
         if let Some(Value::Array(bases)) = room.get("bases").cloned() {
             room.insert(
@@ -260,6 +267,11 @@ impl Room {
         // the lobby, so hand them to the slots actually in it.
         let mut slots: Vec<u8> = self.players.iter().map(|p| p.slot).collect();
         slots.sort_unstable();
+        if gametype == COMPETITION {
+            // When two bases are as well protected, all bandits go for the
+            // slightly closer one. Take turns having it.
+            slots.rotate_left(self.matches % n.max(1));
+        }
         assign_slots(&mut room, "bases", "player", &slots);
         if gametype == CAMPS {
             assign_slots(&mut room, "sources", "neutrality", &slots);
@@ -283,6 +295,7 @@ impl Room {
             return Vec::new();
         };
         self.phase = Phase::Starting;
+        self.matches += 1;
         self.waves = 0;
         let mut out = Vec::new();
         for p in &mut self.players {
@@ -502,7 +515,7 @@ impl Room {
 /// Key of the map grid in a lobby template (removed before the game gets it).
 pub const GRID_KEY: &str = "_grid";
 
-fn json_list(v: Option<&Value>) -> Vec<Value> {
+pub(super) fn json_list(v: Option<&Value>) -> Vec<Value> {
     match v {
         Some(Value::String(s)) => serde_json::from_str::<Value>(s).ok(),
         Some(v) => Some(v.clone()),
@@ -559,16 +572,20 @@ pub fn assets_root() -> std::path::PathBuf {
         .into()
 }
 
-/// A level's hex grid: which tiles bandits can walk on. Stored row-major,
-/// like the game's `map_<id>.xml`.
+/// A level's hex grid: which tiles bandits can walk on, which take towers
+/// and which are on screen. Stored row-major, like the game's
+/// `map_<id>.xml`.
 pub struct Grid {
     w: i64,
     h: i64,
     walk: Vec<bool>,
+    build: Vec<bool>,
+    shown: Vec<bool>,
 }
 
 impl Grid {
-    /// Reads `<hex_width>`, `<hex_height>` and each cell's `<w>` from a map xml.
+    /// Reads the hex layout, and each cell's `<w>` (walkable) and `<b>`
+    /// (buildable) from a map xml.
     pub fn parse(xml: &str) -> Option<Grid> {
         let tag = |name: &str| -> Option<i64> {
             let start = xml.find(&format!("<{name}>"))? + name.len() + 2;
@@ -576,15 +593,37 @@ impl Grid {
         };
         let (w, h) = (tag("hex_width")?, tag("hex_height")?);
         let grid = &xml[xml.find("<hex_grid>")?..];
-        let walk: Vec<bool> = grid
-            .split("<c>")
-            .skip(1)
-            .filter_map(|c| {
-                let v = c.split("<w>").nth(1)?.split('<').next()?;
-                Some(v.trim() != "0")
-            })
+        let flags = |name: &str| -> Vec<bool> {
+            grid.split("<c>")
+                .skip(1)
+                .filter_map(|c| {
+                    let v = c.split(name).nth(1)?.split('<').next()?;
+                    Some(v.trim() != "0")
+                })
+                .collect()
+        };
+        let (walk, build) = (flags("<w>"), flags("<b>"));
+        // Maps have walkable tiles outside the picture, where nobody could
+        // see a base. Tile centres as in CHexMap::UpdateCellPositions; the
+        // game's own bases are all at least this far from the edges.
+        let on_screen = |x: i64, y: i64| -> Option<bool> {
+            let (base, side, hex) = (tag("hex_base")?, tag("hex_side")?, tag("hex_h")?);
+            let px = tag("hex_offset_x")? + side + (base + side) * x + base / 2;
+            let py = tag("hex_offset_y")? + hex * y + (x & 1) * (hex / 2) + hex / 2;
+            let (right, bottom) = (tag("width_pixels")? - 60, tag("height_pixels")? - 50);
+            Some((60..=right).contains(&px) && (50..=bottom).contains(&py))
+        };
+        let shown = (0..w * h)
+            .map(|i| on_screen(i % w, i / w).unwrap_or(true))
             .collect();
-        (w > 0 && h > 0 && walk.len() as i64 == w * h).then_some(Grid { w, h, walk })
+        let cells = |list: &Vec<bool>| list.len() as i64 == w * h;
+        (w > 0 && h > 0 && cells(&walk) && cells(&build)).then_some(Grid {
+            w,
+            h,
+            walk,
+            build,
+            shown,
+        })
     }
 
     /// The grid of map `map` from the local server assets, if they're there.
@@ -600,21 +639,74 @@ impl Grid {
     pub fn from_value(v: &Value) -> Option<Grid> {
         let w = v["w"].as_i64()?;
         let h = v["h"].as_i64()?;
-        let walk: Vec<bool> = v["walk"].as_str()?.chars().map(|c| c == '1').collect();
-        (walk.len() as i64 == w * h).then_some(Grid { w, h, walk })
+        let flags = |key: &str| -> Option<Vec<bool>> {
+            let list: Vec<bool> = v[key].as_str()?.chars().map(|c| c == '1').collect();
+            (list.len() as i64 == w * h).then_some(list)
+        };
+        let walk = flags("walk")?;
+        Some(Grid {
+            w,
+            h,
+            build: flags("build").unwrap_or_else(|| walk.clone()),
+            shown: flags("shown").unwrap_or_else(|| vec![true; walk.len()]),
+            walk,
+        })
     }
 
     pub fn to_value(&self) -> Value {
-        let walk: String = self
-            .walk
-            .iter()
-            .map(|&b| if b { '1' } else { '0' })
-            .collect();
-        json!({"w": self.w, "h": self.h, "walk": walk})
+        let flags = |list: &[bool]| -> String {
+            list.iter().map(|&b| if b { '1' } else { '0' }).collect()
+        };
+        json!({"w": self.w, "h": self.h, "walk": flags(&self.walk),
+            "build": flags(&self.build), "shown": flags(&self.shown)})
     }
 
-    fn walkable(&self, (x, y): (i64, i64)) -> bool {
-        x >= 0 && y >= 0 && x < self.w && y < self.h && self.walk[(y * self.w + x) as usize]
+    fn flag(&self, list: &[bool], (x, y): (i64, i64)) -> bool {
+        x >= 0 && y >= 0 && x < self.w && y < self.h && list[(y * self.w + x) as usize]
+    }
+
+    fn walkable(&self, tile: (i64, i64)) -> bool {
+        self.flag(&self.walk, tile)
+    }
+
+    /// Whether players can see this tile.
+    pub fn shown(&self, tile: (i64, i64)) -> bool {
+        self.flag(&self.shown, tile)
+    }
+
+    /// Steps from `from` to every tile bandits can reach, with `blocked`
+    /// tiles in the way.
+    pub fn distances(
+        &self,
+        from: (i64, i64),
+        blocked: &[(i64, i64)],
+    ) -> HashMap<(i64, i64), i64> {
+        let mut out = HashMap::from([(from, 0)]);
+        let mut queue = std::collections::VecDeque::from([(from, 0)]);
+        while let Some((t, d)) = queue.pop_front() {
+            for n in Self::steps(t) {
+                if self.walkable(n) && !blocked.contains(&n) && !out.contains_key(&n) {
+                    out.insert(n, d + 1);
+                    queue.push_back((n, d + 1));
+                }
+            }
+        }
+        out
+    }
+
+    /// How many tiles within three steps of `from` can take a tower.
+    pub fn space(&self, from: (i64, i64)) -> usize {
+        let mut near = std::collections::HashSet::from([from]);
+        for _ in 0..3 {
+            near = near
+                .iter()
+                .flat_map(|&t| Self::steps(t).into_iter().chain([t]))
+                .collect();
+        }
+        near.remove(&from);
+        near.iter()
+            .filter(|&&t| self.flag(&self.build, t) && self.shown(t))
+            .count()
     }
 
     /// The six neighbours of a hex. Odd columns sit half a tile lower; on
@@ -851,9 +943,10 @@ fn camps_routes(room: &mut Map<String, Value>, players: usize) {
 
 /// Bases for a multiplayer game made from a single-player level: in
 /// Cooperative all players share them; in Competition and Camps every
-/// player needs bases of their own, so they are dealt out in turn, and a
-/// level with fewer bases than players gives the extra players a copy of
-/// the first base.
+/// player needs bases of their own, so they are dealt out in turn.
+/// `competition::set_up` and `camps_routes` have made sure there are
+/// enough; without the map's grid they can't always, and then the extra
+/// players get a copy of the first base.
 pub fn assign_bases(bases: Vec<Value>, gametype: i64, players: usize) -> Vec<Value> {
     let players = players.max(1);
     if bases.is_empty() {
@@ -943,6 +1036,8 @@ mod tests {
         };
         let data: Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
         let grids = &data["grids"];
+        // With MP_DUMP, writes every room to that file, to compare two builds.
+        let mut dump = String::new();
         let (mut checked, mut problems) = (0, 0);
         for config in data["configs"].as_array().unwrap() {
             let max = int(&config["numplayers"]);
@@ -965,9 +1060,15 @@ mod tests {
                 continue;
             };
             let mut template = template;
-            if let Some(g) = Grid::from_value(&json!({"w": grid["w"], "h": grid["h"],
-                "walk": grid["cells"].as_array().map(|c| c.iter().map(|c| if c[0] == 0 { '0' } else { '1' }).collect::<String>())}))
-            {
+            // A cell is [walkable, buildable, p, on screen]; the last is
+            // optional.
+            let flags = |i: usize| -> Option<String> {
+                let cells = grid["cells"].as_array()?.iter();
+                Some(cells.map(|c| if c[i] == 0 { '0' } else { '1' }).collect())
+            };
+            let map_grid = Grid::from_value(&json!({"w": grid["w"], "h": grid["h"],
+                "walk": flags(0), "build": flags(1), "shown": flags(3)}));
+            if let Some(g) = &map_grid {
                 template[GRID_KEY] = g.to_value();
             }
             for n in 2..=max as usize {
@@ -987,6 +1088,7 @@ mod tests {
                     max as usize,
                 )));
                 let room = r.game_room_data().unwrap();
+                dump += &format!("cfg {} map {map} gt {gt} n {n} {room}\n", config["configid"]);
                 let mut notes = Vec::new();
                 let empty = Vec::new();
                 let bases = room["bases"].as_array().unwrap_or(&empty);
@@ -1010,6 +1112,22 @@ mod tests {
                 }
                 if bases.iter().any(|b| int(&b["hp"]) < 10) {
                     notes.push("a base has almost no health".into());
+                }
+                if gt != COOPERATIVE && nearest(bases) == 0 {
+                    notes.push("bases share a tile".into());
+                }
+                if gt == COMPETITION {
+                    match &map_grid {
+                        Some(g) => {
+                            let (unfair, walks) = competition::check(&room, g, n);
+                            notes.extend(unfair);
+                            println!(
+                                "walks: cfg {} map {map} n {n}: {walks:.1?}",
+                                config["configid"]
+                            );
+                        }
+                        None => notes.push("no grid".into()),
+                    }
                 }
                 if gt == CAMPS {
                     if nearest(bases) < 9 {
@@ -1049,6 +1167,9 @@ mod tests {
                     );
                 }
             }
+        }
+        if let Some(path) = std::env::var_os("MP_DUMP") {
+            std::fs::write(path, dump).unwrap();
         }
         println!("checked {checked} config/player-count combinations, {problems} with problems");
     }
@@ -1098,6 +1219,22 @@ mod tests {
         };
         assert_eq!(owners("bases", "player"), [1, 3]);
         assert_eq!(owners("sources", "neutrality"), [1, 3]);
+    }
+
+    #[test]
+    fn competition_players_take_turns_with_the_bases() {
+        let mut r = room_with_two();
+        r.template = Some(json!({"gametype": "2",
+            "bases": [{"x": "1", "y": "1"}, {"x": "9", "y": "1"}], "sources": [], "waves": []}));
+        let owners = |r: &Room| -> Vec<i64> {
+            let room = r.game_room_data().unwrap();
+            room["bases"].as_array().unwrap().iter().map(|b| int(&b["player"])).collect()
+        };
+        assert_eq!(owners(&r), [1, 2]);
+        r.matches += 1;
+        assert_eq!(owners(&r), [2, 1]);
+        r.matches += 1;
+        assert_eq!(owners(&r), [1, 2]);
     }
 
     #[test]
