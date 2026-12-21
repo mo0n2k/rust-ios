@@ -348,6 +348,7 @@ pub fn recomposite_if_necessary(env: &mut Environment, force: bool) -> Option<In
     }
 
     // Re-borrow
+    let other_thread_is_ready = env.other_thread_is_ready();
     let window = env.window.as_mut().unwrap();
     let mut gles = window.make_internal_gl_ctx_current();
 
@@ -405,6 +406,11 @@ pub fn recomposite_if_necessary(env: &mut Environment, force: bool) -> Option<In
         );
     }
     std::mem::drop(gles);
+    // Waiting for the display stops every guest thread, as they share one host
+    // thread. When another one has work, e.g. loading a level behind a loading
+    // screen, don't: the run loop's timers still pace the frames, and the other
+    // thread runs in the meantime.
+    window.set_swap_immediately(other_thread_is_ready);
     window.swap_window();
     crate::perf_overlay::add_present(present_start.elapsed());
 

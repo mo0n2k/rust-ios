@@ -1250,6 +1250,19 @@ impl Environment {
         new_thread_id
     }
 
+    /// Whether a guest thread other than the current one has work to do now.
+    pub fn other_thread_is_ready(&self) -> bool {
+        self.threads.iter().enumerate().any(|(id, thread)| {
+            id != self.current_thread
+                && thread.is_running()
+                && match thread.blocked_by {
+                    ThreadBlock::NotBlocked => true,
+                    ThreadBlock::Sleeping(until) => until <= Instant::now(),
+                    _ => false,
+                }
+        })
+    }
+
     #[allow(unused)]
     pub fn get_tl_framework_state(&mut self) -> &mut frameworks::ThreadLocalState {
         &mut self.threads[self.current_thread].framework_state
