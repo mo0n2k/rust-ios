@@ -585,6 +585,7 @@ impl Window {
                     let _ = std::fs::write(&path, "");
                     let (vx, vy, vw, vh) = self.viewport();
                     for line in text.lines() {
+                        crate::profile::event(|| format!("tap {line}"));
                         // "key:<SDL key name>" presses a key (for hotkeys).
                         if let Some(k) = line.strip_prefix("key:") {
                             if let Some(a) = crate::hotkeys::action_for_key(k.trim()) {

@@ -123,6 +123,7 @@ Special options:
 ";
 
 pub fn main<T: Iterator<Item = String>>(mut args: T) -> Result<(), String> {
+    profile::enabled(); // starts its clock
     echo!(
         "touchHLE {}{}{} — https://touchhle.org/",
         branding(),
