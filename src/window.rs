@@ -592,6 +592,16 @@ impl Window {
                             }
                             continue;
                         }
+                        // "keydown:<name>" and "keyup:<name>" hold a key;
+                        // "blur" is the window losing the keyboard.
+                        if let Some((phase @ ("keydown" | "keyup"), k)) = line.split_once(':') {
+                            crate::hotkeys::keep_placing::key(k.trim(), phase == "keydown");
+                            continue;
+                        }
+                        if line.trim() == "blur" {
+                            crate::hotkeys::keep_placing::release_keys();
+                            continue;
+                        }
                         // "type:abc" types text, a key at a time; "type:\n"
                         // presses Return and "type:\b" Backspace.
                         if let Some(t) = line.strip_prefix("type:") {
@@ -782,6 +792,19 @@ impl Window {
                 _ => {}
             }
 
+            match &event {
+                E::KeyDown {
+                    keycode: Some(k), ..
+                } => crate::hotkeys::keep_placing::key(&k.name(), true),
+                E::KeyUp {
+                    keycode: Some(k), ..
+                } => crate::hotkeys::keep_placing::key(&k.name(), false),
+                E::Window {
+                    win_event: sdl2::event::WindowEvent::FocusLost,
+                    ..
+                } => crate::hotkeys::keep_placing::release_keys(),
+                _ => (),
+            }
             if let E::KeyDown {
                 keycode: Some(k),
                 keymod,
@@ -790,7 +813,15 @@ impl Window {
             } = &event
             {
                 use sdl2::keyboard::Mod;
-                let held = Mod::LCTRLMOD | Mod::RCTRLMOD | Mod::LALTMOD | Mod::RALTMOD;
+                // A key pressed with Ctrl or Alt is no shortcut, unless Ctrl
+                // or Alt is one itself.
+                let mut held = Mod::empty();
+                if !crate::hotkeys::is_bound("Ctrl") {
+                    held |= Mod::LCTRLMOD | Mod::RCTRLMOD;
+                }
+                if !crate::hotkeys::is_bound("Alt") {
+                    held |= Mod::LALTMOD | Mod::RALTMOD;
+                }
                 if !keymod.intersects(held) {
                     if let Some(a) = crate::hotkeys::action_for_key(&k.name()) {
                         self.event_queue.push_back(Event::Hotkey(a));
