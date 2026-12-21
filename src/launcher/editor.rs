@@ -114,7 +114,7 @@ fn is_user_key(k: &str) -> bool {
     k == "AnonymousUserData" || k.starts_with("userData-backup-")
 }
 
-fn read_save(sandbox: &Path) -> Result<Dictionary, String> {
+pub(crate) fn read_save(sandbox: &Path) -> Result<Dictionary, String> {
     Value::from_file(plist_path(sandbox))
         .map_err(|_| "No save yet: play the game once first.".to_string())?
         .into_dictionary()
@@ -168,7 +168,7 @@ fn edit_users(
 }
 
 /// The copy shown in the editor: AnonymousUserData, else any backup copy.
-fn main_user(d: &Dictionary) -> Option<&Dictionary> {
+pub(crate) fn main_user(d: &Dictionary) -> Option<&Dictionary> {
     d.get("AnonymousUserData")
         .and_then(|v| v.as_dictionary())
         .or_else(|| {
@@ -180,7 +180,7 @@ fn main_user(d: &Dictionary) -> Option<&Dictionary> {
 
 // ---------------------------------------------------------------- value helpers
 
-fn num(v: Option<&Value>) -> f64 {
+pub(crate) fn num(v: Option<&Value>) -> f64 {
     match v {
         Some(Value::Integer(i)) => i
             .as_signed()
@@ -194,7 +194,7 @@ fn num(v: Option<&Value>) -> f64 {
     }
 }
 
-fn text<'a>(d: &'a Dictionary, k: &str) -> &'a str {
+pub(crate) fn text<'a>(d: &'a Dictionary, k: &str) -> &'a str {
     d.get(k).and_then(|v| v.as_string()).unwrap_or("")
 }
 
@@ -218,7 +218,7 @@ fn put_num(u: &mut Dictionary, k: &str, v: f64) {
     u.insert(k.into(), new);
 }
 
-fn dicts<'a>(u: &'a Dictionary, k: &str) -> impl Iterator<Item = &'a Dictionary> {
+pub(crate) fn dicts<'a>(u: &'a Dictionary, k: &str) -> impl Iterator<Item = &'a Dictionary> {
     u.get(k)
         .and_then(|v| v.as_array())
         .into_iter()

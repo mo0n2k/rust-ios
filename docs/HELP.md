@@ -83,7 +83,7 @@ The switches on the **Debug** page change the game in memory when it starts. The
 * **Offline fix (shops, fitting room)** (on by default): the game would believe it is offline and refuse the shops and the fitting room. This lets them open.
 * **Offline levelling** (on by default): stands in for the dead server that turned XP into levels. After you earn XP, the level, rank and upgrade points are worked out and the level-up screen shows. Before each launch the launcher also brings the save's copies of your player data into step.
 * **Diagnostics logging**: writes much more detail to the log and saves the last frame as `last-screen.bmp` in the logs folder. Only turn it on to report a problem: it can slow the game down and makes much bigger logs.
-* **Fake online player counts**: see the next section.
+* **Fake online player counts** and **Fake friends**: see the next sections.
 
 ## Fake online player counts
 
@@ -95,6 +95,24 @@ Turn on **Fake online player counts** on the Debug page to show made-up counts. 
 * **Randomize per stage** off: every mode shows the number you type in **Players per mode**.
 
 The counts are for show only. Nobody else is actually online.
+
+## Fake friends
+
+With the friends server gone, the friends lists are empty. Turn on **Fake friends** on the Debug page to fill them with made-up friends. They are for show only: they are never saved in your game, never sent anywhere, and never listed in a real multiplayer lobby.
+
+Click the **...** button on that row (or right-click the row) for the options: how many, the style of their names, and **Reroll** for new ones.
+
+**Edit friends** in the same panel opens the editor, where you make them your own:
+
+* The list on the left shows every friend. **Add friend** makes a new one (up to 50). **Duplicate** and **Remove** are next to the picture.
+* **Profile**: name, online or not, level, XP and the career totals. The rank follows the level, and level and XP move together.
+* **Outfit**, **Medals** and **Skills**: every piece they wear, how often they earned each medal, and the level of each skill. The game shows their best skills.
+* **Max**, **Min**, **Randomise** and **Random name** change one friend. The **Everyone** row does the same for all of them. Names come from the style picked at its right end.
+* **Undo** takes back the last button.
+
+Names can be up to 24 characters. The game can draw Latin, Cyrillic and Japanese letters. Arabic, Korean and emoji stay blank. The launcher shows a box for letters it can't draw.
+
+Changes are saved right away and show the next time you press Play. Switch between your edited friends and made-up ones with **Use my edited friends**. Edited friends are kept in `fake_friends.txt`. Delete that file to start over.
 
 ## HD, resolution and DPI
 
@@ -354,3 +372,4 @@ All paths are next to the launcher.
 * `touchHLE_server_assets`: recovered level and item downloads (you provide them).
 * `touchHLE_art_2017`: the optional 2017 menu art (you provide it).
 * `launcher_settings.txt`: the launcher's settings and colours.
+* `fake_friends.txt`: the fake friends you edited.
