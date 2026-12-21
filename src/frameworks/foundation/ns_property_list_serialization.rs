@@ -15,10 +15,11 @@ use crate::frameworks::foundation::ns_date::NSDateHostObject;
 use crate::fs::GuestPath;
 use crate::mem::{MutPtr, MutVoidPtr};
 use crate::objc::{
-    autorelease, id, msg, msg_class, nil, objc_classes, release, Class, ClassExports,
+    autorelease, id, msg, msg_class, nil, objc_classes, release, Class, ClassExports, ObjC,
 };
 use crate::Environment;
 use plist::Value;
+use std::collections::HashMap;
 use std::io::Cursor;
 use std::ops::Add;
 use std::time::{Duration, SystemTime};
@@ -241,15 +242,63 @@ fn deserialize_plist(
 }
 
 fn serialize_plist(env: &mut Environment, plist: id) -> Value {
+    serialize_plist_inner(env, plist, &mut HashMap::new())
+}
+
+#[derive(Copy, Clone, PartialEq)]
+enum PlistType {
+    Dictionary,
+    Array,
+    String,
+    Number,
+    Data,
+    Date,
+}
+
+/// Which property list type an object is. A save has thousands of objects but
+/// only a few classes, so the answer for each class is kept in `types`.
+fn plist_type(env: &mut Environment, plist: id, types: &mut HashMap<Class, PlistType>) -> PlistType {
+    let isa = ObjC::read_isa(plist, &env.mem);
+    if let Some(&known) = types.get(&isa) {
+        return known;
+    }
     let class: Class = msg![env; plist class];
-
-    let dict_class = env.objc.get_known_class("NSDictionary", &mut env.mem);
-    let arr_class = env.objc.get_known_class("NSArray", &mut env.mem);
-    let str_class = env.objc.get_known_class("NSString", &mut env.mem);
-
-    if env.objc.class_is_subclass_of(class, dict_class) {
+    let is = |env: &mut Environment, name| {
+        let superclass = env.objc.get_known_class(name, &mut env.mem);
+        env.objc.class_is_subclass_of(class, superclass)
+    };
+    let plist_type = if is(env, "NSDictionary") {
+        PlistType::Dictionary
+    } else if is(env, "NSArray") {
+        PlistType::Array
+    } else if is(env, "NSString") {
+        PlistType::String
+    } else if class == env.objc.get_known_class("NSNumber", &mut env.mem)
+        || class == env.objc.get_known_class("NSDecimalNumber", &mut env.mem)
+    {
+        PlistType::Number
+    } else if is(env, "NSData") {
+        PlistType::Data
+    } else if class == env.objc.get_known_class("NSDate", &mut env.mem) {
+        PlistType::Date
+    } else {
+        unimplemented!("class {}", env.objc.get_class_name(class))
+    };
+    if matches!(plist_type, PlistType::Dictionary | PlistType::Array | PlistType::String) {
         // only our internal implementation is supported
         assert!(env.objc.get_class_name(class).starts_with("_touchHLE_NS"));
+    }
+    types.insert(isa, plist_type);
+    plist_type
+}
+
+fn serialize_plist_inner(
+    env: &mut Environment,
+    plist: id,
+    types: &mut HashMap<Class, PlistType>,
+) -> Value {
+    let plist_type = plist_type(env, plist, types);
+    if plist_type == PlistType::Dictionary {
 
         let mut dict = plist::dictionary::Dictionary::new();
         let dict_host_obj: DictionaryHostObject = std::mem::take(env.objc.borrow_mut(plist));
@@ -261,41 +310,25 @@ fn serialize_plist(env: &mut Environment, plist: id) -> Value {
         }
         *env.objc.borrow_mut(plist) = dict_host_obj;
         for (key, val) in key_vals {
-            let key_class: Class = msg![env; key class];
-
             // only string keys are supported
-            assert!(env.objc.class_is_subclass_of(key_class, str_class));
-            assert!(env
-                .objc
-                .get_class_name(key_class)
-                .starts_with("_touchHLE_NS"));
-
+            assert!(self::plist_type(env, key, types) == PlistType::String);
             let key_string = ns_string::to_rust_string(env, key);
-            let val_plist = serialize_plist(env, val);
+            let val_plist = serialize_plist_inner(env, val, types);
             dict.insert(String::from(key_string), val_plist);
         }
         Value::Dictionary(dict)
-    } else if env.objc.class_is_subclass_of(class, arr_class) {
-        // only our internal implementation is supported
-        assert!(env.objc.get_class_name(class).starts_with("_touchHLE_NS"));
-
+    } else if plist_type == PlistType::Array {
         let arr_host_obj: ArrayHostObject = std::mem::take(env.objc.borrow_mut(plist));
         let arr: Vec<Value> = arr_host_obj
             .array
             .iter()
-            .map(|&value| serialize_plist(env, value))
+            .map(|&value| serialize_plist_inner(env, value, types))
             .collect();
         *env.objc.borrow_mut(plist) = arr_host_obj;
         Value::Array(arr)
-    } else if env.objc.class_is_subclass_of(class, str_class) {
-        // only our internal implementation is supported
-        assert!(env.objc.get_class_name(class).starts_with("_touchHLE_NS"));
-
-        let s = ns_string::to_rust_string(env, plist);
-        Value::String(s.to_string())
-    } else if class == env.objc.get_known_class("NSNumber", &mut env.mem)
-        || class == env.objc.get_known_class("NSDecimalNumber", &mut env.mem)
-    {
+    } else if plist_type == PlistType::String {
+        Value::String(ns_string::to_rust_string(env, plist).into_owned())
+    } else if plist_type == PlistType::Number {
         let num = env.objc.borrow::<NSNumberHostObject>(plist);
         match num {
             NSNumberHostObject::Bool(b) => Value::Boolean(*b),
@@ -309,19 +342,14 @@ fn serialize_plist(env: &mut Environment, plist: id) -> Value {
             NSNumberHostObject::Char(c) => Value::from(*c),
             _ => todo!("num {:?}", num),
         }
-    } else if {
-        let data_class = env.objc.get_known_class("NSData", &mut env.mem);
-        env.objc.class_is_subclass_of(class, data_class)
-    } {
+    } else if plist_type == PlistType::Data {
         // NSData and NSMutableData share the host object.
         let data = env.objc.borrow::<NSDataHostObject>(plist);
         let buffer_slice = env.mem.bytes_at(data.bytes.cast(), data.length);
         Value::Data(buffer_slice.to_vec())
-    } else if class == env.objc.get_known_class("NSDate", &mut env.mem) {
+    } else {
         let date = env.objc.borrow::<NSDateHostObject>(plist);
         let time = apple_epoch().add(Duration::from_secs_f64(date.time_interval));
         Value::Date(time.into())
-    } else {
-        unimplemented!("class {}", env.objc.get_class_name(class))
     }
 }
