@@ -478,33 +478,46 @@ fn bicubic(src: &[u8], w: usize, h: usize, factor: usize) -> Vec<u8> {
     };
     let row_len = w * factor * factor * 4; // output of one source row
     let mut out = vec![0u8; h * row_len];
-    // Small textures aren't worth starting threads for.
-    let threads = if w * h < 128 * 128 { 1 } else { threads() };
-    let rows_per_chunk = h.div_ceil(threads);
-    let run = |i: usize, chunk: &mut [u8]| {
-        let y0 = i * rows_per_chunk;
+    in_chunks(&mut out, row_len, w * h, |y0, chunk| {
         #[cfg(target_arch = "x86_64")]
         if is_x86_feature_detected!("avx2") {
             // SAFETY: just checked.
             return unsafe { job.rows_avx2(y0, chunk) };
         }
         job.rows(y0, chunk)
-    };
-    if threads == 1 {
-        run(0, &mut out);
-    } else {
-        std::thread::scope(|s| {
-            for (i, chunk) in out.chunks_mut(rows_per_chunk * row_len).enumerate() {
-                let run = &run;
-                s.spawn(move || run(i, chunk));
-            }
-        });
-    }
+    });
     out
 }
 
-fn threads() -> usize {
-    std::thread::available_parallelism().map_or(1, |n| n.get()).min(8)
+/// Run `f(index of the first row, rows)` over all rows of `buf`. Several
+/// threads take part if there are many `pixels`.
+fn in_chunks<T: Send>(
+    buf: &mut [T],
+    row_len: usize,
+    pixels: usize,
+    f: impl Fn(usize, &mut [T]) + Sync,
+) {
+    let threads = std::thread::available_parallelism().map_or(1, |n| n.get());
+    if pixels <= 512 * 512 || threads == 1 {
+        return f(0, buf);
+    }
+    // This thread works too, and everyone takes the next small chunk when
+    // done. When other programs keep the processor busy, threads can wait long
+    // for their turn, and this way they hardly hold up the rest.
+    const ROWS: usize = 64;
+    let chunks = std::sync::Mutex::new(buf.chunks_mut(ROWS * row_len).enumerate());
+    let work = || loop {
+        let Some((i, chunk)) = chunks.lock().unwrap().next() else {
+            break;
+        };
+        f(i * ROWS, chunk);
+    };
+    std::thread::scope(|s| {
+        for _ in 1..threads.min(8) {
+            s.spawn(work);
+        }
+        work();
+    });
 }
 
 /// Run `f(row_index, row)` over all rows of `buf`, splitting the work across
@@ -513,23 +526,9 @@ fn for_rows_parallel<T: Send, F>(buf: &mut [T], row_len: usize, f: F)
 where
     F: Fn(usize, &mut [T]) + Sync,
 {
-    let rows = buf.len() / row_len;
-    let threads = threads();
-    if threads <= 1 || buf.len() < 256 * 1024 {
-        for (y, row) in buf.chunks_exact_mut(row_len).enumerate() {
-            f(y, row);
-        }
-        return;
-    }
-    let rows_per_chunk = rows.div_ceil(threads);
-    std::thread::scope(|s| {
-        for (chunk_idx, chunk) in buf.chunks_mut(rows_per_chunk * row_len).enumerate() {
-            let f = &f;
-            s.spawn(move || {
-                for (i, row) in chunk.chunks_exact_mut(row_len).enumerate() {
-                    f(chunk_idx * rows_per_chunk + i, row);
-                }
-            });
+    in_chunks(buf, row_len, buf.len(), |first, rows| {
+        for (i, row) in rows.chunks_exact_mut(row_len).enumerate() {
+            f(first + i, row);
         }
     });
 }
