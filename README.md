@@ -4,6 +4,10 @@
 
 A fork of the [touchHLE](https://touchhle.org/) emulator by [mo0n2k](https://github.com/mo0n2k), made to run **Spice Bandits 1.14 (iPad)** on Windows, macOS and Linux: offline play with the old servers gone, HD rendering, a launcher with save profiles, a save editor, themes and more. Bring your own copy of the game.
 
+<p><a href="https://discord.gg/gFwMgjD7fv"><img alt="Join the Discord" src="https://img.shields.io/badge/Discord-Join_the_server-5865F2?style=for-the-badge&logo=discord&logoColor=white"></a></p>
+
+Get help, find people to play with and hear about new releases on the [Discord server](https://discord.gg/gFwMgjD7fv).
+
 <table>
 <tr>
 <td width="33%" valign="top">📦&nbsp; <a href="#bring-your-own-ipa"><b>Bring your own IPA</b></a><br><sub>What you need and how to check it</sub></td>
@@ -194,6 +198,8 @@ While the pause menu is open, only `P` and `Esc` act. Shortcuts are ignored whil
 **No sound on Linux.** Check that PulseAudio, PipeWire or ALSA works in other apps.
 
 **I want to start over.** Use **Reset progress** in the game. The launcher backs up your save first.
+
+**Still stuck?** Ask in #help on the [Discord server](https://discord.gg/gFwMgjD7fv).
 
 More answers are in [docs/HELP.md](docs/HELP.md), which is also the launcher's **Help** page.
 
