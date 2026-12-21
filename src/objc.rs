@@ -26,6 +26,7 @@ use std::collections::{HashMap, HashSet};
 mod arc;
 mod classes;
 mod exceptions;
+mod fast_map;
 mod messages;
 mod methods;
 mod objects;
@@ -48,6 +49,7 @@ pub use selectors::{selector, SEL};
 
 use crate::mem::ConstVoidPtr;
 use crate::Environment;
+use fast_map::FastMap;
 use classes::{
     class_addMethod, class_getInstanceSize, class_getMethodImplementation, class_getName, class_getProperty, class_getSuperclass,
     class_replaceMethod, objc_getClass, objc_getClassList, objc_lookUpClass, ClassHostObject,
@@ -79,7 +81,7 @@ pub struct ObjC {
     /// Mapping of known (guest) object pointers to their host objects.
     ///
     /// If an object isn't in this map, we will consider it not to exist.
-    objects: HashMap<id, HostObjectEntry>,
+    objects: FastMap<id, HostObjectEntry>,
 
     /// Known classes.
     ///
@@ -111,7 +113,7 @@ impl ObjC {
     pub fn new() -> ObjC {
         ObjC {
             selectors: HashMap::new(),
-            objects: HashMap::new(),
+            objects: FastMap::default(),
             classes: HashMap::new(),
             sync_mutexes: HashMap::new(),
             initializer_threads: HashMap::new(),
