@@ -40,9 +40,9 @@ Last updated 2026-12-21.
 | 29 | 301 Containers | Camps | 2 | Pass |
 | 176 | 804 Factory Backyard | Camps | 2 | Pass |
 | 248 | 901 The Cave | Camps | 2 | Pass |
-| 43 | 304 Athens | Camps | 2 | Pass, before the spawn changes; retest running |
-| 111 | 802 Berlin Wall | Camps | 2 | Pass, before the spawn changes; retest running |
-| 181 | 811 Concrete Jungle | Camps | 2 | Pass, before the spawn changes; retest running |
+| 43 | 304 Athens | Camps | 2 | Pass, before the last spawn changes |
+| 111 | 802 Berlin Wall | Camps | 2 | Pass |
+| 181 | 811 Concrete Jungle | Camps | 2 | Pass, before the last spawn changes |
 | 306 | 1004 Skate Track | Camps | 2 | Pass (the camps were one tile apart before the fixes) |
 | 314 | 1008 Viking Surprise | Camps | 2 | Pass (the camps were side by side before the fixes) |
 
