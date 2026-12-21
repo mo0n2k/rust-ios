@@ -760,7 +760,7 @@ fn checks(
     }
     // Is this PC hosting, and is the port usable?
     let local = probe("127.0.0.1", port, t);
-    match TcpListener::bind(("0.0.0.0", port)) {
+    match TcpListener::bind((touchHLE::p2p::net::listen_ip(), port)) {
         Ok(_) if !local => f.push(Finding {
             ok: true,
             title: format!("Port {port} is free on this PC"),

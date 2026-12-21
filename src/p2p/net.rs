@@ -114,10 +114,12 @@ impl Net {
     /// works, IPv6), and answers LAN discovery.
     pub fn host(port: u16) -> io::Result<Net> {
         let net = Net::empty();
-        let v4 = TcpListener::bind(("0.0.0.0", port))?;
+        let v4 = TcpListener::bind((listen_ip(), port))?;
         let mut listeners = vec![v4];
-        if let Ok(v6) = TcpListener::bind(("::", port)) {
-            listeners.push(v6);
+        if !local_only() {
+            if let Ok(v6) = TcpListener::bind(("::", port)) {
+                listeners.push(v6);
+            }
         }
         let next = Arc::new(std::sync::atomic::AtomicU32::new(1));
         for l in listeners {
@@ -133,7 +135,7 @@ impl Net {
             })?;
         }
         let beacon = net.beacon.clone();
-        if let Ok(udp) = UdpSocket::bind(("0.0.0.0", DISCOVERY_PORT)) {
+        if let Ok(udp) = UdpSocket::bind((listen_ip(), DISCOVERY_PORT)) {
             std::thread::Builder::new().name("mp-discovery".into()).spawn(move || {
                 let mut buf = [0u8; 256];
                 loop {
@@ -203,15 +205,33 @@ impl Net {
     }
 }
 
+/// Test runs set TOUCHHLE_LOCAL_ONLY=1: everything listens on 127.0.0.1 only,
+/// so the firewall has nothing to ask about.
+pub fn local_only() -> bool {
+    cfg!(test) || std::env::var("TOUCHHLE_LOCAL_ONLY").is_ok_and(|v| v == "1")
+}
+
+/// The address every listener binds: all of this PC's, or only itself in
+/// [local_only] mode.
+pub fn listen_ip() -> std::net::Ipv4Addr {
+    if local_only() {
+        std::net::Ipv4Addr::LOCALHOST
+    } else {
+        std::net::Ipv4Addr::UNSPECIFIED
+    }
+}
+
 /// Asks the LAN for hosts and collects answers for `wait`.
 /// Returns (address, info) pairs; info is the host's beacon.
 pub fn discover(wait: Duration) -> Vec<(SocketAddr, Value)> {
     let mut found: Vec<(SocketAddr, Value)> = Vec::new();
-    let Ok(udp) = UdpSocket::bind(("0.0.0.0", 0)) else {
+    let Ok(udp) = UdpSocket::bind((listen_ip(), 0)) else {
         return found;
     };
-    let _ = udp.set_broadcast(true);
-    let _ = udp.send_to(DISCOVERY_ASK, ("255.255.255.255", DISCOVERY_PORT));
+    if !local_only() {
+        let _ = udp.set_broadcast(true);
+        let _ = udp.send_to(DISCOVERY_ASK, ("255.255.255.255", DISCOVERY_PORT));
+    }
     // Also this PC, for a host running on the same machine.
     let _ = udp.send_to(DISCOVERY_ASK, ("127.0.0.1", DISCOVERY_PORT));
     let start = std::time::Instant::now();

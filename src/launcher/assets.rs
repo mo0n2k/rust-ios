@@ -658,11 +658,13 @@ impl Drop for Mirror {
 /// ranges; Internet mode listens on every interface. Router and firewall
 /// settings are never touched.
 pub fn start_mirror(root: PathBuf, internet: bool, port: u16) -> Result<Mirror, String> {
-    let binds: Vec<SocketAddr> = if internet {
+    // Tests stay on this PC, or the firewall asks about every new build.
+    let local_only = cfg!(test) || touchHLE::p2p::net::local_only();
+    let binds: Vec<SocketAddr> = if internet && !local_only {
         vec![SocketAddr::from(([0, 0, 0, 0], port))]
     } else {
         let mut v = vec![SocketAddr::from(([127, 0, 0, 1], port))];
-        if let Some(ip) = lan_ip() {
+        if let Some(ip) = lan_ip().filter(|_| !local_only) {
             v.insert(0, SocketAddr::new(ip, port));
         }
         v
