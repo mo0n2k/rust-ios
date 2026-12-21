@@ -31,6 +31,8 @@ use crate::window::{GLContext, GLVersion, Window};
 use std::collections::HashSet;
 use std::ffi::CStr;
 
+pub(crate) mod glsl;
+
 /// List of capabilities shared by OpenGL ES 1.1 and OpenGL 2.1.
 ///
 /// Note: There can be arbitrarily many lights or clip planes, depending on

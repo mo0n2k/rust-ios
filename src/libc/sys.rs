@@ -12,3 +12,4 @@ pub mod timeb;
 pub mod uio;
 pub mod utsname;
 pub mod wait;
+pub mod xattr;

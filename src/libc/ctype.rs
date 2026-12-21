@@ -149,10 +149,28 @@ fn get_default_rune_locale(env: &mut Environment) -> ConstVoidPtr {
         .cast_const()
 }
 
-pub const CONSTANTS: ConstantExports = &[(
-    "__DefaultRuneLocale",
-    HostConstant::Custom(get_default_rune_locale),
-)];
+/// `int __mb_cur_max`: the value of the `MB_CUR_MAX` macro from `stdlib.h`,
+/// i.e. the maximum number of bytes in a multibyte character in the current
+/// `LC_CTYPE` locale. It lives here (rather than in `stdlib`) because it is
+/// part of the `LC_CTYPE` state.
+///
+/// We only support the "C" locale (see `mbstowcs`), where this is 1.
+pub const MB_CUR_MAX_C_LOCALE: i32 = 1;
+
+fn get_mb_cur_max(env: &mut Environment) -> ConstVoidPtr {
+    env.mem
+        .alloc_and_write(MB_CUR_MAX_C_LOCALE)
+        .cast_void()
+        .cast_const()
+}
+
+pub const CONSTANTS: ConstantExports = &[
+    (
+        "__DefaultRuneLocale",
+        HostConstant::Custom(get_default_rune_locale),
+    ),
+    ("___mb_cur_max", HostConstant::Custom(get_mb_cur_max)),
+];
 
 pub const FUNCTIONS: FunctionExports = &[
     export_c_func!(__tolower(_)),

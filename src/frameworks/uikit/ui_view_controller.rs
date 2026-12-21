@@ -37,6 +37,15 @@ struct UIViewControllerHostObject {
     /// of the nib by name, may be nil.
     /// `NSBundle*`
     bundle: id,
+    /// The controller presented modally by this one. Strong reference.
+    /// UIViewController*, may be nil.
+    modal_view_controller: id,
+    /// The controller that presented this one modally. Weak reference.
+    /// UIViewController*, may be nil.
+    presenting_view_controller: id,
+    modal_presentation_style: NSInteger,
+    /// Whether viewDidLoad has been sent.
+    pub(super) did_load: bool,
 }
 impl HostObject for UIViewControllerHostObject {}
 
@@ -47,6 +56,7 @@ pub const CLASSES: ClassExports = objc_classes! {
 (env, this, _cmd);
 
 @implementation UIViewController: UIResponder
+
 
 + (id)allocWithZone:(NSZonePtr)_zone {
     let host_object = Box::<UIViewControllerHostObject>::default();
@@ -77,7 +87,19 @@ pub const CLASSES: ClassExports = objc_classes! {
 }
 
 - (())dealloc {
-    let &UIViewControllerHostObject { view, nib_name, bundle } = env.objc.borrow(this);
+    let &UIViewControllerHostObject {
+        view,
+        nib_name,
+        bundle,
+        modal_view_controller,
+        ..
+    } = env.objc.borrow(this);
+    if modal_view_controller != nil {
+        env.objc
+            .borrow_mut::<UIViewControllerHostObject>(modal_view_controller)
+            .presenting_view_controller = nil;
+        release(env, modal_view_controller);
+    }
 
     if view != nil {
         set_view_controller(env, view, nil);
@@ -146,12 +168,24 @@ pub const CLASSES: ClassExports = objc_classes! {
     retain(env, new_view);
     release(env, old_view);
 }
+// Called by the nib loader once outlets are connected: a controller whose
+// view came from the nib gets viewDidLoad, as in UIKit.
+- (())_touchHLE_viewLoadedFromNib {
+    let host = env.objc.borrow_mut::<UIViewControllerHostObject>(this);
+    if host.view != nil && !host.did_load {
+        host.did_load = true;
+        () = msg![env; this viewDidLoad];
+    }
+}
 - (id)view {
     let view = env.objc.borrow_mut::<UIViewControllerHostObject>(this).view;
     if view == nil {
         () = msg![env; this loadView];
-        let view = env.objc.borrow_mut::<UIViewControllerHostObject>(this).view;
-        () = msg![env; this viewDidLoad];
+        let host = env.objc.borrow_mut::<UIViewControllerHostObject>(this);
+        let view = host.view;
+        if !std::mem::replace(&mut host.did_load, true) {
+            () = msg![env; this viewDidLoad];
+        }
         view
     } else {
         view
@@ -191,11 +225,104 @@ pub const CLASSES: ClassExports = objc_classes! {
     todo_objc_setter!(this, style);
 }
 
+- (())setModalPresentationStyle:(NSInteger)style {
+    env.objc.borrow_mut::<UIViewControllerHostObject>(this).modal_presentation_style = style;
+}
+- (NSInteger)modalPresentationStyle {
+    env.objc.borrow::<UIViewControllerHostObject>(this).modal_presentation_style
+}
+
+- (id)modalViewController {
+    env.objc.borrow::<UIViewControllerHostObject>(this).modal_view_controller
+}
+- (id)presentingViewController {
+    env.objc.borrow::<UIViewControllerHostObject>(this).presenting_view_controller
+}
+// TODO: also report navigation/tab bar parents.
+- (id)parentViewController {
+    env.objc.borrow::<UIViewControllerHostObject>(this).presenting_view_controller
+}
+
+// Modal presentation without transition animations: the presented
+// controller's view covers the application frame of the presenter's window.
+- (())presentModalViewController:(id)vc animated:(bool)animated {
+    log_dbg!("[(UIViewController*){:?} presentModalViewController:{:?} animated:{}]", this, vc, animated);
+    if vc == nil {
+        return;
+    }
+    let existing = env.objc.borrow::<UIViewControllerHostObject>(this).modal_view_controller;
+    if existing != nil {
+        // Apple presents on top of the current modal controller.
+        () = msg![env; existing presentModalViewController:vc animated:animated];
+        return;
+    }
+    retain(env, vc);
+    env.objc.borrow_mut::<UIViewControllerHostObject>(this).modal_view_controller = vc;
+    env.objc.borrow_mut::<UIViewControllerHostObject>(vc).presenting_view_controller = this;
+
+    let own_view: id = msg![env; this view];
+    let mut window: id = msg![env; own_view window];
+    if window == nil {
+        let app: id = msg_class![env; UIApplication sharedApplication];
+        window = msg![env; app keyWindow];
+    }
+    let view: id = msg![env; vc view];
+    if env
+        .bundle
+        .bundle_identifier()
+        .starts_with("com.chillingo.spicepirates")
+    {
+        let class: Class = msg![env; vc class];
+        if env.objc.get_class_name(class) == "FileDownloadViewController" {
+            // The level download screen ends with "Tap to continue", which
+            // its controller handles in touchesEnded:, but the root view in
+            // its nib has user interaction disabled, so no touch would reach
+            // it here.
+            log!("Applying game-specific hack for Spice Bandits: enabling touches on the level download screen");
+            () = msg![env; view setUserInteractionEnabled:true];
+        }
+    }
+    () = msg![env; vc viewWillAppear:animated];
+    let screen: id = msg_class![env; UIScreen mainScreen];
+    let app_frame: CGRect = msg![env; screen applicationFrame];
+    () = msg![env; view setFrame:app_frame];
+    if window != nil {
+        () = msg![env; window addSubview:view];
+    }
+    () = msg![env; vc viewDidAppear:animated];
+}
+
 - (())dismissModalViewControllerAnimated:(bool)animated {
-    log!("TODO: [(UIViewController*){:?} dismissModalViewControllerAnimated:{}]", this, animated); // TODO
+    let vc = env.objc.borrow::<UIViewControllerHostObject>(this).modal_view_controller;
+    if vc == nil {
+        // Sent to the presented controller: its presenter does the work.
+        let presenter = env.objc.borrow::<UIViewControllerHostObject>(this).presenting_view_controller;
+        if presenter != nil {
+            () = msg![env; presenter dismissModalViewControllerAnimated:animated];
+        }
+        return;
+    }
+    // Anything the presented controller itself presented goes too.
+    // (Only if it has one: otherwise it would forward back to us.)
+    if env.objc.borrow::<UIViewControllerHostObject>(vc).modal_view_controller != nil {
+        () = msg![env; vc dismissModalViewControllerAnimated:animated];
+    }
+    let view: id = msg![env; vc view];
+    () = msg![env; vc viewWillDisappear:animated];
+    () = msg![env; view removeFromSuperview];
+    () = msg![env; vc viewDidDisappear:animated];
+    env.objc.borrow_mut::<UIViewControllerHostObject>(this).modal_view_controller = nil;
+    env.objc.borrow_mut::<UIViewControllerHostObject>(vc).presenting_view_controller = nil;
+    release(env, vc);
 }
 - (())dismissMoviePlayerViewControllerAnimated {
     log!("TODO: [(UIViewController*){:?} dismissMoviePlayerViewControllerAnimated]", this); // TODO
+}
+
+// We only support a fixed orientation, which matches the status bar's.
+- (UIInterfaceOrientation)interfaceOrientation {
+    let app: id = msg_class![env; UIApplication sharedApplication];
+    msg![env; app statusBarOrientation]
 }
 
 - (bool)shouldAutorotateToInterfaceOrientation:(UIInterfaceOrientation)interface_orientation {

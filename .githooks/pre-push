@@ -1,0 +1,52 @@
+#!/bin/sh
+# Stops a push that would put private things on GitHub. If the check itself
+# breaks, the push stops too.
+# Turn it on once per clone: git config core.hooksPath .githooks
+# Extra words to look for go in .git/private-words, one per line. That file
+# never leaves this computer.
+LC_ALL=C
+export LC_ALL
+zero=0000000000000000000000000000000000000000
+# touchHLE's own history ends here. It is already public.
+upstream=ca1de89c578e79746f33c1332e28efd106c334ba
+words=$(git rev-parse --git-common-dir)/private-words
+text=$(mktemp) || exit 1
+trap 'rm -f "$text"' EXIT
+bad=0
+
+# found <label> <commit> <grep arguments>: grep says 0 for a hit, 1 for none.
+found() {
+  label=$1 commit=$2
+  shift 2
+  grep -aq "$@" "$text"
+  case $? in
+    0) echo "$label in $commit"; bad=1 ;;
+    1) ;;
+    *) echo "The check could not read $commit"; bad=1 ;;
+  esac
+}
+
+while read -r _ local _ remote; do
+  [ "$local" = $zero ] && continue
+  if [ "$remote" = $zero ]; then range="$local --not --remotes"; else range="$remote..$local"; fi
+  commits=$(git rev-list "^$upstream" $range) || exit 1
+  for c in $commits; do
+    who=$(git log -1 --format='%an <%ae>|%cn <%ce>' "$c")
+    me='mo0n2k <142441044+mo0n2k@users.noreply.github.com>'
+    case "$who" in "$me|$me" | "$me|GitHub <noreply@github.com>") ;; *)
+      echo "Not authored as mo0n2k: $c"; bad=1 ;;
+    esac
+    # The message and every added line, in lower case.
+    { git log -1 --format=%B "$c"; git show --format= --unified=0 --no-ext-diff "$c" | sed -n 's/^+//p'; } |
+      tr 'A-Z' 'a-z' > "$text" || exit 1
+    # Folders under a user's home, Discord webhooks, GitHub tokens, private keys.
+    found "Private path" "$c" -E '[a-z]:[\\/]+users[\\/]+[a-z0-9]'
+    found "Secret" "$c" -E 'api/webhooks/[0-9]|gh[pousr]_[a-z0-9]{30}|github_pat_[a-z0-9_]{30}|-----begin [a-z ]*private key'
+    [ -s "$words" ] && found "Private word" "$c" -F -f "$words"
+    if git diff-tree -r --no-commit-id --name-only --diff-filter=AM "$c" |
+      grep -qiE '\.ipa$|^PRIVATE_NOTES|(^|/)touchHLE_(sandbox|server_assets|art_2017|log)'; then
+      echo "File that must stay private in $c"; bad=1
+    fi
+  done
+done
+[ $bad = 0 ] || { echo "Push stopped. Fix the commits above first."; exit 1; }

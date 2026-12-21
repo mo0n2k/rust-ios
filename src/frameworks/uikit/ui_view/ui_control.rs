@@ -350,6 +350,22 @@ forControlEvents:(UIControlEvents)events {
     };
 }
 
+- (())removeTarget:(id)target
+              action:(SEL)action // may be NULL
+    forControlEvents:(UIControlEvents)events {
+    // nil target matches all targets; a NULL action matches all actions.
+    let host = env.objc.borrow_mut::<UIControlHostObject>(this);
+    let null_action = action.is_null();
+    host.action_targets.retain_mut(|(t, a, e)| {
+        if (target == nil || *t == target) && (null_action || *a == action) {
+            *e &= !events;
+            *e != 0
+        } else {
+            true
+        }
+    });
+}
+
 // TODO: more triggers/targets/actions stuff
 
 @end

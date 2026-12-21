@@ -21,7 +21,7 @@
 //! See also: [crate::frameworks::foundation::ns_object].
 
 use super::{Class, ClassHostObject};
-use crate::mem::{guest_size_of, GuestUSize, Mem, MutPtr, Ptr, SafeRead};
+use crate::mem::{guest_size_of, ConstPtr, GuestUSize, Mem, MutPtr, Ptr, SafeRead};
 use crate::Environment;
 use std::any::Any;
 use std::num::NonZeroU32;
@@ -359,7 +359,24 @@ impl super::ObjC {
 
         std::mem::drop(host_object);
 
+        if self.watched.remove(&object) {
+            self.dead_watched.push(object);
+        }
+
         mem.free(object.cast());
+    }
+
+    /// Note when `object` is deallocated; [ObjC::take_dead_watched] returns
+    /// it afterwards. Used to forget notification observers that were never
+    /// removed, like iOS 9 and later do.
+    pub fn watch_dealloc(&mut self, object: id) {
+        self.watched.insert(object);
+    }
+
+    /// Watched objects (see [ObjC::watch_dealloc]) deallocated since the last
+    /// call.
+    pub fn take_dead_watched(&mut self) -> Vec<id> {
+        std::mem::take(&mut self.dead_watched)
     }
 }
 
@@ -369,4 +386,9 @@ pub(super) fn object_getClass(env: &mut Environment, obj: id) -> Class {
     } else {
         super::ObjC::read_isa(obj, &env.mem)
     }
+}
+
+pub(super) fn object_getClassName(env: &mut Environment, obj: id) -> ConstPtr<u8> {
+    let cls = object_getClass(env, obj);
+    super::classes::class_getName(env, cls)
 }

@@ -329,12 +329,18 @@ pub fn recomposite_if_necessary(env: &mut Environment, force: bool) -> Option<In
     for root_layer in window_layers {
         // Here's where the actual drawing happens
         unsafe {
+            let screen = ClipSpace {
+                screen: (screen_bounds.size.width, screen_bounds.size.height),
+                fb: (fb_width as f32, fb_height as f32),
+            };
             composite_layer_recursive(
                 env,
                 &mut animation_state,
                 root_layer,
                 cumulative_transform,
                 opacity,
+                &screen,
+                None,
             );
         }
     }
@@ -357,6 +363,33 @@ pub fn recomposite_if_necessary(env: &mut Environment, force: bool) -> Option<In
         assert_eq!(gles.GetError(), 0);
     }
 
+    // Debug aid: with TOUCHHLE_COMPOSITION_DUMP=path.bmp, save the composited
+    // screen (all layers, at render size) about once a second.
+    if let Some(path) = std::env::var_os("TOUCHHLE_COMPOSITION_DUMP") {
+        use std::sync::Mutex;
+        static LAST: Mutex<Option<Instant>> = Mutex::new(None);
+        let mut last = LAST.lock().unwrap();
+        if !last.is_some_and(|t| t.elapsed() < Duration::from_secs(1)) {
+            *last = Some(Instant::now());
+            let mut rgba = vec![0u8; (fb_width * fb_height * 4) as usize];
+            unsafe {
+                gles.PixelStorei(gles11::PACK_ALIGNMENT, 1);
+                gles.ReadPixels(
+                    0,
+                    0,
+                    fb_width as _,
+                    fb_height as _,
+                    gles11::RGBA,
+                    gles11::UNSIGNED_BYTE,
+                    rgba.as_mut_ptr() as *mut _,
+                );
+                gles.PixelStorei(gles11::PACK_ALIGNMENT, 4);
+            }
+            crate::gles::debug_write_bmp(&path, fb_width, fb_height, &rgba);
+        }
+    }
+
+    let present_start = Instant::now();
     // Present our rendered frame (bound to TEXTURE_2D). This copies it to the
     // default framebuffer (0) so we need to unbind our internal framebuffer.
     unsafe {
@@ -371,6 +404,7 @@ pub fn recomposite_if_necessary(env: &mut Environment, force: bool) -> Option<In
     }
     std::mem::drop(gles);
     window.swap_window();
+    crate::perf_overlay::add_present(present_start.elapsed());
 
     animation_state.update_started_and_finished_animations(env);
 
@@ -403,6 +437,35 @@ fn display_layers(env: &mut Environment, root_layer: id) {
     }
 }
 
+/// Screen size in points and framebuffer size in pixels, for clipping.
+struct ClipSpace {
+    screen: (f32, f32),
+    fb: (f32, f32),
+}
+
+/// Restricts drawing to `clip` (x0, y0, x1, y1 in screen points), or turns
+/// clipping off.
+unsafe fn apply_clip(gles: &mut dyn GLES, space: &ClipSpace, clip: Option<[f32; 4]>) {
+    let Some([x0, y0, x1, y1]) = clip else {
+        gles.Disable(gles11::SCISSOR_TEST);
+        return;
+    };
+    let (sw, sh) = space.screen;
+    let (fw, fh) = space.fb;
+    let px0 = (x0 / sw * fw).floor().max(0.0);
+    let px1 = (x1 / sw * fw).ceil().min(fw);
+    // GL's scissor box starts at the bottom-left.
+    let py0 = ((1.0 - y1 / sh) * fh).floor().max(0.0);
+    let py1 = ((1.0 - y0 / sh) * fh).ceil().min(fh);
+    gles.Enable(gles11::SCISSOR_TEST);
+    gles.Scissor(
+        px0 as _,
+        py0 as _,
+        (px1 - px0).max(0.0) as _,
+        (py1 - py0).max(0.0) as _,
+    );
+}
+
 /// Traverses the layer tree and draws each layer.
 unsafe fn composite_layer_recursive(
     env: &mut Environment,
@@ -410,6 +473,8 @@ unsafe fn composite_layer_recursive(
     layer: id,
     cumulative_transform: Matrix<4>,
     opacity: CGFloat,
+    space: &ClipSpace,
+    clip: Option<[f32; 4]>,
 ) {
     // TODO: this can't handle zPosition among other things, but it is not
     //       supported yet :)
@@ -459,6 +524,29 @@ unsafe fn composite_layer_recursive(
             .unwrap();
 
         let CGColorHostObject { r, g, b, a, .. } = background_color;
+        if r > 0.9
+            && g > 0.9
+            && b > 0.9
+            && a * opacity > 0.3
+            && std::env::var_os("TOUCHHLE_FIND_WHITE").is_some()
+        {
+            let delegate: id = env.objc.borrow::<CALayerHostObject>(layer).delegate;
+            let name = if delegate == nil {
+                "-".to_string()
+            } else {
+                let class = crate::objc::ObjC::read_isa(delegate, &env.mem);
+                env.objc.get_class_name(class).to_string()
+            };
+            log!(
+                "[white] layer {:?} view {} {:?} bounds {:?} pos {:?} alpha {}",
+                layer,
+                name,
+                delegate,
+                host_obj.bounds,
+                host_obj.position,
+                a * opacity
+            );
+        }
         gles.Color4f(
             r * a * opacity,
             g * a * opacity,
@@ -526,9 +614,26 @@ unsafe fn composite_layer_recursive(
         false
     };
 
-    let need_texture = host_obj.presented_pixels.is_some()
-        || host_obj.contents != nil
-        || host_obj.cg_context.is_some();
+    // A zero-sized bitmap has nothing to show. Uploading it would leave the
+    // GL texture incomplete, and GL then draws the quad untextured in the
+    // current colour (white), e.g. an empty UILabel that was first drawn
+    // while it was 0 points wide and then resized. Real iOS draws nothing.
+    let bitmap_is_empty = if host_obj.contents != nil {
+        let (w, h) = cg_image::borrow_image(&env.objc, host_obj.contents).dimensions();
+        w == 0 || h == 0
+    } else if let Some(cg_context) = host_obj.cg_context {
+        let (w, h, _) = cg_bitmap_context::get_data(&env.objc, cg_context);
+        w == 0 || h == 0
+    } else if let Some((_, w, h)) = &host_obj.presented_pixels {
+        *w == 0 || *h == 0
+    } else {
+        false
+    };
+    let need_texture = !bitmap_is_empty
+        && (host_obj.presented_pixels.is_some()
+            || host_obj.presented_texture
+            || host_obj.contents != nil
+            || host_obj.cg_context.is_some());
     let need_update = need_texture && !host_obj.gles_texture_is_up_to_date;
 
     if need_texture {
@@ -599,7 +704,9 @@ unsafe fn composite_layer_recursive(
             .unwrap();
 
         gles.Color4f(opacity, opacity, opacity, opacity);
-        if opacity == 1.0 && host_obj.opaque && !have_background {
+        // An image's alpha always counts, even on an opaque layer (e.g. a
+        // UIImageView marked opaque in a nib showing a transparent PNG).
+        if opacity == 1.0 && host_obj.opaque && !have_background && host_obj.contents == nil {
             gles.Disable(gles11::BLEND);
         } else {
             gles.Enable(gles11::BLEND);
@@ -630,19 +737,50 @@ unsafe fn composite_layer_recursive(
             0 as *const GLvoid,
         );
     }
+    // masksToBounds: clip the sublayers to this layer's bounds, as an
+    // axis-aligned box on screen (enough for scroll views and panels).
+    let child_clip = if host_obj.masks_to_bounds {
+        let b = host_obj.bounds;
+        let corners = [
+            (b.origin.x, b.origin.y),
+            (b.origin.x + b.size.width, b.origin.y),
+            (b.origin.x, b.origin.y + b.size.height),
+            (b.origin.x + b.size.width, b.origin.y + b.size.height),
+        ];
+        let mut r = [f32::MAX, f32::MAX, f32::MIN, f32::MIN];
+        for (x, y) in corners {
+            let [sx, sy, _, _] = cumulative_transform.transform([x, y, 0.0, 1.0]);
+            r = [r[0].min(sx), r[1].min(sy), r[2].max(sx), r[3].max(sy)];
+        }
+        Some(match clip {
+            Some(c) => [r[0].max(c[0]), r[1].max(c[1]), r[2].min(c[2]), r[3].min(c[3])],
+            None => r,
+        })
+    } else {
+        clip
+    };
+    if child_clip != clip {
+        apply_clip(gles.as_mut(), space, child_clip);
+    }
     std::mem::drop(gles);
 
     // avoid holding mutable borrow while recursing
     let original_host_obj = env.objc.borrow_mut::<CALayerHostObject>(layer);
     for &child_layer in &original_host_obj.sublayers.clone() {
-        // TODO: clipping/masksToBounds support
         composite_layer_recursive(
             env,
             animation_state,
             child_layer,
             cumulative_transform,
             opacity,
+            space,
+            child_clip,
         )
+    }
+    if child_clip != clip {
+        let window = env.window.as_mut().unwrap();
+        let mut gles = window.make_internal_gl_ctx_current();
+        apply_clip(gles.as_mut(), space, clip);
     }
 }
 
@@ -727,5 +865,17 @@ unsafe fn upload_rgba8_pixels(gles: &mut dyn GLES, pixels: &[u8], dimensions: (u
         gles11::TEXTURE_2D,
         gles11::TEXTURE_MAG_FILTER,
         gles11::LINEAR as _,
+    );
+    // The default wrap mode (REPEAT) blends the opposite edge into each edge
+    // when the layer is scaled, drawing thin lines along layer borders.
+    gles.TexParameteri(
+        gles11::TEXTURE_2D,
+        gles11::TEXTURE_WRAP_S,
+        gles11::CLAMP_TO_EDGE as _,
+    );
+    gles.TexParameteri(
+        gles11::TEXTURE_2D,
+        gles11::TEXTURE_WRAP_T,
+        gles11::CLAMP_TO_EDGE as _,
     );
 }

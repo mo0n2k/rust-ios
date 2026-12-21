@@ -12,6 +12,7 @@ use crate::objc::{
     id, msg, msg_class, msg_send, nil, objc_classes, release, retain, ClassExports, HostObject,
     NSZonePtr, SEL,
 };
+use crate::Environment;
 use std::borrow::Cow;
 use std::collections::HashMap;
 
@@ -103,6 +104,9 @@ pub const CLASSES: ClassExports = objc_classes! {
 
     retain(env, object);
 
+    forget_dead_observers(env, this);
+    env.objc.watch_dealloc(observer);
+
     let host_obj = env.objc.borrow_mut::<NSNotificationCenterHostObject>(this);
     host_obj.observers.entry(name).or_default().push(Observer {
         observer,
@@ -171,6 +175,8 @@ pub const CLASSES: ClassExports = objc_classes! {
 
     log_dbg!("Notification is a {:?} posted by {:?}", name, notification_poster);
 
+    forget_dead_observers(env, this);
+
     let host_obj = env.objc.borrow_mut::<NSNotificationCenterHostObject>(this);
     let mut observers = host_obj.observers.get(&Some(name)).cloned().unwrap_or_default();
     if let Some(nameless_observers) = host_obj.observers.get(&None) {
@@ -236,5 +242,38 @@ fn remove_observers_internal(
         } else {
             i += 1;
         }
+    }
+}
+
+/// Drop observers that were deallocated without being removed, from `center`
+/// and the default center. iOS 9 and later do the same; earlier versions would
+/// message the freed object (an app bug that usually went unnoticed because
+/// nothing was posted to it after it was freed).
+fn forget_dead_observers(env: &mut Environment, center: id) {
+    let dead = env.objc.take_dead_watched();
+    if dead.is_empty() {
+        return;
+    }
+    let mut centers = vec![center];
+    if let Some(default) = env.framework_state.foundation.ns_notification_center.default_center {
+        if default != center {
+            centers.push(default);
+        }
+    }
+    let mut removed = Vec::new();
+    for c in centers {
+        let host_obj = env.objc.borrow_mut::<NSNotificationCenterHostObject>(c);
+        for observers in host_obj.observers.values_mut() {
+            for &observer in &dead {
+                remove_observers_internal(observers, &mut removed, observer, nil);
+            }
+        }
+    }
+    for removed_observer in removed {
+        log_dbg!(
+            "Forgetting deallocated observer {:?}",
+            removed_observer.observer
+        );
+        release(env, removed_observer.object);
     }
 }

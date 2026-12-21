@@ -8,6 +8,7 @@
 use super::ca_layer::CALayerHostObject;
 use crate::frameworks::core_graphics::{CGPoint, CGRect};
 use crate::objc::{id, msg, msg_class, nil, objc_classes, Class, ClassExports};
+use crate::gles::gles11_raw::types::GLuint;
 use crate::Environment;
 
 pub const CLASSES: ClassExports = objc_classes! {
@@ -134,5 +135,25 @@ pub fn get_pixels_vec_for_presenting(env: &mut Environment, layer: id) -> Vec<u8
 pub fn present_pixels(env: &mut Environment, layer: id, pixels: Vec<u8>, width: u32, height: u32) {
     let host_obj = env.objc.borrow_mut::<CALayerHostObject>(layer);
     host_obj.presented_pixels = Some((pixels, width, height));
+    host_obj.presented_texture = false;
     host_obj.gles_texture_is_up_to_date = false;
+}
+
+/// For use by `EAGLContext` when presenting to a `CAEAGLLayer` without
+/// copying through system RAM: the texture (in the object namespace shared
+/// with the compositor) the frame should be copied into, if the layer already
+/// has one, and whether the layer is opaque.
+pub fn texture_for_presenting(env: &mut Environment, layer: id) -> (Option<GLuint>, bool) {
+    let host_obj = env.objc.borrow::<CALayerHostObject>(layer);
+    (host_obj.gles_texture, host_obj.opaque)
+}
+
+/// For use by `EAGLContext`: the latest frame has been copied into
+/// `texture` (see [texture_for_presenting]).
+pub fn present_texture(env: &mut Environment, layer: id, texture: GLuint) {
+    let host_obj = env.objc.borrow_mut::<CALayerHostObject>(layer);
+    host_obj.gles_texture = Some(texture);
+    host_obj.presented_texture = true;
+    host_obj.presented_pixels = None;
+    host_obj.gles_texture_is_up_to_date = true;
 }

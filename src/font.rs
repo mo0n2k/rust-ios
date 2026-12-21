@@ -20,9 +20,13 @@ use owned_ttf_parser::AsFaceRef;
 use rusttype::{vector, GlyphId, Point, Scale};
 use std::io::Read;
 
+mod gpos;
+
 pub struct Font {
     font: rusttype::Font<'static>,
     scale_factor: f32,
+    /// OpenType GPOS pair kerning, which RustType doesn't read.
+    kerning: gpos::Kerning,
 }
 
 pub enum TextAlignment {
@@ -98,18 +102,79 @@ impl Font {
             // when substituting Helvetica with our Liberation font.
             // This scale factor has been eyeball'd, it's not exact.
             scale_factor: 1.125,
+            kerning: gpos::Kerning::default(),
         }
     }
 
-    pub fn from_vec(bytes: Vec<u8>) -> Font {
-        let Some(font) = rusttype::Font::try_from_vec(bytes) else {
-            panic!("Couldn't parse font bytes.");
-        };
-
+    pub fn from_rusttype(font: rusttype::Font<'static>) -> Font {
         Font {
             font,
-            scale_factor: 1.0, // No scale factor
+            scale_factor: 1.0,
+            kerning: gpos::Kerning::default(),
         }
+    }
+
+    pub fn try_from_vec(bytes: Vec<u8>) -> Option<Font> {
+        let kerning = gpos::read(&bytes);
+        let font = rusttype::Font::try_from_vec(bytes)?;
+        // RustType sizes text so that ascent-descent spans the given size,
+        // while iOS point sizes are em sizes: convert between them.
+        let v = font.v_metrics_unscaled();
+        let upm = font.units_per_em() as f32;
+        let scale_factor = if upm > 0.0 && v.ascent - v.descent > 0.0 {
+            (v.ascent - v.descent) / upm
+        } else {
+            1.0
+        };
+        Some(Font {
+            font,
+            scale_factor,
+            kerning,
+        })
+    }
+
+    pub fn from_vec(bytes: Vec<u8>) -> Font {
+        let Some(font) = Self::try_from_vec(bytes) else {
+            panic!("Couldn't parse font bytes.");
+        };
+        font
+    }
+
+    /// Like [rusttype::Font::layout], plus GPOS kerning.
+    fn layout<'a>(
+        &'a self,
+        text: &'a str,
+        scale: Scale,
+        start: Point<f32>,
+    ) -> impl Iterator<Item = rusttype::PositionedGlyph<'static>> + 'a {
+        self.layout_glyphs(text.chars().map(|c| self.font.glyph(c).id()), scale, start)
+    }
+
+    fn layout_glyphs<'a, I: IntoIterator<Item = GlyphId> + 'a>(
+        &'a self,
+        glyphs: I,
+        scale: Scale,
+        start: Point<f32>,
+    ) -> impl Iterator<Item = rusttype::PositionedGlyph<'static>> + 'a {
+        let units_to_px = if self.kerning.is_empty() {
+            0.0
+        } else {
+            self.font.v_metrics(scale).ascent / self.font.v_metrics_unscaled().ascent
+        };
+        self.font
+            .glyphs_for(glyphs.into_iter())
+            .scan((None, 0.0), move |(last, x): &mut (Option<GlyphId>, f32), g| {
+                let g = g.scaled(scale);
+                if let Some(last) = *last {
+                    *x += self.font.pair_kerning(scale, last, g.id());
+                    *x += self.kerning.get(last.0, g.id().0) as f32 * units_to_px;
+                }
+                let w = g.h_metrics().advance_width;
+                let next = g.positioned(start + vector(*x, 0.0));
+                *last = Some(next.id());
+                *x += w;
+                Some(next)
+            })
     }
 
     pub fn mono_regular() -> Font {
@@ -147,6 +212,14 @@ impl Font {
     }
     pub fn serif_italic() -> Font {
         Self::from_resource_file("LiberationSerif-Italic.ttf")
+    }
+    /// Inter, the clean sans-serif touchHLE uses for its own UI (alerts).
+    pub fn inter() -> Font {
+        // Built in, so an install whose touchHLE_fonts folder predates it
+        // still works.
+        let font =
+            rusttype::Font::try_from_bytes(include_bytes!("../touchHLE_fonts/Inter.ttf")).unwrap();
+        Font { font, scale_factor: 1.125, kerning: gpos::Kerning::default() }
     }
     pub fn sans_regular_ja() -> Font {
         Self::from_resource_file("NotoSansJP-Regular.otf")
@@ -229,9 +302,7 @@ impl Font {
         let mut line_x_min: f32 = 0.0;
         let mut line_x_max: f32 = 0.0;
 
-        for glyph in self
-            .font
-            .layout(line, self.scale(font_size), Default::default())
+        for glyph in self.layout(line, self.scale(font_size), Point { x: 0.0, y: 0.0 })
         {
             let position = glyph.position();
             let h_metrics = glyph.unpositioned().h_metrics();
@@ -393,6 +464,46 @@ impl Font {
         (width, height)
     }
 
+    /// Cut text down to the whole lines that fit in `max_height`, as UIKit's
+    /// string sizing and drawing do. At least one line is kept. With
+    /// `ellipsis`, the last kept line ends in "..." to show text was cut.
+    /// Returns [None] when everything fits.
+    pub fn fit_to_height(
+        &self,
+        font_size: f32,
+        text: &str,
+        wrap: Option<(f32, WrapMode)>,
+        max_height: f32,
+        ellipsis: bool,
+    ) -> Option<String> {
+        let lines = self.break_lines(font_size, text, wrap);
+        let (line_height, line_gap) = self.line_height_and_gap(font_size);
+        let mut n = 1;
+        while n < lines.len()
+            && (n + 1) as f32 * line_height + n as f32 * line_gap <= max_height + 0.01
+        {
+            n += 1;
+        }
+        if n >= lines.len() {
+            return None;
+        }
+        let mut kept: Vec<String> = lines[..n].iter().map(|&(_, l)| l.to_string()).collect();
+        if ellipsis {
+            let width = wrap.map_or(f32::INFINITY, |(w, _)| w);
+            let last = kept.last_mut().unwrap();
+            let mut chars: Vec<char> = last.chars().collect();
+            loop {
+                let candidate = format!("{}...", chars.iter().collect::<String>().trim_end());
+                if chars.is_empty() || self.calculate_line_width(font_size, &candidate) <= width {
+                    *last = candidate;
+                    break;
+                }
+                chars.pop();
+            }
+        }
+        Some(kept.join("\n"))
+    }
+
     /// Draw text. Calls the provided callback for each glyph that is to be
     /// drawn. Assumes y starts at the top-left corner and points downwards.
     /// Used by UIKit for font rendering.
@@ -428,7 +539,7 @@ impl Font {
                 TextAlignment::Center => -line_width / 2.0,
                 TextAlignment::Right => -line_width,
             };
-            for glyph in self.font.layout(
+            for glyph in self.layout(
                 line_text,
                 self.scale(font_size),
                 Point {
@@ -520,24 +631,7 @@ impl Font {
 
         let start = Point { x: 0.0, y: 0.0 };
         // This code is adapted from documentation of [rusttype::Font::layout].
-        let iter = self
-            .font
-            .glyphs_for(glyphs.into_iter())
-            .scan((None, 0.0), |(last, x), g| {
-                let g = g.scaled(self.scale(font_size * tmp_font_scale));
-                if let Some(last) = last {
-                    *x += self.font.pair_kerning(
-                        self.scale(font_size * tmp_font_scale),
-                        *last,
-                        g.id(),
-                    );
-                }
-                let w = g.h_metrics().advance_width;
-                let next = g.positioned(start + vector(*x, 0.0));
-                *last = Some(next.id());
-                *x += w;
-                Some(next)
-            });
+        let iter = self.layout_glyphs(glyphs, self.scale(font_size * tmp_font_scale), start);
         for glyph in iter {
             let Some(glyph_bounds) = glyph.pixel_bounding_box() else {
                 continue;

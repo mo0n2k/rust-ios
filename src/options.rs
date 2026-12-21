@@ -6,6 +6,7 @@
 //! Parsing and management of user-configurable options, e.g. for input methods.
 
 use crate::gles::GLESImplementation;
+pub use crate::image::upscale::UpscaleFilter;
 use crate::window::{DeviceFamily, DeviceOrientation};
 use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Read};
@@ -31,13 +32,35 @@ pub enum Button {
     LeftShoulder,
 }
 
+/// Window size for `--window-scale=`.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub enum WindowScale {
+    /// Multiple of the device's native screen size.
+    Factor(f32),
+    /// As large as fits on the display.
+    Fit,
+    /// An exact window size in pixels (long side, short side); turned to
+    /// match the app's orientation.
+    Size(u32, u32),
+}
+
 /// Struct containing all user-configurable options.
 #[derive(Clone)]
 pub struct Options {
     pub fullscreen: bool,
+    /// Stretch the picture to fill the window/screen instead of keeping the
+    /// app's aspect ratio (no black bars).
+    pub stretch: bool,
     pub device_family: Option<DeviceFamily>,
     pub initial_orientation: DeviceOrientation,
+    /// Internal rendering resolution multiplier (`--render-scale=`, also
+    /// known as `--scale-hack=`).
     pub scale_hack: NonZeroU32,
+    /// Window size (`--window-scale=`). [None] means the render scale.
+    pub window_scale: Option<WindowScale>,
+    /// Integer factor textures are upscaled by when uploaded (1 = off).
+    pub texture_upscale: u32,
+    pub texture_upscale_filter: UpscaleFilter,
     pub deadzone: f32,
     pub analog_stick_tilt_controls: bool,
     pub x_tilt_range: f32,
@@ -68,9 +91,13 @@ impl Default for Options {
     fn default() -> Self {
         Options {
             fullscreen: false,
+            stretch: false,
             device_family: None,
             initial_orientation: DeviceOrientation::Portrait,
             scale_hack: NonZeroU32::new(1).unwrap(),
+            window_scale: None,
+            texture_upscale: 1,
+            texture_upscale_filter: UpscaleFilter::Bicubic,
             analog_stick_tilt_controls: true,
             deadzone: 0.1,
             x_tilt_range: 60.0,
@@ -116,6 +143,8 @@ impl Options {
 
         if arg == "--fullscreen" {
             self.fullscreen = true;
+        } else if arg == "--stretch" {
+            self.stretch = true;
         } else if arg == "--upside-down" {
             self.initial_orientation = DeviceOrientation::PortraitUpsideDown;
         } else if arg == "--landscape-left" {
@@ -126,10 +155,45 @@ impl Options {
             let parsed =
                 DeviceFamily::try_from(value).map_err(|_| "Invalid device family".to_string())?;
             self.device_family = Some(parsed);
-        } else if let Some(value) = arg.strip_prefix("--scale-hack=") {
+        } else if let Some(value) = arg
+            .strip_prefix("--scale-hack=")
+            .or_else(|| arg.strip_prefix("--render-scale="))
+        {
             self.scale_hack = value
                 .parse()
-                .map_err(|_| "Invalid scale hack factor".to_string())?;
+                .ok()
+                .filter(|v: &NonZeroU32| v.get() <= 8)
+                .ok_or_else(|| "Invalid render scale factor (1 to 8)".to_string())?;
+        } else if let Some(value) = arg.strip_prefix("--window-scale=") {
+            self.window_scale = Some(if value == "fit" {
+                WindowScale::Fit
+            } else {
+                WindowScale::Factor(
+                    value
+                        .parse()
+                        .ok()
+                        .filter(|&v: &f32| v.is_finite() && (0.25..=8.0).contains(&v))
+                        .ok_or_else(|| "Invalid --window-scale= value".to_string())?,
+                )
+            });
+        } else if let Some(value) = arg.strip_prefix("--window-size=") {
+            let size = value
+                .split_once(['x', 'X'])
+                .and_then(|(w, h)| Some((w.trim().parse::<u32>().ok()?, h.trim().parse::<u32>().ok()?)))
+                .filter(|&(w, h)| (160..=16384).contains(&w) && (160..=16384).contains(&h))
+                .ok_or_else(|| "Invalid --window-size= value (e.g. 1920x1080)".to_string())?;
+            self.window_scale = Some(WindowScale::Size(size.0.max(size.1), size.0.min(size.1)));
+        } else if let Some(value) = arg.strip_prefix("--texture-upscale=") {
+            self.texture_upscale = match value {
+                "off" | "1x" | "1" => 1,
+                "2x" | "2" => 2,
+                "3x" | "3" => 3,
+                "4x" | "4" => 4,
+                _ => return Err("Invalid --texture-upscale= value".to_string()),
+            };
+        } else if let Some(value) = arg.strip_prefix("--texture-upscale-filter=") {
+            self.texture_upscale_filter = UpscaleFilter::from_name(value)
+                .map_err(|_| "Invalid --texture-upscale-filter= value".to_string())?;
         } else if arg == "--disable-analog-stick-tilt-controls" {
             self.analog_stick_tilt_controls = false;
         } else if let Some(value) = arg.strip_prefix("--deadzone=") {
@@ -227,6 +291,39 @@ impl Options {
             self.headless = true;
             // Can't show the dialog box when headless!
             self.popup_errors = false;
+        } else if let Some(value) = arg.strip_prefix("--show-fps") {
+            // --show-fps or --show-fps=corner,scale,RRGGBB,background
+            let mut o = crate::gles::present::FpsOverlay {
+                corner: 0,
+                scale: 3.0,
+                color: 0xffffff,
+                background: 0.5,
+            };
+            let parts: Vec<&str> = value.trim_start_matches('=').split(',').collect();
+            if let Some(v) = parts.first().and_then(|v| v.parse().ok()) {
+                o.corner = v;
+            }
+            if let Some(v) = parts.get(1).and_then(|v| v.parse().ok()) {
+                o.scale = v;
+            }
+            if let Some(v) = parts.get(2).and_then(|v| u32::from_str_radix(v, 16).ok()) {
+                o.color = v;
+            }
+            if let Some(v) = parts.get(3).and_then(|v| v.parse().ok()) {
+                o.background = v;
+            }
+            *crate::gles::present::FPS_OVERLAY.lock().unwrap() = Some(o);
+        } else if let Some(value) = arg.strip_prefix("--volume=") {
+            // --volume=master,music,effects, each 0 to 1.
+            let v: Vec<f32> = value
+                .split(',')
+                .map(|v| v.trim().parse::<f32>().unwrap_or(1.0).clamp(0.0, 1.0))
+                .collect();
+            *VOLUME.lock().unwrap() = (
+                v.first().copied().unwrap_or(1.0),
+                v.get(1).copied().unwrap_or(1.0),
+                v.get(2).copied().unwrap_or(1.0),
+            );
         } else if arg == "--print-fps" {
             self.print_fps = true;
         } else if let Some(value) = arg.strip_prefix("--fps-limit=") {
@@ -333,4 +430,34 @@ fn parse_dump_options(options: &str) -> Result<DumpingOptions, String> {
         }
     }
     Ok(dumping_options)
+}
+
+/// Game volume from `--volume=`: master, music (streamed audio) and sound
+/// effects (the app's own OpenAL sources).
+static VOLUME: std::sync::Mutex<(f32, f32, f32)> = std::sync::Mutex::new((1.0, 1.0, 1.0));
+
+/// Test windows (TOUCHHLE_MUTE, or TOUCHHLE_NO_ACTIVATE used for background
+/// test runs) play silently.
+fn muted() -> bool {
+    static MUTED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *MUTED.get_or_init(|| {
+        std::env::var_os("TOUCHHLE_MUTE").is_some()
+            || std::env::var_os("TOUCHHLE_NO_ACTIVATE").is_some()
+    })
+}
+
+pub fn music_volume() -> f32 {
+    if muted() {
+        return 0.0;
+    }
+    let v = *VOLUME.lock().unwrap();
+    v.0 * v.1
+}
+
+pub fn effects_volume() -> f32 {
+    if muted() {
+        return 0.0;
+    }
+    let v = *VOLUME.lock().unwrap();
+    v.0 * v.2
 }

@@ -20,6 +20,26 @@ use crate::Environment;
 pub struct State {
     /// `NSUserDefaults*`
     standard_defaults: Option<id>,
+    /// When the app domain was first changed since the last save.
+    dirty_since: Option<std::time::Instant>,
+}
+
+fn mark_dirty(env: &mut Environment) {
+    State::get(env).dirty_since.get_or_insert_with(std::time::Instant::now);
+}
+
+/// Save changed defaults a couple of seconds after they change, as iOS does on
+/// its own. Many games never call `synchronize` and rely on the system saving
+/// at quit, which a crash or a closed window would skip.
+pub fn autosave_if_needed(env: &mut Environment) {
+    let state = State::get(env);
+    let (Some(since), Some(defaults)) = (state.dirty_since, state.standard_defaults) else {
+        return;
+    };
+    if since.elapsed() < std::time::Duration::from_secs(2) {
+        return;
+    }
+    let _: bool = msg![env; defaults synchronize];
 }
 impl State {
     fn get(env: &mut Environment) -> &mut State {
@@ -140,6 +160,7 @@ pub const CLASSES: ClassExports = objc_classes! {
     // is overridden for NSUserDefaults.
     // Behaviour was confirmed on macOS.
     // Only app domain gets affected here (this part wasn't verified).
+    mark_dirty(env);
     let dict = env.objc.borrow::<NSUserDefaultsHostObject>(this).app_domain_dict;
     msg![env; dict setValue:val forKey:key]
 }
@@ -177,12 +198,14 @@ pub const CLASSES: ClassExports = objc_classes! {
 - (())setObject:(id)object
          forKey:(id)key { // NSString*
     // Only app domain gets affected!
+    mark_dirty(env);
     let dict = env.objc.borrow::<NSUserDefaultsHostObject>(this).app_domain_dict;
     msg![env; dict setObject:object forKey:key]
 }
 
 - (())removeObjectForKey:(id)key {
     // Only app domain gets affected!
+    mark_dirty(env);
     let dict = env.objc.borrow::<NSUserDefaultsHostObject>(this).app_domain_dict;
     msg![env; dict removeObjectForKey:key]
 }
@@ -286,6 +309,7 @@ pub const CLASSES: ClassExports = objc_classes! {
 }
 
 - (bool)synchronize {
+    State::get(env).dirty_since = None;
     // Note: only app domain dict gets synchronized!
     let plist_file_path_dir = env.fs.home_directory()
         .join("Library")

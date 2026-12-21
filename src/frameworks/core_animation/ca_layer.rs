@@ -17,7 +17,8 @@ use crate::frameworks::core_graphics::cg_bitmap_context::{
 use crate::frameworks::core_graphics::cg_color::{CGColorHostObject, CGColorRef};
 use crate::frameworks::core_graphics::cg_color_space::CGColorSpaceCreateDeviceRGB;
 use crate::frameworks::core_graphics::cg_context::{
-    CGContextClearRect, CGContextRef, CGContextRelease, CGContextTranslateCTM,
+    CGContextClearRect, CGContextRef, CGContextRelease, CGContextRestoreGState,
+    CGContextSaveGState, CGContextScaleCTM, CGContextTranslateCTM,
 };
 use crate::frameworks::core_graphics::cg_image::{
     kCGImageAlphaPremultipliedLast, kCGImageByteOrder32Big,
@@ -35,7 +36,7 @@ use std::collections::{HashMap, HashSet};
 #[derive(Clone)]
 pub(super) struct CALayerHostObject {
     /// Possibly nil, usually a UIView. This is a weak reference.
-    delegate: id,
+    pub(super) delegate: id,
     /// Sublayers in back-to-front order. These are strong references.
     pub(super) sublayers: Vec<id>,
     /// The superlayer. This is a weak reference.
@@ -49,6 +50,10 @@ pub(super) struct CALayerHostObject {
     pub(super) opacity: f32,
     pub(super) background_color: Option<CGColorHostObject>,
     pub(super) corner_radius: CGFloat,
+    /// Sublayers are clipped to the bounds (axis-aligned box on screen).
+    pub(super) masks_to_bounds: bool,
+    /// Stored only: the compositor works in points.
+    pub(super) contents_scale: CGFloat,
     pub(super) needs_display: bool,
     pub(super) needs_display_on_bounds_change: bool,
     /// `CGImageRef*`
@@ -57,6 +62,10 @@ pub(super) struct CALayerHostObject {
     pub(super) drawable_properties: id,
     /// For CAEAGLLayer only (internal state for compositor)
     pub(super) presented_pixels: Option<(Vec<u8>, u32, u32)>,
+    /// For CAEAGLLayer only: [Self::gles_texture] holds the latest frame,
+    /// copied there on the GPU by the app's context (shares objects with the
+    /// compositor's context).
+    pub(super) presented_texture: bool,
     /// Internal, only exposed when calling `drawLayer:inContext:`
     pub(super) cg_context: Option<CGContextRef>,
     /// Internal state for compositor
@@ -127,11 +136,14 @@ pub const CLASSES: ClassExports = objc_classes! {
         opacity: 1.0,
         background_color: None, // transparency
         corner_radius: 0.0,
+        masks_to_bounds: false,
+        contents_scale: 1.0,
         needs_display: false,
         needs_display_on_bounds_change: false,
         contents: nil,
         drawable_properties: nil,
         presented_pixels: None,
+        presented_texture: false,
         cg_context: None,
         gles_texture: None,
         gles_texture_is_up_to_date: false,
@@ -156,6 +168,7 @@ pub const CLASSES: ClassExports = objc_classes! {
         ..
     } = env.objc.borrow_mut(this);
     let sublayers = std::mem::take(sublayers);
+    remove_all_animations(env, this);
 
     if drawable_properties != nil {
         release(env, drawable_properties);
@@ -176,6 +189,34 @@ pub const CLASSES: ClassExports = objc_classes! {
     }
 
     env.objc.dealloc_object(this, &mut env.mem)
+}
+
+- (id)presentationLayer {
+    // A detached snapshot of the layer with its running animations applied,
+    // as apps read it to find where an animated value is right now.
+    let mut state = super::animation::State::default();
+    let mut host = state.create_presentation_layer(env, this);
+    state.update_started_and_finished_animations(env);
+    host.delegate = nil;
+    host.sublayers = Vec::new();
+    host.superlayer = nil;
+    host.drawable_properties = nil;
+    host.presented_pixels = None;
+    host.presented_texture = false;
+    host.cg_context = None;
+    host.gles_texture = None;
+    host.gles_texture_is_up_to_date = false;
+    host.animations = HashMap::new();
+    host.anonymous_animations = HashSet::new();
+    if host.contents != nil {
+        retain(env, host.contents);
+    }
+    let class: crate::objc::Class = msg![env; this class];
+    let new = env.objc.alloc_object(class, Box::new(host), &mut env.mem);
+    autorelease(env, new)
+}
+- (id)modelLayer {
+    this
 }
 
 - (id)delegate {
@@ -343,6 +384,13 @@ pub const CLASSES: ClassExports = objc_classes! {
     }
 }
 
+- (CGFloat)contentsScale {
+    env.objc.borrow::<CALayerHostObject>(this).contents_scale
+}
+- (())setContentsScale:(CGFloat)scale {
+    env.objc.borrow_mut::<CALayerHostObject>(this).contents_scale = scale;
+}
+
 - (bool)isOpaque {
     env.objc.borrow::<CALayerHostObject>(this).opaque
 }
@@ -384,6 +432,13 @@ pub const CLASSES: ClassExports = objc_classes! {
     if is_implicit_animation_enabled(env, this) && old_color_ref != nil && new_color_ref != nil {
         add_default_implied_basic_animation(env, this, "backgroundColor", old_color_ref, new_color_ref);
     }
+}
+
+- (bool)masksToBounds {
+    env.objc.borrow::<CALayerHostObject>(this).masks_to_bounds
+}
+- (())setMasksToBounds:(bool)masks {
+    env.objc.borrow_mut::<CALayerHostObject>(this).masks_to_bounds = masks;
 }
 
 - (CGFloat)cornerRadius {
@@ -448,9 +503,20 @@ pub const CLASSES: ClassExports = objc_classes! {
 
     *gles_texture_is_up_to_date = false;
 
+    // Draw at the render scale so UIKit content (text etc.) is as sharp as
+    // the rest of the higher-resolution output. The compositor works in
+    // points, so it just gets a more detailed texture. Very large layers stay
+    // at 1x to limit guest memory use.
+    let render_scale = env.options.scale_hack.get();
+    let fits = |s: u32| {
+        (size.width.round() as u64 * s as u64) * (size.height.round() as u64 * s as u64) * 4
+            <= 24 * 1024 * 1024
+    };
+    let layer_scale = (1..=render_scale).rev().find(|&s| fits(s)).unwrap_or(1);
+
     // TODO: more correctly handle non-integer sizes?
-    let int_width = size.width.round() as GuestUSize;
-    let int_height = size.height.round() as GuestUSize;
+    let int_width = size.width.round() as GuestUSize * layer_scale;
+    let int_height = size.height.round() as GuestUSize * layer_scale;
 
     let need_new_context = cg_context.is_none_or(|existing|
             CGBitmapContextGetWidth(env, existing) != int_width ||
@@ -481,11 +547,15 @@ pub const CLASSES: ClassExports = objc_classes! {
         cg_context.unwrap()
     };
 
+    CGContextSaveGState(env, cg_context);
+    if layer_scale != 1 {
+        CGContextScaleCTM(env, cg_context, layer_scale as CGFloat, layer_scale as CGFloat);
+    }
     CGContextTranslateCTM(env, cg_context, -origin.x, -origin.y);
     // TODO: move clearing to UIKit (clearsContextBeforeDrawing)?
     CGContextClearRect(env, cg_context, CGRect { origin, size });
     () = msg![env; delegate drawLayer:this inContext:cg_context];
-    CGContextTranslateCTM(env, cg_context, origin.x, origin.y);
+    CGContextRestoreGState(env, cg_context);
 }
 
 // CGImageRef*
@@ -565,8 +635,9 @@ pub const CLASSES: ClassExports = objc_classes! {
 
 - (())addAnimation:(id)anim // CAAnimation*
             forKey:(id)key { // NSString*
+    super::ca_animation::reset_animation(env, anim);
     let duration: CFTimeInterval = msg![env; anim duration];
-    if duration == 0.0 {
+    if duration <= 0.0 {
         // From the docs:
         //  If the duration property of the animation is zero or negative, the
         //  duration is changed to the current value of the
@@ -579,13 +650,27 @@ pub const CLASSES: ClassExports = objc_classes! {
     if key == nil {
         log_dbg!("[(CALayer*){:?} addAnimation:{:?} forKey:{:?}]", this, anim, key);
         let inserted = env.objc.borrow_mut::<CALayerHostObject>(this).anonymous_animations.insert(anim);
-        assert!(inserted);
+        if inserted {
+            retain(env, anim);
+        }
     } else {
         let key_string = to_rust_string(env, key);
         log_dbg!("[(CALayer*){:?} addAnimation:{:?} forKey:{:?} ({:?})]", this, anim, key, key_string);
-        env.objc.borrow_mut::<CALayerHostObject>(this).animations.insert(key_string.to_string(), anim);
+        retain(env, anim);
+        let old = env.objc.borrow_mut::<CALayerHostObject>(this).animations.insert(key_string.to_string(), anim);
+        if let Some(old) = old {
+            release(env, old);
+        }
     }
-    retain(env, anim);
+}
+
+- (id)animationForKey:(id)key {
+    let key = to_rust_string(env, key);
+    env.objc.borrow::<CALayerHostObject>(this).animations.get(&*key).copied().unwrap_or(nil)
+}
+
+- (())removeAllAnimations {
+    remove_all_animations(env, this);
 }
 
 - (())removeAnimationForKey:(id)key { // NSString*
@@ -598,9 +683,23 @@ pub const CLASSES: ClassExports = objc_classes! {
 
 // TODO: more
 
+- (())setShadowOpacity:(f32)_v {
+    // Layer shadows aren't drawn yet.
+}
+- (())setShadowRadius:(CGFloat)_v {}
+
 @end
 
 };
+
+fn remove_all_animations(env: &mut Environment, layer: id) {
+    let obj = env.objc.borrow_mut::<CALayerHostObject>(layer);
+    let named = std::mem::take(&mut obj.animations);
+    let anonymous = std::mem::take(&mut obj.anonymous_animations);
+    for animation in named.into_values().chain(anonymous) {
+        release(env, animation);
+    }
+}
 
 pub fn remove_anonymous_animation(env: &mut Environment, layer: id, animation: id) {
     let removed = env
@@ -608,8 +707,9 @@ pub fn remove_anonymous_animation(env: &mut Environment, layer: id, animation: i
         .borrow_mut::<CALayerHostObject>(layer)
         .anonymous_animations
         .remove(&animation);
-    assert!(removed);
-    release(env, animation);
+    if removed {
+        release(env, animation);
+    }
 }
 
 fn transform_for_conversion(env: &mut Environment, this: id, other: id) -> CGAffineTransform {
@@ -671,14 +771,17 @@ fn transform_for_conversion(env: &mut Environment, this: id, other: id) -> CGAff
 
         if this_superlayer == nil && other_superlayer == nil {
             if need_common_ancestor {
-                panic!("Layers {this:?} and {other:?} have no common ancestor!");
-            } else {
-                break (nil, this_transform, other_transform);
+                // iOS doesn't fail here: treat both root layers as sharing one
+                // coordinate space, like two views in the same window.
+                log_dbg!(
+                    "Layers {this:?} and {other:?} have no common ancestor, using their roots"
+                );
             }
+            break (nil, this_transform, other_transform);
         }
     };
 
-    assert!((common_ancestor == nil) != need_common_ancestor);
+    assert!(need_common_ancestor || common_ancestor == nil);
     if need_common_ancestor {
         log_dbg!("{this:?} and {other:?}'s common ancestor: {common_ancestor:?}",);
     }
@@ -710,5 +813,6 @@ fn is_implicit_animation_enabled(env: &mut Environment, layer: id) -> bool {
     let delegate = msg![env; layer delegate];
     let uiview_class = env.objc.get_known_class("UIView", &mut env.mem);
     let delegate_is_uiview: bool = msg![env; delegate isKindOfClass:uiview_class];
-    !delegate_is_uiview || env.framework_state.uikit.ui_view.animation_block_count > 0
+    let state = &env.framework_state.uikit.ui_view;
+    !delegate_is_uiview || (state.animation_block_count > 0 && !state.animations_disabled)
 }

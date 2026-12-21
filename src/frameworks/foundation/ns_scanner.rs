@@ -27,6 +27,28 @@ struct NSScannerHostObject {
 }
 impl HostObject for NSScannerHostObject {}
 
+/// Hex digits and the optional prefix each occupy one UTF-16 code unit.
+fn hex_int(input: &str) -> Option<(u32, NSUInteger)> {
+    let digits = input.strip_prefix("0x").or_else(|| input.strip_prefix("0X")).unwrap_or(input);
+    let mut value = 0u32;
+    let mut count = 0;
+    for c in digits.chars() {
+        let Some(digit) = c.to_digit(16) else { break };
+        value = value.saturating_mul(16).saturating_add(digit);
+        count += 1;
+    }
+    (count > 0).then_some((value, (input.len() - digits.len() + count) as NSUInteger))
+}
+
+#[test]
+fn scan_hex_prefix_and_length() {
+    assert_eq!(hex_int("FF00aB;"), Some((0xff00ab, 6)));
+    assert_eq!(hex_int("0X10!"), Some((16, 4)));
+    assert_eq!(hex_int("100000000"), Some((u32::MAX, 9)));
+    assert_eq!(hex_int(""), None);
+    assert_eq!(hex_int("not hex"), None);
+}
+
 pub const CLASSES: ClassExports = objc_classes! {
 
 (env, this, _cmd);
@@ -45,6 +67,10 @@ pub const CLASSES: ClassExports = objc_classes! {
     // superclass alloc then.
     assert!(this == env.objc.get_known_class("NSScanner", &mut env.mem));
     msg_class![env; _touchHLE_NSScanner allocWithZone:zone]
+}
+
+- (bool)scanInteger:(MutPtr<i32>)result {
+    msg![env; this scanInt:result]
 }
 
 @end
@@ -149,17 +175,20 @@ pub const CLASSES: ClassExports = objc_classes! {
 }
 
 - (bool)scanHexInt:(MutPtr<u32>)result {
-    assert!(!result.is_null());
     skip_characters(env, this);
-
-    let NSScannerHostObject { to_be_skipped: _set, string, len, pos } = env.objc.borrow::<NSScannerHostObject>(this).clone();
-    assert!(pos < len);
-    let susbstring: id = msg![env; string substringFromIndex:pos];
-    let tmp = to_rust_string(env, susbstring);
-    assert!(!tmp.starts_with("0x") && !tmp.starts_with("0X"));
-    assert!(!tmp.chars().next().unwrap().is_ascii_hexdigit()); // TODO
-    env.mem.write(result, 0);
-    false
+    let NSScannerHostObject { string, len, pos, .. } = env.objc.borrow::<NSScannerHostObject>(this).clone();
+    if pos >= len {
+        return false;
+    }
+    let rest: id = msg![env; string substringFromIndex:pos];
+    let Some((value, consumed)) = hex_int(&to_rust_string(env, rest)) else {
+        return false;
+    };
+    if !result.is_null() {
+        env.mem.write(result, value);
+    }
+    env.objc.borrow_mut::<NSScannerHostObject>(this).pos += consumed;
+    true
 }
 
 - (bool)scanUpToString:(id)stop_string // NSString *

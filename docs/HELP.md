@@ -1,0 +1,356 @@
+# Help and how-tos
+
+This guide is built into the launcher (the **Help** page under Tools) and is also on GitHub as `docs/HELP.md`. Type in the search box on the Help page to show only the topics that mention every word you type. Click a topic to open or close it.
+
+## What this is
+
+This is a fork of **touchHLE**, a high-level emulator for early iOS apps, written in Rust. It runs iPhone and iPad games on a desktop computer by providing its own versions of the iOS system libraries instead of running iOS itself.
+
+The fork is tuned for **Spice Bandits 1.14 (iPad)**. It adds the missing iOS pieces the game needs, offline play without the old servers, many crash fixes, HD rendering and a desktop launcher with a save editor.
+
+* **touchHLE.exe** runs a game. You can still use it on its own from the command line.
+* **The launcher** (this window) picks the game, sets the options and patches, manages your saves and starts touchHLE for you.
+* Nothing is sent online. The game's old servers are gone, so the fork answers the game locally instead.
+
+## Bring your own IPA
+
+**No game files come with this fork.** Not the IPA, not the game's art, and not the recovered level or costume files. You need your own copy of the game.
+
+* Use a stock, unmodified `Spice Bandits 1.14.ipa`. Its SHA-1 must be `d9cb9ec934ca04db541ccf8d35927f7ed7013611`.
+* To check it on Windows, run `certutil -hashfile "Spice Bandits 1.14.ipa" SHA1` in PowerShell. On macOS or Linux, run `shasum "Spice Bandits 1.14.ipa"`.
+* Put the IPA in the `touchHLE_apps` folder next to the launcher. **Settings > Open games folder** opens it. Then press **Refresh library** on the Library page.
+* **Your IPA is never changed.** Every fix and patch is applied to the game's code in memory each time it starts, so the file stays byte-for-byte identical.
+* Only use touchHLE with software you obtained legally.
+
+## Quick start
+
+1. Put `touchHLE.exe` and the launcher in the same folder.
+2. Put your `Spice Bandits 1.14.ipa` in the `touchHLE_apps` folder and press **Refresh library**.
+3. Optional: put the recovered server files in `touchHLE_server_assets` (see **Recovered levels and costumes**) and the 2017 art in `touchHLE_art_2017`.
+4. Pick the game on the **Library** page and press **Play** at the top right.
+5. Press **Stop game** to close it from the launcher, or close the game window.
+
+The defaults are a good start: HD rendering at 2x, texture upscaling at 2x, 60 fps, No ads, Offline fix and Offline levelling on.
+
+## Features of this fork
+
+**Runs Spice Bandits 1.14 offline, start to finish**
+
+* The missing iOS pieces the game needs, from Objective-C blocks, exceptions and GCD to Core Animation keyframes, gestures and iPad nibs.
+* Offline play without the dead servers. Online calls fail politely instead of crashing, and an offline stand-in handles login.
+* The recovered levels and costumes download from local files, unzip and play as they did online.
+* Offline levelling: XP, levels, ranks, upgrade points and level-up screens work without the server.
+* Stars on perfectly won levels, as in later versions of the game.
+* The Spicery and the Tech shop work offline, and purchases cost nothing.
+* Multiplayer: host or join Coop, Competition and Camps online, peer to peer.
+* The career screen's **Change name** button opens a name box, and the name is kept.
+* The Twitter and Facebook share buttons give their post reward straight away, since those logins are gone.
+* The online social screens (leaderboards, friends, achievements) no longer crash when opened.
+* After **Reset progress** you stay logged in instead of seeing "Not logged in" for a long time.
+* Fitting room fixes: items stay inside their panel, the mouse wheel scrolls the list, and dragging the list doesn't put on an item.
+* Many crash fixes, including putting on full suits, the second level, the leaderboard, medals and the lobby.
+
+**Optional patches**, switched on the Debug page: No ads, Skip intro movies, Unlimited money, Unlimited spells, Infinite tower range, 2017 menu art, Offline fix, Offline levelling, Diagnostics logging and Fake online player counts.
+
+**HD**: render scale for sharp 3D and text, a resizable letterboxed window, DPI awareness, texture upscaling and an on-screen FPS counter.
+
+**The launcher**: frosted glass panels, colour themes with a colour picker, a resolution picker, a launcher size setting, game volume, save profiles with automatic backups, a full save editor and a Debug page with quick save changes.
+
+## The launcher pages
+
+The left side lists the pages. The box at the bottom left shows the selected game and the save being played; click it to switch saves.
+
+* **Library**: your games, the selected game's version and settings, **Refresh library** and **Open games folder**. For Spice Bandits 1.14 it also notes which levels the version includes.
+* **Settings**: how games run. Display, window, folders, launcher size, sound and the see-through glass.
+* **Customise**: the launcher's colours.
+* **Debug**: game patches, save backups and quick save changes (level, spice, upgrade points, unlocks).
+* **Save editor**: every value in the save, with search, section tabs and quick actions.
+* **Help**: this guide.
+
+**Play** at the top right starts the selected game; while it runs the button becomes **Stop game**. The line at the bottom shows the last message, green when something worked and red when it didn't.
+
+## Game patches
+
+The switches on the **Debug** page change the game in memory when it starts. They apply the next time you press Play. The IPA file is never changed.
+
+* **No ads** (on by default): the ad networks are gone, so the game would only show "Returning after an ad...". This makes the game believe ads were bought off.
+* **Skip intro movies**: skips the Chillingo and On5 splash movies at start, as tapping through them would.
+* **Unlimited money**: each level's cash starts at 50000, and building towers or buying tower upgrades no longer costs anything.
+* **Unlimited spells**: using a spell, mine or portal from the bottom bar no longer uses up a charge.
+* **Play every wave on timed levels** (off by default): Madagascar's 15:00 clock normally ends the level, as a win, before the last waves arrive. With this on there is no clock, and the level ends when all waves are cleared, like other levels.
+* **Infinite tower range**: every tower reaches bandits anywhere on the map. The green range circle keeps its normal size.
+* **2017 menu art**: replaces the menu art with the newer 2017 art from the `touchHLE_art_2017` folder. Needs that folder; see **2017 menu art**.
+* **Offline fix (shops, fitting room)** (on by default): the game would believe it is offline and refuse the shops and the fitting room. This lets them open.
+* **Offline levelling** (on by default): stands in for the dead server that turned XP into levels. After you earn XP, the level, rank and upgrade points are worked out and the level-up screen shows. Before each launch the launcher also brings the save's copies of your player data into step.
+* **Diagnostics logging**: writes much more detail to the log and saves the last frame as `last-screen.bmp` in the logs folder. Only turn it on to report a problem: it can slow the game down and makes much bigger logs.
+* **Fake online player counts**: see the next section.
+
+## Fake online player counts
+
+The level picker shows how many players are online in each mode. With the servers gone the real number is 0, and that is what you see with this switch off.
+
+Turn on **Fake online player counts** on the Debug page to show made-up counts. Click the **...** button on that row (or right-click the row) for its options:
+
+* **Randomize per stage** on: each mode shows the last real count the game remembers for it, varied by up to 30%. The numbers change every 5 minutes, at the pace of the game's own refresh.
+* **Randomize per stage** off: every mode shows the number you type in **Players per mode**.
+
+The counts are for show only. Nobody else is actually online.
+
+## HD, resolution and DPI
+
+All of these are on the **Settings** page and apply the next time a game starts.
+
+**Display**
+
+* **HD rendering** (1x to 4x): draws the game at a higher internal resolution, so 3D, text and menus are sharp on a big monitor. The game still sees its original iPad screen. 2x suits a 1440p or 4K monitor; higher values cost more GPU time.
+* **Texture upscaling** (Off, 2x, 3x, 4x): upscales the game's textures as they load so they keep their detail at a higher render scale. Costs some load time and video memory.
+* **Frame rate limit**: 30, 60 (the default), 120 fps or No limit.
+* **Show FPS counter**: an on-screen frame rate counter. Its **...** button sets the corner, size, colour and background.
+
+**Window**
+
+* **Monitor**: which display the game window opens on.
+* **Position**: Centred, or the bottom half of the screen.
+* **Full screen**: fills the monitor.
+* **Stretch to fill (no black bars)**: stretches the picture to the window instead of keeping its shape.
+* **Resolution**: the window size. **Automatic** uses the render scale (adjusted for your display's DPI scaling) and shrinks it to fit; **Fit the screen** makes the largest window that fits; or pick a size from 1024 x 768 up to 3840 x 2160. The window can be resized freely and the picture is letterboxed to keep its shape.
+
+**DPI**: the game window is DPI-aware, so Windows display scaling doesn't blur it. For the launcher itself, **Launcher size** (75% to 200%) scales the whole launcher; restart the launcher to apply it.
+
+**Sound**: **Game volume** opens master, music and sound effects sliders.
+
+## Themes and Customise
+
+The **Customise** page sets the launcher's colours.
+
+* Pick one of four colours to edit: **Accent**, **Panel**, **Sidebar** or **Cards**.
+* Change it with the colour picker, or type a **HEX** value such as `179dff`.
+* **Presets** set all four at once: Default, Ocean, Ember, Forest, Rose, Violet, Gold, Mono and Light.
+* **See-through glass** on the Settings page shows your blurred desktop behind the launcher. Restart the launcher to switch it.
+
+Colours are saved in `launcher_settings.txt` and kept across launches.
+
+## Save profiles and backups
+
+**Save profiles** let you keep several saves side by side, for example a story save and a maxed-out save.
+
+* Click the box at the bottom left (the game's icon and **Save: name**) to open **Save games**.
+* Click a save to switch to it. The save you were on is stored first.
+* **New save (fresh start)** makes an empty save. **Copy this save** copies the current one. **Rename this save** renames it.
+* Hover a save that isn't being played and click its **x** to delete it. A copy goes to the save backups first.
+* Close the game before switching or deleting saves.
+
+**Backups**
+
+* Every change made by the launcher (Debug page, Save editor) backs up the whole save first.
+* **Debug > Back up save now** makes a backup by hand.
+* **Debug > Restore newest backup** puts the most recent backup back. This is how to undo an unlock.
+* **Settings > Open save backups** opens the folder. Each backup is a folder named by date and time.
+
+## Save editor
+
+The **Save editor** page shows every value in the Spice Bandits save. Close the game before using it: the game would write over your changes.
+
+* **Section tabs**: Player, Medals, Levels, Upgrades, Towers, Outfits, Stats and Other.
+* **Search every value** searches all sections at once.
+* **Quick actions** depend on the section: for example Bronze for all, Silver and below for all, Every medal (max) or Clear all medals; Unlock all (unbeaten), Beat all or Lock all but the first for levels; Max all or Reset all for the Upgrades yard; Unlock all or Lock all for towers and outfits.
+* Changes wait until you press **Apply**, which makes one backup and then writes them all. **Revert** drops them without touching the save.
+* Private ids and login tokens are shown but can't be edited.
+
+## Give yourself spice
+
+Spice is the game's premium currency, used in the Tech shop, the Spicery, the fitting room and for spells.
+
+**Quickest**: on the **Debug** page, type a number in **Spice** under Player and press Enter.
+
+**Save editor**: open **Player**, edit **Spice**, then press **Apply**.
+
+**In the game**: buy spice in the Spicery, which is free offline. See **Buying spice in the Spicery**.
+
+Close the game first when changing the save from the launcher.
+
+## Upgrade points
+
+Upgrade points are spent on skills in the **Upgrades yard**. Offline levelling gives one point for each level you gain, and the game also sells more upgrade points for spice.
+
+* **Debug page**: type a number in **Upgrade points** and press Enter.
+* **Save editor**: Player > **Upgrade points**, then **Apply**.
+* To skip the points and max every skill, turn on **Upgrades yard skills maxed** on the Debug page, or use **Max all** in the Save editor's Upgrades tab. You can also set each skill's level there.
+
+## Change level, XP and rank
+
+Level, XP and rank always change together, so the game stays consistent.
+
+* **Debug page**: type a level in **Level** and press Enter. The XP and rank are set to match and shown under **Rank and XP**.
+* **Save editor**: Player > **Player level**, then **Apply**.
+* **Player name**: type it in **Name** on the Debug page, or use the career screen's **Change name** button in the game.
+
+**How it works offline**: the total XP needed for level n is the sum of `10 x k^1.5` (rounded) for k from 1 to n-1. You get a new rank every 5 levels: cadet, captain, major, lieutenant colonel, colonel, lieutenant general, general and admiral (level 36 and up). The real server's thresholds are lost, so this is the fork's stand-in.
+
+## Medals
+
+The game has 78 medal entries, most in bronze, silver and gold tiers, plus single Spice medals for special feats.
+
+* **Save editor > Medals**: set each medal's tier, or type how many times it was earned.
+* Quick actions: **Bronze for all**, **Silver and below for all**, **Every medal (max)** and **Clear all medals**.
+* Press **Apply** to write them. A backup is made first.
+
+## Buying spice in the Spicery
+
+The **Spicery** is the game's spice shop. In the original game it sold spice for real money through the App Store. The App Store side is gone, so this fork answers it locally: **every purchase succeeds at once and costs nothing**, so spice is free offline.
+
+1. Open the Spicery from the game's menu.
+2. Pick a pack and buy it. No account or payment is involved.
+3. The spice is added straight away.
+
+The packs in 1.14 are the Spice can (50 spice), Spice tin (200), Spice box (600) and Spice canister (1800). In the original, the tin and bigger packs also turned ads off.
+
+## Towers
+
+There are 18 towers in six families, each with three levels. Build a tower in a level with the level's cash, then upgrade it twice. New towers and tower levels are bought in the **Tech shop** with spice and need a minimum player level.
+
+* **Guns**: Minigun (the basic gun, mk2, mk3), Supergun (close range, extreme damage; G1000, G2000, Gatling Supergun) and Sniper (great range; mk1, mk2, Eagle Eye).
+* **Missiles**: ML Missiles (ML1 to ML3, short to long range), Nuke (massive damage with radiation; Baby, Daddy and Duke Nuke) and Katyusha (double, then triple Babushka and quadruple Matryoshka launchers).
+* **Chemical**: Acid sprinkler (poisons the ground), Goo cannon (slows enemies; mk2 and Googel) and F.A.R.T. (Funnel-Armed Rad-Toxin tower; F100, F200, XL).
+* **Electric**: Tesla Coil (1MV, 1.5MV, 3MV), Gravity Gun (makes enemies levitate; mk1 to mk3) and Power Gateway (continuous electrical damage; Ultra Gateway, BBQ).
+* **Anti-Aircraft**: AA turret (mk1 to mk3), AA Missiles (Candle Guided AAM, Ultimate AAM) and AA Sniper (mk1 to mk3).
+* **Buff towers**: Phonograph (boosts nearby towers; Megaphone, Triple-phone), Radar (boosts range; mk1 to mk3) and Ammo Supply (boosts rate of fire; mk1 to mk3).
+
+Enemies include marines, tanks, mechs, spiders, planes and bombers. The Anti-Aircraft family is built to deal with air units.
+
+## Spells (magic)
+
+Spells are used from the bottom bar during a level. Each use takes one charge, and charges are sold for spice in the game's shops (5 or 15 at a time). The **Unlimited spells** patch keeps them from running out.
+
+* **Freeze magic**: makes all enemies stop for a while (from player level 2).
+* **Disco Magic**: disorients the enemy (from level 3).
+* **Active Defense**: an emergency tower defence mechanism (from level 5).
+* **Mines**: lay a minefield (from level 10).
+* **Portals**: teleport the creeps anywhere you like (from level 15).
+
+## Game modes
+
+Each map location has setups in one or more modes. The game unlocks new modes as you progress through the campaign.
+
+**Single player**
+
+* **Normal**: the standard game: defend your bases from waves of enemies.
+* **Sudden Death**: your bases are very vulnerable. Let any enemy reach one and you lose at once.
+* **Air Attack**: most enemies are air units, with only a few ground units.
+
+**Multiplayer** (two or more players)
+
+* **Camps**: you and your opponent each have your own bases to defend. Yours are marked with your colour, the colour of the skull in the corner of the screen.
+* **Cooperative**: all players protect the same set of common bases, together rather than against each other.
+* **Competition**: everyone has their own base, and the enemies attack the weakest one.
+
+Medals count wins in each mode, and several Spice medals are tied to a map and mode, such as finishing a Sudden Death level with only one tower.
+
+Offline, the multiplayer modes' lobby opens with you in the first slot, but there is no one to play against yet. See **Multiplayer and hosting**.
+
+## Career, ranks and levelling
+
+* Winning levels and earning medals gives **XP**. Enough XP raises your **player level**, which opens new towers, spells and Upgrades yard skills.
+* Every 5 levels you get a new **rank**, shown on the career screen.
+* The **career screen** shows your profile and stats. Its **Change name** button renames you.
+* Offline levelling (on by default) handles all of this without the server. See **Change level, XP and rank**.
+
+## Tech shop, Upgrades yard and Fitting room
+
+**Tech shop**: buy towers and tower levels with spice. Each needs a minimum player level, and higher tiers need the tier before them. Offline it works with the Offline fix patch on.
+
+**Upgrades yard**: spend upgrade points on skills that boost every game. Each skill opens at a player level and goes up to level 10. The skills are Friend Power, Range, Damage, Mass builder, Wizard, Gunslinger, Freezeer, Frequent upgrader, Disco Star, Swift reloader, Miner, Chemical mastery, V=IR, Career builder, Better bullets, Destructor, Interest, Engineer, Nuke'em and First class.
+
+**Friend Power** adds damage for each friend who was active in the past 3 days. Offline there are no friends, so use **Friend Power maxed** on the Debug page if you want it.
+
+**Fitting room**: dress your character in coats, hats, pants, costumes, eyes, belts and hand items, bought with spice. The fork keeps items inside their panel and lets the mouse wheel scroll the list.
+
+## Medals and stars
+
+* **Medals** reward feats such as kill chains, building lots of one tower family, using spells, winning in each mode and finishing waves early. Many come in bronze, silver and gold, and they give XP.
+* **Stars**: a perfect win puts a star on that level on the map. The fork records these offline, as later versions of the game did.
+* **Debug > Stars on every beaten level** puts a star on every level you have beaten.
+
+## Recovered levels and costumes
+
+Version 1.14 includes 8 of the 54 levels: Tutorial, Desert Freighter, Silver mine, Barricade, Buenos Aires Airport, Line, The Cave and Pillar Garden. The other maps, and some costumes, were downloads from the old servers, which are gone.
+
+The fork loads those downloads from a local folder instead:
+
+* Make a folder called `touchHLE_server_assets` next to touchHLE, with `tditems` and `tdlevels` folders inside.
+* Put the recovered item files in `tditems` and the level files in `tdlevels`.
+* In the game, download levels and items as normal. They unzip and play as they did online.
+
+These files are not included in this fork; you need your own copies. Without the folder the game still runs, but those downloads fail.
+
+**Debug > All levels open (unbeaten)** opens every map location on the world map, and **All towers, items and outfits** unlocks everything at once. Undo them with **Restore newest backup**.
+
+## 2017 menu art
+
+Later versions of the game had newer menu art. The fork can show it instead of the 1.14 art:
+
+1. Put the art files in a `touchHLE_art_2017` folder next to touchHLE. Each file replaces the game file with the same path.
+2. Turn on **2017 menu art** on the Debug page.
+3. Start the game.
+
+The art isn't included in this fork, and the switch does nothing without the folder.
+
+## Multiplayer and hosting
+
+Coop, Competition and Camps work online, peer to peer: the host's own game is the server, and there is no central server. Everyone needs the same touchHLE build and the stock Spice Bandits HD 1.14 IPA.
+
+**Join a game.** Open the launcher's **Multiplayer** page. Games hosted on your network show up by themselves under **On your network**, with the host's name, mode, players and ping. Click one and press **Join** (or double-click it). For a friend elsewhere, type or paste (Ctrl+V) their address, like `203.0.113.7:8518`, in **Address** and press **Join**. **Save** keeps an address under **Saved servers** (click the dot to make it a favourite); games you joined are listed under **Recent**. The game starts connected to the host and walks through the menus into the host's lobby by itself (if it stops on the way, open the multiplayer screen and pick the host's mode). A greyed row says why you can't join it: a different version, a different game file, a full lobby, a match in progress, or a lobby for legit players only.
+
+**Host a game.** On the same page pick a **Port** (8518 by default) and **Who joins**:
+
+* **Home network**: friends on the same Wi-Fi or LAN find your game by themselves, or join with the address the page shows (like `192.168.1.20:8518`).
+* **Internet**: on your router, forward that TCP port to this PC (the page shows its address). Friends then join with your public IP and the port. Your public IP is visible to everyone you give it to, so only share it with people you trust. touchHLE never changes your router or firewall; you do that yourself.
+
+Press **Host**, then open a multiplayer mode in the game. Players who join appear in your lobby; the match starts when everyone presses READY.
+
+**Only legit players.** With this switch on, players whose save was changed with the save editor or progression cheats (unlimited money or spells, XP, level, spice, upgrades, towers, medals, level completion) are turned away politely. Cosmetic changes don't count. The page's Status says whether your save is unedited.
+
+**What stays in sync.** Towers (build, upgrade, sell, targeting), waves, bandits, base health and the end of the match. Each player has their own money. The host's game is the reference: every few seconds it sends a snapshot, and both sides compare their towers. A difference seen twice in a row counts as a desync; the host sends a correction at once, and keeps sending full snapshots until both sides match again.
+
+**Connection stats.** **Connection stats** on the page picks the in-game panel: Off, Simple (ping), Detailed (ping, jitter, loss, traffic, sync, desyncs found and fixed) or Full (adds a ping graph, missed snapshots and every player). F2 cycles it in game (change the key on the Hotkeys page).
+
+### It's not working
+
+Press **It's not working** on the Multiplayer page. It checks the port, whether your game answers on this PC and on your network, whether the address you typed answers, and the last refusal message, then says what to do. The common problems:
+
+* **"The host runs a different version"**: both players need the same build. Update both copies to the same release.
+* **"The game files differ"**: both players need the stock Spice Bandits HD 1.14 IPA. Re-import the original IPA.
+* **"The lobby is for legit players only"**: your save is marked as modified. Join a lobby without that switch, or ask the host to turn it off.
+* **"Port is in use"**: another program holds the port. Pick another one (like 8520) on both sides, or restart the PC.
+* **The game answers on this PC but not on your network**: the firewall is blocking it. Allow touchHLE through the firewall (Windows: Windows Security > Firewall & network protection > Allow an app through firewall; macOS: System Settings > Network > Firewall > Options), then restart hosting.
+* **A friend on the Internet can't connect**: forward the TCP port on your router to this PC's local address, and give them your public IP, not the `192.168.x.x` one. Some providers block incoming connections (CGNAT); then a VPN-style LAN tool both players trust is the way round it.
+* **On the same network but it isn't listed**: type the host's local address by hand. Some routers block discovery between Wi-Fi and wired devices.
+* **Stuck on "Waiting for other players..."**: everyone in the lobby must press READY. If one player's game froze, leave and host again.
+* **The match started without me**: join before the host presses READY.
+
+**Port forwarding, in general.** Open your router's page (often `192.168.0.1` or `192.168.1.1`, see the label on the router), find **Port forwarding** (sometimes **Virtual server** or **NAT**), add a rule for **TCP** with the port you host on (8518 by default) to this PC's local address, and save. Give this PC a fixed local address (a DHCP reservation) so the rule keeps working.
+
+## Troubleshooting
+
+* **"touchHLE.exe was not found next to the launcher."**: put the launcher and `touchHLE.exe` in the same folder.
+* **"No games yet"**: put your IPA in `touchHLE_apps` and press **Refresh library**.
+* **"Close the game first"**: the launcher won't change the save while the game runs, because the game would write over it.
+* **A level or costume download fails**: check the `touchHLE_server_assets` folder (see **Recovered levels and costumes**).
+* **The game crashes at once**: turn off overlays such as RivaTuner Statistics Server, Steam or Discord overlays; they inject into the game and can break touchHLE.
+* **Crash dialog**: when touchHLE crashes it shows "touchHLE crashed!" with the error. **Open touchHLE directory** opens the folder with its files; **Close** just closes it.
+* **Logs**: every launch writes a log to the `logs` folder, named `play-` and the date and time. **Settings > Open logs folder** opens it. Turn on **Diagnostics logging** only when you need more detail.
+* **A change broke your save**: **Debug > Restore newest backup**, or pick an older backup from **Settings > Open save backups**.
+* **The launcher is too big or small**: change **Launcher size** on the Settings page and restart the launcher.
+
+## Where files are
+
+All paths are next to the launcher.
+
+* `touchHLE_apps`: your games (IPA files).
+* `touchHLE_sandbox/com.chillingo.spicepirateshd`: the save being played. The save file is in `Library/Preferences`. **Debug > Open save folder** opens it.
+* `profiles/com.chillingo.spicepirateshd`: your other save profiles, one folder each.
+* `save-backups`: backups made before every change.
+* `logs`: one log per launch.
+* `touchHLE_server_assets`: recovered level and item downloads (you provide them).
+* `touchHLE_art_2017`: the optional 2017 menu art (you provide it).
+* `launcher_settings.txt`: the launcher's settings and colours.

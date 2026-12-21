@@ -17,12 +17,13 @@ use touchHLE_gl_bindings::gles11::{
     WRITE_ONLY_OES,
 };
 
-use crate::dyld::{export_c_func, FunctionExports};
+use crate::dyld::{export_c_func, export_c_func_aliased, FunctionExports};
 use crate::frameworks::opengles::eagl::EAGLContextHostObject;
 use crate::gles::{gles11_raw as gles11, GLES}; // constants only
 use crate::mem::{ConstPtr, ConstVoidPtr, GuestISize, GuestUSize, Mem, MutPtr, MutVoidPtr, Ptr};
 use crate::objc::nil;
 use crate::Environment;
+use touchHLE_gl_bindings::gl21compat as gl;
 
 use std::slice::from_raw_parts;
 
@@ -196,8 +197,30 @@ fn glGetFloatv(env: &mut Environment, pname: GLenum, params: MutPtr<GLfloat>) {
     });
 }
 fn glGetIntegerv(env: &mut Environment, pname: GLenum, params: MutPtr<GLint>) {
+    let es2 = super::eagl::current_is_es2(env);
     with_ctx_and_mem(env, |gles, mem| {
         match pname {
+            gl::CURRENT_PROGRAM
+            | gl::MAX_VERTEX_ATTRIBS
+            | gl::MAX_TEXTURE_IMAGE_UNITS
+            | gl::MAX_COMBINED_TEXTURE_IMAGE_UNITS
+            | gl::MAX_VERTEX_TEXTURE_IMAGE_UNITS
+            | gl::MAX_RENDERBUFFER_SIZE_EXT
+                if es2 =>
+            unsafe {
+                gl::GetIntegerv(pname, mem.ptr_at_mut(params, 1));
+            },
+            // ES reports vector counts; desktop GL reports scalar components.
+            0x8dfb..=0x8dfd if es2 => {
+                let limit = match pname {
+                    0x8dfb => gl::MAX_VERTEX_UNIFORM_COMPONENTS,
+                    0x8dfc => gl::MAX_VARYING_FLOATS,
+                    _ => gl::MAX_FRAGMENT_UNIFORM_COMPONENTS,
+                };
+                let mut components = 0;
+                unsafe { gl::GetIntegerv(limit, &mut components) };
+                mem.write(params, components / 4);
+            }
             gles11::NUM_COMPRESSED_TEXTURE_FORMATS => {
                 mem.write(params, SUPPORTED_COMPRESSED_TEXTURE_FORMATS.len() as _);
             }
@@ -264,12 +287,20 @@ fn glFlush(env: &mut Environment) {
     with_ctx_and_mem(env, |gles, _mem| unsafe { gles.Flush() })
 }
 fn glGetString(env: &mut Environment, name: GLenum) -> ConstPtr<GLubyte> {
-    let res = if let Some(&str) = env.framework_state.opengles.strings_cache.get(&name) {
+    let es2 = super::eagl::current_is_es2(env);
+    // The cache spans contexts. Valid GL string enums fit in 16 bits.
+    let key = if es2 { name | (1 << 16) } else { name };
+    let res = if let Some(&str) = env.framework_state.opengles.strings_cache.get(&key) {
         str
     } else {
         let new_str = with_ctx_and_mem(env, |_gles, mem| {
             // Those values are extracted from the iPod touch 2nd gen, iOS 4.2.1
             let s: &[u8] = match name {
+                gl::VERSION if es2 => b"OpenGL ES 2.0 touchHLE",
+                gl::SHADING_LANGUAGE_VERSION if es2 => b"OpenGL ES GLSL ES 1.00",
+                gl::RENDERER if es2 => b"touchHLE GL 2.1 compatibility",
+                gl::VENDOR if es2 => b"touchHLE",
+                gl::EXTENSIONS if es2 => b"GL_IMG_texture_compression_pvrtc GL_OES_rgb8_rgba8",
                 gles11::VENDOR => {
                     b"Imagination Technologies"
                 }
@@ -289,7 +320,7 @@ fn glGetString(env: &mut Environment, name: GLenum) -> ConstPtr<GLubyte> {
         env.framework_state
             .opengles
             .strings_cache
-            .insert(name, new_str);
+            .insert(key, new_str);
         new_str
     };
     log_dbg!("glGetString({}) => {:?}", name, res);
@@ -921,6 +952,7 @@ fn glReadPixels(
     type_: GLenum,
     pixels: MutVoidPtr,
 ) {
+    warn_render_scale_once(env, "glReadPixels");
     with_ctx_and_mem(env, |gles, mem| {
         let pixels = {
             let pixel_count: GuestUSize = width.checked_mul(height).unwrap().try_into().unwrap();
@@ -930,18 +962,104 @@ fn glReadPixels(
         unsafe { gles.ReadPixels(x, y, width, height, format, type_, pixels) }
     })
 }
+/// Texture names the app generated. App contexts share one namespace with
+/// touchHLE's compositor, so an app deleting a name it never generated (for
+/// example clearing a range of ids when unloading a level) must not delete the
+/// compositor's own textures, which turns the screen black.
+///
+/// Names the app deletes are also kept out of use for a while. iOS hands out
+/// fresh texture names, but desktop drivers reuse a freed name straight away,
+/// so a late second delete of a stale name (Spice Bandits does this when it
+/// leaves a level) would delete whichever new texture got that name. A freed
+/// name that the driver offers again within [QUARANTINE] deletes is held back
+/// (generated but never given to the app) until it leaves the quarantine.
+struct TextureNames {
+    guest: std::collections::HashSet<GLuint>,
+    quarantine: std::collections::VecDeque<GLuint>,
+    quarantined: std::collections::HashSet<GLuint>,
+    held: std::collections::HashSet<GLuint>,
+}
+const QUARANTINE: usize = 4096;
+static TEXTURE_NAMES: std::sync::Mutex<Option<TextureNames>> = std::sync::Mutex::new(None);
+
+fn with_texture_names<R>(f: impl FnOnce(&mut TextureNames) -> R) -> R {
+    let mut lock = TEXTURE_NAMES.lock().unwrap();
+    f(lock.get_or_insert_with(|| TextureNames {
+        guest: Default::default(),
+        quarantine: Default::default(),
+        quarantined: Default::default(),
+        held: Default::default(),
+    }))
+}
+
+impl TextureNames {
+    /// A name for the app: a generated one that wasn't freed recently.
+    unsafe fn generate(&mut self, gles: &mut dyn GLES) -> GLuint {
+        loop {
+            let mut name = 0;
+            gles.GenTextures(1, &mut name);
+            if self.quarantined.contains(&name) {
+                self.held.insert(name);
+                continue;
+            }
+            self.guest.insert(name);
+            return name;
+        }
+    }
+    /// Note names the app deleted; returns held names that may be freed.
+    fn freed(&mut self, names: &[GLuint]) -> Vec<GLuint> {
+        let mut release = Vec::new();
+        for &name in names {
+            if self.quarantined.insert(name) {
+                self.quarantine.push_back(name);
+            }
+        }
+        while self.quarantine.len() > QUARANTINE {
+            let old = self.quarantine.pop_front().unwrap();
+            self.quarantined.remove(&old);
+            if self.held.remove(&old) {
+                release.push(old);
+            }
+        }
+        release
+    }
+}
+
 fn glGenTextures(env: &mut Environment, n: GLsizei, textures: MutPtr<GLuint>) {
     with_ctx_and_mem(env, |gles, mem| {
         let n_usize: GuestUSize = n.try_into().unwrap();
-        let textures = mem.ptr_at_mut(textures, n_usize);
-        unsafe { gles.GenTextures(n, textures) }
+        let names: Vec<GLuint> =
+            with_texture_names(|t| (0..n_usize).map(|_| unsafe { t.generate(gles) }).collect());
+        let out = mem.ptr_at_mut(textures, n_usize);
+        unsafe { std::ptr::copy_nonoverlapping(names.as_ptr(), out, names.len()) };
     })
 }
 fn glDeleteTextures(env: &mut Environment, n: GLsizei, textures: ConstPtr<GLuint>) {
     with_ctx_and_mem(env, |gles, mem| {
         let n_usize: GuestUSize = n.try_into().unwrap();
         let textures = mem.ptr_at(textures, n_usize);
-        unsafe { gles.DeleteTextures(n, textures) }
+        let names = unsafe { std::slice::from_raw_parts(textures, n_usize as usize) };
+        let (owned, release) = with_texture_names(|t| {
+            let owned: Vec<GLuint> = names
+                .iter()
+                .copied()
+                .filter(|name| t.guest.remove(name))
+                .collect();
+            let release = t.freed(&owned);
+            (owned, release)
+        });
+        if owned.len() != names.len() {
+            log!(
+                "glDeleteTextures: skipping {} name(s) the app never generated",
+                names.len() - owned.len()
+            );
+        }
+        super::texture_upscale::textures_deleted(&owned);
+        for list in [&owned, &release] {
+            if !list.is_empty() {
+                unsafe { gles.DeleteTextures(list.len() as GLsizei, list.as_ptr()) }
+            }
+        }
     })
 }
 fn glActiveTexture(env: &mut Environment, texture: GLenum) {
@@ -1041,6 +1159,110 @@ fn image_size_estimate(pixel_count: GuestUSize, format: GLenum, type_: GLenum) -
     // This is approximate, it doesn't account for alignment.
     pixel_count.checked_mul(bytes_per_pixel).unwrap()
 }
+/// These functions use framebuffer co-ordinates or render to textures, which
+/// `--render-scale=` doesn't adjust yet. Warn once each if it is in use.
+fn warn_render_scale_once(env: &Environment, function: &'static str) {
+    use std::collections::HashSet;
+    use std::sync::Mutex;
+    static WARNED: Mutex<Option<HashSet<&'static str>>> = Mutex::new(None);
+    if env.options.scale_hack.get() == 1 {
+        return;
+    }
+    let mut warned = WARNED.lock().unwrap();
+    if warned.get_or_insert_with(HashSet::new).insert(function) {
+        log!(
+            "Warning: the app uses {}, which may not work correctly with --render-scale= above 1.",
+            function
+        );
+    }
+}
+
+/// For texture upscaling: the app's image data as a host slice, with the exact
+/// size glTexImage2D reads (honouring GL_UNPACK_ALIGNMENT), or [None] if
+/// there is no data or the format is unsupported.
+unsafe fn guest_image_slice<'a>(
+    gles: &mut dyn GLES,
+    mem: &'a Mem,
+    pixels: ConstVoidPtr,
+    width: GLsizei,
+    height: GLsizei,
+    format: GLenum,
+    type_: GLenum,
+) -> Option<&'a [u8]> {
+    if pixels.is_null() || width <= 0 || height <= 0 {
+        return None;
+    }
+    let bpp = super::texture_upscale::bytes_per_pixel(format, type_)?;
+    let mut alignment = 4;
+    gles.GetIntegerv(gles11::UNPACK_ALIGNMENT, &mut alignment);
+    let size = super::texture_upscale::image_byte_size(
+        width as usize,
+        height as usize,
+        bpp,
+        alignment.max(1) as usize,
+    );
+    let ptr = mem.ptr_at(pixels.cast::<u8>(), size.try_into().ok()?);
+    Some(std::slice::from_raw_parts(ptr, size))
+}
+
+/// For texture upscaling: decode PVRTC or paletted level-0 data to RGBA8.
+/// Returns the format to treat the result as (`GL_RGBA` or `GL_RGB`).
+fn decode_compressed_to_rgba8(
+    internalformat: GLenum,
+    level: GLint,
+    width: GLsizei,
+    height: GLsizei,
+    data: &[u8],
+) -> Option<(GLenum, Vec<u8>)> {
+    if width <= 0 || height <= 0 {
+        return None;
+    }
+    let (w, h) = (width as u32, height as u32);
+    let is_2bit = match internalformat {
+        gles11::COMPRESSED_RGB_PVRTC_4BPPV1_IMG | gles11::COMPRESSED_RGBA_PVRTC_4BPPV1_IMG => false,
+        gles11::COMPRESSED_RGB_PVRTC_2BPPV1_IMG | gles11::COMPRESSED_RGBA_PVRTC_2BPPV1_IMG => true,
+        _ => {
+            let info = crate::gles::PalettedTextureFormat::get_info(internalformat)?;
+            if level != 0 {
+                return None;
+            }
+            let entry_size = match (info.palette_entry_type, info.palette_entry_format) {
+                (gles11::UNSIGNED_BYTE, gles11::RGB) => 3,
+                (gles11::UNSIGNED_BYTE, _) => 4,
+                _ => 2,
+            };
+            let entries = if info.index_is_nibble { 16 } else { 256 };
+            let count = (w * h) as usize;
+            let (palette, indices) = data.split_at_checked(entry_size * entries)?;
+            if indices.len() < if info.index_is_nibble { count.div_ceil(2) } else { count } {
+                return None;
+            }
+            let mut palette_rgba = super::texture_upscale::decode_to_rgba8(
+                info.palette_entry_format,
+                info.palette_entry_type,
+                entries,
+                1,
+                1,
+                palette,
+            )?;
+            palette_rgba.truncate(entries * 4);
+            let mut rgba = Vec::with_capacity(count * 4);
+            for i in 0..count {
+                let index = if info.index_is_nibble {
+                    (indices[i / 2] >> ((1 - (i % 2)) * 4)) & 0xf
+                } else {
+                    indices[i]
+                } as usize;
+                rgba.extend_from_slice(&palette_rgba[index * 4..][..4]);
+            }
+            return Some((info.palette_entry_format, rgba));
+        }
+    };
+    let pixels = crate::image::decode_pvrtc(data, is_2bit, w, h);
+    let rgba = pixels.iter().flat_map(|p| p.to_le_bytes()).collect();
+    Some((gles11::RGBA, rgba))
+}
+
 fn glTexImage2D(
     env: &mut Environment,
     target: GLenum,
@@ -1053,7 +1275,25 @@ fn glTexImage2D(
     type_: GLenum,
     pixels: ConstVoidPtr,
 ) {
+    let upscale = super::texture_upscale::Settings::from_options(&env.options);
     with_ctx_and_mem(env, |gles, mem| unsafe {
+        if let Some(settings) = upscale {
+            let data = guest_image_slice(gles, mem, pixels, width, height, format, type_);
+            if super::texture_upscale::tex_image_2d(
+                gles,
+                settings,
+                target,
+                level,
+                internalformat,
+                width,
+                height,
+                format,
+                type_,
+                data,
+            ) {
+                return;
+            }
+        }
         let pixels = if pixels.is_null() {
             std::ptr::null()
         } else {
@@ -1086,7 +1326,17 @@ fn glTexSubImage2D(
     type_: GLenum,
     pixels: ConstVoidPtr,
 ) {
+    let upscale = super::texture_upscale::Settings::from_options(&env.options);
     with_ctx_and_mem(env, |gles, mem| unsafe {
+        if let Some(settings) = upscale {
+            let data = guest_image_slice(gles, mem, pixels, width, height, format, type_);
+            if super::texture_upscale::tex_sub_image_2d(
+                gles, settings, target, level, xoffset, yoffset, width, height, format, type_,
+                data,
+            ) {
+                return;
+            }
+        }
         let pixel_count: GuestUSize = width.checked_mul(height).unwrap().try_into().unwrap();
         let size = image_size_estimate(pixel_count, format, type_);
         let pixels = if pixels.is_null() {
@@ -1110,10 +1360,31 @@ fn glCompressedTexImage2D(
     image_size: GLsizei,
     data: ConstVoidPtr,
 ) {
+    let upscale = super::texture_upscale::Settings::from_options(&env.options);
     with_ctx_and_mem(env, |gles, mem| unsafe {
         let data = mem
             .ptr_at(data.cast::<u8>(), image_size.try_into().unwrap())
             .cast();
+        if let Some(settings) = upscale {
+            let bytes = std::slice::from_raw_parts(data as *const u8, image_size as usize);
+            if let Some((format, rgba)) =
+                decode_compressed_to_rgba8(internalformat, level, width, height, bytes)
+            {
+                if super::texture_upscale::tex_image_2d_rgba(
+                    gles,
+                    settings,
+                    target,
+                    level,
+                    format as GLint,
+                    width,
+                    height,
+                    format,
+                    Some(rgba),
+                ) {
+                    return;
+                }
+            }
+        }
         gles.CompressedTexImage2D(
             target,
             level,
@@ -1137,7 +1408,11 @@ fn glCopyTexImage2D(
     height: GLsizei,
     border: GLint,
 ) {
+    warn_render_scale_once(env, "glCopyTexImage2D");
     with_ctx_and_mem(env, |gles, _mem| unsafe {
+        if level == 0 {
+            super::texture_upscale::forget_bound_texture(gles);
+        }
         gles.CopyTexImage2D(target, level, internalformat, x, y, width, height, border)
     })
 }
@@ -1152,6 +1427,7 @@ fn glCopyTexSubImage2D(
     width: GLsizei,
     height: GLsizei,
 ) {
+    warn_render_scale_once(env, "glCopyTexSubImage2D");
     with_ctx_and_mem(env, |gles, _mem| unsafe {
         gles.CopyTexSubImage2D(target, level, xoffset, yoffset, x, y, width, height)
     })
@@ -1292,6 +1568,7 @@ fn glFramebufferTexture2DOES(
     texture: GLuint,
     level: i32,
 ) {
+    warn_render_scale_once(env, "glFramebufferTexture2DOES");
     with_ctx_and_mem(env, |gles, _mem| unsafe {
         gles.FramebufferTexture2DOES(target, attachment, textarget, texture, level)
     })
@@ -1471,7 +1748,88 @@ unsafe fn restore_fog_state_values(gles: &mut dyn GLES, from_backup: Option<(f32
     }
 }
 
+mod es2;
+use es2::*;
+
 pub const FUNCTIONS: FunctionExports = &[
+    export_c_func!(glCreateShader(_)),
+    export_c_func!(glShaderSource(_, _, _, _)),
+    export_c_func!(glCompileShader(_)),
+    export_c_func!(glGetShaderiv(_, _, _)),
+    export_c_func!(glGetShaderInfoLog(_, _, _, _)),
+    export_c_func!(glDeleteShader(_)),
+    export_c_func!(glIsShader(_)),
+    export_c_func!(glCreateProgram()),
+    export_c_func!(glAttachShader(_, _)),
+    export_c_func!(glDetachShader(_, _)),
+    export_c_func!(glLinkProgram(_)),
+    export_c_func!(glUseProgram(_)),
+    export_c_func!(glValidateProgram(_)),
+    export_c_func!(glGetProgramiv(_, _, _)),
+    export_c_func!(glGetProgramInfoLog(_, _, _, _)),
+    export_c_func!(glDeleteProgram(_)),
+    export_c_func!(glIsProgram(_)),
+    export_c_func!(glGetUniformLocation(_, _)),
+    export_c_func!(glUniform1i(_, _)),
+    export_c_func!(glUniform2i(_, _, _)),
+    export_c_func!(glUniform3i(_, _, _, _)),
+    export_c_func!(glUniform4i(_, _, _, _, _)),
+    export_c_func!(glUniform1f(_, _)),
+    export_c_func!(glUniform2f(_, _, _)),
+    export_c_func!(glUniform3f(_, _, _, _)),
+    export_c_func!(glUniform4f(_, _, _, _, _)),
+    export_c_func!(glUniform1iv(_, _, _)),
+    export_c_func!(glUniform2iv(_, _, _)),
+    export_c_func!(glUniform3iv(_, _, _)),
+    export_c_func!(glUniform4iv(_, _, _)),
+    export_c_func!(glUniform1fv(_, _, _)),
+    export_c_func!(glUniform2fv(_, _, _)),
+    export_c_func!(glUniform3fv(_, _, _)),
+    export_c_func!(glUniform4fv(_, _, _)),
+    export_c_func!(glUniformMatrix2fv(_, _, _, _)),
+    export_c_func!(glUniformMatrix3fv(_, _, _, _)),
+    export_c_func!(glUniformMatrix4fv(_, _, _, _)),
+    export_c_func!(glBindAttribLocation(_, _, _)),
+    export_c_func!(glGetAttribLocation(_, _)),
+    export_c_func!(glVertexAttribPointer(_, _, _, _, _, _)),
+    export_c_func!(glEnableVertexAttribArray(_)),
+    export_c_func!(glDisableVertexAttribArray(_)),
+    export_c_func!(glVertexAttrib1f(_, _)),
+    export_c_func!(glVertexAttrib2f(_, _, _)),
+    export_c_func!(glVertexAttrib3f(_, _, _, _)),
+    export_c_func!(glVertexAttrib4f(_, _, _, _, _)),
+    // ES2 core uses the same enums and signatures as these ES1 extensions.
+    export_c_func_aliased!("glBlendEquation", glBlendEquationOES(_)),
+    export_c_func_aliased!("glGenFramebuffers", glGenFramebuffersOES(_, _)),
+    export_c_func_aliased!("glGenRenderbuffers", glGenRenderbuffersOES(_, _)),
+    export_c_func_aliased!("glIsFramebuffer", glIsFramebufferOES(_)),
+    export_c_func_aliased!("glIsRenderbuffer", glIsRenderbufferOES(_)),
+    export_c_func_aliased!("glBindFramebuffer", glBindFramebufferOES(_, _)),
+    export_c_func_aliased!("glBindRenderbuffer", glBindRenderbufferOES(_, _)),
+    export_c_func_aliased!(
+        "glRenderbufferStorage",
+        glRenderbufferStorageOES(_, _, _, _)
+    ),
+    export_c_func_aliased!(
+        "glFramebufferRenderbuffer",
+        glFramebufferRenderbufferOES(_, _, _, _)
+    ),
+    export_c_func_aliased!(
+        "glFramebufferTexture2D",
+        glFramebufferTexture2DOES(_, _, _, _, _)
+    ),
+    export_c_func_aliased!(
+        "glGetFramebufferAttachmentParameteriv",
+        glGetFramebufferAttachmentParameterivOES(_, _, _, _)
+    ),
+    export_c_func_aliased!(
+        "glGetRenderbufferParameteriv",
+        glGetRenderbufferParameterivOES(_, _, _)
+    ),
+    export_c_func_aliased!("glCheckFramebufferStatus", glCheckFramebufferStatusOES(_)),
+    export_c_func_aliased!("glDeleteFramebuffers", glDeleteFramebuffersOES(_, _)),
+    export_c_func_aliased!("glDeleteRenderbuffers", glDeleteRenderbuffersOES(_, _)),
+    export_c_func_aliased!("glGenerateMipmap", glGenerateMipmapOES(_)),
     // Generic state manipulation
     export_c_func!(glGetError()),
     export_c_func!(glEnable(_)),

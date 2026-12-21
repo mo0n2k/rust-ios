@@ -22,15 +22,45 @@ View options:
         and it will automatically rotate the window, but some apps neglect to
         do this. These options may be useful in that case.
 
+    --render-scale=...
     --scale-hack=...
-        Set a scaling factor for the window. touchHLE will attempt to run the
-        app with an increased internal resolution. This is a hack and there's
-        no guarantee it will work correctly for all apps.
+        Render the app at a higher internal resolution (HD rendering). The
+        app's OpenGL ES drawing and its UIKit views (including text) are
+        drawn this many times larger in each direction, which makes the
+        output much sharper on a big monitor. The app still sees its
+        original screen size. This is a hack and there's no guarantee it
+        will work correctly for all apps. --scale-hack= is the old name.
 
-        The default is no scale hack, which is equivalent to a value of 1 (i.e.
-        a scale of 1×).
+        The default is 1 (the device's native resolution, 1×). This is a
+        whole number from 1 to 8. 2 is a good choice for iPad apps on a 1440p
+        or 4K monitor; higher values cost more GPU time.
 
-        This is a natural number that is at least 1.
+    --window-scale=...
+        Size of the window, as a multiple of the device's native screen size,
+        independent of the render scale (the output is scaled to fit). Use
+        "fit" for the largest window that fits on the screen. The window can
+        also be resized freely; the output is letterboxed to keep its shape.
+
+        By default the window is the render scale times the native size
+        (adjusted for the display's DPI scaling), shrunk to fit on the
+        screen. This is a decimal number from 0.25 to 8, or "fit".
+
+    --window-size=WxH
+        Exact window size in pixels, e.g. 1920x1080. It is turned to match the
+        device's orientation; the output is letterboxed to keep its shape.
+
+    --texture-upscale=...
+        Upscale the app's textures when they are loaded, so they keep their
+        detail at a higher render scale. Accepted values are "off" (the
+        default), "2x", "3x" and "4x". Texture co-ordinates are unaffected.
+        Upscaling costs some load time and video memory; very large textures
+        are left as they are.
+
+    --texture-upscale-filter=...
+        The filter used by --texture-upscale=. "bicubic" (the default) is a
+        sharp, halo-free bicubic filter suited to painted or photographic
+        art. "xbr" is an edge-directed filter for pixel art (only 2x and 4x;
+        3x falls back to bicubic).
 
 Device options:
     --device-family=...
@@ -252,6 +282,18 @@ Other options:
         All arguments following this option will be passed to the app (via C's
         argc/argv) rather than processed by touchHLE. This option can't be used
         via touchHLE_options.txt or touchHLE_default_options.txt.
+
+    --show-fps
+    --show-fps=CORNER,SCALE,RRGGBB,BACKGROUND
+        Draws the current framerate (FPS) on screen. CORNER is 0 (top left),
+        1 (top right), 2 (bottom left) or 3 (bottom right); SCALE is the size
+        of one font pixel; RRGGBB is the text colour in hex; BACKGROUND is the
+        opacity (0 to 1) of the box behind it. Defaults: 0,3,ffffff,0.5.
+
+    --volume=MASTER,MUSIC,EFFECTS
+        Game volume, each from 0 to 1 (default 1,1,1). MUSIC covers streamed
+        audio (audio queues and AVAudioPlayer); EFFECTS covers the app's own
+        OpenAL sound sources. MASTER scales both.
 
     --print-fps
         Logs the current framerate (FPS) to the console once per second.

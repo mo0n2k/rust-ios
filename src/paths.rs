@@ -32,6 +32,10 @@ pub const DYLIBS_DIR: &str = "touchHLE_dylibs";
 /// Name of the directory containing fonts bundled with touchHLE.
 pub const FONTS_DIR: &str = "touchHLE_fonts";
 
+/// Name of the optional directory of replacement Spice Bandits menu art, used
+/// when `TOUCHHLE_ART_2017=1` (see [crate::fs::Fs::new]).
+pub const ART_2017_DIR: &str = "touchHLE_art_2017";
+
 /// Name of the file containing touchHLE's default options for various apps.
 pub const DEFAULT_OPTIONS_FILE: &str = "touchHLE_default_options.txt";
 
@@ -72,8 +76,15 @@ impl ResourceFile {
             file: {
                 let base_path = get_macos_bundled_resources_path();
                 // When not in a bundle, look in the current directory.
-                let path = base_path.as_deref().unwrap_or(Path::new(".")).join(path);
-                std::fs::File::open(path).map_err(|e| e.to_string())?
+                let file = base_path.as_deref().unwrap_or(Path::new(".")).join(path);
+                std::fs::File::open(file)
+                    // The launcher may run touchHLE from a per-user folder:
+                    // then the resources are next to the executable.
+                    .or_else(|e| {
+                        let exe = std::env::current_exe().map_err(|_| e)?;
+                        std::fs::File::open(exe.with_file_name(path))
+                    })
+                    .map_err(|e| e.to_string())?
             },
         })
     }

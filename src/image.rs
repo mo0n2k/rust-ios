@@ -17,6 +17,8 @@
 //! References:
 //! - "Supported Image Formats" in [Loading Images](https://developer.apple.com/library/archive/documentation/2DDrawing/Conceptual/DrawingPrintingiOS/LoadingImages/LoadingImages.html)
 
+pub mod upscale;
+
 use std::ffi::{c_int, c_uchar, CStr};
 
 use touchHLE_pvrt_decompress_wrapper::*;
@@ -238,12 +240,60 @@ impl Drop for Image {
 /// Approximate implementation of sRGB gamma encoding.
 pub fn gamma_encode(intensity: f32) -> f32 {
     // TODO: This doesn't implement the linear section near zero.
-    intensity.powf(1.0 / 2.2)
+    // A table lookup (in square-root space, where the curve is gentle near
+    // zero) instead of powf: Core Graphics calls this several times per
+    // pixel, and powf made drawing large images take most of a second.
+    if !(0.0..=1.0).contains(&intensity) {
+        return intensity.max(0.0).powf(1.0 / 2.2);
+    }
+    lut_lookup(&GAMMA_ENCODE_LUT, intensity.sqrt())
 }
 /// Approximate implementation of sRGB gamma decoding.
 pub fn gamma_decode(intensity: f32) -> f32 {
     // TODO: This doesn't implement the linear section near zero.
-    intensity.powf(2.2)
+    if !(0.0..=1.0).contains(&intensity) {
+        return intensity.max(0.0).powf(2.2);
+    }
+    lut_lookup(&GAMMA_DECODE_LUT, intensity)
+}
+
+const LUT_SIZE: usize = 4096;
+/// encode(t*t) for t in 0..=1.
+static GAMMA_ENCODE_LUT: std::sync::LazyLock<Vec<f32>> = std::sync::LazyLock::new(|| {
+    (0..=LUT_SIZE)
+        .map(|i| {
+            let t = i as f64 / LUT_SIZE as f64;
+            (t * t).powf(1.0 / 2.2) as f32
+        })
+        .collect()
+});
+static GAMMA_DECODE_LUT: std::sync::LazyLock<Vec<f32>> = std::sync::LazyLock::new(|| {
+    (0..=LUT_SIZE)
+        .map(|i| (i as f64 / LUT_SIZE as f64).powf(2.2) as f32)
+        .collect()
+});
+fn lut_lookup(lut: &[f32], x: f32) -> f32 {
+    let pos = x * LUT_SIZE as f32;
+    let i = (pos as usize).min(LUT_SIZE - 1);
+    let frac = pos - i as f32;
+    lut[i] + (lut[i + 1] - lut[i]) * frac
+}
+
+#[cfg(test)]
+mod gamma_tests {
+    #[test]
+    fn lut_matches_powf() {
+        for i in 0..=255 {
+            let x = i as f32 / 255.0;
+            let d = super::gamma_decode(x);
+            assert!((d - x.powf(2.2)).abs() < 2e-5, "decode {i}");
+            let e = super::gamma_encode(x);
+            assert!((e - x.powf(1.0 / 2.2)).abs() < 1e-3, "encode {i}");
+            // Round trip stays on the same 8-bit value.
+            let back = (super::gamma_encode(d) * 255.0).round() as i32;
+            assert_eq!(back, i, "round trip {i}");
+        }
+    }
 }
 
 /// Decodes Imagination Technologies' PVRTC texture compression format to
@@ -273,4 +323,92 @@ pub fn decode_pvrtc(pvrtc_data: &[u8], is_2bit: bool, width: u32, height: u32) -
         rgba8_data.set_len(rgba8_word_count);
     };
     rgba8_data
+}
+
+impl Image {
+    /// Encode as a PNG file (8-bit RGBA, straight alpha). The image data is
+    /// stored without compression, which every PNG decoder accepts.
+    pub fn to_png(&self) -> Vec<u8> {
+        let (width, height) = self.dimensions;
+        let pixels = self.pixels();
+        // Each row starts with filter type 0 (none). Undo premultiplication.
+        let mut raw = Vec::with_capacity((width as usize * 4 + 1) * height as usize);
+        for row in pixels.chunks_exact(width as usize * 4) {
+            raw.push(0);
+            for px in row.chunks_exact(4) {
+                let a = px[3];
+                if a == 0 || a == 255 {
+                    raw.extend_from_slice(px);
+                } else {
+                    let un = |c: u8| ((c as u32 * 255 + a as u32 / 2) / a as u32).min(255) as u8;
+                    raw.extend_from_slice(&[un(px[0]), un(px[1]), un(px[2]), a]);
+                }
+            }
+        }
+        // zlib stream with stored (uncompressed) deflate blocks.
+        let mut zlib = vec![0x78, 0x01];
+        let mut blocks = raw.chunks(65535).peekable();
+        if blocks.peek().is_none() {
+            zlib.extend_from_slice(&[1, 0, 0, 0xff, 0xff]);
+        }
+        while let Some(block) = blocks.next() {
+            zlib.push(if blocks.peek().is_none() { 1 } else { 0 });
+            let len = block.len() as u16;
+            zlib.extend_from_slice(&len.to_le_bytes());
+            zlib.extend_from_slice(&(!len).to_le_bytes());
+            zlib.extend_from_slice(block);
+        }
+        let (mut s1, mut s2) = (1u32, 0u32);
+        for &b in &raw {
+            s1 = (s1 + b as u32) % 65521;
+            s2 = (s2 + s1) % 65521;
+        }
+        zlib.extend_from_slice(&((s2 << 16) | s1).to_be_bytes());
+
+        fn crc32(data: &[u8]) -> u32 {
+            let mut crc = 0xffff_ffffu32;
+            for &b in data {
+                crc ^= b as u32;
+                for _ in 0..8 {
+                    crc = if crc & 1 != 0 {
+                        (crc >> 1) ^ 0xedb8_8320
+                    } else {
+                        crc >> 1
+                    };
+                }
+            }
+            !crc
+        }
+        fn chunk(out: &mut Vec<u8>, kind: &[u8; 4], data: &[u8]) {
+            out.extend_from_slice(&(data.len() as u32).to_be_bytes());
+            let start = out.len();
+            out.extend_from_slice(kind);
+            out.extend_from_slice(data);
+            let crc = crc32(&out[start..]);
+            out.extend_from_slice(&crc.to_be_bytes());
+        }
+
+        let mut out = PNG_MAGIC_NUMBER.to_vec();
+        let mut ihdr = Vec::new();
+        ihdr.extend_from_slice(&width.to_be_bytes());
+        ihdr.extend_from_slice(&height.to_be_bytes());
+        ihdr.extend_from_slice(&[8, 6, 0, 0, 0]); // 8-bit RGBA
+        chunk(&mut out, b"IHDR", &ihdr);
+        chunk(&mut out, b"IDAT", &zlib);
+        chunk(&mut out, b"IEND", &[]);
+        out
+    }
+}
+
+#[test]
+fn png_round_trip() {
+    let pixels = vec![
+        255, 0, 0, 255, 0, 128, 0, 128, //
+        0, 0, 255, 255, 0, 0, 0, 0,
+    ];
+    let image = Image::from_pixel_vec(pixels.clone(), (2, 2));
+    let decoded = Image::from_bytes(&image.to_png()).unwrap();
+    assert_eq!(decoded.dimensions(), (2, 2));
+    assert_eq!(decoded.pixels()[0..4], [255, 0, 0, 255]);
+    assert_eq!(decoded.pixels()[8..12], [0, 0, 255, 255]);
 }

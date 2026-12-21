@@ -13,6 +13,17 @@ use std::sync::LazyLock;
 /// All the logging macros print to stderr or (on Android) logcat, but this
 /// is not convenient for users who aren't accustomed to command-line tools or
 /// who don't have access to ADB, so we also write to a log file.
+/// With TOUCHHLE_LOG_TIME set, each log line starts with the milliseconds
+/// since start (for finding slow spots).
+pub fn time_prefix() -> String {
+    static START: LazyLock<Option<std::time::Instant>> =
+        LazyLock::new(|| std::env::var_os("TOUCHHLE_LOG_TIME").map(|_| std::time::Instant::now()));
+    match *START {
+        Some(t) => format!("[{:>7}] ", t.elapsed().as_millis()),
+        None => String::new(),
+    }
+}
+
 pub fn get_log_file() -> &'static File {
     static LOG_FILE: LazyLock<File> = LazyLock::new(|| {
         File::create(crate::paths::user_data_base_path().join("touchHLE_log.txt")).unwrap()
@@ -69,7 +80,7 @@ macro_rules! log_once {
 macro_rules! echo {
     ($($arg:tt)+) => {
         {
-            let formatted_str = format!($($arg)+);
+            let formatted_str = format!("{}{}", $crate::log::time_prefix(), format!($($arg)+));
 
             #[cfg(target_os = "android")]
             {

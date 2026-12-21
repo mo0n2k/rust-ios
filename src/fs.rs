@@ -121,6 +121,36 @@ impl FsNode {
         }
     }
 
+    /// Replace read-only files in `self` with same-named host files from
+    /// `host_path`, recursively. Files that don't already exist are ignored.
+    /// Returns how many files were replaced.
+    fn override_from_host_dir(&mut self, host_path: &Path) -> usize {
+        let FsNode::Directory { children, .. } = self else {
+            return 0;
+        };
+        let Ok(entries) = std::fs::read_dir(host_path) else {
+            return 0;
+        };
+        let mut count = 0;
+        for entry in entries.flatten() {
+            let Ok(name) = entry.file_name().into_string() else {
+                continue;
+            };
+            let path = entry.path();
+            match children.get_mut(&name) {
+                Some(child @ FsNode::Directory { .. }) if path.is_dir() => {
+                    count += child.override_from_host_dir(&path);
+                }
+                Some(FsNode::File { location, .. }) if path.is_file() => {
+                    *location = FileLocation::Path(path);
+                    count += 1;
+                }
+                _ => (),
+            }
+        }
+        count
+    }
+
     // Convenience methods for constructing the read-only parts of the initial
     // filesystem layout
 
@@ -664,8 +694,21 @@ impl Fs {
                 FsNode::resource_file(format!("{DYLIBS_DIR}/libxml2.2.dylib")),
             );
 
+        let mut bundle_node = app_bundle.into_fs_node();
+        // Optional newer menu art for Spice Bandits: files in the
+        // touchHLE_art_2017 folder replace bundle files of the same path.
+        if !read_only_mode
+            && bundle_id == "com.chillingo.spicepirateshd"
+            && std::env::var("TOUCHHLE_ART_2017").is_ok_and(|v| v == "1")
+        {
+            let dir = Path::new(paths::ART_2017_DIR);
+            if dir.is_dir() {
+                let n = FsNode::override_from_host_dir(&mut bundle_node, dir);
+                log!("2017 menu art: replaced {} bundle files.", n);
+            }
+        }
         let mut app_dir_children = HashMap::new();
-        app_dir_children.insert(bundle_dir_name, app_bundle.into_fs_node());
+        app_dir_children.insert(bundle_dir_name, bundle_node);
         for (dir, host_path) in directories.iter().zip(host_path_directories.iter()) {
             if let Some(host_path) = host_path {
                 app_dir_children.insert(

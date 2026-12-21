@@ -55,7 +55,11 @@ pub const CLASSES: ClassExports = objc_classes! {
     if bitmap_data.data_is_owned {
         env.mem.free(bitmap_data.data);
     }
-    CGFontRelease(env, host_obj.font);
+    let mask = host_obj.clip_mask;
+    CGFontRelease(env, env.objc.borrow::<CGContextHostObject>(this).font);
+    if let Some((_, m, _)) = mask {
+        crate::frameworks::core_graphics::cg_image::CGImageRelease(env, m);
+    }
 
     env.objc.dealloc_object(this, &mut env.mem)
 }
@@ -84,6 +88,11 @@ pub(super) struct CGContextHostObject {
     /// Text transform.
     pub(super) text_transform: Option<CGAffineTransform>,
     pub(super) state_stack: Vec<ContextState>,
+    /// `CGContextClipToMask`: mask rect, retained image, and the state stack
+    /// depth it was set at (restoring below that depth removes it).
+    pub(super) clip_mask: Option<(CGRect, crate::frameworks::core_graphics::cg_image::CGImageRef, usize)>,
+    /// Path drawing state (see `cg_context_draw`).
+    pub(super) draw: super::cg_context_draw::DrawState,
 }
 impl HostObject for CGContextHostObject {}
 
@@ -104,6 +113,14 @@ pub fn CGContextRetain(env: &mut Environment, c: CGContextRef) -> CGContextRef {
     } else {
         c
     }
+}
+
+/// For `UIRectFillUsingBlendMode`: fill with a blend mode, keeping the
+/// context's own blend mode unchanged.
+pub fn fill_rect_with_blend_mode(env: &mut Environment, context: CGContextRef, rect: CGRect, blend_mode: CGBlendMode) {
+    let old = std::mem::replace(&mut env.objc.borrow_mut::<CGContextHostObject>(context).blend_mode, blend_mode);
+    CGContextFillRect(env, context, rect);
+    env.objc.borrow_mut::<CGContextHostObject>(context).blend_mode = old;
 }
 
 fn CGContextSetBlendMode(env: &mut Environment, context: CGContextRef, blend_mode: CGBlendMode) {
@@ -153,6 +170,7 @@ fn CGContextSetGrayFillColor(
         .rgb_fill_color = color;
 }
 
+#[allow(dead_code)]
 fn CGContextSetGrayStrokeColor(
     _env: &mut Environment,
     context: CGContextRef,
@@ -166,6 +184,7 @@ fn CGContextSetGrayStrokeColor(
         alpha,
     );
 }
+#[allow(dead_code)]
 fn CGContextSetRGBStrokeColor(
     _env: &mut Environment,
     context: CGContextRef,
@@ -206,6 +225,23 @@ pub fn CGContextFillRect(env: &mut Environment, context: CGContextRef, rect: CGR
 
 pub fn CGContextClearRect(env: &mut Environment, context: CGContextRef, rect: CGRect) {
     cg_bitmap_context::fill_rect(env, context, rect, /* clear: */ true);
+}
+
+fn CGContextClipToMask(
+    env: &mut Environment,
+    context: CGContextRef,
+    rect: CGRect,
+    mask: crate::frameworks::core_graphics::cg_image::CGImageRef,
+) {
+    // Only fills honour the mask so far, which covers the common "tint an
+    // image" use (clip to the image, then fill with a colour).
+    crate::frameworks::core_graphics::cg_image::CGImageRetain(env, mask);
+    let host = env.objc.borrow_mut::<CGContextHostObject>(context);
+    let depth = host.state_stack.len();
+    let old = host.clip_mask.replace((rect, mask, depth));
+    if let Some((_, old, _)) = old {
+        crate::frameworks::core_graphics::cg_image::CGImageRelease(env, old);
+    }
 }
 
 fn CGContextClipToRect(env: &mut Environment, context: CGContextRef, rect: CGRect) {
@@ -268,7 +304,7 @@ pub fn CGContextDrawImage(
     cg_bitmap_context::draw_image(env, context, rect, image);
 }
 
-fn CGContextSaveGState(env: &mut Environment, context: CGContextRef) {
+pub fn CGContextSaveGState(env: &mut Environment, context: CGContextRef) {
     let host_obj = env.objc.borrow_mut::<CGContextHostObject>(context);
     host_obj.state_stack.push((
         host_obj.rgb_fill_color,
@@ -280,7 +316,7 @@ fn CGContextSaveGState(env: &mut Environment, context: CGContextRef) {
     CGFontRetain(env, env.objc.borrow::<CGContextHostObject>(context).font);
 }
 
-fn CGContextRestoreGState(env: &mut Environment, context: CGContextRef) {
+pub fn CGContextRestoreGState(env: &mut Environment, context: CGContextRef) {
     // We need to release _old_ font, there are 2 cases:
     // - font hasn't been set between save/restore -> this release corresponds
     // the font retain from save
@@ -289,6 +325,12 @@ fn CGContextRestoreGState(env: &mut Environment, context: CGContextRef) {
     CGFontRelease(env, env.objc.borrow::<CGContextHostObject>(context).font);
     let host_obj = env.objc.borrow_mut::<CGContextHostObject>(context);
     let state = host_obj.state_stack.pop().unwrap();
+    let depth = host_obj.state_stack.len();
+    if matches!(host_obj.clip_mask, Some((_, _, d)) if d > depth) {
+        let (_, old, _) = host_obj.clip_mask.take().unwrap();
+        crate::frameworks::core_graphics::cg_image::CGImageRelease(env, old);
+    }
+    let host_obj = env.objc.borrow_mut::<CGContextHostObject>(context);
     host_obj.rgb_fill_color = state.0;
     host_obj.transform = state.1;
     host_obj.font = state.2;
@@ -436,12 +478,11 @@ pub const FUNCTIONS: FunctionExports = &[
     export_c_func!(CGContextSetFillColorWithColor(_, _)),
     export_c_func!(CGContextSetRGBFillColor(_, _, _, _, _)),
     export_c_func!(CGContextSetGrayFillColor(_, _, _)),
-    export_c_func!(CGContextSetGrayStrokeColor(_, _, _)),
-    export_c_func!(CGContextSetRGBStrokeColor(_, _, _, _, _)),
     export_c_func!(CGContextSetShadowWithColor(_, _, _, _)),
     export_c_func!(CGContextFillRect(_, _)),
     export_c_func!(CGContextClearRect(_, _)),
     export_c_func!(CGContextClipToRect(_, _)),
+    export_c_func!(CGContextClipToMask(_, _, _)),
     export_c_func!(CGContextConcatCTM(_, _)),
     export_c_func!(CGContextGetCTM(_)),
     export_c_func!(CGContextRotateCTM(_, _)),

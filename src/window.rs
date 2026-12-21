@@ -16,7 +16,7 @@ use crate::gles::present::present_frame;
 use crate::gles::{create_gles1_ctx_no_parent_stack, GLESContext, GLES};
 use crate::image::Image;
 use crate::matrix::Matrix;
-use crate::options::Options;
+use crate::options::{Options, WindowScale};
 use crate::Environment;
 use sdl2::mouse::MouseButton;
 use sdl2::pixels::PixelFormatEnum;
@@ -90,6 +90,60 @@ fn size_for_orientation(
         DeviceOrientation::LandscapeRight => (height * scale_hack, width * scale_hack),
     }
 }
+/// Size of the window when not fullscreen: the device's native size times
+/// the window scale (by default the render scale, adjusted for the display's
+/// DPI scaling), shrunk if needed so the window fits on the display.
+fn windowed_size(
+    video_ctx: &sdl2::VideoSubsystem,
+    family: DeviceFamily,
+    orientation: DeviceOrientation,
+    scale_hack: NonZeroU32,
+    window_scale: Option<WindowScale>,
+    display: i32,
+) -> (u32, u32) {
+    let (native_w, native_h) =
+        size_for_orientation(family, orientation, NonZeroU32::new(1).unwrap());
+    let factor = match window_scale {
+        Some(WindowScale::Size(long, short)) => {
+            return if native_w >= native_h {
+                (long, short)
+            } else {
+                (short, long)
+            };
+        }
+        Some(WindowScale::Factor(factor)) => factor,
+        Some(WindowScale::Fit) => f32::INFINITY,
+        None => {
+            // The window is DPI-aware, so match the size Windows would have
+            // stretched an unaware window to, keeping the old default size.
+            let dpi_scale = video_ctx
+                .display_dpi(display)
+                .map(|(_, h, _)| (h / 96.0 * 4.0).round() / 4.0)
+                .ok()
+                .filter(|s| s.is_finite() && *s >= 1.0)
+                .unwrap_or(1.0);
+            scale_hack.get() as f32 * dpi_scale
+        }
+    };
+    let fit = video_ctx
+        .display_usable_bounds(display)
+        .ok()
+        .map(|r| {
+            // Leave room for the title bar and window borders.
+            let (w, h) = (r.width().saturating_sub(16), r.height().saturating_sub(48));
+            (w as f32 / native_w as f32).min(h as f32 / native_h as f32)
+        })
+        .filter(|f| f.is_finite() && *f > 0.0)
+        .unwrap_or(f32::INFINITY);
+    let mut factor = factor.min(fit);
+    if !factor.is_finite() {
+        factor = scale_hack.get() as f32;
+    }
+    (
+        ((native_w as f32 * factor).round() as u32).max(1),
+        ((native_h as f32 * factor).round() as u32).max(1),
+    )
+}
 fn rotate_fullscreen_size(orientation: DeviceOrientation, screen_size: (u32, u32)) -> (u32, u32) {
     let (short_side, long_side) = if screen_size.0 < screen_size.1 {
         (screen_size.0, screen_size.1)
@@ -160,10 +214,14 @@ pub enum Event {
     TouchesDown(HashMap<FingerId, Coords>),
     TouchesMove(HashMap<FingerId, Coords>),
     TouchesUp(HashMap<FingerId, Coords>),
+    /// Mouse wheel over a point: scrolls the scroll view under it.
+    Wheel(Coords, f32, f32),
     /// User pressed F12, requesting that execution be paused and the debugger
     /// take over.
     EnterDebugger,
     TextInput(TextInputEvent),
+    /// A gameplay keyboard shortcut (see `crate::hotkeys`).
+    Hotkey(crate::hotkeys::Action),
 }
 
 pub enum BatteryState {
@@ -228,7 +286,10 @@ pub struct Window {
     /// Copy of `fullscreen` on [Options]. Note that this is meaningless when
     /// [Self::rotatable_fullscreen] returns [true].
     fullscreen: bool,
+    /// Copy of `stretch` on [Options].
+    stretch: bool,
     scale_hack: NonZeroU32,
+    window_scale: Option<WindowScale>,
     internal_gl_ins: Option<Box<dyn GLESContext>>,
     splash_image: Option<Image>,
     device_family: DeviceFamily,
@@ -262,6 +323,10 @@ impl Window {
         launch_image: Option<Image>,
         options: &Options,
     ) -> Window {
+        // Render at the display's real resolution instead of letting Windows
+        // stretch a blurry low-DPI window (sizes are then in real pixels).
+        sdl2::hint::set("SDL_WINDOWS_DPI_AWARENESS", "permonitorv2");
+
         let sdl_ctx = sdl2::init().unwrap();
         let video_ctx = sdl_ctx.video().unwrap();
 
@@ -320,15 +385,91 @@ impl Window {
                 .unwrap();
             window
         } else {
-            let (width, height) =
-                size_for_orientation(device_family, device_orientation, scale_hack);
-            let window = video_ctx
-                .window(title, width, height)
-                .position_centered()
-                .opengl()
-                .build()
-                .unwrap();
-            window
+            // TOUCHHLE_WINDOW_DISPLAY=N opens the window centred on display N
+            // (0 is the primary one). TOUCHHLE_NO_ACTIVATE=1 opens it without
+            // taking keyboard focus from whatever the user is doing.
+            if env::var_os("TOUCHHLE_NO_ACTIVATE").is_some() {
+                sdl2::hint::set("SDL_WINDOW_NO_ACTIVATION_WHEN_SHOWN", "1");
+            }
+            let display_index = env::var("TOUCHHLE_WINDOW_DISPLAY")
+                .ok()
+                .and_then(|s| s.parse::<i32>().ok())
+                .filter(|&n| video_ctx.display_bounds(n).is_ok());
+            let (mut width, mut height) = windowed_size(
+                &video_ctx,
+                device_family,
+                device_orientation,
+                scale_hack,
+                options.window_scale,
+                display_index.unwrap_or(0),
+            );
+            // TOUCHHLE_WINDOW_POS=bottom puts it in the bottom half of that
+            // display instead, shrunk to fit.
+            // TOUCHHLE_WINDOW_SLOT=k with TOUCHHLE_WINDOW_SLOTS=n (default 2)
+            // tiles test windows side by side in that bottom half: two
+            // columns, as many rows as needed, window k in cell k.
+            let bottom = env::var("TOUCHHLE_WINDOW_POS").is_ok_and(|v| v == "bottom");
+            let usable = display_index.and_then(|n| video_ctx.display_usable_bounds(n).ok());
+            let slot = env::var("TOUCHHLE_WINDOW_SLOT")
+                .ok()
+                .and_then(|s| s.parse::<u32>().ok());
+            let slots = env::var("TOUCHHLE_WINDOW_SLOTS")
+                .ok()
+                .and_then(|s| s.parse::<u32>().ok())
+                .unwrap_or(2)
+                .max(slot.map_or(1, |k| k + 1))
+                .max(1);
+            let cols = slots.min(2);
+            let rows = slots.div_ceil(cols);
+            // The area this window gets: (x, y, w, h).
+            let area = match (bottom, usable) {
+                (true, Some(b)) => {
+                    let (hx, hy, hw, hh) = (
+                        b.x(),
+                        b.y() + b.height() as i32 / 2,
+                        b.width(),
+                        b.height() / 2,
+                    );
+                    Some(match slot {
+                        Some(k) => {
+                            let (cw, ch) = (hw / cols, hh / rows);
+                            (
+                                hx + ((k % cols) * cw) as i32,
+                                hy + ((k / cols) * ch) as i32,
+                                cw,
+                                ch,
+                            )
+                        }
+                        None => (hx, hy, hw, hh),
+                    })
+                }
+                _ => None,
+            };
+            if let Some((_, _, aw, ah)) = area {
+                // Leave room for the title bar and a small gap.
+                let fit = ((aw as f32 - 8.0) / width as f32)
+                    .min((ah as f32 - 40.0) / height as f32)
+                    .min(1.0);
+                width = (width as f32 * fit) as u32;
+                height = (height as f32 * fit) as u32;
+            }
+            log!("Window size: {}x{}", width, height);
+            let mut builder = video_ctx.window(title, width, height);
+            match usable {
+                Some(_) if area.is_some() => {
+                    let (ax, ay, aw, ah) = area.unwrap();
+                    builder.position(
+                        ax + (aw as i32 - width as i32) / 2,
+                        ay + (ah as i32 - height as i32) / 2 + 15,
+                    )
+                }
+                Some(bounds) => builder.position(
+                    bounds.x() + (bounds.width() as i32 - width as i32) / 2,
+                    bounds.y() + (bounds.height() as i32 - height as i32) / 2,
+                ),
+                None => builder.position_centered(),
+            };
+            builder.resizable().opengl().build().unwrap()
         };
 
         if env::consts::OS == "android" {
@@ -377,7 +518,9 @@ impl Window {
             #[cfg(target_os = "macos")]
             viewport_y_offset: 0,
             fullscreen,
+            stretch: options.stretch,
             scale_hack,
+            window_scale: options.window_scale,
             internal_gl_ins: None,
             splash_image: launch_image,
             device_family,
@@ -433,6 +576,96 @@ impl Window {
             return;
         }
         self.last_polled = now;
+
+        // Debug aid: with TOUCHHLE_TAP_FILE set, each line "x,y" (fractions
+        // of the visible screen, 0..1) appended to that file becomes a tap.
+        if let Some(path) = env::var_os("TOUCHHLE_TAP_FILE") {
+            if let Ok(text) = std::fs::read_to_string(&path) {
+                if !text.trim().is_empty() {
+                    let _ = std::fs::write(&path, "");
+                    let (vx, vy, vw, vh) = self.viewport();
+                    for line in text.lines() {
+                        // "key:<SDL key name>" presses a key (for hotkeys).
+                        if let Some(k) = line.strip_prefix("key:") {
+                            if let Some(a) = crate::hotkeys::action_for_key(k.trim()) {
+                                self.event_queue.push_back(Event::Hotkey(a));
+                            }
+                            continue;
+                        }
+                        // "type:abc" types text, a key at a time; "type:\n"
+                        // presses Return and "type:\b" Backspace.
+                        if let Some(t) = line.strip_prefix("type:") {
+                            let q = &mut self.event_queue;
+                            match t {
+                                "\\n" => q.push_back(Event::TextInput(TextInputEvent::Return)),
+                                "\\b" => q.push_back(Event::TextInput(TextInputEvent::Backspace)),
+                                _ => q.extend(t.chars().map(|c| {
+                                    Event::TextInput(TextInputEvent::Text(c.to_string()))
+                                })),
+                            }
+                            continue;
+                        }
+                        let mut it = line.split(',').map(|s| s.trim().parse::<f32>());
+                        if let (Some(Ok(fx)), Some(Ok(fy))) = (it.next(), it.next()) {
+                            let host = (vx as f32 + fx * vw as f32, vy as f32 + fy * vh as f32);
+                            // Like the mouse: a drag on the watermark moves it.
+                            let (lx, ly) = (fx * vw as f32, fy * vh as f32);
+                            let mine = match line.split(',').nth(2).map(str::trim) {
+                                Some("down") => crate::perf_overlay::watermark_press(lx, ly),
+                                Some("move") => crate::perf_overlay::watermark_drag(lx, ly),
+                                Some("up") => crate::perf_overlay::watermark_release(lx, ly),
+                                _ => false,
+                            };
+                            if mine {
+                                eprintln!("[tap] {line} -> watermark (not sent to the game)");
+                                continue;
+                            }
+                            let coords = transform_input_coords(self, host, false);
+                            eprintln!("[tap] {line} -> {coords:?}");
+                            // An optional third field "down", "move" or "up"
+                            // sends just that phase, for holds and drags.
+                            let touch = HashMap::from([(FingerId::Mouse, coords)]);
+                            match line.split(',').nth(2).map(str::trim) {
+                                Some("down") => {
+                                    self.event_queue.push_back(Event::TouchesDown(touch))
+                                }
+                                Some("move") => {
+                                    self.event_queue.push_back(Event::TouchesMove(touch))
+                                }
+                                Some("up") => self.event_queue.push_back(Event::TouchesUp(touch)),
+                                // "x,y,wheel,dy": a mouse wheel turn there.
+                                Some("wheel") => {
+                                    let dy = line
+                                        .split(',')
+                                        .nth(3)
+                                        .and_then(|s| s.trim().parse().ok())
+                                        .unwrap_or(-1.0);
+                                    self.event_queue.push_back(Event::Wheel(coords, 0.0, dy))
+                                }
+                                _ => {
+                                    self.event_queue
+                                        .push_back(Event::TouchesDown(touch.clone()));
+                                    self.event_queue.push_back(Event::TouchesUp(touch));
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Multiplayer: menu taps that take a joining player to the lobby.
+        if let Some((fx, fy, down)) = crate::p2p::take_tap() {
+            let (vx, vy, vw, vh) = self.viewport();
+            let host = (vx as f32 + fx * vw as f32, vy as f32 + fy * vh as f32);
+            let coords = transform_input_coords(self, host, false);
+            let touch = HashMap::from([(FingerId::Mouse, coords)]);
+            self.event_queue.push_back(if down {
+                Event::TouchesDown(touch)
+            } else {
+                Event::TouchesUp(touch)
+            });
+        }
 
         fn transform_input_coords(
             window: &Window,
@@ -513,6 +746,13 @@ impl Window {
                 break;
             };
 
+            if std::env::var_os("TOUCHHLE_TRACE_EVENTS").is_some() {
+                match event {
+                    E::MouseMotion { .. } | E::Unknown { .. } => (),
+                    _ => eprintln!("[trace] SDL event: {:?}", event),
+                }
+            }
+
             // Virtual accelerometer
             match event {
                 E::MouseButtonDown {
@@ -542,6 +782,59 @@ impl Window {
                 _ => {}
             }
 
+            if let E::KeyDown {
+                keycode: Some(k),
+                keymod,
+                repeat: false,
+                ..
+            } = &event
+            {
+                use sdl2::keyboard::Mod;
+                let held = Mod::LCTRLMOD | Mod::RCTRLMOD | Mod::LALTMOD | Mod::RALTMOD;
+                if !keymod.intersects(held) {
+                    if let Some(a) = crate::hotkeys::action_for_key(&k.name()) {
+                        self.event_queue.push_back(Event::Hotkey(a));
+                    }
+                }
+            }
+
+            // A left-button drag that starts on the performance watermark
+            // moves it; the game does not see it as a touch.
+            {
+                let (vx, vy, _, _) = self.viewport();
+                let at = |x: i32, y: i32| (x as f32 - vx as f32, y as f32 - vy as f32);
+                let mine = match event {
+                    E::MouseButtonDown {
+                        x,
+                        y,
+                        mouse_btn: MouseButton::Left,
+                        ..
+                    } => {
+                        let (x, y) = at(x, y);
+                        crate::perf_overlay::watermark_press(x, y)
+                    }
+                    E::MouseMotion {
+                        x, y, mousestate, ..
+                    } if mousestate.left() => {
+                        let (x, y) = at(x, y);
+                        crate::perf_overlay::watermark_drag(x, y)
+                    }
+                    E::MouseButtonUp {
+                        x,
+                        y,
+                        mouse_btn: MouseButton::Left,
+                        ..
+                    } => {
+                        let (x, y) = at(x, y);
+                        crate::perf_overlay::watermark_release(x, y)
+                    }
+                    _ => false,
+                };
+                if mine {
+                    continue;
+                }
+            }
+
             self.event_queue.push_back(match event {
                 E::Quit { .. } => Event::Quit,
                 E::MouseButtonDown {
@@ -552,6 +845,12 @@ impl Window {
                 } => {
                     let coords = transform_input_coords(self, (x as f32, y as f32), false);
                     log_dbg!("MouseButtonDown x {}, y {}, coords {:?}", x, y, coords);
+                    if env::var_os("TOUCHHLE_TRACE_TOUCH").is_some() {
+                        eprintln!(
+                            "[trace] host down {} {} -> {:?} orientation {:?}",
+                            x, y, coords, self.device_orientation
+                        );
+                    }
                     Event::TouchesDown(HashMap::from([(FingerId::Mouse, coords)]))
                 }
                 E::MouseMotion {
@@ -570,6 +869,17 @@ impl Window {
                     let coords = transform_input_coords(self, (x as f32, y as f32), false);
                     log_dbg!("MouseButtonUp x {}, y {}, coords {:?}", x, y, coords);
                     Event::TouchesUp(HashMap::from([(FingerId::Mouse, coords)]))
+                }
+                E::MouseWheel {
+                    precise_x,
+                    precise_y,
+                    mouse_x,
+                    mouse_y,
+                    ..
+                } => {
+                    let coords =
+                        transform_input_coords(self, (mouse_x as f32, mouse_y as f32), false);
+                    Event::Wheel(coords, precise_x, precise_y)
                 }
                 E::ControllerDeviceAdded { which, .. } => {
                     self.controller_added(which);
@@ -1266,7 +1576,48 @@ impl Window {
     /// Swap front-buffer and back-buffer so the result of OpenGL rendering is
     /// presented.
     pub fn swap_window(&self) {
+        self.debug_dump_frame_if_enabled();
         self.window.gl_swap_window();
+    }
+
+    /// Debug aid: with `TOUCHHLE_FRAME_DUMP` set to a file path, write the
+    /// frame about to be shown there as a BMP, at most once a second.
+    fn debug_dump_frame_if_enabled(&self) {
+        use std::sync::Mutex;
+        use std::time::{Duration, Instant};
+        static LAST: Mutex<Option<Instant>> = Mutex::new(None);
+        // The app's frame is dumped by presentRenderbuffer: (TOUCHHLE_FRAME_DUMP);
+        // this dumps the whole window instead.
+        let Some(path) = std::env::var_os("TOUCHHLE_WINDOW_DUMP") else {
+            return;
+        };
+        let mut last = LAST.lock().unwrap();
+        if last.is_some_and(|t| t.elapsed() < Duration::from_secs(1)) {
+            return;
+        }
+        *last = Some(Instant::now());
+        let (w, h) = self.window.drawable_size();
+        let rgba = crate::gles::debug_read_back_buffer(w, h);
+        // 32-bit BMP, bottom-up rows (as GL returns them), BGRA order.
+        let mut bmp = Vec::with_capacity(54 + rgba.len());
+        let file_size = 54 + rgba.len() as u32;
+        bmp.extend_from_slice(b"BM");
+        bmp.extend_from_slice(&file_size.to_le_bytes());
+        bmp.extend_from_slice(&[0; 4]);
+        bmp.extend_from_slice(&54u32.to_le_bytes());
+        bmp.extend_from_slice(&40u32.to_le_bytes());
+        bmp.extend_from_slice(&(w as i32).to_le_bytes());
+        bmp.extend_from_slice(&(h as i32).to_le_bytes());
+        bmp.extend_from_slice(&1u16.to_le_bytes());
+        bmp.extend_from_slice(&32u16.to_le_bytes());
+        bmp.extend_from_slice(&[0; 24]);
+        for px in rgba.chunks_exact(4) {
+            bmp.extend_from_slice(&[px[2], px[1], px[0], 255]);
+        }
+        let tmp = std::path::PathBuf::from(&path).with_extension("tmp");
+        if std::fs::write(&tmp, &bmp).is_ok() {
+            let _ = std::fs::rename(&tmp, &path);
+        }
     }
 
     /// Consider the emulated device to be rotated to a particular orientation.
@@ -1285,7 +1636,14 @@ impl Window {
                 set_sdl2_orientation(new_orientation);
                 rotate_fullscreen_size(new_orientation, self.window.size())
             } else {
-                size_for_orientation(self.device_family, new_orientation, self.scale_hack)
+                windowed_size(
+                    &self.video_ctx,
+                    self.device_family,
+                    new_orientation,
+                    self.scale_hack,
+                    self.window_scale,
+                    self.window.display_index().unwrap_or(0),
+                )
             };
 
             // macOS quirk: when resizing the window, the new framebuffer's size
@@ -1362,12 +1720,17 @@ impl Window {
     pub fn viewport(&self) -> (u32, u32, u32, u32) {
         let (app_width, app_height) =
             size_for_orientation(self.device_family, self.device_orientation, self.scale_hack);
-        if !self.fullscreen && !Self::rotatable_fullscreen() {
+
+        // The window may have any size (it is resizable), so always fit the
+        // app's output into it, letterboxing as needed.
+        let (screen_width, screen_height) = self.window.drawable_size();
+        if (screen_width, screen_height) == (0, 0) {
             return (0, 0, app_width, app_height);
         }
 
-        let (screen_width, screen_height) = self.window.drawable_size();
-
+        if self.stretch {
+            return (0, 0, screen_width, screen_height);
+        }
         let app_aspect = app_width as f32 / app_height as f32;
         let screen_aspect = screen_width as f32 / screen_height as f32;
         let (scaled_width, scaled_height) = if app_aspect < screen_aspect {
@@ -1384,6 +1747,27 @@ impl Window {
         let x = (screen_width - scaled_width) / 2;
         let y = (screen_height - scaled_height) / 2;
         (x, y, scaled_width, scaled_height)
+    }
+
+    /// Queue a touch phase (0 down, 1 move, 2 up) at a point given as
+    /// fractions (0..1) of the app's screen as shown, for synthesized taps.
+    pub fn queue_fraction_touch(&mut self, fx: f32, fy: f32, phase: u8) {
+        let [x, y] = self
+            .rotation_matrix()
+            .inverse()
+            .unwrap()
+            .transform([fx - 0.5, fy - 0.5]);
+        let (w, h) = self.size_unrotated_unscaled();
+        let coords = (
+            ((x + 0.5) * w as f32).round(),
+            ((y + 0.5) * h as f32).round(),
+        );
+        let touch = HashMap::from([(FingerId::Touch(-0x4b), coords)]);
+        self.event_queue.push_back(match phase {
+            0 => Event::TouchesDown(touch),
+            1 => Event::TouchesMove(touch),
+            _ => Event::TouchesUp(touch),
+        });
     }
 
     /// Special offset to add to y co-ordinates, only when drawing to screen.

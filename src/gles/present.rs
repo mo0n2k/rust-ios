@@ -106,4 +106,96 @@ pub unsafe fn present_frame(
         gles.VertexPointer(2, gles11::FLOAT, 0, vertices.as_ptr() as *const GLvoid);
         gles.DrawArrays(gles11::TRIANGLES, 0, 6);
     }
+
+    draw_fps_overlay(gles, viewport);
+    crate::p2p::overlay::draw(gles, viewport);
+}
+
+/// Settings for the on-screen frame rate counter (`--show-fps`).
+#[derive(Clone, Copy, Debug)]
+pub struct FpsOverlay {
+    /// 0 top left, 1 top right, 2 bottom left, 3 bottom right.
+    pub corner: u8,
+    /// Size of one font pixel, in window pixels.
+    pub scale: f32,
+    /// Text colour, 0xRRGGBB.
+    pub color: u32,
+    /// Opacity of the dark box behind the text, 0 to 1.
+    pub background: f32,
+}
+
+pub static FPS_OVERLAY: std::sync::Mutex<Option<FpsOverlay>> = std::sync::Mutex::new(None);
+
+/// Count a presented frame and draw the performance overlay if it is shown.
+/// Called at the end of [present_frame], with its viewport still set.
+unsafe fn draw_fps_overlay(gles: &mut dyn GLES, viewport: (u32, u32, u32, u32)) {
+    // Without --show-fps the overlay can still be toggled on (F1), with the
+    // default look.
+    let o = FPS_OVERLAY.lock().unwrap().unwrap_or(FpsOverlay {
+        corner: 0,
+        scale: 3.0,
+        color: 0xffffff,
+        background: 0.75,
+    });
+    let view = (viewport.2 as f32, viewport.3 as f32);
+    let _ = crate::perf_overlay::frame(&o, view, |pic, at| {
+        draw_picture(gles, viewport, &o, pic, at)
+    });
+}
+
+/// Draw the overlay picture at `at` (top-left, viewport pixels), or in the
+/// [FpsOverlay] corner.
+unsafe fn draw_picture(
+    gles: &mut dyn GLES,
+    viewport: (u32, u32, u32, u32),
+    o: &FpsOverlay,
+    pic: &crate::perf_overlay::Picture,
+    at: Option<(f32, f32)>,
+) {
+    use gles11::types::*;
+    let (vw, vh) = (viewport.2 as f32, viewport.3 as f32);
+    let (bw, bh) = (pic.w as f32, pic.h as f32);
+    let margin = 10.0;
+    let (bx, by) = at.unwrap_or((
+        if o.corner & 1 == 0 { margin } else { vw - margin - bw },
+        if o.corner < 2 { margin } else { vh - margin - bh },
+    ));
+    let (x0, x1) = (bx / (vw / 2.0) - 1.0, (bx + bw) / (vw / 2.0) - 1.0);
+    let (y0, y1) = (1.0 - by / (vh / 2.0), 1.0 - (by + bh) / (vh / 2.0));
+    let verts: [f32; 12] = [x0, y0, x1, y0, x0, y1, x1, y0, x1, y1, x0, y1];
+    let tex: [f32; 12] = [0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 1.0, 0.0, 1.0, 1.0, 0.0, 1.0];
+
+    let mut old_tex: GLint = 0;
+    gles.GetIntegerv(gles11::TEXTURE_BINDING_2D, &mut old_tex);
+    let mut t: GLuint = 0;
+    gles.GenTextures(1, &mut t);
+    gles.BindTexture(gles11::TEXTURE_2D, t);
+    gles.TexParameteri(gles11::TEXTURE_2D, gles11::TEXTURE_MIN_FILTER, gles11::LINEAR as _);
+    gles.TexParameteri(gles11::TEXTURE_2D, gles11::TEXTURE_MAG_FILTER, gles11::LINEAR as _);
+    gles.TexParameteri(gles11::TEXTURE_2D, gles11::TEXTURE_WRAP_S, gles11::CLAMP_TO_EDGE as _);
+    gles.TexParameteri(gles11::TEXTURE_2D, gles11::TEXTURE_WRAP_T, gles11::CLAMP_TO_EDGE as _);
+    gles.TexImage2D(
+        gles11::TEXTURE_2D,
+        0,
+        gles11::RGBA as _,
+        pic.w as _,
+        pic.h as _,
+        0,
+        gles11::RGBA,
+        gles11::UNSIGNED_BYTE,
+        pic.rgba.as_ptr() as *const GLvoid,
+    );
+    gles.MatrixMode(gles11::TEXTURE);
+    gles.LoadIdentity();
+    gles.Enable(gles11::TEXTURE_2D);
+    gles.Enable(gles11::BLEND);
+    gles.BlendFunc(gles11::ONE, gles11::ONE_MINUS_SRC_ALPHA);
+    gles.Color4f(1.0, 1.0, 1.0, 1.0);
+    gles.EnableClientState(gles11::VERTEX_ARRAY);
+    gles.EnableClientState(gles11::TEXTURE_COORD_ARRAY);
+    gles.VertexPointer(2, gles11::FLOAT, 0, verts.as_ptr() as *const GLvoid);
+    gles.TexCoordPointer(2, gles11::FLOAT, 0, tex.as_ptr() as *const GLvoid);
+    gles.DrawArrays(gles11::TRIANGLES, 0, 6);
+    gles.DeleteTextures(1, &t);
+    gles.BindTexture(gles11::TEXTURE_2D, old_tex as GLuint);
 }

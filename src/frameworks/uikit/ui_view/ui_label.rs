@@ -7,17 +7,18 @@
 
 use crate::frameworks::core_graphics::cg_context::CGContextSetRGBFillColor;
 use crate::frameworks::core_graphics::{CGFloat, CGPoint, CGRect, CGSize};
-use crate::frameworks::foundation::ns_string::get_static_str;
+use crate::frameworks::foundation::ns_string::{from_rust_string, get_static_str, to_rust_string};
 use crate::frameworks::foundation::NSInteger;
 use crate::frameworks::uikit::ui_color;
 use crate::frameworks::uikit::ui_font::{
-    UILineBreakMode, UILineBreakModeTailTruncation, UITextAlignment, UITextAlignmentCenter,
+    UILineBreakMode, UILineBreakModeHeadTruncation, UILineBreakModeMiddleTruncation,
+    UILineBreakModeTailTruncation, UITextAlignment, UITextAlignmentCenter,
     UITextAlignmentLeft, UITextAlignmentRight,
 };
 use crate::frameworks::uikit::ui_graphics::UIGraphicsGetCurrentContext;
 use crate::objc::{
-    id, impl_HostObject_with_superclass, msg, msg_class, msg_super, nil, objc_classes, release,
-    retain, todo_objc_setter, ClassExports, NSZonePtr,
+    autorelease, id, impl_HostObject_with_superclass, msg, msg_class, msg_super, nil,
+    objc_classes, release, retain, todo_objc_setter, ClassExports, NSZonePtr,
 };
 
 type UIBaselineAdjustment = NSInteger;
@@ -33,6 +34,12 @@ pub struct UILabelHostObject {
     text_alignment: UITextAlignment,
     line_break_mode: UILineBreakMode,
     number_of_lines: NSInteger,
+    adjusts_font_size: bool,
+    minimum_font_size: CGFloat,
+    minimum_scale_factor: CGFloat,
+    /// `UIColor*`, nil for no shadow
+    shadow_color: id,
+    shadow_offset: CGSize,
 }
 impl_HostObject_with_superclass!(UILabelHostObject);
 impl Default for UILabelHostObject {
@@ -45,6 +52,11 @@ impl Default for UILabelHostObject {
             text_alignment: UITextAlignmentLeft,
             line_break_mode: UILineBreakModeTailTruncation,
             number_of_lines: 1,
+            adjusts_font_size: false,
+            minimum_font_size: 0.0,
+            minimum_scale_factor: 0.0,
+            shadow_color: nil,
+            shadow_offset: CGSize { width: 0.0, height: -1.0 },
         }
     }
 }
@@ -86,6 +98,45 @@ pub const CLASSES: ClassExports = objc_classes! {
     };
     () = msg![env; this setBackgroundColor:bg_color];
 
+    let key = get_static_str(env, "UIFont");
+    if msg![env; coder containsValueForKey:key] {
+        let font: id = msg![env; coder decodeObjectForKey:key];
+        () = msg![env; this setFont:font];
+    }
+    let key = get_static_str(env, "UITextAlignment");
+    let value: NSInteger = msg![env; coder decodeIntegerForKey:key];
+    () = msg![env; this setTextAlignment:value];
+    let key = get_static_str(env, "UINumberOfLines");
+    if msg![env; coder containsValueForKey:key] {
+        let value: NSInteger = msg![env; coder decodeIntegerForKey:key];
+        () = msg![env; this setNumberOfLines:value];
+    }
+    let key = get_static_str(env, "UILineBreakMode");
+    if msg![env; coder containsValueForKey:key] {
+        let value: NSInteger = msg![env; coder decodeIntegerForKey:key];
+        () = msg![env; this setLineBreakMode:value];
+    }
+    let key = get_static_str(env, "UIAdjustsFontSizeToFit");
+    let adjusts: bool = msg![env; coder decodeBoolForKey:key];
+    let key = get_static_str(env, "UIMinimumFontSize");
+    let minimum_font_size: f32 = msg![env; coder decodeFloatForKey:key];
+    let key = get_static_str(env, "UIMinimumScaleFactor");
+    let minimum_scale_factor: f32 = msg![env; coder decodeFloatForKey:key];
+    let key = get_static_str(env, "UIShadowColor");
+    let shadow_color: id = msg![env; coder decodeObjectForKey:key];
+    () = msg![env; this setShadowColor:shadow_color];
+    let key = get_static_str(env, "UIShadowOffset");
+    if msg![env; coder containsValueForKey:key] {
+        let offset: CGSize = msg![env; coder decodeCGSizeForKey:key];
+        () = msg![env; this setShadowOffset:offset];
+    }
+    {
+        let host = env.objc.borrow_mut::<UILabelHostObject>(this);
+        host.adjusts_font_size = adjusts;
+        host.minimum_font_size = minimum_font_size;
+        host.minimum_scale_factor = minimum_scale_factor;
+    }
+
     // Built-in views don't have user-controlled opaqueness.
     () = msg_super![env; this setOpaque:false];
     this
@@ -104,14 +155,13 @@ pub const CLASSES: ClassExports = objc_classes! {
 
 - (())dealloc {
     let &UILabelHostObject {
-        superclass: _,
         text,
         font,
         text_color,
-        text_alignment: _,
-        line_break_mode: _,
-        number_of_lines: _,
+        shadow_color,
+        ..
     } = env.objc.borrow(this);
+    release(env, shadow_color);
     release(env, text);
     release(env, font);
     release(env, text_color);
@@ -119,6 +169,21 @@ pub const CLASSES: ClassExports = objc_classes! {
 }
 
 // TODO: initWithCoder:
+
+- (CGSize)sizeThatFits:(CGSize)size {
+    let text: id = msg![env; this text];
+    if text == nil {
+        return CGSize { width: 0.0, height: 0.0 };
+    }
+    let font: id = msg![env; this font];
+    let lines: NSInteger = msg![env; this numberOfLines];
+    if lines == 1 {
+        msg![env; text sizeWithFont:font]
+    } else {
+        let limit = CGSize { width: if size.width > 0.0 { size.width } else { 100000.0 }, height: 100000.0 };
+        msg![env; text sizeWithFont:font constrainedToSize:limit]
+    }
+}
 
 - (id)text {
     env.objc.borrow::<UILabelHostObject>(this).text
@@ -157,14 +222,26 @@ pub const CLASSES: ClassExports = objc_classes! {
 }
 
 - (bool)adjustsFontSizeToFitWidth {
-    false // default value
+    env.objc.borrow::<UILabelHostObject>(this).adjusts_font_size
 }
 - (())setAdjustsFontSizeToFitWidth:(bool)adjusts {
-    assert!(!adjusts); // TODO
+    env.objc.borrow_mut::<UILabelHostObject>(this).adjusts_font_size = adjusts;
+    () = msg![env; this setNeedsDisplay];
 }
 
+- (CGFloat)minimumFontSize {
+    env.objc.borrow::<UILabelHostObject>(this).minimum_font_size
+}
 - (())setMinimumFontSize:(CGFloat)size {
-    todo_objc_setter!(this, size);
+    env.objc.borrow_mut::<UILabelHostObject>(this).minimum_font_size = size;
+    () = msg![env; this setNeedsDisplay];
+}
+- (CGFloat)minimumScaleFactor {
+    env.objc.borrow::<UILabelHostObject>(this).minimum_scale_factor
+}
+- (())setMinimumScaleFactor:(CGFloat)factor {
+    env.objc.borrow_mut::<UILabelHostObject>(this).minimum_scale_factor = factor;
+    () = msg![env; this setNeedsDisplay];
 }
 
 - (id)textColor {
@@ -201,11 +278,21 @@ pub const CLASSES: ClassExports = objc_classes! {
     msg_super![env; this setBackgroundColor:color]
 }
 
+- (id)shadowColor {
+    env.objc.borrow::<UILabelHostObject>(this).shadow_color
+}
 - (())setShadowColor:(id)color { // UIColor*
-    todo_objc_setter!(this, color);
+    retain(env, color);
+    let old = std::mem::replace(&mut env.objc.borrow_mut::<UILabelHostObject>(this).shadow_color, color);
+    release(env, old);
+    () = msg![env; this setNeedsDisplay];
+}
+- (CGSize)shadowOffset {
+    env.objc.borrow::<UILabelHostObject>(this).shadow_offset
 }
 - (())setShadowOffset:(CGSize)value {
-    todo_objc_setter!(this, value);
+    env.objc.borrow_mut::<UILabelHostObject>(this).shadow_offset = value;
+    () = msg![env; this setNeedsDisplay];
 }
 
 - (())setOpaque:(bool)_opaque {
@@ -233,9 +320,6 @@ pub const CLASSES: ClassExports = objc_classes! {
 }
 - (())setNumberOfLines:(NSInteger)number {
     env.objc.borrow_mut::<UILabelHostObject>(this).number_of_lines = number;
-    if number != 0 && number != 1 {
-        log!("TODO: UILabel numberOfLines > 1 (label {:?})", this);
-    }
     () = msg![env; this setNeedsDisplay];
 }
 
@@ -248,33 +332,109 @@ pub const CLASSES: ClassExports = objc_classes! {
     let context = UIGraphicsGetCurrentContext(env);
 
     let &mut UILabelHostObject {
-        superclass: _,
         text,
         font,
         text_color,
         text_alignment,
         line_break_mode,
         number_of_lines,
+        adjusts_font_size,
+        minimum_font_size,
+        minimum_scale_factor,
+        shadow_color,
+        shadow_offset,
+        ..
     } = env.objc.borrow_mut(this);
+    if text == nil {
+        return;
+    }
 
-    let (r, g, b, a) = ui_color::get_rgba(&env.objc, text_color);
-    CGContextSetRGBFillColor(env, context, r, g, b, a);
-
-    // TODO: handle line counts other than 0 and 1 properly. 0 = unlimited
-    // (note the log message in setNumberOfLines:)
     let single_line = number_of_lines == 1;
+    let mut font = font;
+    let mut text = text;
+
+    if single_line {
+        let size: CGSize = msg![env; text sizeWithFont:font];
+        // Shrink to fit, as UIKit does for adjustsFontSizeToFitWidth.
+        if adjusts_font_size && size.width > bounds.size.width && size.width > 0.0 {
+            let point_size: CGFloat = msg![env; font pointSize];
+            let floor = minimum_font_size
+                .max(point_size * minimum_scale_factor)
+                .max(1.0)
+                .min(point_size);
+            let mut new_size = (point_size * bounds.size.width / size.width).max(floor);
+            loop {
+                let candidate: id = msg![env; font fontWithSize:new_size];
+                let candidate_size: CGSize = msg![env; text sizeWithFont:candidate];
+                if candidate_size.width <= bounds.size.width || new_size <= floor {
+                    font = candidate;
+                    break;
+                }
+                new_size = (new_size - 0.5).max(floor);
+            }
+        }
+        // Truncate with an ellipsis rather than spilling past the label.
+        let size: CGSize = msg![env; text sizeWithFont:font];
+        if size.width > bounds.size.width + 0.5
+            && matches!(
+                line_break_mode,
+                UILineBreakModeTailTruncation
+                    | UILineBreakModeHeadTruncation
+                    | UILineBreakModeMiddleTruncation
+            )
+        {
+            let chars: Vec<char> = to_rust_string(env, text).chars().collect();
+            let make = |keep: usize| -> String {
+                let keep = keep.min(chars.len());
+                match line_break_mode {
+                    UILineBreakModeHeadTruncation => format!(
+                        "...{}",
+                        chars[chars.len() - keep..].iter().collect::<String>().trim_start()
+                    ),
+                    UILineBreakModeMiddleTruncation => {
+                        let head = keep.div_ceil(2);
+                        let tail = keep - head;
+                        format!(
+                            "{}...{}",
+                            chars[..head].iter().collect::<String>().trim_end(),
+                            chars[chars.len() - tail..].iter().collect::<String>().trim_start()
+                        )
+                    }
+                    _ => format!("{}...", chars[..keep].iter().collect::<String>().trim_end()),
+                }
+            };
+            // Binary search for the longest text that fits.
+            let (mut lo, mut hi) = (0usize, chars.len());
+            while lo < hi {
+                let mid = (lo + hi).div_ceil(2);
+                let candidate = from_rust_string(env, make(mid));
+                let candidate_size: CGSize = msg![env; candidate sizeWithFont:font];
+                release(env, candidate);
+                if candidate_size.width <= bounds.size.width {
+                    lo = mid;
+                } else {
+                    hi = mid - 1;
+                }
+            }
+            text = from_rust_string(env, make(lo));
+            autorelease(env, text);
+        }
+    }
 
     let calculated_size: CGSize = if single_line {
         msg![env; text sizeWithFont:font]
     } else {
+        let mut constraint = bounds.size;
+        if number_of_lines > 1 {
+            let line_height: CGFloat = msg![env; font lineHeight];
+            constraint.height = constraint.height.min(line_height * number_of_lines as CGFloat);
+        }
         msg![env; text sizeWithFont:font
-                  constrainedToSize:(bounds.size)
+                  constrainedToSize:constraint
                       lineBreakMode:line_break_mode]
     };
 
     // UILabel always vertically centers text
-    // (TODO: check whether this is actually a UILabel thing, or a property of
-    // UIStringDrawing?)
     let rect = CGRect {
         origin: CGPoint {
             x: bounds.origin.x,
@@ -288,25 +448,38 @@ pub const CLASSES: ClassExports = objc_classes! {
         },
     };
 
-    let _size: CGSize = if single_line {
-        let x_offset = match text_alignment {
-            UITextAlignmentLeft => 0.0,
-            UITextAlignmentCenter => 0.5,
-            UITextAlignmentRight => 1.0,
-            _ => unimplemented!(),
+    let mut passes = Vec::new();
+    if shadow_color != nil {
+        passes.push((shadow_color, shadow_offset.width, shadow_offset.height));
+    }
+    passes.push((text_color, 0.0, 0.0));
+    for (color, dx, dy) in passes {
+        let (r, g, b, a) = ui_color::get_rgba(&env.objc, color);
+        CGContextSetRGBFillColor(env, context, r, g, b, a);
+        let _size: CGSize = if single_line {
+            let x_offset = match text_alignment {
+                UITextAlignmentLeft => 0.0,
+                UITextAlignmentCenter => 0.5,
+                UITextAlignmentRight => 1.0,
+                _ => 0.0,
+            };
+            let point = CGPoint {
+                x: rect.origin.x + x_offset * (bounds.size.width - calculated_size.width) + dx,
+                y: rect.origin.y + dy,
+            };
+            msg![env; text drawAtPoint:point
+                              withFont:font]
+        } else {
+            let rect = CGRect {
+                origin: CGPoint { x: rect.origin.x + dx, y: rect.origin.y + dy },
+                size: rect.size,
+            };
+            msg![env; text drawInRect:rect
+                             withFont:font
+                        lineBreakMode:line_break_mode
+                            alignment:text_alignment]
         };
-        let point = CGPoint {
-            x: rect.origin.x + x_offset * (bounds.size.width - calculated_size.width),
-            y: rect.origin.y
-        };
-        msg![env; text drawAtPoint:point
-                          withFont:font]
-    } else {
-        msg![env; text drawInRect:rect
-                         withFont:font
-                    lineBreakMode:line_break_mode
-                        alignment:text_alignment]
-    };
+    }
 }
 
 @end

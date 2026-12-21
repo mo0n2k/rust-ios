@@ -12,6 +12,7 @@
 
 mod gk_leaderboard;
 mod gk_local_player;
+mod gk_friend_request;
 mod gk_score;
 
 pub const DYLIB: crate::dyld::HostDylib = crate::dyld::HostDylib {
@@ -20,6 +21,7 @@ pub const DYLIB: crate::dyld::HostDylib = crate::dyld::HostDylib {
     class_exports: &[
         gk_leaderboard::CLASSES,
         gk_local_player::CLASSES,
+        gk_friend_request::CLASSES,
         gk_score::CLASSES,
     ],
     constant_exports: &[gk_local_player::CONSTANTS],

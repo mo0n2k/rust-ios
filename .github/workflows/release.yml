@@ -1,0 +1,203 @@
+# Builds Spice Launcher for Windows, macOS (Apple Silicon and Intel) and Linux.
+#
+# - Run it by hand (Actions > Release builds > Run workflow) to get test builds
+#   as artifacts. Nothing is released.
+# - Push a version tag (v1.0.0-beta.1) to also get a DRAFT release. Only the
+#   owner can see a draft; publishing it is always done by hand.
+name: Release builds
+
+on:
+  workflow_dispatch:
+    inputs:
+      targets:
+        description: Which systems to build
+        type: choice
+        default: all
+        options: [all, Windows-x64, macOS-arm64, macOS-x64, Linux-x64]
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}-${{ inputs.targets }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  # Lets newer CMake versions build the bundled libraries.
+  CMAKE_POLICY_VERSION_MINIMUM: "3.5"
+  MACOSX_DEPLOYMENT_TARGET: "11.0"
+  BOOST: "1_81_0"
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.pick.outputs.matrix }}
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: version
+        name: Read the version and check the tag matches it
+        run: |
+          version=$(sed -n '/^\[workspace.package\]/,/^\[package\]/s/^version = "\(.*\)"$/\1/p' Cargo.toml)
+          test -n "$version"
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match version $version in Cargo.toml"
+            exit 1
+          fi
+          echo "version=v$version" >> "$GITHUB_OUTPUT"
+      - id: pick
+        env:
+          TARGETS: ${{ inputs.targets || 'all' }}
+        run: |
+          all='[{"name":"Windows-x64","os":"windows-2022"},{"name":"macOS-arm64","os":"macos-15"},{"name":"macOS-x64","os":"macos-15-intel"},{"name":"Linux-x64","os":"ubuntu-22.04"}]'
+          echo "matrix=$(jq -c --arg t "$TARGETS" '{include: map(select($t == "all" or .name == $t))}' <<< "$all")" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: plan
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: bash
+    env:
+      VERSION: ${{ needs.plan.outputs.version }}
+      # Windows: build the C++ runtime in, so nothing has to be installed.
+      RUSTFLAGS: ${{ startsWith(matrix.name, 'Windows') && '-C target-feature=+crt-static' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # Every system must report the same version, because multiplayer only
+      # lets identical builds play together. checkout can drop a tag's
+      # annotation, which `git describe` needs, so fetch the tags again.
+      - name: Fetch tags and submodules
+        run: |
+          git fetch --tags --force origin
+          git submodule update --init
+          git describe --always
+
+      - name: Install Linux packages
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake ninja-build pkg-config \
+            libasound2-dev libpulse-dev libpipewire-0.3-dev libdbus-1-dev libudev-dev \
+            libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxfixes-dev libxi-dev \
+            libxss-dev libxkbcommon-dev libwayland-dev wayland-protocols \
+            libdrm-dev libgbm-dev libgl1-mesa-dev libegl1-mesa-dev libgles2-mesa-dev \
+            xvfb
+
+      - name: Boost headers (cached)
+        id: boost
+        uses: actions/cache@v4
+        with:
+          path: vendor/boost
+          key: boost-headers-${{ env.BOOST }}
+          enableCrossOsArchive: true
+      - name: Download Boost headers
+        if: steps.boost.outputs.cache-hit != 'true'
+        run: |
+          v=${BOOST//_/.}
+          curl -fsSL --retry 3 -o boost.tar.gz "https://archives.boost.io/release/$v/source/boost_$BOOST.tar.gz"
+          echo "205666dea9f6a7cfed87c7a6dfbeb52a2c1b9de55712c9c1a87735d7181452b6  boost.tar.gz" > boost.sha256
+          if command -v sha256sum >/dev/null; then sha256sum -c boost.sha256; else shasum -a 256 -c boost.sha256; fi
+          mkdir -p vendor/boost
+          tar xzf boost.tar.gz -C vendor/boost --strip-components=1 "boost_$BOOST/boost" "boost_$BOOST/LICENSE_1_0.txt"
+          rm boost.tar.gz boost.sha256
+
+      - name: Rust
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustc --version
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.name }}
+
+      - name: Build
+        run: cargo build --release --locked --bin touchHLE --bin touchHLE-launcher
+      - name: Test the launcher
+        run: cargo test --release --locked --bin touchHLE-launcher
+      - name: Test the emulator
+        run: cargo test --release --locked --lib
+
+      - name: Package
+        run: dev-scripts/package-release.sh "${{ matrix.name }}" "$VERSION" target/release dist
+      - name: Check the package
+        run: dev-scripts/check-release.sh "${{ matrix.name }}" "$VERSION" dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SpiceLauncher-${{ env.VERSION }}-${{ matrix.name }}
+          path: dist/SpiceLauncher-*
+          if-no-files-found: error
+          compression-level: 0
+
+  checksums:
+    needs: [plan, build]
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.plan.outputs.version }}
+    steps:
+      # The full source of this build. GitHub's own source download leaves the
+      # submodules out, and the licences ask for all of it.
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - name: Pack the source
+        run: |
+          name="SpiceLauncher-$VERSION-source"
+          mkdir -p dist
+          tar --exclude=.git --exclude=./dist --transform "s,^\.,$name," -czf "dist/$name.tar.gz" .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SpiceLauncher-${{ env.VERSION }}-source
+          path: dist/SpiceLauncher-*-source.tar.gz
+          compression-level: 0
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - run: cd dist && sha256sum SpiceLauncher-* > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SHA256SUMS
+          path: dist/SHA256SUMS.txt
+
+  draft-release:
+    if: github.ref_type == 'tag'
+    needs: [plan, checksums]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ needs.plan.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Make or refresh the draft (never published from here)
+        run: |
+          test "$(ls dist | wc -l)" -eq 6 # four downloads, source, checksums
+          notes="docs/releases/$TAG.md"
+          test -f "$notes"
+          pre=(); case "$TAG" in *-*) pre=(--prerelease);; esac
+          state=$(gh release view "$TAG" --json isDraft --jq .isDraft 2>/dev/null || echo none)
+          case "$state" in
+            none) gh release create "$TAG" --verify-tag --draft "${pre[@]}" --title "Spice Launcher $TAG" --notes-file "$notes" dist/* ;;
+            true) gh release upload "$TAG" --clobber dist/* && gh release edit "$TAG" --draft --notes-file "$notes" ;;
+            *) echo "::error::$TAG is already published; make a new version instead"; exit 1 ;;
+          esac

@@ -104,6 +104,53 @@ pub fn main() {
     if std::env::var("CARGO_CFG_TARGET_OS").unwrap() == "windows" {
         // Rust removed link to advapi32 here https://github.com/rust-lang/rust/pull/138233
         // but sdl2 still depends on it
-        println!("cargo::rustc-link-lib=advapi32")
+        println!("cargo::rustc-link-lib=advapi32");
+        add_launcher_icon(package_root, &out_dir);
+    }
+}
+
+/// Windows: compile res/spice_launcher.rc (the Spice Launcher icon) with the
+/// Windows SDK's rc.exe and link it into both touchHLE.exe and
+/// touchHLE-launcher.exe. Skipped, with a warning, when rc.exe can't be found.
+fn add_launcher_icon(package_root: &Path, out_dir: &Path) {
+    if std::env::var("CARGO_CFG_TARGET_ENV").as_deref() != Ok("msvc") {
+        return;
+    }
+    let rc_file = package_root.join("res/spice_launcher.rc");
+    rerun_if_changed(&rc_file);
+    rerun_if_changed(&package_root.join("res/icons/spice-launcher.ico"));
+    let arch = match std::env::var("CARGO_CFG_TARGET_ARCH").as_deref() {
+        Ok("x86") => "x86",
+        Ok("aarch64") => "arm64",
+        _ => "x64",
+    };
+    let kits = Path::new(r"C:\Program Files (x86)\Windows Kits\10\bin");
+    let mut versions: Vec<PathBuf> = std::fs::read_dir(kits)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .map(|e| e.path().join(arch).join("rc.exe"))
+        .filter(|p| p.exists())
+        .collect();
+    versions.sort();
+    let Some(rc) = versions.pop() else {
+        println!("cargo::warning=rc.exe not found, the executables will have no icon");
+        return;
+    };
+    let res = out_dir.join("spice_launcher.res");
+    let ok = std::process::Command::new(rc)
+        .arg("/nologo")
+        .arg("/fo")
+        .arg(&res)
+        .arg(&rc_file)
+        .status()
+        .is_ok_and(|s| s.success());
+    if ok {
+        // Only the two executables: the cdylib build has no use for an icon.
+        for bin in ["touchHLE", "touchHLE-launcher"] {
+            println!("cargo::rustc-link-arg-bin={bin}={}", res.display());
+        }
+    } else {
+        println!("cargo::warning=rc.exe failed, the executables will have no icon");
     }
 }

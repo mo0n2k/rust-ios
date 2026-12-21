@@ -294,6 +294,31 @@ pub(super) fn cancel_perform_requests(
         .selector_objects = new_selector_objects;
 }
 
+/// Remove every pending `performSelector:...afterDelay:` request for `target`
+/// (`+[NSObject cancelPreviousPerformRequestsWithTarget:]`).
+pub(super) fn cancel_all_perform_requests(env: &mut Environment, run_loop: id, target: id) {
+    log_dbg!("Removing all object selector requests for {target:?} on run loop {run_loop:?}");
+    let host_object = env.objc.borrow_mut::<NSRunLoopHostObject>(run_loop);
+    let (removed, kept): (VecDeque<_>, VecDeque<_>) =
+        std::mem::take(&mut host_object.selector_objects)
+            .into_iter()
+            .partition(|obj| obj.target == target);
+    host_object.selector_objects = kept;
+    for ObjectSelectorSource {
+        target,
+        argument,
+        semaphore,
+        ..
+    } in removed
+    {
+        release(env, target);
+        release(env, argument);
+        if !semaphore.is_null() {
+            sem_post(env, semaphore);
+        }
+    }
+}
+
 /// Run the run loop for just a single iteration. This is a special mode just
 /// for the app picker, since we don't have `runMode:beforeDate:` yet.
 /// (TODO: implement those to replace this.)
@@ -343,13 +368,23 @@ pub fn run_run_loop(
         //  "Implicit transactions are created automatically when the layer
         //  tree is modified by a thread without an active transaction and are
         //  committed automatically when the thread’s runloop next iterates."
+        crate::dyld::hang_crumb("runloop: commit implicit CATransaction");
         ca_transaction::ThreadLocalState::commit_implicit_transaction(env);
 
         // We want to process those only on the main run loop
         if is_main_run_loop {
+            crate::dyld::hang_crumb("runloop: uikit::handle_events");
             let next_due = uikit::handle_events(env);
             limit_sleep_time(&mut sleep_until, next_due);
 
+            crate::dyld::hang_crumb("runloop: layout_pending_views");
+            uikit::ui_view::layout_pending_views(env);
+            uikit::ui_view::dump_views_if_enabled(env);
+            crate::frameworks::foundation::ns_user_defaults::autosave_if_needed(env);
+            let next_due = uikit::ui_view::ui_image_view::animate_image_views(env);
+            limit_sleep_time(&mut sleep_until, next_due);
+
+            crate::dyld::hang_crumb("runloop: recomposite_if_necessary");
             let next_due = core_animation::recomposite_if_necessary(env, false);
             limit_sleep_time(&mut sleep_until, next_due);
         }
@@ -363,6 +398,7 @@ pub fn run_run_loop(
         }
 
         for timer in timers_tmp.drain(..) {
+            crate::dyld::hang_crumb("runloop: handle_timer");
             let next_due = ns_timer::handle_timer(env, timer);
             limit_sleep_time(&mut sleep_until, next_due);
             release(env, timer);
@@ -380,6 +416,7 @@ pub fn run_run_loop(
         );
 
         for audio_queue in audio_queues_tmp.drain(..) {
+            crate::dyld::hang_crumb("runloop: handle_audio_queue");
             handle_audio_queue(env, audio_queue);
         }
 
@@ -389,6 +426,7 @@ pub fn run_run_loop(
             .extend_from_slice(&env.objc.borrow::<NSRunLoopHostObject>(run_loop).audio_units);
 
         for audio_unit in audio_units_tmp.drain(..) {
+            crate::dyld::hang_crumb("runloop: render_audio_unit");
             render_audio_unit(env, audio_unit);
         }
 
@@ -415,11 +453,18 @@ pub fn run_run_loop(
                     } = selector_objects.remove(index).unwrap();
                     log_dbg!("Running object selector request {target:?} {:?} {argument:?} on run loop {run_loop:?}", selector.as_str(env.mem.as_mut()));
 
+                    crate::dyld::hang_crumb("runloop: perform selector");
                     if selector.as_str(&env.mem).ends_with(':') {
                         () = msg_send(env, (target, selector, argument));
                     } else {
                         assert!(argument.is_null());
-                        () = msg_send(env, (target, selector));
+                        // Delayed focus requests return BOOL even though the
+                        // run loop discards their result.
+                        if matches!(selector.as_str(&env.mem), "becomeFirstResponder" | "resignFirstResponder") {
+                            let _: bool = msg_send(env, (target, selector));
+                        } else {
+                            () = msg_send(env, (target, selector));
+                        }
                     }
 
                     release(env, target);
@@ -439,6 +484,7 @@ pub fn run_run_loop(
         }
 
         if is_main_run_loop {
+            crate::dyld::hang_crumb("runloop: media_player::handle_players");
             media_player::handle_players(env);
         }
 
@@ -456,6 +502,7 @@ pub fn run_run_loop(
         // The compromise used here is that we will wait for a 60th of a second,
         // or until the next scheduled event, whichever is sooner. iPhone OS
         // apps can't do more than 60fps so this should be fine.
+        crate::dyld::hang_crumb("runloop: sleep");
         let limit = Duration::from_millis(1000 / 60);
         env.sleep(sleep_until.map_or(limit, |i| i.duration_since(Instant::now()).min(limit)));
 

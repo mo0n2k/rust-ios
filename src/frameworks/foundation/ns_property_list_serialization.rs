@@ -290,7 +290,9 @@ fn serialize_plist(env: &mut Environment, plist: id) -> Value {
 
         let s = ns_string::to_rust_string(env, plist);
         Value::String(s.to_string())
-    } else if class == env.objc.get_known_class("NSNumber", &mut env.mem) {
+    } else if class == env.objc.get_known_class("NSNumber", &mut env.mem)
+        || class == env.objc.get_known_class("NSDecimalNumber", &mut env.mem)
+    {
         let num = env.objc.borrow::<NSNumberHostObject>(plist);
         match num {
             NSNumberHostObject::Bool(b) => Value::Boolean(*b),
@@ -298,12 +300,17 @@ fn serialize_plist(env: &mut Environment, plist: id) -> Value {
             NSNumberHostObject::UnsignedInt(ui) => Value::from(*ui),
             NSNumberHostObject::Float(f) => Value::from(*f),
             NSNumberHostObject::Double(d) => Value::from(*d),
+            NSNumberHostObject::Decimal(d) => Value::from(d.double()),
             NSNumberHostObject::LongLong(ll) => Value::from(*ll),
             NSNumberHostObject::Short(s) => Value::from(*s),
             NSNumberHostObject::Char(c) => Value::from(*c),
             _ => todo!("num {:?}", num),
         }
-    } else if class == env.objc.get_known_class("NSData", &mut env.mem) {
+    } else if {
+        let data_class = env.objc.get_known_class("NSData", &mut env.mem);
+        env.objc.class_is_subclass_of(class, data_class)
+    } {
+        // NSData and NSMutableData share the host object.
         let data = env.objc.borrow::<NSDataHostObject>(plist);
         let buffer_slice = env.mem.bytes_at(data.bytes.cast(), data.length);
         Value::Data(buffer_slice.to_vec())

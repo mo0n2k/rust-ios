@@ -53,6 +53,21 @@ fn CFStringAppendCString(
     msg![env; string appendString:to_append]
 }
 
+fn CFStringAppendCharacters(
+    env: &mut Environment,
+    string: CFMutableStringRef,
+    chars: ConstPtr<unichar>,
+    num_chars: CFIndex,
+) {
+    let length: NSUInteger = num_chars.try_into().unwrap();
+    if length == 0 {
+        return;
+    }
+    // TODO: avoid copying
+    let to_append: id = msg_class![env; NSString stringWithCharacters:chars length:length];
+    msg![env; string appendString:to_append]
+}
+
 fn CFStringAppendFormat(
     env: &mut Environment,
     string: CFMutableStringRef,
@@ -325,7 +340,7 @@ fn CFStringGetBytes(
         ns_string::get_bytes_buffer_inner(env, substring, buffer, buffer_size, encoding, false);
     assert!(success); // TODO
     let length: NSUInteger = msg![env; substring length];
-    assert_eq!(length, range_len.try_into().unwrap());
+    assert_eq!(length, TryInto::<NSUInteger>::try_into(range_len).unwrap());
 
     if !used_buf_len.is_null() {
         let result_bytes_length: NSUInteger =
@@ -447,6 +462,7 @@ fn CFStringNormalize(
 pub const FUNCTIONS: FunctionExports = &[
     export_c_func!(CFStringAppend(_, _)),
     export_c_func!(CFStringAppendCString(_, _, _)),
+    export_c_func!(CFStringAppendCharacters(_, _, _)),
     export_c_func!(CFStringAppendFormat(_, _, _, _)),
     export_c_func!(CFStringConvertEncodingToNSStringEncoding(_)),
     export_c_func!(CFStringConvertNSStringEncodingToEncoding(_)),

@@ -15,10 +15,17 @@ pub type NSErrorDomain = id;
 
 pub const NSCocoaErrorDomain: &str = "NSCocoaErrorDomain";
 pub const NSOSStatusErrorDomain: &str = "NSOSStatusErrorDomain";
+pub const NSPOSIXErrorDomain: &str = "NSPOSIXErrorDomain";
+pub const NSMachErrorDomain: &str = "NSMachErrorDomain";
+pub const NSURLErrorDomain: &str = "NSURLErrorDomain";
 
 const NSLocalizedDescriptionKey: &str = "NSLocalizedDescriptionKey";
 const NSLocalizedFailureReasonErrorKey: &str = "NSLocalizedFailureReasonErrorKey";
+const NSUnderlyingErrorKey: &str = "NSUnderlyingError";
+pub const NSFilePathErrorKey: &str = "NSFilePath";
+const NSErrorFailingURLStringKey: &str = "NSErrorFailingURLStringKey";
 
+pub const NSFileNoSuchFileError: NSInteger = 4;
 pub const NSFileReadNoSuchFileError: NSInteger = 260;
 
 struct ErrorHostObject {
@@ -97,6 +104,14 @@ pub const CLASSES: ClassExports = objc_classes! {
     env.objc.borrow::<ErrorHostObject>(this).code
 }
 
+- (NSErrorDomain)domain {
+    env.objc.borrow::<ErrorHostObject>(this).domain
+}
+
+- (id)userInfo {
+    env.objc.borrow::<ErrorHostObject>(this).user_info
+}
+
 @end
 
 };
@@ -117,5 +132,29 @@ pub const CONSTANTS: ConstantExports = &[
     (
         "_NSOSStatusErrorDomain",
         HostConstant::NSString(NSOSStatusErrorDomain),
+    ),
+    (
+        "_NSPOSIXErrorDomain",
+        HostConstant::NSString(NSPOSIXErrorDomain),
+    ),
+    (
+        "_NSMachErrorDomain",
+        HostConstant::NSString(NSMachErrorDomain),
+    ),
+    (
+        "_NSURLErrorDomain",
+        HostConstant::NSString(NSURLErrorDomain),
+    ),
+    (
+        "_NSUnderlyingErrorKey",
+        HostConstant::NSString(NSUnderlyingErrorKey),
+    ),
+    (
+        "_NSFilePathErrorKey",
+        HostConstant::NSString(NSFilePathErrorKey),
+    ),
+    (
+        "_NSErrorFailingURLStringKey",
+        HostConstant::NSString(NSErrorFailingURLStringKey),
     ),
 ];

@@ -612,6 +612,13 @@ fn alGenSources(env: &mut Environment, n: ALsizei, sources: MutPtr<ALuint>) {
     let sources = env.mem.ptr_at_mut(sources, n_usize);
     try_get_context!(env, context);
     unsafe { context.GenSources(n, sources) };
+    // Volume setting: start new sources at the effects volume.
+    let v = crate::options::effects_volume();
+    if v < 1.0 {
+        for i in 0..n_usize as usize {
+            unsafe { context.Sourcef(*sources.add(i), 0x100A /* AL_GAIN */, v) };
+        }
+    }
 }
 fn alDeleteSources(env: &mut Environment, n: ALsizei, sources: ConstPtr<ALuint>) {
     let n_usize: GuestUSize = n.try_into().unwrap();
@@ -621,6 +628,11 @@ fn alDeleteSources(env: &mut Environment, n: ALsizei, sources: ConstPtr<ALuint>)
 }
 
 fn alSourcef(env: &mut Environment, source: ALuint, param: ALenum, value: ALfloat) {
+    let value = if param == 0x100A /* AL_GAIN */ {
+        value * crate::options::effects_volume()
+    } else {
+        value
+    };
     try_get_context!(env, context);
     unsafe { context.Sourcef(source, param, value) };
 }

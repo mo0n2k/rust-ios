@@ -29,6 +29,21 @@ struct NIBArchiveDecoderHostObject {
 }
 impl HostObject for NIBArchiveDecoderHostObject {}
 
+/// Any numeric nib value as a number. Nibs store some keys with a different
+/// width than the decode call asks for (e.g. a double for a float).
+fn number(value: &ValueVariant) -> Option<f64> {
+    Some(match *value {
+        ValueVariant::Int8(i) => i.into(),
+        ValueVariant::Int16(i) => i.into(),
+        ValueVariant::Int32(i) => i.into(),
+        ValueVariant::Int64(i) => i as f64,
+        ValueVariant::Bool(b) => b as u8 as f64,
+        ValueVariant::Float(f) => f.into(),
+        ValueVariant::Double(d) => d,
+        _ => return None,
+    })
+}
+
 pub const CLASSES: ClassExports = objc_classes! {
 
 (env, this, _cmd);
@@ -114,41 +129,19 @@ pub const CLASSES: ClassExports = objc_classes! {
 // if the key is unknown.
 
 - (bool)decodeBoolForKey:(id)key { // NSString *
-    get_value_to_decode_for_key(env, this, key).is_some_and(|value| {
-        let &ValueVariant::Bool(b) = value.value() else {
-            unreachable!()
-        };
-        b
-    })
+    get_value_to_decode_for_key(env, this, key).and_then(|value| number(value.value())).is_some_and(|n| n != 0.0)
 }
 
 - (f32)decodeFloatForKey:(id)key { // NSString *
-    // TODO: Check bounds, raise NSRangeException if it doesn't fit
-    get_value_to_decode_for_key(env, this, key).map_or(
-        0.0,
-        |value| {
-            let &ValueVariant::Float(f) = value.value() else {
-                unreachable!()
-            };
-            f
-        }
-    )
+    get_value_to_decode_for_key(env, this, key).and_then(|value| number(value.value())).unwrap_or(0.0) as f32
+}
+
+- (f64)decodeDoubleForKey:(id)key { // NSString *
+    get_value_to_decode_for_key(env, this, key).and_then(|value| number(value.value())).unwrap_or(0.0)
 }
 
 - (NSInteger)decodeIntegerForKey:(id)key { // NSString *
-    // TODO: Check bounds, raise NSRangeException if it doesn't fit
-    get_value_to_decode_for_key(env, this, key).map_or(
-        0,
-        |value| {
-            match value.value() {
-                ValueVariant::Int8(i) => (*i).into(),
-                ValueVariant::Int16(i) => (*i).into(),
-                ValueVariant::Int32(i) => *i,
-                ValueVariant::Int64(i) => (*i).try_into().unwrap(),
-                _ => unreachable!() // Not sure what should happen here?
-            }
-        }
-    )
+    get_value_to_decode_for_key(env, this, key).and_then(|value| number(value.value())).unwrap_or(0.0) as NSInteger
 }
 - (i32)decodeIntForKey:(id)key { // NSString *
     msg![env; this decodeIntegerForKey:key]
@@ -160,7 +153,8 @@ pub const CLASSES: ClassExports = objc_classes! {
         return nil;
     };
     let &ValueVariant::ObjectRef(idx) = val.value() else {
-        unreachable!()
+        log!("Warning: nib value for decodeObjectForKey: isn't an object: {:?}", val.value());
+        return nil;
     };
 
     let object = unarchive_obj(env, this, idx);
@@ -176,6 +170,21 @@ pub const CLASSES: ClassExports = objc_classes! {
 }
 
 // These come from a category in UIKit's UIGeometry.h
+- (CGSize)decodeCGSizeForKey:(id)key { // NSString*
+    let Some(val) = get_value_to_decode_for_key(env, this, key) else {
+        return CGSize { width: 0.0, height: 0.0 };
+    };
+    let ValueVariant::Data(data) = val.value() else {
+        return CGSize { width: 0.0, height: 0.0 };
+    };
+    if data.len() < 9 || data[0] != 6 {
+        log!("Warning: unexpected CGSize encoding {:?}", data);
+        return CGSize { width: 0.0, height: 0.0 };
+    }
+    let width = f32::from_le_bytes(data[1..5].try_into().unwrap());
+    let height = f32::from_le_bytes(data[5..9].try_into().unwrap());
+    CGSize { width, height }
+}
 - (CGPoint)decodeCGPointForKey:(id)key { // NSString*
     let val = get_value_to_decode_for_key(env, this, key).unwrap();
     let ValueVariant::Data(data) = val.value() else {

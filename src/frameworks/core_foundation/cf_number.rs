@@ -11,7 +11,7 @@
 use super::cf_allocator::{kCFAllocatorDefault, CFAllocatorRef};
 use super::{CFComparisonResult, CFIndex, CFTypeRef};
 use crate::dyld::{export_c_func, ConstantExports, FunctionExports, HostConstant};
-use crate::frameworks::foundation::ns_value::is_conversion_lossless;
+use crate::frameworks::foundation::ns_value::{cf_number_type, is_conversion_lossless};
 use crate::mem::{ConstVoidPtr, MutVoidPtr};
 use crate::objc::{id, msg, msg_class};
 use crate::Environment;
@@ -100,8 +100,25 @@ fn CFNumberGetValue(
             env.mem.write(value_ptr.cast(), val);
             is_conversion_lossless(env, num, type_)
         }
+        kCFNumberFloat64Type | kCFNumberDoubleType => {
+            let val: f64 = msg![env; num doubleValue];
+            env.mem.write(value_ptr.cast(), val);
+            is_conversion_lossless(env, num, type_)
+        }
+        kCFNumberSInt64Type | kCFNumberLongLongType => {
+            let val: i64 = msg![env; num longLongValue];
+            env.mem.write(value_ptr.cast(), val);
+            is_conversion_lossless(env, num, type_)
+        }
         _ => unimplemented!("type {}", type_),
     }
+}
+
+fn CFNumberGetType(env: &mut Environment, num: CFNumberRef) -> CFNumberType {
+    cf_number_type(env, num)
+}
+fn CFNumberIsFloatType(env: &mut Environment, num: CFNumberRef) -> bool {
+    matches!(cf_number_type(env, num), kCFNumberFloat32Type | kCFNumberFloat64Type)
 }
 
 fn CFNumberCompare(
@@ -143,5 +160,7 @@ pub const FUNCTIONS: FunctionExports = &[
     export_c_func!(CFNumberCreate(_, _, _)),
     export_c_func!(CFNumberGetValue(_, _, _)),
     export_c_func!(CFNumberCompare(_, _, _)),
+    export_c_func!(CFNumberGetType(_)),
+    export_c_func!(CFNumberIsFloatType(_)),
     export_c_func!(CFBooleanGetValue(_)),
 ];

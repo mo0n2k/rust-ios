@@ -1,0 +1,70 @@
+SPICE LAUNCHER - SETUP
+
+Spice Launcher runs Spice Bandits 1.14 on your computer. No game files are
+included: you need your own copy of the game, "Spice Bandits 1.14.ipa".
+
+
+WINDOWS 10 or 11 (64-bit)
+
+  1. Right-click the zip, choose Extract All, and pick a normal folder such as
+     Documents or your Desktop. Don't run it from inside the zip.
+  2. Open touchHLE-launcher.exe.
+  3. If Windows says "Windows protected your PC", choose More info, then Run
+     anyway. The app isn't signed with a paid certificate.
+
+  Settings, saves and logs stay in this folder. Keep it when you update.
+
+
+MAC (macOS 11 or newer)
+
+  Use the arm64 download for Apple Silicon (M1 and newer) and the x64 download
+  for Intel Macs.
+
+  1. Unzip it and drag "Spice Launcher" to Applications.
+  2. Open it. macOS will say it can't check the app, because it isn't
+     notarised by Apple. Close that message.
+  3. Open System Settings > Privacy & Security, scroll down, and choose Open
+     Anyway next to Spice Launcher. You only do this once.
+
+     Or in Terminal:
+     xattr -dr com.apple.quarantine "/Applications/Spice Launcher.app"
+
+  Settings, saves and logs are in
+  ~/Library/Application Support/Spice Launcher
+
+
+LINUX (64-bit, glibc 2.35 or newer: Ubuntu 22.04, Debian 12, Fedora 36...)
+
+  1. tar xzf SpiceLauncher-*-Linux-x64.tar.gz
+  2. cd into the new folder and run ./touchHLE-launcher
+
+  You need curl, OpenGL drivers, and PulseAudio, PipeWire or ALSA. Almost every
+  desktop has these already. Settings, saves and logs stay in this folder.
+
+
+FIRST START (all systems)
+
+  1. Follow the setup guide that opens.
+  2. Add your Spice Bandits 1.14.ipa. The launcher checks that it's the
+     right file. Your file is never changed.
+  3. Get the server files when the guide offers them. They add the levels and
+     outfits that the game used to download.
+  4. Press Play.
+
+
+UPDATING
+
+  Windows and Linux: unpack the new version, then copy its files over the old
+  folder. Your saves and settings aren't in the download, so they stay.
+  Mac: replace the app in Applications.
+
+
+MULTIPLAYER
+
+  Everyone needs the same version of Spice Launcher. Use the Multiplayer page
+  to host or join. The Help page has a guide and a troubleshooter.
+
+
+Spice Launcher is a modified version of touchHLE (https://touchhle.org).
+Licences are in the licenses folder. Source code of this version:
+https://github.com/mo0n2k/spice-launcher

@@ -5,11 +5,15 @@
  */
 //! `NSFileManager` etc.
 
+use super::ns_error::{
+    NSCocoaErrorDomain, NSFileNoSuchFileError, NSFilePathErrorKey, NSFileReadNoSuchFileError,
+    NSPOSIXErrorDomain,
+};
 use super::{ns_array, ns_string, NSUInteger};
 use crate::dyld::{export_c_func, ConstantExports, FunctionExports, HostConstant};
-use crate::frameworks::foundation::ns_error::{NSCocoaErrorDomain, NSFileReadNoSuchFileError};
 use crate::frameworks::foundation::ns_string::get_static_str;
-use crate::fs::{FsError, GuestPath, GuestPathBuf};
+use crate::fs::{resolve_path, Fs, FsError, GuestFile, GuestOpenOptions, GuestPath, GuestPathBuf};
+use crate::libc::errno::{EACCES, EEXIST, EINVAL, EIO, EISDIR, ENOENT, ENOTDIR, ENOTSUP, EROFS};
 use crate::mem::{ConstPtr, MutPtr, Ptr};
 use crate::objc::{
     autorelease, id, msg, msg_class, nil, objc_classes, release, ClassExports, HostObject,
@@ -111,6 +115,91 @@ struct NSDirectoryEnumeratorHostObject {
 }
 impl HostObject for NSDirectoryEnumeratorHostObject {}
 
+// Darwin errno values, independent of the host operating system.
+const ENOTEMPTY: i32 = 66;
+fn file_errno(error: FsError) -> i32 {
+    use std::io::ErrorKind;
+    match error {
+        FsError::AccessDenied => EACCES,
+        FsError::AlreadyExist => EEXIST,
+        FsError::DirectoryNotEmpty => ENOTEMPTY,
+        FsError::DoesNotExist | FsError::NonexistentParentDir => ENOENT,
+        FsError::InvalidParentDir => ENOTDIR,
+        FsError::IsDirectory => EISDIR,
+        FsError::ReadonlyParentDir => EROFS,
+        FsError::IoError(err) => match err.kind() {
+            ErrorKind::NotFound => ENOENT,
+            ErrorKind::PermissionDenied => EACCES,
+            ErrorKind::AlreadyExists => EEXIST,
+            ErrorKind::InvalidInput => EINVAL,
+            ErrorKind::DirectoryNotEmpty => ENOTEMPTY,
+            ErrorKind::NotADirectory => ENOTDIR,
+            ErrorKind::IsADirectory => EISDIR,
+            ErrorKind::ReadOnlyFilesystem => EROFS,
+            _ => EIO,
+        },
+    }
+}
+
+fn error_code(errno: i32, reading: bool) -> (&'static str, i32) {
+    match errno {
+        ENOENT if reading => (NSCocoaErrorDomain, NSFileReadNoSuchFileError),
+        ENOENT => (NSCocoaErrorDomain, NSFileNoSuchFileError),
+        _ => (NSPOSIXErrorDomain, errno),
+    }
+}
+
+fn file_error(env: &mut Environment, out: MutPtr<id>, path: id, errno: i32, reading: bool) {
+    if out.is_null() {
+        return;
+    }
+    let (domain, code) = error_code(errno, reading);
+    let domain = get_static_str(env, domain);
+    let info: id = if path == nil {
+        nil
+    } else {
+        let key = get_static_str(env, NSFilePathErrorKey);
+        msg_class![env; NSDictionary dictionaryWithObject:path forKey:key]
+    };
+    let error: id = msg_class![env; NSError errorWithDomain:domain code:code userInfo:info];
+    env.mem.write(out, error);
+}
+
+fn checked_path(env: &mut Environment, path: id, out: MutPtr<id>) -> Option<GuestPathBuf> {
+    if path != nil {
+        let name = ns_string::to_rust_string(env, path);
+        if !name.is_empty()
+            && !name.contains('\0')
+            && !(cfg!(windows) && name.contains(['\\', ':', '*', '?', '"', '<', '>', '|']))
+        {
+            let parts = resolve_path(GuestPath::new(&name), Some(env.fs.working_directory()));
+            return Some(format!("/{}", parts.join("/")).into());
+        }
+    }
+    file_error(env, out, path, EINVAL, false);
+    None
+}
+
+fn remove_item(fs: &mut Fs, path: &GuestPath) -> Result<(), FsError> {
+    if !fs.exists(path) {
+        return Err(FsError::DoesNotExist);
+    }
+    match fs.remove(path) {
+        // Fs::remove only removes empty directories. Enumerate before
+        // mutating the tree, and visit children before their parents.
+        Err(FsError::DirectoryNotEmpty) if fs.access(path).2 => {
+            let entries = fs
+                .enumerate_recursive(path)
+                .map_err(|_| FsError::AccessDenied)?;
+            for child in entries.into_iter().rev() {
+                fs.remove(path.join(child.as_str()))?;
+            }
+            fs.remove(path)
+        }
+        result => result,
+    }
+}
+
 pub const CLASSES: ClassExports = objc_classes! {
 
 (env, this, _cmd);
@@ -132,37 +221,20 @@ pub const CLASSES: ClassExports = objc_classes! {
 }
 
 - (bool)changeCurrentDirectoryPath:(id)path {
-    let path = ns_string::to_rust_string(env, path); // TODO: avoid copy
-    let path = GuestPath::new(&path);
-    match env.fs.change_working_directory(path) {
-        Ok(_) => true,
-        Err(()) => false
-    }
+    let Some(guest) = checked_path(env, path, Ptr::null()) else { return false };
+    env.fs.change_working_directory(&guest).is_ok()
 }
 
 - (bool)fileExistsAtPath:(id)path { // NSString*
-    let res_exists = if path == nil {
-        false
-    } else {
-        let path = ns_string::to_rust_string(env, path); // TODO: avoid copy
-        // fileExistsAtPath: will return true for directories
-        // hence Fs::exists() rather than Fs::is_file() is appropriate.
-        env.fs.exists(GuestPath::new(&path))
-    };
-    log_dbg!("[(NSFileManager*) {:?} fileExistsAtPath:{:?}] => {}", this, path, res_exists);
-    res_exists
+    let out: MutPtr<bool> = Ptr::null();
+    msg![env; this fileExistsAtPath:path isDirectory:out]
 }
 
 - (bool)fileExistsAtPath:(id)path // NSString*
              isDirectory:(MutPtr<bool>)is_dir {
-    let (res_exists, res_is_dir) = if path == nil {
-        (false, false)
-    } else {
-        // TODO: mutualize with fileExistsAtPath:
-        let path = ns_string::to_rust_string(env, path); // TODO: avoid copy
-        let guest_path = GuestPath::new(&path);
-        (env.fs.exists(guest_path), !env.fs.is_file(guest_path))
-    };
+    let guest = checked_path(env, path, Ptr::null());
+    let res_exists = guest.as_ref().is_some_and(|p| env.fs.exists(p));
+    let res_is_dir = guest.as_ref().is_some_and(|p| env.fs.is_dir(p));
 
     if !is_dir.is_null() {
         env.mem.write(is_dir, res_is_dir);
@@ -175,7 +247,8 @@ pub const CLASSES: ClassExports = objc_classes! {
 - (bool)createFileAtPath:(id)path // NSString*
                 contents:(id)data // NSData*
               attributes:(id)attributes { // NSDictionary*
-    assert!(attributes == nil); // TODO
+    if checked_path(env, path, Ptr::null()).is_none() { return false; }
+    if attributes != nil { log_once!("Ignoring file creation attributes"); }
     if data == nil {
         let empty: id = msg_class![env; NSData new];
         let res: bool = msg![env; empty writeToFile:path atomically:false];
@@ -188,43 +261,30 @@ pub const CLASSES: ClassExports = objc_classes! {
 
 - (bool)removeItemAtPath:(id)path // NSString*
                    error:(MutPtr<id>)out_error { // NSError**
-    // TODO: call delegate
-    let path = ns_string::to_rust_string(env, path); // TODO: avoid copy
-    match env.fs.remove(GuestPath::new(&path)) {
+    let Some(guest) = checked_path(env, path, out_error) else { return false };
+    match remove_item(&mut env.fs, &guest) {
         Ok(()) => true,
         Err(err) => {
-            if !out_error.is_null() {
-                match err {
-                    FsError::DoesNotExist => {
-                        let domain = get_static_str(env, NSCocoaErrorDomain);
-                        let error = msg_class![env; NSError alloc];
-                        let error = msg![env; error initWithDomain:domain code:NSFileReadNoSuchFileError userInfo:nil];
-                        autorelease(env, error);
-                        env.mem.write(out_error, error);
-                    }
-                    _ => unimplemented!()
-                }
-            }
+            log_dbg!("removeItemAtPath {guest:?} failed: {err:?}");
+            file_error(env, out_error, path, file_errno(err), false);
             false
         }
     }
 }
 
+- (bool)removeItemAtURL:(id)url error:(MutPtr<id>)error {
+    if !msg![env; url isFileURL] {
+        file_error(env, error, nil, EINVAL, false);
+        return false;
+    }
+    let path: id = msg![env; url path];
+    msg![env; this removeItemAtPath:path error:error]
+}
+
 - (bool)moveItemAtPath:(id)path // NSString*
                 toPath:(id)toPath // NSString*
                  error:(MutPtr<id>)error { // NSError**
-    // TODO: call delegate
-    let path = ns_string::to_rust_string(env, path); // TODO: avoid copy
-    let toPath = ns_string::to_rust_string(env, toPath); // TODO: avoid copy
-    match env.fs.rename(GuestPath::new(&path), GuestPath::new(&toPath)) {
-        Ok(()) => true,
-        Err(_) => {
-            if !error.is_null() {
-               todo!(); // TODO: create an NSError if requested
-            }
-            false
-        }
-    }
+    transfer(env, path, toPath, error, true)
 }
 
 - (bool)createDirectoryAtPath:(id)path // NSString *
@@ -240,34 +300,29 @@ pub const CLASSES: ClassExports = objc_classes! {
   withIntermediateDirectories:(bool)with_intermediates
                    attributes:(id)attributes // NSDictionary*
                         error:(MutPtr<id>)error { // NSError**
-    assert_eq!(attributes, nil); // TODO
-
-    let path_str = ns_string::to_rust_string(env, path); // TODO: avoid copy
+    let Some(guest) = checked_path(env, path, error) else { return false };
+    if attributes != nil { log_once!("Ignoring directory creation attributes"); }
+    if env.fs.is_file(&guest) {
+        file_error(env, error, path, EEXIST, false);
+        return false;
+    }
     let res = if with_intermediates {
-        env.fs.create_dir_all(GuestPath::new(&path_str))
+        env.fs.create_dir_all(&guest)
     } else {
-        env.fs.create_dir(GuestPath::new(&path_str))
+        env.fs.create_dir(&guest)
     };
     match res {
-        Ok(()) => {
-            log_dbg!("createDirectoryAtPath {} => true", path_str);
-            true
-        }
+        Ok(()) => true,
         Err(err) => {
-            assert!(error.is_null()); // TODO
-            log!(
-                "Warning: createDirectoryAtPath {} failed with {:?}, returning false",
-                path_str,
-                err,
-            );
+            file_error(env, error, path, file_errno(err), false);
             false
         }
     }
 }
 
 - (id)enumeratorAtPath:(id)path { // NSString*
-    let path = ns_string::to_rust_string(env, path); // TODO: avoid copy
-    let Ok(paths) = env.fs.enumerate_recursive(GuestPath::new(&path)) else {
+    let Some(guest) = checked_path(env, path, Ptr::null()) else { return nil };
+    let Ok(paths) = env.fs.enumerate_recursive(&guest) else {
         return nil;
     };
     let host_object = Box::new(NSDirectoryEnumeratorHostObject {
@@ -279,14 +334,22 @@ pub const CLASSES: ClassExports = objc_classes! {
 }
 
 - (id)directoryContentsAtPath:(id)path /* NSString* */ { // NSArray*
-    let path = ns_string::to_rust_string(env, path); // TODO: avoid copy
-    let Ok(paths) = env.fs.enumerate(GuestPath::new(&path)) else {
+    let error: MutPtr<id> = Ptr::null();
+    msg![env; this contentsOfDirectoryAtPath:path error:error]
+}
+
+- (id)contentsOfDirectoryAtPath:(id)path /* NSString* */
+                          error:(MutPtr<id>)error { // NSError**
+    let Some(guest) = checked_path(env, path, error) else { return nil };
+    let Ok(paths) = env.fs.enumerate(&guest) else {
+        let code = if env.fs.exists(&guest) { ENOTDIR } else { ENOENT };
+        file_error(env, error, path, code, true);
         return nil;
     };
     let paths: Vec<GuestPathBuf> = paths
         .map(|path| GuestPathBuf::from(GuestPath::new(path)))
         .collect();
-    log_dbg!("directoryContentsAtPath {}: {:?}", path, paths);
+    log_dbg!("directoryContentsAtPath {guest:?}: {paths:?}");
     let path_strings = paths
         .iter()
         .map(|name| ns_string::from_rust_string(env, name.as_str().to_string()))
@@ -295,87 +358,34 @@ pub const CLASSES: ClassExports = objc_classes! {
     autorelease(env, res)
 }
 
-- (id)contentsOfDirectoryAtPath:(id)path /* NSString* */
-                          error:(MutPtr<id>)error { // NSError**
-    let contents: id = msg![env; this directoryContentsAtPath:path];
-    if contents == nil && !error.is_null() {
-        todo!(); // TODO: create an NSError if requested
-    }
-    contents
-}
-
 - (bool)isReadableFileAtPath:(id)path { // NSString*
-    let (_, readable, _, _) = {
-        let path = ns_string::to_rust_string(env, path); // TODO: avoid copy
-        env.fs.access(GuestPath::new(&path))
-    };
-    readable
+    checked_path(env, path, Ptr::null()).is_some_and(|p| env.fs.access(&p).1)
 }
 
 - (bool)isWritableFileAtPath:(id)path { // NSString*
-    let (_, _, writable, _) = {
-        let path = ns_string::to_rust_string(env, path); // TODO: avoid copy
-        env.fs.access(GuestPath::new(&path))
-    };
-    writable
+    checked_path(env, path, Ptr::null()).is_some_and(|p| env.fs.access(&p).2)
 }
 
 - (bool)isDeletableFileAtPath:(id)path { // NSString*
-    let is_file = {
-        let path = ns_string::to_rust_string(env, path); // TODO: avoid copy
-        env.fs.is_file(GuestPath::new(&path))
-    };
-
-    if is_file {
-        return msg![env; this isWritableFileAtPath:path];
-    }
-
-    let directory_enumerator: id = msg![env; this enumeratorAtPath:path];
-
-    let mut is_deletable = true;
-    loop {
-        let path: id = msg![env; directory_enumerator nextObject];
-        if path == nil {
-            break;
-        }
-        let is_path_deletable: bool = msg![env; this isDeletableFileAtPath:path];
-        is_deletable &= is_path_deletable;
-        if !is_deletable {
-            break;
-        }
-    }
-    is_deletable
+    let Some(guest) = checked_path(env, path, Ptr::null()) else { return false };
+    env.fs.access(&guest).2 && guest.parent().is_some_and(|p| env.fs.access(p).2)
 }
 
 - (id)contentsAtPath:(id)path { // NSString *
-    // TODO: return nil if path is directory
-    // TODO: handle non-absolute paths?
-    assert!(msg![env; path isAbsolutePath]);
+    let Some(guest) = checked_path(env, path, Ptr::null()) else { return nil };
+    if !env.fs.is_file(&guest) { return nil; }
     msg_class![env; NSData dataWithContentsOfFile:path]
 }
 
 - (bool)copyItemAtPath:(id)src // NSString*
                 toPath:(id)dst // NSString*
                  error:(MutPtr<id>)error { // NSError**
-    let src = ns_string::to_rust_string(env, src);
-    let dst = ns_string::to_rust_string(env, dst);
-    let data = match env.fs.read(GuestPath::new(src.as_ref())) {
-        Ok(d) => d,
-        Err(_) => {
-            assert!(error.is_null()); // TODO
-            return false;
-        }
-    };
-    if env.fs.write(GuestPath::new(dst.as_ref()), &data).is_err() {
-        assert!(error.is_null()); // TODO
-        return false;
-    }
-    true
+    transfer(env, src, dst, error, false)
 }
 
 - (ConstPtr<u8>)fileSystemRepresentationWithPath:(id)path { // NSString*
     let length: NSUInteger = msg![env; path length];
-    assert!(length > 0);
+    if length == 0 { return Ptr::null(); }
     // TODO: throw an exception if conversion fails
     msg![env; path UTF8String]
 }
@@ -385,35 +395,63 @@ pub const CLASSES: ClassExports = objc_classes! {
     // TODO: other attributes
     log_once!("Warning: NSFileManager fileAttributesAtPath:traverseLink: returns only NSFileType, NSFileModificationDate and NSFileSize attributes!");
 
-    let path = ns_string::to_rust_string(env, path); // TODO: avoid copy
-    // TODO: traverse link
-    log_dbg!("[(NSFileManager *){:?} fileAttributesAtPath:{} traverse:{}]", this, path, traverse);
-    let guest_path = GuestPath::new(&path);
-
-    file_attributes_common(env, guest_path)
+    let _ = traverse;
+    let error: MutPtr<id> = Ptr::null();
+    msg![env; this attributesOfItemAtPath:path error:error]
 }
 
 - (id)attributesOfItemAtPath:(id)path // NSString *
                        error:(MutPtr<id>)error { // NSError **
-    assert!(error.is_null()); // TODO
-
     // TODO: other attributes
     log_once!("Warning: NSFileManager attributesOfItemAtPath:error: returns only NSFileType, NSFileModificationDate and NSFileSize attributes!");
 
-    let path = ns_string::to_rust_string(env, path); // TODO: avoid copy
-    // TODO: traverse link
-    log_dbg!("[(NSFileManager *){:?} attributesOfItemAtPath:{} error:{:?}]", this, path, error);
-    let guest_path = GuestPath::new(&path);
-
-    file_attributes_common(env, guest_path)
+    let Some(guest) = checked_path(env, path, error) else { return nil };
+    match file_attributes_common(env, &guest) {
+        Ok(attrs) => attrs,
+        Err(code) => {
+            file_error(env, error, path, code, true);
+            nil
+        }
+    }
 }
 
-- (id)attributesOfFileSystemForPath:(id)_path
+- (bool)setAttributes:(id)attributes ofItemAtPath:(id)path error:(MutPtr<id>)error {
+    let Some(guest) = checked_path(env, path, error) else { return false };
+    let count: NSUInteger = msg![env; attributes count];
+    let key = get_static_str(env, NSFileModificationDate);
+    let date: id = msg![env; attributes objectForKey:key];
+    let code = if !env.fs.exists(&guest) {
+        ENOENT
+    } else if count == 0 {
+        return true;
+    } else if count != 1 || date == nil || env.fs.is_dir(&guest) {
+        ENOTSUP
+    } else {
+        let date_class = env.objc.get_known_class("NSDate", &mut env.mem);
+        if msg![env; date isKindOfClass:date_class] {
+            let timestamp: f64 = msg![env; date timeIntervalSince1970];
+            match set_modified(&mut env.fs, &guest, timestamp) {
+                Ok(()) => return true,
+                Err(code) => code,
+            }
+        } else {
+            EINVAL
+        }
+    };
+    file_error(env, error, path, code, false);
+    false
+}
+
+- (id)attributesOfFileSystemForPath:(id)path
                               error:(MutPtr<id>)error {
     // TODO: other attributes
     log_once!("Warning: NSFileManager attributesOfFileSystemForPath:error: returns only NSFileSystemFreeSize attribute!");
 
-    assert!(error.is_null()); // TODO
+    let Some(guest) = checked_path(env, path, error) else { return nil };
+    if !env.fs.exists(&guest) {
+        file_error(env, error, path, ENOENT, true);
+        return nil;
+    }
 
     let dict = msg_class![env; NSMutableDictionary new];
 
@@ -444,33 +482,80 @@ pub const CLASSES: ClassExports = objc_classes! {
 
 };
 
-/// Helper function for `fileAttributesAtPath:traverseLink:` and
-/// `attributesOfItemAtPath:error:`
-fn file_attributes_common(env: &mut Environment, guest_path: &GuestPath) -> id {
+fn set_modified(fs: &mut Fs, path: &GuestPath, timestamp: f64) -> Result<(), i32> {
+    // Fs::modified currently expects dates at or after the Unix epoch.
+    let duration = std::time::Duration::try_from_secs_f64(timestamp).map_err(|_| EINVAL)?;
+    let modified = std::time::UNIX_EPOCH.checked_add(duration).ok_or(EINVAL)?;
+    let mut options = GuestOpenOptions::new();
+    options.write();
+    match fs.open_with_options(path, options).map_err(file_errno)? {
+        GuestFile::File(file) => file
+            .set_modified(modified)
+            .map_err(|e| file_errno(FsError::IoError(e))),
+        _ => Err(ENOTSUP),
+    }
+}
+
+fn transfer(env: &mut Environment, src: id, dst: id, out: MutPtr<id>, moving: bool) -> bool {
+    let Some(from) = checked_path(env, src, out) else {
+        return false;
+    };
+    let Some(to) = checked_path(env, dst, out) else {
+        return false;
+    };
+    // Fs::rename supports writable files only, and allows overwrites.
+    // Foundation must reject an existing destination for both operations.
+    let (path, code) = if !env.fs.exists(&from) {
+        (src, ENOENT)
+    } else if env.fs.exists(&to) {
+        (dst, EEXIST)
+    } else if env.fs.is_dir(&from) {
+        (src, ENOTSUP)
+    } else if moving && !env.fs.access(&from).2 {
+        (src, EACCES)
+    } else {
+        let result = if moving {
+            env.fs.rename(&from, &to)
+        } else {
+            let Ok(data) = env.fs.read(&from) else {
+                file_error(env, out, src, EIO, true);
+                return false;
+            };
+            env.fs.write(&to, &data)
+        };
+        match result {
+            Ok(()) => return true,
+            Err(err) => (dst, file_errno(err)),
+        }
+    };
+    file_error(env, out, path, code, path == src && !moving);
+    false
+}
+
+fn file_attributes_common(env: &mut Environment, guest_path: &GuestPath) -> Result<id, i32> {
     if !env.fs.exists(guest_path) {
-        log!(
-            "file_attributes_common() called with file that does not exist: {:?}, Returning nil",
-            guest_path
-        );
-        return nil;
+        return Err(ENOENT);
     }
 
-    // TODO: support more attributes
-    let unix_timestamp: f64 = env.fs.modified(guest_path).unwrap() as f64;
-    let unix_ref_date: id = msg_class![env; NSDate dateWithTimeIntervalSince1970:0f64];
-    let unix_date: id =
-        msg_class![env; NSDate dateWithTimeInterval:unix_timestamp sinceDate:unix_ref_date];
-
-    let size = env.fs.size(guest_path).unwrap();
-    let size_num: id = msg_class![env; NSNumber numberWithUnsignedLongLong:size];
-
+    // VFS directory and synthetic library nodes have no file metadata.
+    let metadata = if env.fs.is_file(guest_path) && !guest_path.as_str().starts_with("/usr/lib/") {
+        Some((
+            env.fs.modified(guest_path).map_err(|_| EIO)? as f64,
+            env.fs.size(guest_path).map_err(|_| EIO)?,
+        ))
+    } else {
+        None
+    };
     let dict = msg_class![env; NSMutableDictionary new];
 
-    let modif_date_key = get_static_str(env, NSFileModificationDate);
-    () = msg![env; dict setObject:unix_date forKey:modif_date_key];
-
-    let size_key = get_static_str(env, NSFileSize);
-    () = msg![env; dict setObject:size_num forKey:size_key];
+    if let Some((timestamp, size)) = metadata {
+        let date: id = msg_class![env; NSDate dateWithTimeIntervalSince1970:timestamp];
+        let size_num: id = msg_class![env; NSNumber numberWithUnsignedLongLong:size];
+        let modif_date_key = get_static_str(env, NSFileModificationDate);
+        () = msg![env; dict setObject:date forKey:modif_date_key];
+        let size_key = get_static_str(env, NSFileSize);
+        () = msg![env; dict setObject:size_num forKey:size_key];
+    }
 
     let file_type_key = get_static_str(env, NSFileType);
     // TODO: other types
@@ -484,5 +569,42 @@ fn file_attributes_common(env: &mut Environment, guest_path: &GuestPath) -> id {
 
     let dict_imm = msg![env; dict copy];
     release(env, dict);
-    autorelease(env, dict_imm)
+    Ok(autorelease(env, dict_imm))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn missing_file_errors() {
+        let mut fs = Fs::new_fake_fs();
+        assert!(matches!(
+            remove_item(&mut fs, GuestPath::new("/missing/file")),
+            Err(FsError::DoesNotExist)
+        ));
+        for err in [FsError::DoesNotExist, FsError::NonexistentParentDir] {
+            let errno = file_errno(err);
+            assert_eq!(error_code(errno, false), (NSCocoaErrorDomain, 4));
+            assert_eq!(error_code(errno, true), (NSCocoaErrorDomain, 260));
+        }
+    }
+
+    #[test]
+    fn guest_errno_mapping() {
+        for (err, expected) in [
+            (FsError::AlreadyExist, EEXIST),
+            (FsError::DirectoryNotEmpty, 66),
+            (FsError::ReadonlyParentDir, EROFS),
+            (
+                FsError::IoError(std::io::ErrorKind::PermissionDenied.into()),
+                EACCES,
+            ),
+        ] {
+            assert_eq!(
+                error_code(file_errno(err), false),
+                (NSPOSIXErrorDomain, expected)
+            );
+        }
+    }
 }

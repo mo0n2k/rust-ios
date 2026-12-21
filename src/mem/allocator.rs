@@ -463,6 +463,7 @@ impl HeapAllocator {
             alloc
         };
 
+        crate::perf_overlay::GUEST_HEAP.fetch_add(alloc.size.get() as u64, std::sync::atomic::Ordering::Relaxed);
         Some(alloc)
     }
 
@@ -473,6 +474,7 @@ impl HeapAllocator {
         let size = size.next_multiple_of(PAGE_SIZE);
         let alloc = vm.allocate(None, size).ok()?;
         self.external_chunks.insert(alloc);
+        crate::perf_overlay::GUEST_HEAP.fetch_add(alloc.size.get() as u64, std::sync::atomic::Ordering::Relaxed);
         Some(alloc)
     }
 
@@ -500,6 +502,7 @@ impl HeapAllocator {
     pub fn free(&mut self, vm: &mut VMAllocator, base: VAddr) -> GuestUSize {
         if let Some(freed) = self.external_chunks.remove_with_base(base) {
             vm.deallocate(freed.base, freed.size.get());
+            crate::perf_overlay::GUEST_HEAP.fetch_sub(freed.size.get() as u64, std::sync::atomic::Ordering::Relaxed);
             return freed.size.get();
         }
 
@@ -519,6 +522,7 @@ impl HeapAllocator {
             self.unused_chunks.insert(freed);
         }
 
+        crate::perf_overlay::GUEST_HEAP.fetch_sub(freed.size.get() as u64, std::sync::atomic::Ordering::Relaxed);
         freed.size.get()
     }
 

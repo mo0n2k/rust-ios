@@ -291,6 +291,13 @@ fn unarchive_key(env: &mut Environment, unarchiver: id, key: Uid) -> id {
     let new_object = match item {
         // The most general kind of item: a dictionary that contains the info
         // needed to invoke `initWithCoder:` on a class implementing NSCoding.
+        // An entry with no class (older touchHLE builds wrote some strings
+        // this way) decodes as an empty string instead of stopping the app.
+        Value::Dictionary(dict) if !dict.contains_key("$class") => {
+            log!("NSKeyedUnarchiver: entry {} has no $class, decoding as an empty string", key.get());
+            let s: id = msg_class![env; NSString new];
+            s
+        }
         Value::Dictionary(dict) => {
             let class_key = dict["$class"].as_uid().copied().unwrap();
             let class;
@@ -456,20 +463,49 @@ pub fn decode_current_number(env: &mut Environment, unarchiver: id) -> id {
     let int_key = get_static_str(env, "NS.intval");
     let dbl_key = get_static_str(env, "NS.dblval");
     let bool_key = get_static_str(env, "NS.boolval");
-    if let Some(value) = get_value_to_decode_for_key(env, unarchiver, int_key) {
-        // TODO: deal with type coercion
-        let longlong = value.as_signed_integer().unwrap();
-        msg![env; num initWithLongLong:longlong]
-    } else if let Some(value) = get_value_to_decode_for_key(env, unarchiver, dbl_key) {
-        // TODO: deal with type coercion
-        let double = value.as_real().unwrap();
+    // Values of an unexpected plist type are coerced where it makes sense,
+    // and otherwise decode as 0 (with a warning) rather than crashing.
+    if let Some(value) = get_value_to_decode_for_key(env, unarchiver, int_key).cloned() {
+        if let Some(longlong) = value.as_signed_integer() {
+            msg![env; num initWithLongLong:longlong]
+        } else if let Some(ulonglong) = value.as_unsigned_integer() {
+            msg![env; num initWithUnsignedLongLong:ulonglong]
+        } else if let Some(double) = value.as_real() {
+            msg![env; num initWithDouble:double]
+        } else {
+            log!(
+                "Warning: NSNumber NS.intval has unexpected value {:?}",
+                value
+            );
+            msg![env; num initWithLongLong:0i64]
+        }
+    } else if let Some(value) = get_value_to_decode_for_key(env, unarchiver, dbl_key).cloned() {
+        let double = value
+            .as_real()
+            .or_else(|| value.as_signed_integer().map(|i| i as f64))
+            .unwrap_or_else(|| {
+                log!(
+                    "Warning: NSNumber NS.dblval has unexpected value {:?}",
+                    value
+                );
+                0.0
+            });
         msg![env; num initWithDouble:double]
-    } else if let Some(value) = get_value_to_decode_for_key(env, unarchiver, bool_key) {
-        // TODO: deal with type coercion
-        let boolean = value.as_boolean().unwrap();
+    } else if let Some(value) = get_value_to_decode_for_key(env, unarchiver, bool_key).cloned() {
+        let boolean = value
+            .as_boolean()
+            .or_else(|| value.as_signed_integer().map(|i| i != 0))
+            .unwrap_or_else(|| {
+                log!(
+                    "Warning: NSNumber NS.boolval has unexpected value {:?}",
+                    value
+                );
+                false
+            });
         msg![env; num initWithBool:boolean]
     } else {
-        unimplemented!()
+        log!("Warning: NSNumber archive has no value, decoding as 0");
+        msg![env; num initWithLongLong:0i64]
     }
 }
 

@@ -131,11 +131,14 @@ pub const CLASSES: ClassExports = objc_classes! {
     match *env.objc.borrow(this) {
         NSURLHostObject::FileURL { ns_string, .. } => ns_string,
         NSURLHostObject::OtherURL { ns_string } => {
-            // TODO: Support full URLs, not only ones that are just a path.
-            // FIXME: This should do unescaping.
-            // TODO: Avoid copy.
-            assert!(to_rust_string(env, ns_string).starts_with('/'));
-            ns_string
+            let url = to_rust_string(env, ns_string);
+            if url.starts_with('/') {
+                // FIXME: This should do unescaping.
+                return ns_string;
+            }
+            let path = url_path(&url);
+            let path = from_rust_string(env, path);
+            autorelease(env, path)
         },
     }
 }
@@ -160,6 +163,51 @@ pub const CLASSES: ClassExports = objc_classes! {
     this
 }
 
+- (id)lastPathComponent {
+    let path: id = msg![env; this path];
+    msg![env; path lastPathComponent]
+}
+- (id)pathExtension {
+    let path: id = msg![env; this path];
+    msg![env; path pathExtension]
+}
+- (id)pathComponents {
+    let path: id = msg![env; this path];
+    msg![env; path pathComponents]
+}
+- (id)scheme {
+    let string: id = msg![env; this absoluteString];
+    let string = to_rust_string(env, string).to_string();
+    match string.split_once(':') {
+        Some((scheme, _)) => {
+            let s = from_rust_string(env, scheme.to_string());
+            autorelease(env, s)
+        }
+        None => nil,
+    }
+}
+- (id)host {
+    let string: id = msg![env; this absoluteString];
+    let string = to_rust_string(env, string).to_string();
+    let Some((_, rest)) = string.split_once("://") else {
+        return nil;
+    };
+    let authority = rest.split(['/', '?', '#']).next().unwrap_or("");
+    let host = authority.rsplit('@').next().unwrap_or("");
+    let host = host.split(':').next().unwrap_or("");
+    let s = from_rust_string(env, host.to_string());
+    autorelease(env, s)
+}
+- (id)query {
+    let string: id = msg![env; this absoluteString];
+    let string = to_rust_string(env, string).to_string();
+    let Some((_, query)) = string.split_once('?') else {
+        return nil;
+    };
+    let query = query.split('#').next().unwrap_or("");
+    let s = from_rust_string(env, query.to_string());
+    autorelease(env, s)
+}
 - (bool)getFileSystemRepresentation:(MutPtr<u8>)buffer
                           maxLength:(NSUInteger)buffer_size {
     let &NSURLHostObject::FileURL { ns_string, .. } = env.objc.borrow(this) else {
@@ -211,5 +259,57 @@ pub fn to_rust_path(env: &mut Environment, url: id) -> Cow<'static, GuestPath> {
     match to_rust_string(env, path_string) {
         Cow::Borrowed(path) => Cow::Borrowed(path.as_ref()),
         Cow::Owned(path_buf) => Cow::Owned(path_buf.into()),
+    }
+}
+
+/// The percent-decoded path part of a URL string, as `-[NSURL path]` gives it:
+/// `http://host:80/a%20b/c?q#f` gives `/a b/c`, and a URL with no path gives
+/// an empty string.
+fn url_path(url: &str) -> String {
+    let rest = match url.find("://") {
+        Some(i) => {
+            let after = &url[i + 3..];
+            match after.find(['/', '?', '#']) {
+                Some(j) => &after[j..],
+                None => "",
+            }
+        }
+        // No authority (e.g. "mailto:x" or a relative path).
+        None => match url.find(':') {
+            Some(i) if !url[..i].contains('/') => &url[i + 1..],
+            _ => url,
+        },
+    };
+    let raw = &rest[..rest.find(['?', '#']).unwrap_or(rest.len())];
+    let bytes = raw.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] == b'%' && i + 2 < bytes.len() {
+            if let Ok(b) = u8::from_str_radix(&raw[i + 1..i + 3], 16) {
+                out.push(b);
+                i += 3;
+                continue;
+            }
+        }
+        out.push(bytes[i]);
+        i += 1;
+    }
+    String::from_utf8_lossy(&out).into_owned()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::url_path;
+
+    #[test]
+    fn url_paths() {
+        assert_eq!(url_path("http://example.com/a%20b/c?q=1#f"), "/a b/c");
+        assert_eq!(url_path("https://example.com"), "");
+        assert_eq!(url_path("https://example.com?x"), "");
+        assert_eq!(url_path("http://h:8080/x/"), "/x/");
+        assert_eq!(url_path("relative/path"), "relative/path");
+        assert_eq!(url_path("mailto:me@example.com"), "me@example.com");
+        assert_eq!(url_path("/a/%zz"), "/a/%zz");
     }
 }

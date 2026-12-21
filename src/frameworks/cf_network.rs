@@ -6,11 +6,13 @@
 //! The CoreFoundation Network framework.
 
 pub mod cf_http_message;
+pub mod cf_socket_stream;
+pub mod offline;
 
 pub const DYLIB: crate::dyld::HostDylib = crate::dyld::HostDylib {
     path: "/System/Library/Frameworks/CFNetwork.framework/CFNetwork",
     aliases: &[],
     class_exports: &[],
     constant_exports: &[cf_http_message::CONSTANTS],
-    function_exports: &[cf_http_message::FUNCTIONS],
+    function_exports: &[cf_http_message::FUNCTIONS, cf_socket_stream::FUNCTIONS, offline::FUNCTIONS],
 };

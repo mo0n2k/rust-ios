@@ -243,3 +243,4 @@ com.ea.nfshp.bv: --force-composition
 com.ea.nfshp.inc: --force-composition
 com.ea.nfshp.ipad.bv: --force-composition
 com.ea.nfshp.ipad.inc: --force-composition
+com.chillingo.spicepirateshd: --device-family=ipad --render-scale=2 --texture-upscale=2x

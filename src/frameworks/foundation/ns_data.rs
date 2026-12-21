@@ -254,6 +254,12 @@ pub const CLASSES: ClassExports = objc_classes! {
     );
 }
 
+- (id)subdataWithRange:(NSRange)range {
+    let bytes: ConstVoidPtr = msg![env; this bytes];
+    let bytes: ConstVoidPtr = (bytes.cast::<u8>() + range.location).cast();
+    msg_class![env; NSData dataWithBytes:bytes length:(range.length)]
+}
+
 @end
 
 @implementation NSMutableData: NSData
@@ -322,6 +328,43 @@ pub const CLASSES: ClassExports = objc_classes! {
     env.mem.memmove(bytes + old_len, append_bytes.cast(), append_length);
 }
 
+- (())replaceBytesInRange:(NSRange)range
+                withBytes:(ConstVoidPtr)replacement
+                   length:(NSUInteger)replacement_length {
+    replace_bytes(env, this, range, replacement.cast(), replacement_length);
+}
+
+- (())replaceBytesInRange:(NSRange)range
+                withBytes:(ConstVoidPtr)replacement {
+    let length = range.length;
+    replace_bytes(env, this, range, replacement.cast(), length);
+}
+
+- (())resetBytesInRange:(NSRange)range {
+    let length = env.objc.borrow::<NSDataHostObject>(this).length;
+    let end = range.location.saturating_add(range.length);
+    if end > length {
+        // Apple's implementation extends the data as needed.
+        () = msg![env; this setLength:end];
+    }
+    if range.length != 0 {
+        let bytes = env.objc.borrow::<NSDataHostObject>(this).bytes;
+        env.mem.bytes_at_mut((bytes + range.location).cast(), range.length).fill(0);
+    }
+}
+
+- (())setData:(id)data { // NSData*
+    let (bytes, length): (ConstPtr<u8>, NSUInteger) = if data == nil {
+        (Ptr::null(), 0)
+    } else {
+        let bytes: ConstVoidPtr = msg![env; data bytes];
+        (bytes.cast(), msg![env; data length])
+    };
+    let old_length = env.objc.borrow::<NSDataHostObject>(this).length;
+    let range = NSRange { location: 0, length: old_length };
+    replace_bytes(env, this, range, bytes, length);
+}
+
 - (MutVoidPtr)mutableBytes {
     let host_obj = env.objc.borrow_mut::<NSDataHostObject>(this);
     assert!(host_obj.length != 0);
@@ -343,6 +386,59 @@ pub const CLASSES: ClassExports = objc_classes! {
 @end
 
 };
+
+/// Clamp `range` to a buffer of `length` bytes. Apple's implementation raises
+/// `NSRangeException` for out-of-range input; we log and clamp instead.
+fn clamp_range(range: NSRange, length: NSUInteger) -> (NSUInteger, NSUInteger) {
+    let start = range.location.min(length);
+    let end = range.location.saturating_add(range.length).min(length);
+    if start != range.location || end - start != range.length {
+        log!(
+            "Warning: NSMutableData range {:?} out of bounds for length {}, clamping",
+            range,
+            length
+        );
+    }
+    (start, end)
+}
+
+/// `replaceBytesInRange:withBytes:length:` for NSMutableData: the bytes in
+/// `range` are replaced by `replacement_length` bytes from `replacement`,
+/// growing or shrinking the data as needed. `replacement` may point into the
+/// data itself, and may be NULL (meaning the range is deleted, or filled with
+/// zeroes if `replacement_length` is non-zero).
+fn replace_bytes(
+    env: &mut Environment,
+    this: id,
+    range: NSRange,
+    replacement: ConstPtr<u8>,
+    replacement_length: NSUInteger,
+) {
+    let &NSDataHostObject { bytes, length, .. } = env.objc.borrow(this);
+    let (start, end) = clamp_range(range, length);
+    let new_bytes: Vec<u8> = if replacement.is_null() {
+        vec![0; replacement_length as usize]
+    } else {
+        env.mem.bytes_at(replacement, replacement_length).to_vec()
+    };
+    let mut contents: Vec<u8> = if length == 0 {
+        Vec::new()
+    } else {
+        env.mem.bytes_at(bytes.cast(), length).to_vec()
+    };
+    contents.splice(start as usize..end as usize, new_bytes);
+
+    let new_length: NSUInteger = contents.len().try_into().unwrap();
+    if new_length != length {
+        () = msg![env; this setLength:new_length];
+    }
+    if new_length != 0 {
+        let bytes = env.objc.borrow::<NSDataHostObject>(this).bytes;
+        env.mem
+            .bytes_at_mut(bytes.cast(), new_length)
+            .copy_from_slice(&contents);
+    }
+}
 
 pub fn to_rust_slice(env: &mut Environment, data: id) -> &[u8] {
     let borrowed_data = env.objc.borrow::<NSDataHostObject>(data);

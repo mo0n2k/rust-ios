@@ -527,6 +527,15 @@ impl ObjC {
 
     /// For use by host functions: get a particular class. If we don't have an
     /// implementation of the class, panic.
+    /// Like [Self::get_known_class], but returns nil for a class that neither
+    /// the app nor touchHLE has, as NSClassFromString does on a real device.
+    pub fn try_get_class(&mut self, name: &str, mem: &mut Mem) -> Option<Class> {
+        if let Some(class) = self.get_class(name, false, mem) {
+            return Some(class);
+        }
+        Self::find_template(name).map(|_| self.get_known_class(name, mem))
+    }
+
     pub fn get_known_class(&mut self, name: &str, mem: &mut Mem) -> Class {
         self.link_class_inner(name, /* is_metaclass: */ false, mem, false)
     }
@@ -1013,6 +1022,50 @@ pub(super) fn objc_getClass(env: &mut Environment, name: ConstPtr<u8>) -> id {
         .unwrap_or_else(|| panic!("objc_getClass() for unimplemented class {name_str}"))
 }
 
+/// Like `objc_getClass`, but returns `nil` rather than failing if the class
+/// is unknown.
+pub(super) fn objc_lookUpClass(env: &mut Environment, name: ConstPtr<u8>) -> id {
+    let name_str = env.mem.cstr_at_utf8(name).unwrap();
+    let class = env.objc.get_class(name_str, false, &env.mem).unwrap_or(nil);
+    log_dbg!("objc_lookUpClass({:?}) => {:?}", name_str, class);
+    class
+}
+
+impl ObjC {
+    /// Classes that `objc_getClassList` reports: every linked class that has
+    /// a real implementation (host or guest). Placeholder classes are left
+    /// out, since most runtime functions can't handle them. Sorted by name so
+    /// the order is deterministic.
+    fn class_list_for_guest(&self) -> Vec<Class> {
+        let mut list: Vec<(&String, Class)> = self
+            .classes
+            .iter()
+            .filter(|&(_, &class)| {
+                self.get_host_object(class)
+                    .is_some_and(|o| o.as_any().is::<ClassHostObject>())
+            })
+            .map(|(name, &class)| (name, class))
+            .collect();
+        list.sort_by(|a, b| a.0.cmp(b.0));
+        list.into_iter().map(|(_, class)| class).collect()
+    }
+}
+
+/// `int objc_getClassList(Class *buffer, int bufferCount)`
+pub(super) fn objc_getClassList(
+    env: &mut Environment,
+    buffer: MutPtr<Class>,
+    buffer_count: i32,
+) -> i32 {
+    let list = env.objc.class_list_for_guest();
+    if !buffer.is_null() {
+        for (i, &class) in list.iter().take(buffer_count.max(0) as usize).enumerate() {
+            env.mem.write(buffer + i as GuestUSize, class);
+        }
+    }
+    list.len().try_into().unwrap()
+}
+
 pub(super) fn class_getSuperclass(env: &mut Environment, cls: Class) -> Class {
     if cls == nil {
         nil
@@ -1114,5 +1167,64 @@ pub(super) fn class_getMethodImplementation(env: &mut Environment, cls: Class, n
             return IMP::guest_null();
         }
         class = next;
+    }
+}
+
+pub(super) fn class_getName(env: &mut Environment, cls: Class) -> ConstPtr<u8> {
+    let name = if cls == nil {
+        "nil".to_string()
+    } else {
+        env.objc.get_class_name(cls).to_string()
+    };
+    // TODO: cache these instead of allocating a new string every call
+    env.mem.alloc_and_write_cstr(name.as_bytes()).cast_const()
+}
+
+pub(super) fn class_addMethod(
+    env: &mut Environment,
+    cls: Class,
+    name: SEL,
+    imp: IMP,
+    types: ConstPtr<u8>,
+) -> bool {
+    if cls == nil {
+        return false;
+    }
+    let types_copy = strdup(env, types).cast_const();
+    let &mut ClassHostObject {
+        ref mut methods,
+        ref mut guest_method_signatures,
+        ..
+    } = env.objc.borrow_mut(cls);
+    if let Entry::Vacant(e) = methods.entry(name) {
+        e.insert(imp);
+        guest_method_signatures.insert(name, types_copy);
+        true
+    } else {
+        env.mem.free(types_copy.cast().cast_mut());
+        false
+    }
+}
+/// Run the C++ constructors of an object's C++ instance variables, as the real
+/// runtime does on allocation: each class in the chain that has its own
+/// `.cxx_construct` method gets it called, from the root class down.
+pub fn object_cxx_construct(env: &mut Environment, obj: id) {
+    if obj == nil {
+        return;
+    }
+    let Some(sel) = env.objc.lookup_selector(".cxx_construct") else {
+        return;
+    };
+    let mut imps = Vec::new();
+    let mut class = ObjC::read_isa(obj, &env.mem);
+    while class != nil {
+        let host = env.objc.borrow::<ClassHostObject>(class);
+        if let Some(IMP::Guest(imp)) = host.methods.get(&sel) {
+            imps.push(*imp);
+        }
+        class = host.superclass;
+    }
+    for imp in imps.into_iter().rev() {
+        let _: id = crate::abi::CallFromHost::call_from_host(&imp, env, (obj, sel));
     }
 }

@@ -114,6 +114,15 @@ impl Bundle {
             .map(|v| v.as_string().unwrap())
     }
 
+    /// Font files the app ships (`UIAppFonts`), relative to the bundle.
+    pub fn app_fonts(&self) -> Vec<&str> {
+        self.plist
+            .get("UIAppFonts")
+            .and_then(|v| v.as_array())
+            .map(|a| a.iter().filter_map(|o| o.as_string()).collect())
+            .unwrap_or_default()
+    }
+
     pub fn required_device_capabilities(&self) -> Vec<&str> {
         self.plist
             .get("UIRequiredDeviceCapabilities")

@@ -7,7 +7,8 @@
 
 use crate::dyld::{ConstantExports, HostConstant};
 use crate::frameworks::core_animation::ca_eagl_layer::{
-    find_fullscreen_eagl_layer, get_pixels_vec_for_presenting, present_pixels,
+    find_fullscreen_eagl_layer, get_pixels_vec_for_presenting, present_pixels, present_texture,
+    texture_for_presenting,
 };
 use crate::frameworks::core_graphics::{CGRect, CGSize};
 use crate::frameworks::foundation::ns_string::get_static_str;
@@ -24,6 +25,7 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
+use touchHLE_gl_bindings::gl21compat as gl;
 
 // These are used by the EAGLDrawable protocol implemented by CAEAGLayer.
 // Since these have the ABI of constant symbols rather than literal constants,
@@ -54,12 +56,12 @@ pub const CONSTANTS: ConstantExports = &[
 
 type EAGLRenderingAPI = u32;
 const kEAGLRenderingAPIOpenGLES1: EAGLRenderingAPI = 1;
-#[allow(dead_code)]
 const kEAGLRenderingAPIOpenGLES2: EAGLRenderingAPI = 2;
 #[allow(dead_code)]
 const kEAGLRenderingAPIOpenGLES3: EAGLRenderingAPI = 3;
 
 pub(super) struct EAGLContextHostObject {
+    api: EAGLRenderingAPI,
     pub(super) gles_ctx: Option<Box<dyn GLESContext>>,
     /// Mapping of OpenGL ES renderbuffer names to `EAGLDrawable` instances
     /// (always `CAEAGLLayer*`). Retains the instance so it won't dangle.
@@ -70,6 +72,16 @@ pub(super) struct EAGLContextHostObject {
 }
 impl HostObject for EAGLContextHostObject {}
 
+pub(super) fn current_is_es2(env: &mut Environment) -> bool {
+    let current = *env
+        .framework_state
+        .opengles
+        .current_ctx_for_thread(env.current_thread);
+    current.is_some_and(|ctx| {
+        env.objc.borrow::<EAGLContextHostObject>(ctx).api == kEAGLRenderingAPIOpenGLES2
+    })
+}
+
 pub const CLASSES: ClassExports = objc_classes! {
 
 (env, this, _cmd);
@@ -78,6 +90,7 @@ pub const CLASSES: ClassExports = objc_classes! {
 
 + (id)alloc {
     let host_object = Box::new(EAGLContextHostObject {
+        api: 0,
         gles_ctx: None,
         renderbuffer_drawable_bindings: Rc::new(RefCell::new(HashMap::new())),
         fps_counter: None,
@@ -110,17 +123,11 @@ pub const CLASSES: ClassExports = objc_classes! {
 }
 
 - (id)initWithAPI:(EAGLRenderingAPI)api sharegroup:(id)group {
-    if api != kEAGLRenderingAPIOpenGLES1 {
-        log!(
-            "TODO: App requested EAGL initWithAPI:{} sharegroup:{:?}, returning nil as we only support API 1 for now",
-            api,
-            group
-        );
-        return nil;
-    }
-
     if group == nil {
         return msg![env; this initWithAPI:api];
+    }
+    if env.objc.borrow::<EAGLContextHostObject>(group).api != api {
+        return nil;
     }
 
     let window = env.window.as_mut().expect("OpenGL ES is not supported in headless mode");
@@ -135,47 +142,66 @@ pub const CLASSES: ClassExports = objc_classes! {
     }
     env.window.as_mut().unwrap().set_share_with_current_context(true);
 
-    let mut gles1_ins = create_gles1_ctx(env);
-
-    let window = env.window.as_mut().expect("OpenGL ES is not supported in headless mode");
-    {
-        let gles1_ctx = gles1_ins.make_current(window);
-        log!("Driver info: {}", unsafe { gles1_ctx.driver_description() });
-    }
-
-    env.objc.borrow_mut::<EAGLContextHostObject>(this).gles_ctx = Some(gles1_ins);
-
+    let result: id = msg![env; this initWithAPI:api];
     env.window.as_mut().unwrap().set_share_with_current_context(false);
+    if result == nil {
+        return nil;
+    }
 
     env.objc.borrow_mut::<EAGLContextHostObject>(this).renderbuffer_drawable_bindings = env.objc.borrow::<EAGLContextHostObject>(group).renderbuffer_drawable_bindings.clone();
     this
 }
 
 - (id)initWithAPI:(EAGLRenderingAPI)api {
-    if api != kEAGLRenderingAPIOpenGLES1 {
-        log!(
-            "TODO: App requested EAGL initWithAPI:{}, returning nil as we only support API 1 for now",
-            api
-        );
-        return nil;
-    }
-
-    let mut gles1_ins = create_gles1_ctx(env);
+    if std::env::var_os("TOUCHHLE_TRACE_PC").is_some() { eprintln!("[trace] EAGLContext {:?} initWithAPI:{}", this, api); }
+    // Every app context shares objects with touchHLE's internal (compositor)
+    // context, so rendered frames can be handed to the compositor as a
+    // texture instead of being copied through system RAM (see
+    // presentRenderbuffer:).
+    env.on_parent_stack_in_coroutine(|window, _| {
+        let _internal = window.make_internal_gl_ctx_current();
+        drop(_internal);
+        window.set_share_with_current_context(true);
+    });
+    let mut context = match api {
+        kEAGLRenderingAPIOpenGLES1 => create_gles1_ctx(env),
+        // Shared state and FBO calls use the existing compatibility backend.
+        // ES2 entry points require its desktop GL bindings, never native ES1.
+        kEAGLRenderingAPIOpenGLES2 => match env.on_parent_stack_in_coroutine(|window, _| {
+            crate::gles::GLESImplementation::GLES1OnGL2.construct(window)
+        }) {
+            Ok(ctx) => ctx,
+            Err(err) => {
+                log!("Could not create desktop GL context for ES2: {}", err);
+                return nil;
+            }
+        },
+        _ => return nil,
+    };
+    env.window.as_mut().unwrap().set_share_with_current_context(false);
 
     let window = env.window.as_mut().expect("OpenGL ES is not supported in headless mode");
     {
-        let gles1_ctx = gles1_ins.make_current(window);
-        log!("Driver info: {}", unsafe { gles1_ctx.driver_description() });
+        let current = context.make_current(window);
+        log!("Driver info: {}", unsafe { current.driver_description() });
+        if api == kEAGLRenderingAPIOpenGLES2 {
+            if !gl::CreateShader::is_loaded() || !gl::GenFramebuffersEXT::is_loaded() {
+                log!("ES2 requires GL 2.1 shaders and EXT_framebuffer_object");
+                return nil;
+            }
+            unsafe { gl::Enable(gl::VERTEX_PROGRAM_POINT_SIZE) };
+        }
     }
 
-    env.objc.borrow_mut::<EAGLContextHostObject>(this).gles_ctx = Some(gles1_ins);
+    let host = env.objc.borrow_mut::<EAGLContextHostObject>(this);
+    host.api = api;
+    host.gles_ctx = Some(context);
 
     this
 }
 
 - (EAGLRenderingAPI)API {
-    // TODO: support later API versions
-    kEAGLRenderingAPIOpenGLES1
+    env.objc.borrow::<EAGLContextHostObject>(this).api
 }
 
 - (id)sharegroup {
@@ -248,6 +274,7 @@ pub const CLASSES: ClassExports = objc_classes! {
         }
     };
 
+    if std::env::var_os("TOUCHHLE_TRACE_PC").is_some() { eprintln!("[trace] renderbufferStorage ctx {:?} rb {} drawable {:?} {}x{}", this, renderbuffer, drawable, width, height); }
     retain(env, drawable);
     let host_obj = env.objc.borrow_mut::<EAGLContextHostObject>(this);
     let maybe_old_drawable = host_obj.renderbuffer_drawable_bindings.borrow_mut().insert(
@@ -278,6 +305,14 @@ pub const CLASSES: ClassExports = objc_classes! {
     }
 
     let fullscreen_layer = find_fullscreen_eagl_layer(env);
+    {
+        use std::sync::atomic::{AtomicU32, Ordering};
+        static PRESENTS: AtomicU32 = AtomicU32::new(0);
+        let n = PRESENTS.fetch_add(1, Ordering::Relaxed);
+        if std::env::var_os("TOUCHHLE_TRACE_PC").is_some() && (n < 3 || n % 120 == 0) {
+            eprintln!("[trace] presentRenderbuffer #{} ctx {:?} fullscreen layer {:?}", n, this, fullscreen_layer);
+        }
+    }
 
     // Unclear from documentation if this method requires the context to be
     // current, but it would be weird if it didn't?
@@ -298,12 +333,14 @@ pub const CLASSES: ClassExports = objc_classes! {
         .renderbuffer_drawable_bindings
         .borrow()
         .get(&renderbuffer) else {
+        if std::env::var_os("TOUCHHLE_TRACE_PC").is_some() { eprintln!("[trace] present: renderbuffer {:?} not bound to a drawable", renderbuffer); }
         log_dbg!("Can't present a renderbuffer {:?} not bound to a drawable!", renderbuffer);
         return false;
     };
 
     // We're presenting to the opaque CAEAGLLayer that covers the screen.
     // We can use the fast path where we skip composition and present directly.
+    if std::env::var_os("TOUCHHLE_TRACE_PC").is_some() { eprintln!("[trace] present: rb {} drawable {:?} fast={}", renderbuffer, drawable, drawable == fullscreen_layer); }
     if drawable == fullscreen_layer {
         log_dbg!(
             "Layer {:?} is the fullscreen layer, presenting renderbuffer {:?} directly (fast path).",
@@ -311,9 +348,11 @@ pub const CLASSES: ClassExports = objc_classes! {
             renderbuffer,
         );
         // re-borrow
+        let before = Instant::now();
         unsafe {
             present_renderbuffer(env);
         }
+        crate::perf_overlay::add_present(before.elapsed());
     } else {
         if fullscreen_layer != nil {
             // If there's a single layer that covers the screen, and this isn't
@@ -326,6 +365,27 @@ pub const CLASSES: ClassExports = objc_classes! {
                 fullscreen_layer,
                 renderbuffer,
             );
+            if let Some(sleep_for) = sleep_for {
+                env.sleep(sleep_for);
+            }
+            return true;
+        }
+
+        // App contexts share objects with the compositor's context, so the
+        // frame can be copied into a texture the compositor draws, entirely
+        // on the GPU. This matters a lot at higher render scales.
+        if std::env::var_os("TOUCHHLE_PRESENT_READBACK").is_none() {
+            log_dbg!(
+                "There is no fullscreen layer, presenting renderbuffer {:?} to layer {:?} via a shared texture.",
+                renderbuffer,
+                drawable,
+            );
+            let (texture, opaque) = texture_for_presenting(env, drawable);
+            let texture = {
+                let mut gles = super::sync_context(&mut env.framework_state.opengles, &mut env.objc, env.window.as_mut().unwrap(), env.current_thread);
+                unsafe { copy_renderbuffer_to_texture(gles.as_mut(), texture, opaque) }
+            };
+            present_texture(env, drawable, texture);
             if let Some(sleep_for) = sleep_for {
                 env.sleep(sleep_for);
             }
@@ -350,6 +410,9 @@ pub const CLASSES: ClassExports = objc_classes! {
                 read_renderbuffer(gles.as_mut(), pixels_vec)
             }
         };
+        if debug_frame_dump_due() {
+            debug_frame_dump(width as u32, height as u32, &pixels_vec);
+        }
         present_pixels(env, drawable, pixels_vec, width, height);
     }
 
@@ -477,6 +540,64 @@ unsafe fn get_renderbuffer_size(gles: &mut dyn GLES) -> (GLsizei, GLsizei) {
     (width, height)
 }
 
+/// Copies the renderbuffer bound to `GL_RENDERBUFFER_BINDING_OES` into a
+/// texture (created if `texture` is [None]) without leaving the GPU, trying
+/// not to disturb the app's OpenGL ES state. Opaque layers get an RGB texture
+/// so their alpha channel is ignored. Returns the texture.
+///
+/// The provided context must be current. Since app contexts share objects
+/// with the compositor's context, the compositor can then draw the texture.
+unsafe fn copy_renderbuffer_to_texture(
+    gles: &mut dyn GLES,
+    texture: Option<GLuint>,
+    opaque: bool,
+) -> GLuint {
+    let renderbuffer: GLuint = get_int(gles, gles11::RENDERBUFFER_BINDING_OES) as _;
+    let (width, height) = get_renderbuffer_size(gles);
+    let old_framebuffer: GLuint = get_int(gles, gles11::FRAMEBUFFER_BINDING_OES) as _;
+    let old_texture_2d: GLuint = get_int(gles, gles11::TEXTURE_BINDING_2D) as _;
+
+    let mut src_framebuffer = 0;
+    gles.GenFramebuffersOES(1, &mut src_framebuffer);
+    gles.BindFramebufferOES(gles11::FRAMEBUFFER_OES, src_framebuffer);
+    gles.FramebufferRenderbufferOES(
+        gles11::FRAMEBUFFER_OES,
+        gles11::COLOR_ATTACHMENT0_OES,
+        gles11::RENDERBUFFER_OES,
+        renderbuffer,
+    );
+
+    let texture = texture.unwrap_or_else(|| {
+        let mut texture = 0;
+        gles.GenTextures(1, &mut texture);
+        texture
+    });
+    gles.BindTexture(gles11::TEXTURE_2D, texture);
+    let format = if opaque { gles11::RGB } else { gles11::RGBA };
+    gles.CopyTexImage2D(gles11::TEXTURE_2D, 0, format, 0, 0, width, height, 0);
+    gles.TexParameteri(gles11::TEXTURE_2D, gles11::TEXTURE_MIN_FILTER, gles11::LINEAR as _);
+    gles.TexParameteri(gles11::TEXTURE_2D, gles11::TEXTURE_MAG_FILTER, gles11::LINEAR as _);
+    gles.TexParameteri(gles11::TEXTURE_2D, gles11::TEXTURE_WRAP_S, gles11::CLAMP_TO_EDGE as _);
+    gles.TexParameteri(gles11::TEXTURE_2D, gles11::TEXTURE_WRAP_T, gles11::CLAMP_TO_EDGE as _);
+
+    if debug_frame_dump_due() {
+        let (w, h) = (width as u32, height as u32);
+        let mut rgba = vec![0u8; (w * h * 4) as usize];
+        let old_pack: GLint = get_int(gles, gles11::PACK_ALIGNMENT);
+        gles.PixelStorei(gles11::PACK_ALIGNMENT, 1);
+        gles.ReadPixels(0, 0, w as _, h as _, gles11::RGBA, gles11::UNSIGNED_BYTE, rgba.as_mut_ptr() as *mut _);
+        gles.PixelStorei(gles11::PACK_ALIGNMENT, old_pack);
+        debug_frame_dump(w, h, &rgba);
+    }
+
+    gles.DeleteFramebuffersOES(1, &src_framebuffer);
+    gles.BindFramebufferOES(gles11::FRAMEBUFFER_OES, old_framebuffer);
+    gles.BindTexture(gles11::TEXTURE_2D, old_texture_2d);
+    // Make the copy visible to the compositor's context.
+    gles.Flush();
+    texture
+}
+
 /// Copies the pixels in a renderbuffer bound to `GL_RENDERBUFFER_BINDING_OES`
 /// (which should be provided by the app) to a provided [Vec], trying to avoid
 /// noticeably modifying OpenGL ES state while doing so.
@@ -552,6 +673,7 @@ unsafe fn present_renderbuffer(env: &mut Environment) {
     let rotation_matrix = env.window.as_mut().unwrap().rotation_matrix();
     let virtual_cursor_visible_at = env.window.as_mut().unwrap().virtual_cursor_visible_at();
 
+    let es2 = current_is_es2(env);
     let gles_ctx = super::get_thread_context(
         &mut env.framework_state.opengles,
         &mut env.objc,
@@ -560,6 +682,16 @@ unsafe fn present_renderbuffer(env: &mut Environment) {
 
     let mut gles_boxed = gles_ctx.make_current(env.window.as_mut().unwrap());
     let gles = gles_boxed.as_mut();
+
+    // Presentation uses a fixed-function quad on texture unit zero.
+    let mut program = 0;
+    let mut active = 0;
+    if es2 {
+        gl::GetIntegerv(gl::CURRENT_PROGRAM, &mut program);
+        gl::GetIntegerv(gl::ACTIVE_TEXTURE, &mut active);
+        gl::UseProgram(0);
+        gl::ActiveTexture(gl::TEXTURE0);
+    }
 
     // We can't directly copy the content of the renderbuffer to the default
     // framebuffer (the window), but if we attach it to a framebuffer object, we
@@ -607,6 +739,14 @@ unsafe fn present_renderbuffer(env: &mut Environment) {
         gles11::TEXTURE_MIN_FILTER,
         gles11::LINEAR as _,
     );
+
+    if debug_frame_dump_due() {
+        let (w, h) = (width as u32, height as u32);
+        let mut rgba = vec![0u8; (w * h * 4) as usize];
+        gles.PixelStorei(gles11::PACK_ALIGNMENT, 1);
+        gles.ReadPixels(0, 0, w as _, h as _, gles11::RGBA, gles11::UNSIGNED_BYTE, rgba.as_mut_ptr() as *mut _);
+        debug_frame_dump(w, h, &rgba);
+    }
 
     // Clean up the framebuffer object since we no longer need it.
     // This also sets the framebuffer bindings back to zero, so rendering
@@ -758,5 +898,52 @@ unsafe fn present_renderbuffer(env: &mut Environment) {
     gles.BindTexture(gles11::TEXTURE_2D, old_texture_2d);
     gles.BindFramebufferOES(gles11::FRAMEBUFFER_OES, old_framebuffer);
 
+    if es2 {
+        gl::ActiveTexture(active as GLenum);
+        gl::UseProgram(program as GLuint);
+    }
+
     // { let err = gles.GetError(); if err != 0 { panic!("{:#x}", err); } }
+}
+
+/// Debug aid: with `TOUCHHLE_FRAME_DUMP=path.bmp`, whether to save this frame
+/// (about once a second).
+fn debug_frame_dump_due() -> bool {
+    use std::sync::Mutex;
+    use std::time::{Duration, Instant};
+    static LAST: Mutex<Option<Instant>> = Mutex::new(None);
+    if std::env::var_os("TOUCHHLE_FRAME_DUMP").is_none() {
+        return false;
+    }
+    let mut last = LAST.lock().unwrap();
+    if last.is_some_and(|t| t.elapsed() < Duration::from_secs(1)) {
+        return false;
+    }
+    *last = Some(Instant::now());
+    true
+}
+
+/// Save bottom-up RGBA pixels as a BMP at `TOUCHHLE_FRAME_DUMP`.
+fn debug_frame_dump(w: u32, h: u32, rgba: &[u8]) {
+    let Some(path) = std::env::var_os("TOUCHHLE_FRAME_DUMP") else {
+        return;
+    };
+    let mut bmp = Vec::with_capacity(54 + rgba.len());
+    bmp.extend_from_slice(b"BM");
+    bmp.extend_from_slice(&(54 + rgba.len() as u32).to_le_bytes());
+    bmp.extend_from_slice(&[0; 4]);
+    bmp.extend_from_slice(&54u32.to_le_bytes());
+    bmp.extend_from_slice(&40u32.to_le_bytes());
+    bmp.extend_from_slice(&(w as i32).to_le_bytes());
+    bmp.extend_from_slice(&(h as i32).to_le_bytes());
+    bmp.extend_from_slice(&1u16.to_le_bytes());
+    bmp.extend_from_slice(&32u16.to_le_bytes());
+    bmp.extend_from_slice(&[0; 24]);
+    for px in rgba.chunks_exact(4) {
+        bmp.extend_from_slice(&[px[2], px[1], px[0], 255]);
+    }
+    let tmp = std::path::PathBuf::from(&path).with_extension("tmp");
+    if std::fs::write(&tmp, &bmp).is_ok() {
+        let _ = std::fs::rename(&tmp, &path);
+    }
 }

@@ -44,6 +44,9 @@ pub const UIInterfaceOrientationLandscapeRight: UIInterfaceOrientation =
     UIDeviceOrientationLandscapeLeft;
 
 type UIRemoteNotificationType = NSUInteger;
+
+type UIBackgroundTaskIdentifier = NSUInteger;
+const UIBackgroundTaskInvalid: UIBackgroundTaskIdentifier = 0;
 type UIStatusBarAnimation = NSInteger;
 type UIStatusBarStyle = NSInteger;
 
@@ -258,6 +261,21 @@ pub const CLASSES: ClassExports = objc_classes! {
 }
 - (())scheduleLocalNotification:(id)local_notif { // UILocalNotification *
     log!("TODO: [(UIApplication*){:?} scheduleLocalNotification:{:?}", this, local_notif);
+}
+
+// Background execution (iOS 4). touchHLE never suspends the app, so refusing
+// the request is harmless: apps must handle UIBackgroundTaskInvalid anyway.
+// The expiration handler block is never called, so it is not retained.
+- (UIBackgroundTaskIdentifier)beginBackgroundTaskWithExpirationHandler:(id)handler { // block
+    log!(
+        "TODO: [(UIApplication*){:?} beginBackgroundTaskWithExpirationHandler:{:?}], returning UIBackgroundTaskInvalid",
+        this,
+        handler
+    );
+    UIBackgroundTaskInvalid
+}
+- (())endBackgroundTask:(UIBackgroundTaskIdentifier)identifier {
+    log!("TODO: [(UIApplication*){:?} endBackgroundTask:{}]", this, identifier);
 }
 
 @end
@@ -500,6 +518,13 @@ const UIApplicationLaunchOptionsRemoteNotificationKey: &str =
     "UIApplicationLaunchOptionsRemoteNotificationKey";
 const UIApplicationDidReceiveMemoryWarningNotification: &str =
     "UIApplicationDidReceiveMemoryWarningNotification";
+/// Status bar notifications and their `userInfo` keys
+const UIApplicationWillChangeStatusBarOrientationNotification: &str =
+    "UIApplicationWillChangeStatusBarOrientationNotification";
+const UIApplicationDidChangeStatusBarOrientationNotification: &str =
+    "UIApplicationDidChangeStatusBarOrientationNotification";
+const UIApplicationStatusBarOrientationUserInfoKey: &str =
+    "UIApplicationStatusBarOrientationUserInfoKey";
 
 /// `UIApplicationLaunchOptionsKey` and `NSNotificationName` values.
 /// (Both types are strings)
@@ -535,6 +560,28 @@ pub const CONSTANTS: ConstantExports = &[
     (
         "_UIApplicationLaunchOptionsRemoteNotificationKey",
         HostConstant::NSString(UIApplicationLaunchOptionsRemoteNotificationKey),
+    ),
+    (
+        "_UIApplicationWillChangeStatusBarOrientationNotification",
+        HostConstant::NSString(UIApplicationWillChangeStatusBarOrientationNotification),
+    ),
+    (
+        "_UIApplicationDidChangeStatusBarOrientationNotification",
+        HostConstant::NSString(UIApplicationDidChangeStatusBarOrientationNotification),
+    ),
+    (
+        "_UIApplicationStatusBarOrientationUserInfoKey",
+        HostConstant::NSString(UIApplicationStatusBarOrientationUserInfoKey),
+    ),
+    // `UIBackgroundTaskIdentifier` (NSUInteger) value meaning "no task".
+    (
+        "_UIBackgroundTaskInvalid",
+        HostConstant::Custom(|env| {
+            env.mem
+                .alloc_and_write(UIBackgroundTaskInvalid)
+                .cast()
+                .cast_const()
+        }),
     ),
 ];
 

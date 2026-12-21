@@ -86,6 +86,11 @@ pub const CLASSES: ClassExports = objc_classes! {
 }
 
 + (id)clearColor    { get_standard_color(env, _cmd, 0.0, 0.0, 0.0, 0.0) }
++ (id)colorWithPatternImage:(id)_image {
+    // TODO: pattern fills. Clear for now rather than crash.
+    log!("UIColor colorWithPatternImage: not drawn yet, using clear");
+    msg![env; this clearColor]
+}
 + (id)blackColor    { get_standard_color(env, _cmd, 0.0, 0.0, 0.0, 1.0) }
 + (id)whiteColor    { get_standard_color(env, _cmd, 1.0, 1.0, 1.0, 1.0) }
 + (id)darkGrayColor {
@@ -175,7 +180,47 @@ pub const CLASSES: ClassExports = objc_classes! {
 
             msg![env; this initWithWhite:w alpha:a]
         }
-        _ => unimplemented!()
+        _ => {
+            // Other nib colour forms: named system colours, pattern images
+            // and NSRGB/NSWhite strings. Never crash on one.
+            let key = get_static_str(env, "UISystemColorName");
+            if msg![env; coder containsValueForKey:key] {
+                let name: id = msg![env; coder decodeObjectForKey:key];
+                let name = crate::frameworks::foundation::ns_string::to_rust_string(env, name);
+                let sel = env.objc.lookup_selector(&name);
+                let class: crate::objc::Class = msg![env; this class];
+                if let Some(sel) = sel {
+                    if { let r: bool = msg![env; class respondsToSelector:sel]; r } {
+                        let c: id = crate::objc::msg_send(env, (class, sel));
+                        let cg = env.objc.borrow::<UIColorHostObject>(c).cg_color;
+                        return msg![env; this initWithCGColor:cg];
+                    }
+                }
+            }
+            for (k, n) in [("NSRGB", 4), ("NSWhite", 2)] {
+                let key = get_static_str(env, k);
+                if msg![env; coder containsValueForKey:key] {
+                    let data: id = msg![env; coder decodeObjectForKey:key];
+                    if data != nil {
+                        let len: crate::frameworks::foundation::NSUInteger = msg![env; data length];
+                        let bytes: crate::mem::ConstVoidPtr = msg![env; data bytes];
+                        let s = env.mem.bytes_at(bytes.cast(), len).to_vec();
+                        let v: Vec<f32> = String::from_utf8_lossy(&s)
+                            .split(|c: char| c.is_whitespace() || c == '\0')
+                            .filter_map(|x| x.parse().ok())
+                            .collect();
+                        let alpha = v.get(n - 1).copied().unwrap_or(a);
+                        if n == 4 && v.len() >= 3 {
+                            return msg![env; this initWithRed:(v[0]) green:(v[1]) blue:(v[2]) alpha:alpha];
+                        } else if n == 2 && !v.is_empty() {
+                            return msg![env; this initWithWhite:(v[0]) alpha:alpha];
+                        }
+                    }
+                }
+            }
+            log!("UIColor initWithCoder: unknown form (count {}), using clear", count);
+            msg![env; this initWithWhite:(0.0 as CGFloat) alpha:(0.0 as CGFloat)]
+        }
     }
 }
 

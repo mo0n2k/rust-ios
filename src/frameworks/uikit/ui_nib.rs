@@ -389,6 +389,17 @@ fn load_nib_file(env: &mut Environment, ui_nib: id, path: GuestPathBuf) -> Resul
         }
         () = msg![env; next awakeFromNib];
     }
+    let enumerator: id = msg![env; objects objectEnumerator];
+    let vc_class = env.objc.get_known_class("UIViewController", &mut env.mem);
+    loop {
+        let next: id = msg![env; enumerator nextObject];
+        if next == nil {
+            break;
+        }
+        if msg![env; next isKindOfClass:vc_class] {
+            () = msg![env; next _touchHLE_viewLoadedFromNib];
+        }
+    }
 
     // Make visible windows visible
     let visibles_key = get_static_str(env, "UINibVisibleWindowsKey");

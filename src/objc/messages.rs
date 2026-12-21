@@ -191,6 +191,33 @@ fn objc_msgSend_inner(
         return;
     }
 
+    crate::hotkeys::on_message(env, receiver, selector);
+    let selector = if crate::p2p::active() {
+        crate::p2p::game::on_message(env, receiver, selector)
+    } else {
+        selector
+    };
+    let selector = crate::spice_levels::on_message(env, receiver, selector);
+
+    {
+        // Debug aid: TOUCHHLE_TRACE_CLASS=Foo,Bar prints every message sent
+        // to instances (or the class objects) of those classes.
+        use std::sync::OnceLock;
+        static FILTER: OnceLock<Vec<String>> = OnceLock::new();
+        let filter = FILTER.get_or_init(|| {
+            std::env::var("TOUCHHLE_TRACE_CLASS")
+                .map(|v| v.split(',').map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect())
+                .unwrap_or_default()
+        });
+        if !filter.is_empty() {
+            let isa = ObjC::read_isa(receiver, &env.mem);
+            if let Some(name) = env.objc.try_get_class_name(isa) {
+                if filter.iter().any(|f| f == name) {
+                    eprintln!("[msg] [{} {:?} {}]", name, receiver, selector.as_str(&env.mem));
+                }
+            }
+        }
+    }
     let orig_class = super2.unwrap_or_else(|| ObjC::read_isa(receiver, &env.mem));
     assert!(orig_class != nil);
     if !skip_initialize {
@@ -211,7 +238,7 @@ fn objc_msgSend_inner(
                 ..
             } = class_host_object.as_any().downcast_ref().unwrap();
 
-            panic!(
+            let msg = format!(
                 "{} {:?} ({}class \"{}\", {:?}){} does not respond to selector \"{}\"!",
                 if is_metaclass { "Class" } else { "Object" },
                 receiver,
@@ -225,6 +252,13 @@ fn objc_msgSend_inner(
                 },
                 selector.as_str(&env.mem),
             );
+            if crate::strict_mode() {
+                panic!("{}", msg);
+            }
+            // Keep the app running: behave as if the message went to nil.
+            log_once(format!("Warning: {} Returning nil/0 instead of crashing.", msg));
+            env.cpu.regs_mut()[0..2].fill(0);
+            return;
         }
 
         let host_object = env.objc.get_host_object(class).unwrap();
@@ -289,13 +323,19 @@ Type mismatch when sending message {} to {:?}!
             is_metaclass,
         }) = host_object.as_any().downcast_ref()
         {
-            panic!(
+            let msg = format!(
                 "Class \"{}\" ({:?}) is unimplemented. Call to {} method \"{}\".",
                 name,
                 class,
                 if is_metaclass { "class" } else { "instance" },
                 selector.as_str(&env.mem),
             );
+            if crate::strict_mode() {
+                panic!("{}", msg);
+            }
+            log_once(format!("Warning: {} Returning nil instead of crashing.", msg));
+            env.cpu.regs_mut()[0..2].fill(0);
+            return;
         } else if let Some(&super::FakeClass {
             ref name,
             is_metaclass,
@@ -421,6 +461,46 @@ pub(super) fn objc_msgSendSuper2(
         /* tolerate_type_mismatch: */ false,
         /* skip_initialize: */ false,
     )
+}
+
+/// Variant of [objc_msgSendSuper2] for methods that return a struct via a
+/// pointer. The struct return pointer comes first, as with
+/// [objc_msgSend_stret].
+#[allow(non_snake_case)]
+pub(super) fn objc_msgSendSuper2_stret(
+    env: &mut Environment,
+    _stret: MutVoidPtr,
+    super_ptr: ConstPtr<objc_super>,
+    selector: SEL,
+) {
+    let objc_super { receiver, class } = env.mem.read(super_ptr);
+
+    // Rewrite second argument (after the struct pointer) to match the normal
+    // ABI.
+    crate::abi::write_next_arg(&mut 1, env.cpu.regs_mut(), &mut env.mem, receiver);
+
+    objc_msgSend_inner(
+        env,
+        receiver,
+        selector,
+        /* super2: */ Some(class),
+        /* tolerate_type_mismatch: */ false,
+        /* skip_initialize: */ false,
+    )
+}
+
+/// `void objc_enumerationMutation(id object)`: called by fast enumeration
+/// (`for (x in y)`) when the collection's mutation counter changes during
+/// iteration. Apple's runtime raises an exception here; we can't do that yet,
+/// so this is fatal.
+#[allow(non_snake_case)]
+pub(super) fn objc_enumerationMutation(env: &mut Environment, object: id) {
+    panic!(
+        "Collection {:?} ({:?}) was mutated while being enumerated (objc_enumerationMutation)",
+        object,
+        env.objc
+            .try_get_class_name(ObjC::read_isa(object, &env.mem)),
+    );
 }
 
 /// Trait that assists with type-checking of [msg_send]'s arguments.
@@ -667,4 +747,16 @@ pub fn autorelease(env: &mut Environment, object: id) -> id {
         return nil;
     }
     msg![env; object autorelease]
+}
+
+/// Log a warning only the first time it is seen, so lenient fallbacks that
+/// are hit every frame don't flood the log.
+pub(crate) fn log_once(msg: String) {
+    use std::collections::HashSet;
+    use std::sync::Mutex;
+    static SEEN: Mutex<Option<HashSet<String>>> = Mutex::new(None);
+    let mut seen = SEEN.lock().unwrap();
+    if seen.get_or_insert_with(HashSet::new).insert(msg.clone()) {
+        log!("{}", msg);
+    }
 }

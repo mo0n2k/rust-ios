@@ -9,6 +9,7 @@ use crate::abi::GuestFunction;
 use crate::dyld::{export_c_func, FunctionExports};
 use crate::frameworks::core_foundation::cf_allocator::{kCFAllocatorDefault, CFAllocatorRef};
 use crate::frameworks::core_foundation::CFTypeRef;
+use crate::frameworks::foundation::ns_url_connection::host_reachable_offline;
 use crate::libc::sys::socket::sockaddr;
 use crate::mem::{ConstPtr, MutPtr, MutVoidPtr, Ptr};
 use crate::objc::{msg, objc_classes, Class, ClassExports, HostObject};
@@ -33,6 +34,8 @@ pub const CLASSES: ClassExports = objc_classes! {
 
 struct SCNetworkReachabilityHostObject {
     address: Option<SocketAddrV4>,
+    /// The host name, for references made with a name.
+    name: Option<String>,
 }
 impl HostObject for SCNetworkReachabilityHostObject {}
 
@@ -59,7 +62,10 @@ fn SCNetworkReachabilityCreateWithName(
         .get_known_class("_touchHLE_SCNetworkReachability", &mut env.mem);
     let res = env.objc.alloc_object(
         isa,
-        Box::new(SCNetworkReachabilityHostObject { address: None }), // TODO
+        Box::new(SCNetworkReachabilityHostObject {
+            address: None,
+            name: env.mem.cstr_at_utf8(name).ok().map(str::to_string),
+        }),
         &mut env.mem,
     );
     log!(
@@ -86,6 +92,7 @@ fn SCNetworkReachabilityCreateWithAddress(
         isa,
         Box::new(SCNetworkReachabilityHostObject {
             address: Some(address_val.to_sockaddr_v4()),
+            name: None,
         }),
         &mut env.mem,
     );
@@ -104,13 +111,42 @@ fn SCNetworkReachabilityGetFlags(
     target: SCNetworkReachabilityRef,
     flags: MutPtr<SCNetworkReachabilityFlags>,
 ) -> bool {
+    // Hosts whose files are served locally are reachable "via WiFi", so apps
+    // go ahead and download from them.
+    let class = env
+        .objc
+        .get_known_class("_touchHLE_SCNetworkReachability", &mut env.mem);
+    let target_class: Class = msg![env; target class];
+    if target_class == class {
+        let host_object = env.objc.borrow::<SCNetworkReachabilityHostObject>(target);
+        if let Some(name) = host_object.name.as_deref() {
+            if host_reachable_offline(name) {
+                log_dbg!(
+                    "SCNetworkReachabilityGetFlags({:?} '{}') -> reachable (local server assets)",
+                    target,
+                    name
+                );
+                if !flags.is_null() {
+                    env.mem.write(flags, kSCNetworkReachabilityFlagsReachable);
+                }
+                return true;
+            }
+        }
+    }
+
     if !env.options.network_access {
         log_dbg!(
             "Network access is disabled, SCNetworkReachabilityGetFlags({:?}, {:?}) -> false",
             target,
             flags
         );
-        return false;
+        // A real device with no connection answers successfully with no
+        // flags set (not reachable). Failing instead leaves apps reading
+        // garbage and deciding they are online.
+        if !flags.is_null() {
+            env.mem.write(flags, 0);
+        }
+        return true;
     }
 
     let target_class: Class = msg![env; target class];

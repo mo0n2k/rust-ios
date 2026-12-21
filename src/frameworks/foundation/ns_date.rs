@@ -146,6 +146,13 @@ pub const CLASSES: ClassExports = objc_classes! {
 }
 
 // NSCoding implementation
+- (())encodeWithCoder:(id)coder {
+    // Match decode_current_date: seconds since 2001-01-01 UTC.
+    let seconds = env.objc.borrow::<NSDateHostObject>(this).time_interval;
+    let scope = super::ns_keyed_archiver::get_value_to_encode_for_current_key(env, coder);
+    scope.insert("NS.time".into(), plist::Value::Real(seconds));
+}
+
 - (id)initWithCoder:(id)coder {
     release(env, this);
     // Note: Assuming NSKeyedUnarchiver as coder here
@@ -223,6 +230,17 @@ pub const CLASSES: ClassExports = objc_classes! {
     );
     let desc_string = from_rust_string(env, desc);
     autorelease(env, desc_string)
+}
+
+- (id)dateByAddingTimeInterval:(NSTimeInterval)secs {
+    let base: NSTimeInterval = msg![env; this timeIntervalSinceReferenceDate];
+    msg_class![env; NSDate dateWithTimeIntervalSinceReferenceDate:(base + secs)]
+}
+- (bool)isEqualToDate:(id)other {
+    if other == nil { return false; }
+    let a: NSTimeInterval = msg![env; this timeIntervalSinceReferenceDate];
+    let b: NSTimeInterval = msg![env; other timeIntervalSinceReferenceDate];
+    a == b
 }
 
 @end

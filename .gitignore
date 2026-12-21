@@ -27,3 +27,13 @@ android/build
 # Default developer dump file
 
 DUMP.txt
+/touchHLE_server_assets/
+
+# Local notes and folders that must never be pushed
+/PRIVATE_NOTES.md
+/touchHLE_sandbox*/
+/touchHLE_art_2017/
+/profile_pictures/
+*.ipa
+/run.out
+/run.err

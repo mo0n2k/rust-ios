@@ -653,6 +653,7 @@ impl Dyld {
                     panic!("Unexpected SVC #{svc} at {svc_pc:#x}");
                 };
                 log_dbg!("Call to host function, already linked: {}", symbol);
+                hang_watchdog_note(symbol, svc_pc, cpu.regs()[crate::cpu::Cpu::LR]);
                 Some(f)
             }
         }
@@ -737,6 +738,17 @@ impl Dyld {
 
         let symbol = info.indirect_undef_symbols[idx].as_deref().unwrap();
 
+        // Some host functions tail-call guest code by redirecting the PC
+        // (e.g. objc_exception_throw jumping to __cxa_throw). That doesn't
+        // work if the stub has to return manually after the SVC (the
+        // SVC_LAZY_LINK_RET_FLAG case would clobber the new PC), so always
+        // route these through a standalone `svc; bx lr` trampoline.
+        if crate::objc::HOST_FUNCTIONS_THAT_BRANCH.contains(&symbol)
+            && !self.non_lazy_host_functions.contains_key(symbol)
+        {
+            self.create_proc_address(mem, cpu, symbol).unwrap();
+        }
+
         if let Some(&addr) = self.non_lazy_host_functions.get(symbol) {
             // The host function was already linked non-lazily, point the
             // stub and __la_symbol_ptr to the function.
@@ -760,7 +772,19 @@ impl Dyld {
             return None;
         }
 
-        if let Some(&(symbol, f)) = search_host_dylibs(|dylib| dylib.function_exports, symbol) {
+        let found = search_host_dylibs(|dylib| dylib.function_exports, symbol).copied();
+        let found = found.or_else(|| {
+            if crate::strict_mode()
+                || bins.iter().any(|d| d.exported_symbols.contains_key(symbol))
+            {
+                return None;
+            }
+            crate::objc::log_once(format!(
+                "Warning: call to unimplemented function {symbol}. It will do nothing and return 0."
+            ));
+            Some(UNIMPLEMENTED_STUB[0])
+        });
+        if let Some((symbol, f)) = found {
             // Allocate an SVC ID for this host function
             let idx: u32 = self.linked_host_functions.len().try_into().unwrap();
             let mut svc = idx + Self::SVC_LINKED_FUNCTIONS_BASE;
@@ -880,3 +904,71 @@ impl Dyld {
         Ok(Ptr::from_bits(address.addr_with_thumb_bit()))
     }
 }
+
+/// Debug aid for hangs: with `TOUCHHLE_TRACE_PC` set, a host thread prints the
+/// last host function the guest called whenever no new call arrives for three
+/// seconds, which points at a host function that never returns.
+type HangNote = (&'static str, u32, u32, std::time::Instant);
+static HANG_LAST: std::sync::Mutex<Option<HangNote>> = std::sync::Mutex::new(None);
+static HANG_CRUMB: std::sync::Mutex<&'static str> = std::sync::Mutex::new("none");
+static HANG_TRACE: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+static HANG_CRUMBS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+/// Records where host code is, for the hang watchdog (`TOUCHHLE_TRACE_PC`).
+pub fn hang_crumb(crumb: &'static str) {
+    if *HANG_TRACE.get_or_init(|| std::env::var_os("TOUCHHLE_TRACE_PC").is_some()) {
+        HANG_CRUMBS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        if let Ok(mut c) = HANG_CRUMB.try_lock() {
+            *c = crumb;
+        }
+    }
+}
+
+fn hang_watchdog_note(symbol: &'static str, svc_pc: u32, lr: u32) {
+    use std::sync::OnceLock;
+    use std::time::{Duration, Instant};
+    static ENABLED: OnceLock<bool> = OnceLock::new();
+    let enabled = *ENABLED.get_or_init(|| {
+        let on = std::env::var_os("TOUCHHLE_TRACE_PC").is_some();
+        if on {
+            std::thread::spawn(|| {
+                let mut last_crumbs = u64::MAX;
+                loop {
+                    std::thread::sleep(Duration::from_secs(1));
+                    let last = *HANG_LAST.lock().unwrap();
+                    if let Some((sym, pc, lr, at)) = last {
+                        if at.elapsed() > Duration::from_secs(3) {
+                            let crumbs = HANG_CRUMBS.load(std::sync::atomic::Ordering::Relaxed);
+                            let crumb = HANG_CRUMB
+                                .try_lock()
+                                .map(|c| *c)
+                                .unwrap_or("(crumb lock busy)");
+                            eprintln!(
+                                "[watchdog] no host call for {:?}; last was {} (svc at {:#x}, LR {:#x}); breadcrumb {} ({} new since last report)",
+                                at.elapsed(),
+                                sym,
+                                pc,
+                                lr,
+                                crumb,
+                                crumbs.wrapping_sub(last_crumbs)
+                            );
+                            last_crumbs = crumbs;
+                        }
+                    }
+                }
+            });
+        }
+        on
+    });
+    if enabled {
+        *HANG_LAST.lock().unwrap() = Some((symbol, svc_pc, lr, Instant::now()));
+    }
+}
+
+/// Stand-in for functions touchHLE doesn't implement (see [crate::strict_mode]).
+#[allow(non_snake_case)]
+fn touchHLE_unimplemented_function(_env: &mut Environment) -> u32 {
+    0
+}
+const UNIMPLEMENTED_STUB: crate::dyld::FunctionExports =
+    &[export_c_func!(touchHLE_unimplemented_function())];

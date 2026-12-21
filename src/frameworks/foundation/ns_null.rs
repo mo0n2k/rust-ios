@@ -5,7 +5,8 @@
  */
 //! `NSNull`.
 
-use crate::objc::{id, objc_classes, ClassExports, TrivialHostObject};
+use super::ns_string::get_static_str;
+use crate::objc::{id, msg, objc_classes, ClassExports, NSZonePtr, TrivialHostObject};
 
 #[derive(Default)]
 pub struct State {
@@ -32,6 +33,28 @@ pub const CLASSES: ClassExports = objc_classes! {
         env.framework_state.foundation.ns_null.null = Some(new);
         new
    }
+}
+
+// Every allocation is the singleton, so decoding an archived NSNull (alloc +
+// initWithCoder:) gives back [NSNull null] like on Apple platforms.
++ (id)allocWithZone:(NSZonePtr)_zone {
+    msg![env; this null]
+}
+
+// NSCoding: NSNull archives as just its class name.
+- (())encodeWithCoder:(id)_coder {}
+- (id)initWithCoder:(id)_coder {
+    this
+}
+
+- (id)copyWithZone:(NSZonePtr)_zone {
+    this
+}
+
+- (id)description {
+    // Matches Apple's output, e.g. when an NSNull is inside a logged
+    // collection.
+    get_static_str(env, "<null>")
 }
 
 - (id)retain { this }

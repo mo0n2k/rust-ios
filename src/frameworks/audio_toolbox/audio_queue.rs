@@ -261,7 +261,7 @@ pub fn AudioQueueSetParameter(
         // While Apple's docs states that this range is expected,
         // setting outside of range values do not generate errors
         // (tested on both macOS and iOS).
-        let in_value = in_value.clamp(0.0, 1.0);
+        let in_value = in_value.clamp(0.0, 1.0) * crate::options::music_volume();
 
         unsafe {
             context.Sourcef(al_source, al::AL_MAX_GAIN, in_value);
@@ -693,7 +693,7 @@ fn prime_audio_queue(env: &mut Environment, in_aq: AudioQueueRef) -> Result<(), 
         // While Apple's docs states that this range is expected,
         // setting outside of range values do not generate errors
         // (tested on both macOS and iOS).
-        let volume = host_object.volume.clamp(0.0, 1.0);
+        let volume = host_object.volume.clamp(0.0, 1.0) * crate::options::music_volume();
         let mut al_source = 0;
         unsafe {
             context.GenSources(1, &mut al_source);

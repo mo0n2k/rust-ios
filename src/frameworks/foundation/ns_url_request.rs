@@ -83,19 +83,9 @@ pub const CLASSES: ClassExports = objc_classes! {
         timeout_interval,
     );
 
-    // Preserving old behaviour
-    if !env.options.network_access {
-        log_dbg!(
-            "Network access is disabled, [(NSURLRequest *){:?} initWithURL:{} cachePolicy:{} timeoutInterval:{}] -> nil",
-            this,
-            to_rust_string(env, url_desc),
-            cache_policy,
-            timeout_interval,
-        );
-        release(env, this);
-        return nil;
-    }
-
+    // Requests are plain value objects, so they are created even when network
+    // access is disabled (some apps assert that they exist); it's
+    // NSURLConnection that refuses to connect.
     let url_copy = msg![env; url copy];
     env.objc.borrow_mut::<NSURLRequestHostObject>(this).url = url_copy;
     env.objc.borrow_mut::<NSURLRequestHostObject>(this).cache_policy = cache_policy;
@@ -115,23 +105,9 @@ pub const CLASSES: ClassExports = objc_classes! {
         to_rust_string(env, url_desc)
     );
 
-    // Preserving old behaviour
-    if !env.options.network_access {
-        log_dbg!(
-            "Network access is disabled, [(NSURLRequest *){:?} initWithURL:{}] -> nil",
-            this,
-            to_rust_string(env, url_desc)
-        );
-        release(env, this);
-        return nil;
-    }
-
-    let url_copy = msg![env; url copy];
-    env.objc.borrow_mut::<NSURLRequestHostObject>(this).url = url_copy;
-    env.objc.borrow_mut::<NSURLRequestHostObject>(this).cache_policy = NSURLRequestUseProtocolCachePolicy;
-    env.objc.borrow_mut::<NSURLRequestHostObject>(this).timeout_interval = 60.0;
-
-    this
+    msg![env; this initWithURL:url
+                   cachePolicy:NSURLRequestUseProtocolCachePolicy
+               timeoutInterval:60.0]
 }
 
 - (id)URL {
@@ -139,6 +115,29 @@ pub const CLASSES: ClassExports = objc_classes! {
 }
 - (id)HTTPBody {
     env.objc.borrow::<NSURLRequestHostObject>(this).http_body
+}
+- (id)HTTPMethod {
+    env.objc.borrow::<NSURLRequestHostObject>(this).http_method
+}
+- (NSURLRequestCachePolicy)cachePolicy {
+    env.objc.borrow::<NSURLRequestHostObject>(this).cache_policy
+}
+- (NSTimeInterval)timeoutInterval {
+    env.objc.borrow::<NSURLRequestHostObject>(this).timeout_interval
+}
+- (id)allHTTPHeaderFields {
+    let fields = env.objc.borrow::<NSURLRequestHostObject>(this).http_header_fields;
+    let count: NSUInteger = msg![env; fields count];
+    if count == 0 {
+        return nil;
+    }
+    let copy: id = msg![env; fields copy];
+    autorelease(env, copy)
+}
+- (id)valueForHTTPHeaderField:(id)field { // NSString *
+    // TODO: header field names should be case-insensitive
+    let fields = env.objc.borrow::<NSURLRequestHostObject>(this).http_header_fields;
+    msg![env; fields objectForKey:field]
 }
 
 - (())dealloc {
@@ -162,7 +161,19 @@ pub const CLASSES: ClassExports = objc_classes! {
 @implementation NSMutableURLRequest: NSURLRequest
 
 - (())setCachePolicy:(NSURLRequestCachePolicy)cache_policy {
-    todo_objc_setter!(this, cache_policy);
+    env.objc.borrow_mut::<NSURLRequestHostObject>(this).cache_policy = cache_policy;
+}
+
+- (())setTimeoutInterval:(NSTimeInterval)timeout_interval {
+    env.objc.borrow_mut::<NSURLRequestHostObject>(this).timeout_interval = timeout_interval;
+}
+
+- (())setAllHTTPHeaderFields:(id)fields { // NSDictionary *
+    let header_fields = env.objc.borrow::<NSURLRequestHostObject>(this).http_header_fields;
+    () = msg![env; header_fields removeAllObjects];
+    if fields != nil {
+        () = msg![env; header_fields addEntriesFromDictionary:fields];
+    }
 }
 
 - (())setHTTPMethod:(id)http_method { // NSString *
@@ -194,17 +205,35 @@ pub const CLASSES: ClassExports = objc_classes! {
 
 - (())setValue:(id)value // NSString *
     forHTTPHeaderField:(id)field { // NSString *
-    log_dbg!("[(NSURLRequest*){:?} setValue:'{}' forHTTPHeaderField:'{}']", this, to_rust_string(env, value), to_rust_string(env, field));
+    log_dbg!("[(NSURLRequest*){:?} setValue:{:?} forHTTPHeaderField:{:?}]", this, value, field);
+    if field == nil {
+        return;
+    }
     let http_header_fields = env.objc.borrow_mut::<NSURLRequestHostObject>(this).http_header_fields;
-    () = msg![env; http_header_fields setObject:value forKey:field];
+    if value == nil {
+        // A nil value removes the field.
+        () = msg![env; http_header_fields removeObjectForKey:field];
+    } else {
+        () = msg![env; http_header_fields setObject:value forKey:field];
+    }
 }
 
 - (())addValue:(id)value // NSString *
     forHTTPHeaderField:(id)field { // NSString *
-    log_dbg!("[(NSURLRequest*){:?} addValue:'{}' forHTTPHeaderField:'{}']", this, to_rust_string(env, value), to_rust_string(env, field));
+    log_dbg!("[(NSURLRequest*){:?} addValue:{:?} forHTTPHeaderField:{:?}]", this, value, field);
+    if value == nil || field == nil {
+        return;
+    }
     let http_header_fields = env.objc.borrow_mut::<NSURLRequestHostObject>(this).http_header_fields;
     let existing: id = msg![env; http_header_fields objectForKey:field];
-    assert_eq!(existing, nil); // TODO: append values with comma
+    let value = if existing == nil {
+        value
+    } else {
+        // Multiple values for one field are joined with commas (RFC 2616).
+        let joined = format!("{},{}", to_rust_string(env, existing), to_rust_string(env, value));
+        let joined = ns_string::from_rust_string(env, joined);
+        autorelease(env, joined)
+    };
     () = msg![env; http_header_fields setObject:value forKey:field];
 }
 

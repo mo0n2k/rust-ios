@@ -76,6 +76,7 @@ use gles1_native::GLES1NativeContext;
 use gles1_on_gl2::GLES1OnGL2Context;
 pub use gles_generic::GLESContext;
 pub use gles_generic::GLES;
+pub use util::PalettedTextureFormat;
 
 use crate::environment::Environment;
 
@@ -158,4 +159,46 @@ pub fn create_gles1_ctx_no_parent_stack(
         }
     }
     gles1_ctx.expect("Couldn't create OpenGL ES 1.1 context!")
+}
+
+/// Debug aid: read the current context's back buffer as bottom-up RGBA rows.
+/// Only valid while a context made by touchHLE's GL 2.1 layer is current.
+pub fn debug_read_back_buffer(width: u32, height: u32) -> Vec<u8> {
+    let mut pixels = vec![0u8; (width * height * 4) as usize];
+    unsafe {
+        gl21compat_raw::ReadBuffer(gl21compat_raw::BACK);
+        gl21compat_raw::PixelStorei(gl21compat_raw::PACK_ALIGNMENT, 1);
+        gl21compat_raw::ReadPixels(
+            0,
+            0,
+            width as _,
+            height as _,
+            gl21compat_raw::RGBA,
+            gl21compat_raw::UNSIGNED_BYTE,
+            pixels.as_mut_ptr() as *mut _,
+        );
+    }
+    pixels
+}
+/// Debug aid: write bottom-up RGBA rows as a 32-bit BMP (atomically, via a
+/// temporary file).
+pub fn debug_write_bmp(path: &std::ffi::OsStr, w: u32, h: u32, rgba: &[u8]) {
+    let mut bmp = Vec::with_capacity(54 + rgba.len());
+    bmp.extend_from_slice(b"BM");
+    bmp.extend_from_slice(&(54 + rgba.len() as u32).to_le_bytes());
+    bmp.extend_from_slice(&[0; 4]);
+    bmp.extend_from_slice(&54u32.to_le_bytes());
+    bmp.extend_from_slice(&40u32.to_le_bytes());
+    bmp.extend_from_slice(&(w as i32).to_le_bytes());
+    bmp.extend_from_slice(&(h as i32).to_le_bytes());
+    bmp.extend_from_slice(&1u16.to_le_bytes());
+    bmp.extend_from_slice(&32u16.to_le_bytes());
+    bmp.extend_from_slice(&[0; 24]);
+    for px in rgba.chunks_exact(4) {
+        bmp.extend_from_slice(&[px[2], px[1], px[0], 255]);
+    }
+    let tmp = std::path::PathBuf::from(path).with_extension("tmp");
+    if std::fs::write(&tmp, &bmp).is_ok() {
+        let _ = std::fs::rename(&tmp, path);
+    }
 }

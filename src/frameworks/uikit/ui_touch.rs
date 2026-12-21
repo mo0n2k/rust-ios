@@ -39,6 +39,7 @@ pub(super) struct UITouchHostObject {
     location: CGPoint,
     /// Relative to the screen
     previous_location: CGPoint,
+    tap_start: Option<(CGPoint, NSTimeInterval)>,
     timestamp: NSTimeInterval,
     phase: UITouchPhase,
 }
@@ -56,6 +57,7 @@ pub const CLASSES: ClassExports = objc_classes! {
         window: nil,
         location: CGPoint { x: 0.0, y: 0.0 },
         previous_location: CGPoint { x: 0.0, y: 0.0 },
+        tap_start: None,
         timestamp: 0.0,
         phase: UITouchPhaseBegan,
     });
@@ -72,11 +74,15 @@ pub const CLASSES: ClassExports = objc_classes! {
 - (CGPoint)locationInView:(id)that_view { // UIView*
     let &UITouchHostObject { location, window, .. } = env.objc.borrow(this);
     let location_in_window: CGPoint = msg![env; window convertPoint:location fromWindow:nil];
-    if that_view == nil {
+    let res = if that_view == nil {
         location_in_window
     } else {
         msg![env; that_view convertPoint:location_in_window fromView:window]
+    };
+    if std::env::var_os("TOUCHHLE_TRACE_TOUCH").is_some() {
+        eprintln!("[trace] locationInView {:?}: screen {:?} window {:?} ({:?}) -> {:?}", that_view, location, location_in_window, window, res);
     }
+    res
 }
 - (CGPoint)previousLocationInView:(id)that_view { // UIView*
     let &UITouchHostObject { previous_location, window, .. } = env.objc.borrow(this);
@@ -167,6 +173,7 @@ fn handle_touches_down(env: &mut Environment, map: HashMap<FingerId, Coords>) {
             window: nil,
             location,
             previous_location: location,
+            tap_start: Some((location, timestamp)),
             timestamp,
             phase: UITouchPhaseBegan,
         };
@@ -245,6 +252,44 @@ fn handle_touches_down(env: &mut Environment, map: HashMap<FingerId, Coords>) {
             );
             continue;
         } else {
+            if std::env::var_os("TOUCHHLE_TRACE_TOUCH").is_some() {
+                let mut v = view;
+                while v != nil {
+                    let c = crate::objc::ObjC::read_isa(v, &env.mem);
+                    let f: CGRect = msg![env; v frame];
+                    let subs: id = msg![env; v subviews];
+                    let n: NSUInteger = msg![env; subs count];
+                    let mut names = Vec::new();
+                    for i in 0..n {
+                        let s: id = msg![env; subs objectAtIndex:i];
+                        let sc = crate::objc::ObjC::read_isa(s, &env.mem);
+                        let sf: CGRect = msg![env; s frame];
+                        names.push(format!(
+                            "{}@{:?}",
+                            env.objc.get_class_name(sc),
+                            (sf.origin.x, sf.origin.y, sf.size.width, sf.size.height)
+                        ));
+                    }
+                    let vc: id = msg![env; v nextResponder];
+                    let vcc = if vc == nil {
+                        "nil".to_string()
+                    } else {
+                        let k = crate::objc::ObjC::read_isa(vc, &env.mem);
+                        env.objc.get_class_name(k).to_string()
+                    };
+                    let mask: NSUInteger = msg![env; v autoresizingMask];
+                    eprintln!(
+                        "[trace] hit {} {:?} frame {:?} mask {} next {} subviews {:?}",
+                        env.objc.get_class_name(c),
+                        v,
+                        f,
+                        mask,
+                        vcc,
+                        names
+                    );
+                    v = msg![env; v superview];
+                }
+            }
             log_dbg!(
                 "Found view {:?} with frame {:?} for touch at {:?} in window {:?}",
                 view,
@@ -357,6 +402,11 @@ fn handle_touches_move(env: &mut Environment, map: HashMap<FingerId, Coords>) {
 
         log_dbg!("Finger {:?} touch move: {:?}", finger_id, coords);
 
+        if let Some((start, _)) = host_object.tap_start {
+            if (start.x - location.x).hypot(start.y - location.y) > 10.0 {
+                host_object.tap_start = None;
+            }
+        }
         host_object.previous_location = host_object.location;
         host_object.location = location;
         host_object.timestamp = timestamp;
@@ -427,6 +477,7 @@ fn handle_touches_up(env: &mut Environment, map: HashMap<FingerId, Coords>) {
 
     // view to set of touches for this view
     let mut view_touches: HashMap<id, id> = HashMap::new();
+    let mut dragged: HashSet<id> = HashSet::new();
 
     for (finger_id, coords) in map {
         let Some(&touch) = env
@@ -457,6 +508,17 @@ fn handle_touches_up(env: &mut Environment, map: HashMap<FingerId, Coords>) {
         host_object.timestamp = timestamp;
         assert_eq!(host_object.phase, UITouchPhaseStationary);
         host_object.phase = UITouchPhaseEnded;
+        let tap_start = host_object.tap_start;
+        if let Some((start, down)) = tap_start {
+            if timestamp - down <= 0.5 && (start.x - location.x).hypot(start.y - location.y) <= 10.0
+            {
+                super::ui_view::gestures::tap(env, view, touch);
+            }
+        } else if super::ui_view::ui_scroll_view::scrolling_ancestor(env, view).is_some() {
+            // The finger dragged a scroll view: like UIKit, the view under
+            // it gets touchesCancelled, so nothing is picked or pressed.
+            dragged.insert(view);
+        }
 
         let _: () = msg![env; touches addObject:touch];
 
@@ -486,8 +548,50 @@ fn handle_touches_up(env: &mut Environment, map: HashMap<FingerId, Coords>) {
             touches,
             event
         );
-        let _: () = msg![env; view touchesEnded:touches withEvent:event];
+        if dragged.contains(&view) {
+            let _: () = msg![env; view touchesCancelled:touches withEvent:event];
+        } else {
+            let _: () = msg![env; view touchesEnded:touches withEvent:event];
+        }
     }
 
+    release(env, pool);
+}
+
+/// Mouse wheel: scrolls the scroll view under the pointer. A notch moves about
+/// a third of a screen row of items. Lists that only scroll sideways take the
+/// vertical wheel as sideways.
+pub fn handle_wheel(env: &mut Environment, coords: Coords, dx: f32, dy: f32) {
+    let pool: id = msg_class![env; NSAutoreleasePool new];
+    let location = CGPoint {
+        x: coords.0,
+        y: coords.1,
+    };
+    let windows = env.framework_state.uikit.ui_view.ui_window.windows.clone();
+    let hit = windows.into_iter().rev().find_map(|window| {
+        let p: CGPoint = msg![env; window convertPoint:location fromWindow:nil];
+        if msg![env; window pointInside:p withEvent:nil] {
+            let v: id = msg![env; window hitTest:p withEvent:nil];
+            (v != nil).then_some(v)
+        } else {
+            None
+        }
+    });
+    if let Some(view) = hit {
+        if let Some(sv) = super::ui_view::ui_scroll_view::scrolling_ancestor(env, view) {
+            let bounds: CGRect = msg![env; sv bounds];
+            let size: crate::frameworks::core_graphics::CGSize = msg![env; sv contentSize];
+            let step = 60.0;
+            let (mut mx, mut my) = (dx * step, dy * step);
+            let tall = size.height > bounds.size.height + 1.0;
+            if !tall && mx == 0.0 {
+                // Sideways list: wheel down moves to the next items.
+                mx = my;
+                my = 0.0;
+            }
+            // Wheel up (positive) shows earlier content, like a finger moving down.
+            super::ui_view::ui_scroll_view::scroll_by(env, sv, mx, my);
+        }
+    }
     release(env, pool);
 }

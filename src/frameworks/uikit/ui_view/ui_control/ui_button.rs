@@ -6,9 +6,9 @@
 //! `UIButton`.
 
 use super::{UIControlState, UIControlStateNormal};
-use crate::frameworks::core_graphics::{CGFloat, CGPoint, CGRect};
+use crate::frameworks::core_graphics::{CGFloat, CGPoint, CGRect, CGSize};
 use crate::frameworks::foundation::ns_string::{from_rust_string, get_static_str, to_rust_string};
-use crate::frameworks::foundation::NSInteger;
+use crate::frameworks::foundation::{NSInteger, NSUInteger};
 use crate::frameworks::uikit::ui_font::UITextAlignmentCenter;
 use crate::objc::{
     autorelease, id, impl_HostObject_with_superclass, msg, msg_class, msg_super, nil, objc_classes,
@@ -37,12 +37,18 @@ struct UIButtonContentHostObject {
     title: id,
     /// `UIColor*`
     title_color: id,
+    /// `UIImage*`
+    image: id,
+    /// `UIImage*`
+    background_image: id,
 }
 impl HostObject for UIButtonContentHostObject {}
 
 pub struct UIButtonHostObject {
     superclass: super::UIControlHostObject,
     type_: UIButtonType,
+    /// Whether the rounded-rect chrome is currently shown (None: not set yet).
+    chrome: Option<bool>,
     /// `UILabel*`
     title_label: id,
     /// `UIImageView*`
@@ -57,13 +63,34 @@ pub struct UIButtonHostObject {
     images_for_states: HashMap<UIControlState, id>,
     /// Values are `UIImage*`
     background_images_for_states: HashMap<UIControlState, id>,
+    /// UIEdgeInsets as (top, left, bottom, right); same layout as a CGRect.
+    content_insets: CGRect,
+    title_insets: CGRect,
 }
 impl_HostObject_with_superclass!(UIButtonHostObject);
+
+const NO_INSETS: CGRect = CGRect {
+    origin: CGPoint { x: 0.0, y: 0.0 },
+    size: CGSize { width: 0.0, height: 0.0 },
+};
+
+/// `rect` shrunk by insets stored as (top, left, bottom, right).
+fn inset(rect: CGRect, i: CGRect) -> CGRect {
+    let (top, left, bottom, right) = (i.origin.x, i.origin.y, i.size.width, i.size.height);
+    CGRect {
+        origin: CGPoint { x: rect.origin.x + left, y: rect.origin.y + top },
+        size: CGSize {
+            width: (rect.size.width - left - right).max(0.0),
+            height: (rect.size.height - top - bottom).max(0.0),
+        },
+    }
+}
 impl Default for UIButtonHostObject {
     fn default() -> Self {
         UIButtonHostObject {
             superclass: Default::default(),
             type_: UIButtonTypeCustom,
+            chrome: None,
             title_label: nil,
             image_view: nil,
             background_image_view: nil,
@@ -71,6 +98,8 @@ impl Default for UIButtonHostObject {
             title_colors_for_states: HashMap::new(),
             images_for_states: HashMap::new(),
             background_images_for_states: HashMap::new(),
+            content_insets: NO_INSETS,
+            title_insets: NO_INSETS,
         }
     }
 }
@@ -89,6 +118,28 @@ fn update(env: &mut Environment, this: id) {
     let background_image_view: id = msg![env; this backgroundImageView];
     let background_image: id = msg![env; this currentBackgroundImage];
     () = msg![env; background_image_view setImage:background_image];
+    rounded_rect_chrome(env, this, background_image != nil);
+    () = msg![env; this layoutSubviews];
+}
+
+/// A rounded-rect button draws its white chrome only while it has no
+/// background image: on the real OS a background image replaces the chrome.
+/// (Games often use rounded-rect buttons from NIBs with custom images; without
+/// this they showed a white square behind the image.)
+fn rounded_rect_chrome(env: &mut Environment, this: id, has_background_image: bool) {
+    let host_obj = env.objc.borrow::<UIButtonHostObject>(this);
+    if host_obj.type_ != UIButtonTypeRoundedRect || host_obj.chrome == Some(!has_background_image) {
+        return;
+    }
+    env.objc.borrow_mut::<UIButtonHostObject>(this).chrome = Some(!has_background_image);
+    let (color, radius): (id, CGFloat) = if has_background_image {
+        (msg_class![env; UIColor clearColor], 0.0)
+    } else {
+        (msg_class![env; UIColor whiteColor], 10.0)
+    };
+    () = msg![env; this setBackgroundColor:color];
+    let layer: id = msg![env; this layer];
+    () = msg![env; layer setCornerRadius:radius];
 }
 
 fn init_common(env: &mut Environment, this: id) -> id {
@@ -126,6 +177,7 @@ fn init_common(env: &mut Environment, this: id) -> id {
 }
 // TODO: refactor this to be a part of common init
 fn set_type(env: &mut Environment, button: id, type_: UIButtonType) {
+    env.objc.borrow_mut::<UIButtonHostObject>(button).type_ = type_;
     match type_ {
         UIButtonTypeCustom => (),
         UIButtonTypeRoundedRect => {
@@ -140,6 +192,9 @@ fn set_type(env: &mut Environment, button: id, type_: UIButtonType) {
                                        forState:UIControlStateNormal];
             let layer: id = msg![env; button layer];
             () = msg![env; layer setCornerRadius:(10.0 as CGFloat)];
+            env.objc.borrow_mut::<UIButtonHostObject>(button).chrome = Some(true);
+            let has_bg: id = msg![env; button currentBackgroundImage];
+            rounded_rect_chrome(env, button, has_bg != nil);
             // TODO: set border, once supported
         }
         _ => {
@@ -194,22 +249,58 @@ pub const CLASSES: ClassExports = objc_classes! {
         to_rust_string(env, desc)
     });
 
-    // It's not entirely clear how the state information is encoded
-    // in this dict.
-    // TODO: support decoding properties of other states
-    let key_idx: id = msg_class![env; NSNumber numberWithLongLong:0i64];
-    let button_content: id = msg![env; dict objectForKey:key_idx];
-
-    let title: id = msg![env; button_content title];
-    if title != nil {
-        log_dbg!("UIButton initWithCoder: title {}", to_rust_string(env, title));
-        () = msg![env; this setTitle:title forState:UIControlStateNormal];
+    // The dictionary maps each UIControlState (an NSNumber) to that state's
+    // content.
+    let keys: id = msg![env; dict allKeys];
+    let count: NSUInteger = msg![env; keys count];
+    for i in 0..count {
+        let key: id = msg![env; keys objectAtIndex:i];
+        let state: NSUInteger = msg![env; key unsignedIntegerValue];
+        let content: id = msg![env; dict objectForKey:key];
+        let title: id = msg![env; content title];
+        if title != nil {
+            () = msg![env; this setTitle:title forState:state];
+        }
+        let title_color: id = msg![env; content titleColor];
+        if title_color != nil {
+            () = msg![env; this setTitleColor:title_color forState:state];
+        }
+        let image: id = msg![env; content image];
+        if image != nil {
+            () = msg![env; this setImage:image forState:state];
+        }
+        let background_image: id = msg![env; content backgroundImage];
+        if background_image != nil {
+            () = msg![env; this setBackgroundImage:background_image forState:state];
+        }
     }
 
-    let title_color: id = msg![env; button_content titleColor];
-    if title_color != nil {
-        log_dbg!("UIButton initWithCoder: title_color {}", to_rust_string(env, title_color));
-        () = msg![env; this setTitleColor:title_color forState:UIControlStateNormal];
+    let key = get_static_str(env, "UIFont");
+    if msg![env; coder containsValueForKey:key] {
+        let font: id = msg![env; coder decodeObjectForKey:key];
+        let label: id = msg![env; this titleLabel];
+        () = msg![env; label setFont:font];
+    }
+    let key = get_static_str(env, "UIDisabled");
+    if msg![env; coder decodeBoolForKey:key] {
+        () = msg![env; this setEnabled:false];
+    }
+    let key = get_static_str(env, "UISelected");
+    if msg![env; coder decodeBoolForKey:key] {
+        () = msg![env; this setSelected:true];
+    }
+
+    for (name, title) in [("UIContentEdgeInsets", false), ("UITitleEdgeInsets", true)] {
+        let key = get_static_str(env, name);
+        if msg![env; coder containsValueForKey:key] {
+            let insets: CGRect = msg![env; coder decodeCGRectForKey:key];
+            let host = env.objc.borrow_mut::<UIButtonHostObject>(this);
+            if title {
+                host.title_insets = insets;
+            } else {
+                host.content_insets = insets;
+            }
+        }
     }
 
     // TODO: decode other properties
@@ -222,13 +313,16 @@ pub const CLASSES: ClassExports = objc_classes! {
     let UIButtonHostObject {
         superclass: _,
         type_: _,
+        chrome: _,
         title_label,
         image_view,
         background_image_view,
         titles_for_states,
         title_colors_for_states,
         images_for_states,
-        background_images_for_states
+        background_images_for_states,
+        content_insets: _,
+        title_insets: _,
     } = std::mem::take(env.objc.borrow_mut(this));
 
     release(env, title_label);
@@ -252,12 +346,70 @@ pub const CLASSES: ClassExports = objc_classes! {
 - (())layoutSubviews {
     let label = env.objc.borrow_mut::<UIButtonHostObject>(this).title_label;
     let background_image_view = env.objc.borrow_mut::<UIButtonHostObject>(this).background_image_view;
-    let bounds: CGRect = msg![env; this bounds];
+    let full: CGRect = msg![env; this bounds];
+    let (content_insets, title_insets) = {
+        let host = env.objc.borrow::<UIButtonHostObject>(this);
+        (host.content_insets, host.title_insets)
+    };
+    // The content (title and image) sits inside contentEdgeInsets; the
+    // background image always fills the button.
+    let bounds = inset(full, content_insets);
 
-    () = msg![env; background_image_view setFrame:bounds];
-    () = msg![env; label setFrame:bounds];
-    // TODO: layout for image
+    () = msg![env; background_image_view setFrame:full];
+    let title_frame = inset(bounds, title_insets);
+    () = msg![env; label setFrame:title_frame];
 
+    // Image: its natural size (shrunk to fit if needed), centred. If there's
+    // also a title, the image sits to the left of it, as in UIKit.
+    let image_view = env.objc.borrow_mut::<UIButtonHostObject>(this).image_view;
+    let image: id = msg![env; image_view image];
+    if image != nil {
+        let size: CGSize = msg![env; image size];
+        let (bw, bh) = (bounds.size.width, bounds.size.height);
+        let scale = (bw / size.width.max(1.0)).min(bh / size.height.max(1.0)).min(1.0);
+        let (w, h) = (size.width * scale, size.height * scale);
+        let title: id = msg![env; label text];
+        let has_title = title != nil && {
+            let len: NSUInteger = msg![env; title length];
+            len > 0
+        };
+        let x = if has_title {
+            let text_size: CGSize = msg![env; label sizeThatFits:(bounds.size)];
+            let total = w + text_size.width.min(bw - w);
+            let x0 = ((bw - total) / 2.0).max(0.0);
+            let mut label_frame = bounds;
+            label_frame.origin.x = bounds.origin.x + x0 + w;
+            label_frame.size.width = (bw - x0 - w).max(0.0);
+            () = msg![env; label setTextAlignment:0]; // left
+            () = msg![env; label setFrame:label_frame];
+            x0
+        } else {
+            (bw - w) / 2.0
+        };
+        let frame = CGRect {
+            origin: CGPoint { x: bounds.origin.x + x, y: bounds.origin.y + (bh - h) / 2.0 },
+            size: CGSize { width: w, height: h },
+        };
+        () = msg![env; image_view setFrame:frame];
+    } else {
+        () = msg![env; image_view setFrame:(CGRect { origin: bounds.origin, size: CGSize { width: 0.0, height: 0.0 } })];
+    }
+
+}
+
+- (())setContentEdgeInsets:(CGRect)insets {
+    env.objc.borrow_mut::<UIButtonHostObject>(this).content_insets = insets;
+    () = msg![env; this layoutSubviews];
+}
+- (CGRect)contentEdgeInsets {
+    env.objc.borrow::<UIButtonHostObject>(this).content_insets
+}
+- (())setTitleEdgeInsets:(CGRect)insets {
+    env.objc.borrow_mut::<UIButtonHostObject>(this).title_insets = insets;
+    () = msg![env; this layoutSubviews];
+}
+- (CGRect)titleEdgeInsets {
+    env.objc.borrow::<UIButtonHostObject>(this).title_insets
 }
 
 - (UIButtonType)buttonType {
@@ -419,13 +571,20 @@ pub const CLASSES: ClassExports = objc_classes! {
     let title_color: id = msg![env; coder decodeObjectForKey:title_color_key];
     log_dbg!("UIButtonContent: UITitleColor -> {:?}", title_color);
 
-    // TODO: decode other properties
+    let key = get_static_str(env, "UIImage");
+    let image: id = msg![env; coder decodeObjectForKey:key];
+    let key = get_static_str(env, "UIBackgroundImage");
+    let background_image: id = msg![env; coder decodeObjectForKey:key];
 
     retain(env, title);
     retain(env, title_color);
+    retain(env, image);
+    retain(env, background_image);
     let host_obj = env.objc.borrow_mut::<UIButtonContentHostObject>(this);
     host_obj.title = title;
     host_obj.title_color = title_color;
+    host_obj.image = image;
+    host_obj.background_image = background_image;
 
     this
 }
@@ -435,6 +594,12 @@ pub const CLASSES: ClassExports = objc_classes! {
 }
 - (id)titleColor {
     env.objc.borrow::<UIButtonContentHostObject>(this).title_color
+}
+- (id)image {
+    env.objc.borrow::<UIButtonContentHostObject>(this).image
+}
+- (id)backgroundImage {
+    env.objc.borrow::<UIButtonContentHostObject>(this).background_image
 }
 
 - (id)description {
@@ -450,10 +615,14 @@ pub const CLASSES: ClassExports = objc_classes! {
 - (())dealloc {
     let &UIButtonContentHostObject {
         title,
-        title_color
+        title_color,
+        image,
+        background_image,
     } = env.objc.borrow(this);
     release(env, title);
     release(env, title_color);
+    release(env, image);
+    release(env, background_image);
 
     env.objc.dealloc_object(this, &mut env.mem)
 }

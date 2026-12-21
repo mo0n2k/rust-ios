@@ -160,7 +160,15 @@ pub const CLASSES: ClassExports = objc_classes! {
             let arg = env.mem.read(arg_loc);
             env.mem.alloc_and_write(arg).cast()
         }
-        _ => unimplemented!("unhandled argument type {arg_type}"),
+        _ => {
+            // Unknown or empty type: copy one word rather than crash.
+            crate::objc::log_once(format!(
+                "Warning: NSInvocation setArgument: unhandled type {arg_type:?}, copying 4 bytes"
+            ));
+            let arg_loc: MutPtr<u32> = arg_loc.cast();
+            let arg = env.mem.read(arg_loc);
+            env.mem.alloc_and_write(arg).cast()
+        }
     };
 
     env.objc.borrow_mut::<NSInvocationHostObject>(this).arguments[idx as usize] = Some(new);
@@ -180,7 +188,9 @@ pub const CLASSES: ClassExports = objc_classes! {
 
     let sig = env.objc.borrow::<NSInvocationHostObject>(this).sig;
     let ret_type: ConstPtr<u8> = msg![env; sig methodReturnType];
-    assert!(env.mem.read(ret_type) == b'v'); // TODO
+    if env.mem.read(ret_type) != b'v' {
+        crate::objc::log_once("Warning: NSInvocation invoke: non-void return value is dropped".to_string());
+    }
 
     // `call_from_host` re-use
     // TODO: retval_ptr
@@ -197,7 +207,7 @@ pub const CLASSES: ClassExports = objc_classes! {
             "*" => <MutPtr<u8> as GuestArg>::REG_COUNT,
             // pointer cases
             _ if arg_type.starts_with('^') => <MutVoidPtr as GuestArg>::REG_COUNT,
-            _ => unimplemented!("reg_count for {arg_type}")
+            _ => <u32 as GuestArg>::REG_COUNT, // ints, bools, unknown: one word
         }
     }
     let regs = env.cpu.regs_mut();
@@ -261,7 +271,12 @@ pub const CLASSES: ClassExports = objc_classes! {
                 let regs = env.cpu.regs_mut();
                 write_next_arg::<MutVoidPtr>(&mut reg_offset, regs, &mut env.mem, arg_val);
             }
-            _ => unimplemented!("write_next_arg for {arg_type}")
+            _ => {
+                let arg: ConstPtr<u32> = arg_slot.cast().cast_const();
+                let arg_val = env.mem.read(arg);
+                let regs = env.cpu.regs_mut();
+                write_next_arg::<u32>(&mut reg_offset, regs, &mut env.mem, arg_val);
+            }
         }
     }
 

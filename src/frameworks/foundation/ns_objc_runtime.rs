@@ -38,6 +38,29 @@ fn NSClassFromString(env: &mut Environment, string: id) -> Class {
     // so this could be troublesome. So, let's use get_known_class, which panics
     // when it can't find the class. We could except certain classes or apps if
     // we need to.
+    // Classes newer than iOS 4.3 (TWTweetComposeViewController,
+    // SLComposeViewController...) don't exist there, and apps check for nil
+    // before using them, so return nil for those instead of panicking.
+    const NEWER_THAN_IOS4: &[&str] = &[
+        "TWTweetComposeViewController",
+        "TWRequest",
+        "SLComposeViewController",
+        "SLRequest",
+        "ACAccountStore",
+        "UIActivityViewController",
+        "SKStoreProductViewController",
+        "NSJSONSerialization",
+        "UIRefreshControl",
+        "UICollectionView",
+        "PKPassLibrary",
+    ];
+    if NEWER_THAN_IOS4.contains(&&*string) || std::env::var_os("TOUCHHLE_STRICT").is_none() {
+        let class = env.objc.try_get_class(&string, &mut env.mem);
+        if class.is_none() {
+            log!("NSClassFromString(\"{}\"): no such class, returning nil", string);
+        }
+        return class.unwrap_or(nil);
+    }
     env.objc.get_known_class(&string, &mut env.mem)
 }
 

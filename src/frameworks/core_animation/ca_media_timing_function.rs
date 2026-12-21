@@ -58,13 +58,19 @@ impl CAMediaTimingFunctionHostObject {
         // My math is kinda rusty so i couldnt solve the equation
         // but a quick google search yielded me people "solving" it
         // by brute forcing it through binary search so... ah well
+        // The search must be bounded: f32 often can't get within EPSILON of
+        // the input (and NaN never compares), which used to hang the
+        // compositor forever. 32 halvings exceed f32 precision anyway.
+        if input.is_nan() {
+            return input;
+        }
+        let input = input.clamp(0.0, 1.0);
         let mut lower = 0.0;
         let mut upper = 1.0;
-        let mut t;
-        let mut x;
-        loop {
+        let mut t = 0.5;
+        for _ in 0..32 {
             t = (upper + lower) / 2.0;
-            x = self.coord_in_curve(t, 0);
+            let x = self.coord_in_curve(t, 0);
             if (x - input).abs() < f32::EPSILON {
                 break;
             }
@@ -285,5 +291,21 @@ mod tests {
                 expected
             );
         }
+    }
+
+    #[test]
+    fn test_solve_for_input_always_terminates() {
+        let ease_out = CAMediaTimingFunctionHostObject {
+            control_points: [[0.0, 0.0], [0.58, 1.0]],
+        };
+        // Inputs f32 can't hit within EPSILON, and ones out of range, used
+        // to loop forever.
+        for i in 0..=10_000 {
+            let y = ease_out.solve_for_input(i as f32 / 10_000.0);
+            assert!((0.0..=1.0).contains(&y));
+        }
+        assert!((ease_out.solve_for_input(1.5) - 1.0).abs() < 0.0001);
+        assert!(ease_out.solve_for_input(-0.5).abs() < 0.0001);
+        assert!(ease_out.solve_for_input(f32::NAN).is_nan());
     }
 }

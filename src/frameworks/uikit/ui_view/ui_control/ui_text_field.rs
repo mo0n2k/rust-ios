@@ -159,6 +159,29 @@ pub const CLASSES: ClassExports = objc_classes! {
     msg![env; text_label setFont:new_font]
 }
 
+- (id)font {
+    let text_label = env.objc.borrow::<UITextFieldHostObject>(this).text_label;
+    msg![env; text_label font]
+}
+- (id)textColor {
+    let text_label = env.objc.borrow::<UITextFieldHostObject>(this).text_label;
+    msg![env; text_label textColor]
+}
+- (UITextAlignment)textAlignment {
+    let text_label = env.objc.borrow::<UITextFieldHostObject>(this).text_label;
+    msg![env; text_label textAlignment]
+}
+- (bool)adjustsFontSizeToFitWidth {
+    let text_label = env.objc.borrow::<UITextFieldHostObject>(this).text_label;
+    msg![env; text_label adjustsFontSizeToFitWidth]
+}
+- (())setAdjustsFontSizeToFitWidth:(bool)adjusts {
+    let text_label = env.objc.borrow::<UITextFieldHostObject>(this).text_label;
+    () = msg![env; text_label setAdjustsFontSizeToFitWidth:adjusts];
+}
+- (id)placeholder {
+    nil // TODO: keep the placeholder set by setPlaceholder:
+}
 - (())setMinimumFontSize:(CGFloat)size {
     let text_label = env.objc.borrow_mut::<UITextFieldHostObject>(this).text_label;
     () = msg![env; text_label setMinimumFontSize:size];
@@ -283,10 +306,13 @@ pub const CLASSES: ClassExports = objc_classes! {
         return true;
     }
 
+    // A keyboard-hide callback may resign this field again.
+    env.objc.borrow_mut::<UITextFieldHostObject>(this).editing = false;
     let delegate: id = env.objc.borrow::<UITextFieldHostObject>(this).delegate;
     let sel: SEL = env.objc.register_host_selector("textFieldShouldEndEditing:".to_string(), &mut env.mem);
     let responds: bool = msg![env; delegate respondsToSelector:sel];
     if delegate != nil && responds && !msg![env; delegate textFieldShouldEndEditing:this] {
+        env.objc.borrow_mut::<UITextFieldHostObject>(this).editing = true;
         return false;
     }
 
@@ -301,9 +327,6 @@ pub const CLASSES: ClassExports = objc_classes! {
     let name = ns_string::get_static_str(env, UIKeyboardDidHideNotification);
     // TODO: userInfo
     let _: () = msg![env; center postNotificationName:name object:this userInfo:nil];
-
-    // TODO: is it the right spot?
-    env.objc.borrow_mut::<UITextFieldHostObject>(this).editing = false;
 
     let sel: SEL = env.objc.register_host_selector("textFieldDidEndEditing:".to_string(), &mut env.mem);
     if msg![env; delegate respondsToSelector:sel] {
@@ -422,6 +445,13 @@ pub fn handle_return(env: &mut Environment, text_field: id) {
         .register_host_selector("textFieldShouldReturn:".to_string(), &mut env.mem);
     if msg![env; delegate respondsToSelector:sel] {
         log_dbg!("handle_return");
-        () = msg![env; delegate textFieldShouldReturn:text_field];
+        let allow: bool = msg![env; delegate textFieldShouldReturn:text_field];
+        if !allow {
+            return;
+        }
+    }
+    if env.framework_state.uikit.ui_responder.first_responder == text_field {
+        const EDITING_DID_END_ON_EXIT: super::UIControlEvents = 1 << 19;
+        super::send_actions(env, text_field, nil, EDITING_DID_END_ON_EXIT);
     }
 }

@@ -5,6 +5,7 @@
  */
 //! The `NSValue` class cluster, including `NSNumber`.
 
+use super::ns_decimal_number::Decimal;
 use super::ns_string::{from_rust_ordering, from_rust_string};
 use super::{
     _nib_archive_decoder, ns_keyed_unarchiver, NSComparisonResult, NSOrderedSame, NSUInteger,
@@ -34,6 +35,9 @@ impl HostObject for NSValueHostObject {}
 
 macro_rules! impl_AsValue {
     ($method_name:tt, $typ:tt) => {
+        impl_AsValue!($method_name, $typ, integer);
+    };
+    ($method_name:tt, $typ:tt, $conversion:ident) => {
         pub fn $method_name(&self) -> $typ {
             match self {
                 // Cast to u8 is needed for float conversions
@@ -47,6 +51,7 @@ macro_rules! impl_AsValue {
                 NSNumberHostObject::Short(x) => *x as _,
                 NSNumberHostObject::UnsignedShort(x) => *x as _,
                 NSNumberHostObject::Char(x) => *x as _,
+                NSNumberHostObject::Decimal(x) => x.$conversion() as _,
             }
         }
     };
@@ -54,6 +59,7 @@ macro_rules! impl_AsValue {
 
 #[derive(Debug)]
 pub(super) enum NSNumberHostObject {
+    Decimal(Decimal),
     Bool(bool),
     UnsignedLongLong(u64),
     UnsignedInt(u32),
@@ -68,8 +74,18 @@ pub(super) enum NSNumberHostObject {
 impl HostObject for NSNumberHostObject {}
 
 impl NSNumberHostObject {
+    fn as_decimal(&self) -> Decimal {
+        match self {
+            Self::Decimal(x) => *x,
+            Self::Double(x) => Decimal::parse(&x.to_string()),
+            Self::Float(x) => Decimal::parse(&f64::from(*x).to_string()),
+            _ => Decimal::Finite(self.as_i128(), 0),
+        }
+    }
+
     fn as_bool(&self) -> bool {
         match self {
+            Self::Decimal(x) => matches!(x, Decimal::Finite(n, _) if *n != 0),
             NSNumberHostObject::Bool(x) => *x,
             NSNumberHostObject::UnsignedLongLong(x) => *x != 0,
             NSNumberHostObject::UnsignedInt(x) => *x != 0,
@@ -92,8 +108,8 @@ impl NSNumberHostObject {
     impl_AsValue!(as_long_long, i64);
     impl_AsValue!(as_unsigned_long_long, u64);
     impl_AsValue!(as_unsigned_int, u32);
-    impl_AsValue!(as_float, f32);
-    impl_AsValue!(as_double, f64);
+    impl_AsValue!(as_float, f32, double);
+    impl_AsValue!(as_double, f64, double);
     impl_AsValue!(as_short, i16);
     impl_AsValue!(as_unsigned_short, u16);
     impl_AsValue!(as_char, i8);
@@ -302,11 +318,21 @@ pub const CLASSES: ClassExports = objc_classes! {
 }
 - (())encodeWithCoder:(id)coder {
     let host_object = env.objc.borrow::<NSNumberHostObject>(this);
-    let (key, val) = match host_object {
-        NSNumberHostObject::Int(i) => ("NS.intval", plist::Value::Integer((*i).into())),
-        NSNumberHostObject::Double(d) => ("NS.dblval", plist::Value::Real(*d)),
-        NSNumberHostObject::Bool(b) => ("NS.boolval", plist::Value::Boolean(*b)),
-        _ => unimplemented!("{:?}", host_object)
+    // Like Apple's NSNumber: every integer type is stored as NS.intval and
+    // every floating-point type as NS.dblval.
+    let int = |i: i64| ("NS.intval", plist::Value::Integer(i.into()));
+    let (key, val) = match *host_object {
+        NSNumberHostObject::Bool(b) => ("NS.boolval", plist::Value::Boolean(b)),
+        NSNumberHostObject::Char(i) => int(i.into()),
+        NSNumberHostObject::Short(i) => int(i.into()),
+        NSNumberHostObject::UnsignedShort(i) => int(i.into()),
+        NSNumberHostObject::Int(i) => int(i.into()),
+        NSNumberHostObject::UnsignedInt(i) => int(i.into()),
+        NSNumberHostObject::LongLong(i) => int(i),
+        NSNumberHostObject::UnsignedLongLong(i) => ("NS.intval", plist::Value::Integer(i.into())),
+        NSNumberHostObject::Float(f) => ("NS.dblval", plist::Value::Real(f.into())),
+        NSNumberHostObject::Double(d) => ("NS.dblval", plist::Value::Real(d)),
+        NSNumberHostObject::Decimal(ref d) => ("NS.dblval", plist::Value::Real(d.double())),
     };
 
     let scope = get_value_to_encode_for_current_key(env, coder);
@@ -378,6 +404,31 @@ pub const CLASSES: ClassExports = objc_classes! {
     this
 }
 
+- (crate::mem::ConstPtr<u8>)objCType {
+    let code: &'static [u8] = match env.objc.borrow::<NSNumberHostObject>(this) {
+        NSNumberHostObject::Decimal(_) | NSNumberHostObject::Double(_) => b"d",
+        NSNumberHostObject::Bool(_) => b"c",
+        NSNumberHostObject::UnsignedLongLong(_) => b"Q",
+        NSNumberHostObject::UnsignedInt(_) => b"I",
+        NSNumberHostObject::Int(_) => b"i",
+        NSNumberHostObject::LongLong(_) => b"q",
+        NSNumberHostObject::Float(_) => b"f",
+        NSNumberHostObject::Short(_) => b"s",
+        NSNumberHostObject::UnsignedShort(_) => b"S",
+        NSNumberHostObject::Char(_) => b"c",
+    };
+    // Cache one C string per type code (they're never freed).
+    use std::sync::Mutex;
+    static CACHE: Mutex<Vec<(u8, u32)>> = Mutex::new(Vec::new());
+    let mut cache = CACHE.lock().unwrap();
+    if let Some(&(_, p)) = cache.iter().find(|(c, _)| *c == code[0]) {
+        return crate::mem::Ptr::from_bits(p);
+    }
+    let p = env.mem.alloc_and_write_cstr(code).cast_const();
+    cache.push((code[0], p.to_bits()));
+    p
+}
+
 - (bool)boolValue {
     env.objc.borrow::<NSNumberHostObject>(this).as_bool()
 }
@@ -414,6 +465,10 @@ pub const CLASSES: ClassExports = objc_classes! {
     env.objc.borrow::<NSNumberHostObject>(this).as_unsigned_int()
 }
 
+- (u32)unsignedLongValue {
+    env.objc.borrow::<NSNumberHostObject>(this).as_unsigned_int()
+}
+
 - (NSUInteger)unsignedIntegerValue {
     env.objc.borrow::<NSNumberHostObject>(this).as_unsigned_int()
 }
@@ -438,9 +493,14 @@ pub const CLASSES: ClassExports = objc_classes! {
     msg![env; this descriptionWithLocale:nil]
 }
 - (id)descriptionWithLocale:(id)locale {
-    assert_eq!(locale, nil); // TODO
+    let _ = locale; // TODO: localized decimal separator
     // TODO: do not alloc format strings each time
     let format = match env.objc.borrow(this) {
+        NSNumberHostObject::Decimal(d) => {
+            let text = d.to_string();
+            let value = from_rust_string(env, text);
+            return autorelease(env, value);
+        }
         NSNumberHostObject::Bool(_) | NSNumberHostObject::Char(_) | NSNumberHostObject::Int(_) => from_rust_string(env, "%i".to_string()),
         NSNumberHostObject::Double(_) => from_rust_string(env, "%0.16g".to_string()),
         NSNumberHostObject::Float(_) => from_rust_string(env, "%0.7g".to_string()),
@@ -454,6 +514,7 @@ pub const CLASSES: ClassExports = objc_classes! {
     let sel = env.objc.lookup_selector("stringWithFormat:").unwrap();
     // TODO: type info for host-to-host message calls with var-args
     let res = match env.objc.borrow(this) {
+        NSNumberHostObject::Decimal(_) => unreachable!(),
         NSNumberHostObject::Bool(value) => crate::objc::msg_send_no_type_checking(env, (ns_string_class, sel, format, *value as i32)),
         NSNumberHostObject::Char(value) => crate::objc::msg_send_no_type_checking(env, (ns_string_class, sel, format, *value)),
         NSNumberHostObject::Double(value) => crate::objc::msg_send_no_type_checking(env, (ns_string_class, sel, format, *value)),
@@ -473,23 +534,11 @@ pub const CLASSES: ClassExports = objc_classes! {
 }
 
 - (NSUInteger)hash {
-    // The only requirement for [obj hash] is that values that compare equal
-    // (via [obj isEqual] have the same hash. Hashing the underlying
-    // bits works here.
-    let value =
-    match env.objc.borrow(this) {
-        NSNumberHostObject::Bool(value) => *value as u64,
-        NSNumberHostObject::UnsignedLongLong(value) => *value,
-        NSNumberHostObject::UnsignedInt(value) => *value as u64,
-        NSNumberHostObject::Int(value) => *value as u64,
-        NSNumberHostObject::LongLong(value) => *value as u64,
-        NSNumberHostObject::Float(value) => value.to_bits() as u64,
-        NSNumberHostObject::Double(value) => value.to_bits(),
-        NSNumberHostObject::Short(value) => *value as u64,
-        NSNumberHostObject::UnsignedShort(value) => *value as u64,
-        NSNumberHostObject::Char(value) => *value as u64,
-    };
-    super::hash_helper(&value)
+    // Equal values must hash alike across the class cluster, including
+    // signed zeros. Exact comparison resolves collisions for large integers.
+    let value = env.objc.borrow::<NSNumberHostObject>(this).as_double();
+    let bits = if value == 0.0 { 0 } else if value.is_nan() { f64::NAN.to_bits() } else { value.to_bits() };
+    super::hash_helper(&bits)
 }
 
 - (bool)isEqual:(id)other {
@@ -511,6 +560,18 @@ pub const CLASSES: ClassExports = objc_classes! {
 - (NSComparisonResult)compare:(id)other { // NSNumber *
     let num = env.objc.borrow::<NSNumberHostObject>(this);
     let other_num = env.objc.borrow::<NSNumberHostObject>(other);
+    if matches!(num, NSNumberHostObject::Decimal(_)) || matches!(other_num, NSNumberHostObject::Decimal(_)) {
+        let a = num.as_decimal();
+        let b = other_num.as_decimal();
+        // A binary float may lie outside the decimal exponent range.
+        if (a == Decimal::NaN && !num.as_double().is_nan()) ||
+           (b == Decimal::NaN && !other_num.as_double().is_nan()) {
+            if let Some(order) = num.as_double().partial_cmp(&other_num.as_double()) {
+                return from_rust_ordering(order);
+            }
+        }
+        return from_rust_ordering(a.compare(b));
+    }
     let ordering = match (num.is_float(), other_num.is_float()) {
         (false, false) => num.as_i128().cmp(&other_num.as_i128()),
         // In case of having a float, we promote to double for comparison
@@ -533,6 +594,20 @@ pub const CLASSES: ClassExports = objc_classes! {
 @end
 
 };
+
+/// For `CFNumberGetType`: the CFNumberType that holds this number's value.
+pub fn cf_number_type(env: &Environment, this: id) -> CFNumberType {
+    // Values match CFNumberType: SInt8 1, SInt16 2, SInt32 3, SInt64 4,
+    // Float32 5, Float64 6.
+    match env.objc.borrow::<NSNumberHostObject>(this) {
+        NSNumberHostObject::Bool(_) | NSNumberHostObject::Char(_) => 1,
+        NSNumberHostObject::Short(_) => 2,
+        NSNumberHostObject::Int(_) | NSNumberHostObject::UnsignedShort(_) => 3,
+        NSNumberHostObject::LongLong(_) | NSNumberHostObject::UnsignedInt(_) | NSNumberHostObject::UnsignedLongLong(_) => 4,
+        NSNumberHostObject::Float(_) => 5,
+        NSNumberHostObject::Double(_) | NSNumberHostObject::Decimal(_) => 6,
+    }
+}
 
 pub fn is_conversion_lossless(env: &mut Environment, this: id, type_: CFNumberType) -> bool {
     let num = env.objc.borrow::<NSNumberHostObject>(this);

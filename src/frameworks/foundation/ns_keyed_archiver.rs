@@ -243,6 +243,25 @@ pub fn encode_object(env: &mut Environment, archiver: id, object: id) -> Uid {
                 encode_object_for_key(env, archiver, class, "$class".into());
             }
             () = msg![env; object encodeWithCoder:archiver];
+            // A string must end up as a plain string entry; never leave an
+            // empty, classless dictionary behind (it can't be decoded).
+            if env.objc.class_is_subclass_of(class, str_class) {
+                let empty = env
+                    .objc
+                    .borrow::<NSKeyedArchiverHostObject>(archiver)
+                    .plist["$objects"]
+                    .as_array()
+                    .unwrap()[new_uid.get() as usize]
+                    .as_dictionary()
+                    .is_some_and(|d| d.is_empty());
+                if empty {
+                    let s = crate::frameworks::foundation::ns_string::to_rust_string(env, object)
+                        .to_string();
+                    let host_object = env.objc.borrow_mut::<NSKeyedArchiverHostObject>(archiver);
+                    host_object.plist.get_mut("$objects").unwrap().as_array_mut().unwrap()
+                        [new_uid.get() as usize] = Value::String(s);
+                }
+            }
             env.objc
                 .borrow_mut::<NSKeyedArchiverHostObject>(archiver)
                 .current_key = previous_key;

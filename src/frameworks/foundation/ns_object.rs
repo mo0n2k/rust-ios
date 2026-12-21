@@ -16,7 +16,9 @@
 
 use super::ns_string::{from_rust_string, to_rust_string};
 use super::{NSTimeInterval, NSUInteger};
-use crate::frameworks::foundation::ns_run_loop::{add_perform_request, cancel_perform_requests};
+use crate::frameworks::foundation::ns_run_loop::{
+    add_perform_request, cancel_all_perform_requests, cancel_perform_requests,
+};
 use crate::frameworks::foundation::ns_thread::detach_new_thread_inner;
 use crate::libc::semaphore::{host_destroy_semaphore, sem_wait};
 use crate::mem::MutVoidPtr;
@@ -32,7 +34,9 @@ pub const CLASSES: ClassExports = objc_classes! {
 @implementation NSObject
 
 + (id)alloc {
-    msg![env; this allocWithZone:(MutVoidPtr::null())]
+    let new: id = msg![env; this allocWithZone:(MutVoidPtr::null())];
+    crate::objc::object_cxx_construct(env, new);
+    new
 }
 + (id)allocWithZone:(NSZonePtr)_zone { // struct _NSZone*
     log_dbg!("[{:?} allocWithZone:]", this);
@@ -69,6 +73,10 @@ pub const CLASSES: ClassExports = objc_classes! {
 + (())cancelPreviousPerformRequestsWithTarget:(id)target selector:(SEL)selector object:(id)arg {
     let run_loop: id = msg_class![env; NSRunLoop currentRunLoop];
     cancel_perform_requests(env, run_loop, target, selector, arg);
+}
++ (())cancelPreviousPerformRequestsWithTarget:(id)target {
+    let run_loop: id = msg_class![env; NSRunLoop currentRunLoop];
+    cancel_all_perform_requests(env, run_loop, target);
 }
 
 + (bool)accessInstanceVariablesDirectly {
@@ -148,11 +156,48 @@ pub const CLASSES: ClassExports = objc_classes! {
     this == other
 }
 
-// TODO: Instance description and debugDescription.
-// This is not hard to add, but before adding a fallback implementation of it,
-// we should make sure all the Foundation classes' overrides of it are there,
-// to prevent weird behavior.
+// Fallback description, in Apple's format: "<ClassName: 0x12345678>".
+// NSString, NSNumber, NSArray, NSDictionary, NSDate, NSURL and NSNull have
+// their own overrides; other classes (e.g. NSSet, NSData) currently fall back
+// to this one.
 // TODO: localized description methods also? (not sure if NSObject has them)
+- (id)description {
+    let class: Class = msg![env; this class];
+    let name = env.objc.get_class_name(class).to_string();
+    let desc = from_rust_string(env, format!("<{}: {:#x}>", name, this.to_bits()));
+    autorelease(env, desc)
+}
+
+// Key-value coding. Collections override valueForKey:; for other objects
+// this calls the getter named by the key, which covers object properties.
+- (id)valueForKey:(id)key { // NSString*
+    let name = to_rust_string(env, key).to_string();
+    let sel = env.objc.register_host_selector(name.clone(), &mut env.mem);
+    if msg![env; this respondsToSelector:sel] {
+        msg_send_no_type_checking(env, (this, sel))
+    } else {
+        log!("Warning: valueForKey: {:?} has no getter on {:?}, returning nil", name, this);
+        nil
+    }
+}
+
+- (id)valueForKeyPath:(id)key_path { // NSString*
+    let path = to_rust_string(env, key_path).to_string();
+    let mut value = this;
+    for part in path.split('.') {
+        if value == nil {
+            break;
+        }
+        let part = from_rust_string(env, part.to_string());
+        value = msg![env; value valueForKey:part];
+        crate::objc::release(env, part);
+    }
+    value
+}
+
+- (id)debugDescription {
+    msg![env; this description]
+}
 
 // Helper for NSCopying
 - (id)copy {
@@ -276,6 +321,17 @@ forUndefinedKey:(id)key { // NSString*
 }
 
 - (())performSelector:(SEL)sel withObject:(id)arg afterDelay:(NSTimeInterval)delay {
+    let run_loop: id = msg_class![env; NSRunLoop currentRunLoop];
+    add_perform_request(env, run_loop, this, sel, arg, Some(delay), false);
+}
+
+- (())performSelector:(SEL)sel
+           withObject:(id)arg
+           afterDelay:(NSTimeInterval)delay
+              inModes:(id)modes { // NSArray<NSRunLoopMode>*
+    // Our run loop doesn't distinguish modes, and in practice the modes given
+    // are the default/common modes the run loop runs in anyway.
+    log_dbg!("performSelector:{} afterDelay:{} inModes:{:?} (modes ignored)", sel.as_str(&env.mem), delay, modes);
     let run_loop: id = msg_class![env; NSRunLoop currentRunLoop];
     add_perform_request(env, run_loop, this, sel, arg, Some(delay), false);
 }

@@ -13,6 +13,7 @@ mod generic_char;
 
 pub mod arpa;
 pub mod clocale;
+pub mod compat;
 pub mod crypto;
 pub mod ctype;
 pub mod cxxabi;
@@ -24,6 +25,8 @@ pub mod fnmatch;
 pub mod glob;
 pub mod ifaddrs;
 pub mod keymgr;
+#[path = "libdispatch/mod.rs"]
+pub mod libdispatch;
 pub mod libkern;
 pub mod mach;
 pub mod mach_o;
@@ -37,6 +40,7 @@ pub mod sched;
 pub mod semaphore;
 pub mod setjmp;
 pub mod signal;
+pub mod stack_chk;
 pub mod stdio;
 pub mod stdlib;
 pub mod string;
@@ -49,10 +53,21 @@ pub mod wchar;
 pub const DYLIB: crate::dyld::HostDylib = crate::dyld::HostDylib {
     path: "/usr/lib/libSystem.B.dylib",
     aliases: &["/usr/lib/libSystem.dylib"],
-    class_exports: &[],
-    constant_exports: &[ctype::CONSTANTS, stdio::CONSTANTS, mach::init::CONSTANTS],
+    class_exports: &[libdispatch::CLASSES],
+    constant_exports: &[
+        libdispatch::blocks::CONSTANTS,
+        libdispatch::CONSTANTS,
+        ctype::CONSTANTS,
+        compat::CONSTANTS,
+        stdio::CONSTANTS,
+        mach::init::CONSTANTS,
+        stack_chk::CONSTANTS,
+    ],
     function_exports: &[
+        libdispatch::blocks::FUNCTIONS,
+        libdispatch::FUNCTIONS,
         arpa::inet::FUNCTIONS,
+        stack_chk::FUNCTIONS,
         clocale::FUNCTIONS,
         ctype::FUNCTIONS,
         cxxabi::FUNCTIONS,
@@ -107,6 +122,8 @@ pub const DYLIB: crate::dyld::HostDylib = crate::dyld::HostDylib {
         sys::uio::FUNCTIONS,
         sys::utsname::FUNCTIONS,
         sys::wait::FUNCTIONS,
+        sys::xattr::FUNCTIONS,
+        compat::FUNCTIONS,
         sysctl::FUNCTIONS,
         time::FUNCTIONS,
         unistd::FUNCTIONS,
@@ -117,6 +134,7 @@ pub const DYLIB: crate::dyld::HostDylib = crate::dyld::HostDylib {
 /// Container for state of various child modules
 #[derive(Default)]
 pub struct State {
+    libdispatch: libdispatch::State,
     crypto: crypto::State,
     dirent: dirent::State,
     keymgr: keymgr::State,

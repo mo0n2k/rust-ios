@@ -131,9 +131,18 @@ pub const CLASSES: ClassExports = objc_classes! {
 }
 
 - (id)initWithData:(id)data { // NSData*
+    // Like iOS, return nil for missing or undecodable data.
+    if data == nil {
+        release(env, this);
+        return nil;
+    }
     let slice = ns_data::to_rust_slice(env, data);
     // TODO: refactor common parts
-    let image = Image::from_bytes(slice).unwrap();
+    let Ok(image) = Image::from_bytes(slice) else {
+        log!("Warning: [UIImage initWithData:] couldn't decode {} bytes, returning nil", slice.len());
+        release(env, this);
+        return nil;
+    };
     let cg_image = cg_image::from_image(env, image);
     env.objc.borrow_mut::<UIImageHostObject>(this).cg_image = cg_image;
     this
@@ -217,3 +226,33 @@ pub const CLASSES: ClassExports = objc_classes! {
 @end
 
 };
+
+/// `NSData *UIImagePNGRepresentation(UIImage *image)`
+fn UIImagePNGRepresentation(env: &mut Environment, image: id) -> id {
+    if image == nil {
+        return nil;
+    }
+    let cg_image = env.objc.borrow::<UIImageHostObject>(image).cg_image;
+    if cg_image == nil {
+        return nil;
+    }
+    let png = cg_image::borrow_image(&env.objc, cg_image).to_png();
+    let len: u32 = png.len().try_into().unwrap();
+    let buffer: crate::mem::MutPtr<u8> = env.mem.alloc(len).cast();
+    env.mem.bytes_at_mut(buffer, len).copy_from_slice(&png);
+    let data: id = msg_class![env; NSData dataWithBytes:(buffer.cast_void().cast_const()) length:(len as crate::frameworks::foundation::NSUInteger)];
+    env.mem.free(buffer.cast_void());
+    data
+}
+
+/// `NSData *UIImageJPEGRepresentation(UIImage *image, CGFloat quality)`.
+/// There is no JPEG encoder, so this returns PNG data. Apps only read it back
+/// through `UIImage`, which decodes either format.
+fn UIImageJPEGRepresentation(env: &mut Environment, image: id, _quality: CGFloat) -> id {
+    UIImagePNGRepresentation(env, image)
+}
+
+pub const FUNCTIONS: crate::dyld::FunctionExports = &[
+    crate::dyld::export_c_func!(UIImagePNGRepresentation(_)),
+    crate::dyld::export_c_func!(UIImageJPEGRepresentation(_, _)),
+];

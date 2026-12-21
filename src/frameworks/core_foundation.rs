@@ -19,6 +19,7 @@
 pub mod cf_allocator;
 pub mod cf_array;
 pub mod cf_bundle;
+pub mod cf_compat;
 pub mod cf_data;
 pub mod cf_dictionary;
 pub mod cf_locale;
@@ -42,6 +43,7 @@ pub const DYLIB: crate::dyld::HostDylib = crate::dyld::HostDylib {
     ],
     constant_exports: &[
         CONSTANTS,
+        cf_compat::CONSTANTS,
         cf_allocator::CONSTANTS,
         cf_bundle::CONSTANTS,
         cf_dictionary::CONSTANTS,
@@ -53,6 +55,7 @@ pub const DYLIB: crate::dyld::HostDylib = crate::dyld::HostDylib {
     function_exports: &[
         FUNCTIONS,
         cf_array::FUNCTIONS,
+        cf_compat::FUNCTIONS,
         cf_dictionary::FUNCTIONS,
         cf_bundle::FUNCTIONS,
         cf_socket::FUNCTIONS,

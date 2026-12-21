@@ -22,7 +22,9 @@ use crate::frameworks::uikit::ui_device::{
     UIDeviceOrientationLandscapeLeft, UIDeviceOrientationLandscapeRight,
     UIDeviceOrientationPortraitUpsideDown,
 };
-use crate::objc::{id, msg, msg_class, msg_super, nil, objc_classes, ClassExports};
+use crate::objc::{
+    id, msg, msg_class, msg_super, nil, objc_classes, release, retain, ClassExports,
+};
 
 #[derive(Default)]
 pub struct State {
@@ -33,6 +35,8 @@ pub struct State {
     /// The most recent window which received `makeKeyAndVisible` message.
     /// Non-retaining!
     pub key_window: Option<id>,
+    /// `rootViewController` (iOS 4.0+) for each window. Retaining.
+    pub root_view_controllers: std::collections::HashMap<id, id>,
 }
 
 pub const CLASSES: ClassExports = objc_classes! {
@@ -81,6 +85,9 @@ pub const CLASSES: ClassExports = objc_classes! {
 }
 
 - (())dealloc {
+    if let Some(vc) = env.framework_state.uikit.ui_view.ui_window.root_view_controllers.remove(&this) {
+        release(env, vc);
+    }
     if let Some(key_window) = env.framework_state.uikit.ui_view.ui_window.key_window {
         if key_window == this {
             env.framework_state.uikit.ui_view.ui_window.key_window = None;
@@ -130,6 +137,45 @@ pub const CLASSES: ClassExports = objc_classes! {
     () = msg![env; this setHidden:false];
 }
 
+// iOS 4.0+
+- (id)rootViewController {
+    env.framework_state.uikit.ui_view.ui_window.root_view_controllers.get(&this).copied().unwrap_or(nil)
+}
+- (())setRootViewController:(id)vc {
+    // Update the map before sending any messages, so that re-entrant code
+    // (dealloc, the getter, or this setter) never sees the old controller
+    // once we have started releasing it. No borrow of the map is held across
+    // Objective-C messages.
+    let map = &mut env.framework_state.uikit.ui_view.ui_window.root_view_controllers;
+    let old = map.get(&this).copied().unwrap_or(nil);
+    if old == vc {
+        return;
+    }
+    if vc == nil {
+        map.remove(&this);
+    } else {
+        map.insert(this, vc);
+    }
+    retain(env, vc);
+
+    if old != nil {
+        let old_view: id = msg![env; old view];
+        () = msg![env; old_view removeFromSuperview];
+        release(env, old);
+    }
+
+    if vc != nil {
+        // The root view controller's view becomes the window's content view
+        // and fills the application frame. addSubview: may then re-size it
+        // when it applies the auto-rotation transform.
+        let view: id = msg![env; vc view];
+        let screen: id = msg_class![env; UIScreen mainScreen];
+        let app_frame: CGRect = msg![env; screen applicationFrame];
+        () = msg![env; view setFrame:app_frame];
+        () = msg![env; this addSubview:view];
+    }
+}
+
 // We only model the single main screen
 - (id)screen {
     msg_class![env; UIScreen mainScreen]
@@ -174,8 +220,9 @@ pub const CLASSES: ClassExports = objc_classes! {
     //        happen. It must have something to do with mounting the view
     //        controller to a window, so we do it here. QA1688 (see top of file)
     //        mentions a breaking behaviour change in iOS 6 that makes
-    //        auto-rotation rely on rootViewController (a property only found in
-    //        iOS 6), so the current implementation is specific to iOS <= 5.
+    //        auto-rotation rely on rootViewController (a property added in
+    //        iOS 4.0, but only required for auto-rotation from iOS 6), so the
+    //        current implementation is specific to iOS <= 5.
     // FIXME: Are we supposed to notify the view somehow of the rotation?
     // FIXME: What do we do if shouldAutorotateToInterfaceOrientation:
     //        returns false? The status bar has already been rotated…
@@ -255,6 +302,11 @@ pub const UIKeyboardDidShowNotification: &str = "UIKeyboardDidShowNotification";
 pub const UIKeyboardWillHideNotification: &str = "UIKeyboardWillHideNotification";
 pub const UIKeyboardDidHideNotification: &str = "UIKeyboardDidHideNotification";
 pub const UIKeyboardBoundsUserInfoKey: &str = "UIKeyboardBoundsUserInfoKey";
+/// Keyboard notification `userInfo` keys added in iOS 3.2.
+pub const UIKeyboardFrameBeginUserInfoKey: &str = "UIKeyboardFrameBeginUserInfoKey";
+pub const UIKeyboardFrameEndUserInfoKey: &str = "UIKeyboardFrameEndUserInfoKey";
+pub const UIKeyboardAnimationDurationUserInfoKey: &str = "UIKeyboardAnimationDurationUserInfoKey";
+pub const UIKeyboardAnimationCurveUserInfoKey: &str = "UIKeyboardAnimationCurveUserInfoKey";
 
 pub const CONSTANTS: ConstantExports = &[
     (
@@ -280,5 +332,34 @@ pub const CONSTANTS: ConstantExports = &[
     (
         "_UIKeyboardBoundsUserInfoKey",
         HostConstant::NSString(UIKeyboardBoundsUserInfoKey),
+    ),
+    (
+        "_UIKeyboardFrameBeginUserInfoKey",
+        HostConstant::NSString(UIKeyboardFrameBeginUserInfoKey),
+    ),
+    (
+        "_UIKeyboardFrameEndUserInfoKey",
+        HostConstant::NSString(UIKeyboardFrameEndUserInfoKey),
+    ),
+    (
+        "_UIKeyboardAnimationDurationUserInfoKey",
+        HostConstant::NSString(UIKeyboardAnimationDurationUserInfoKey),
+    ),
+    (
+        "_UIKeyboardAnimationCurveUserInfoKey",
+        HostConstant::NSString(UIKeyboardAnimationCurveUserInfoKey),
+    ),
+    // `UIWindowLevel` values (CGFloat).
+    (
+        "_UIWindowLevelNormal",
+        HostConstant::Custom(|env| env.mem.alloc_and_write(0.0f32).cast().cast_const()),
+    ),
+    (
+        "_UIWindowLevelAlert",
+        HostConstant::Custom(|env| env.mem.alloc_and_write(2000.0f32).cast().cast_const()),
+    ),
+    (
+        "_UIWindowLevelStatusBar",
+        HostConstant::Custom(|env| env.mem.alloc_and_write(1000.0f32).cast().cast_const()),
     ),
 ];

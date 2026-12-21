@@ -313,6 +313,29 @@ pub fn init_with_objects_and_keys(
 
 /// Helper function to share `initWithDictionary:` implementations
 fn init_with_dictionary_common(env: &mut Environment, this: id, other_dict: id) -> id {
+    // A nil dictionary gives an empty dictionary, like on Apple platforms.
+    if other_dict == nil {
+        *env.objc.borrow_mut(this) = <DictionaryHostObject as Default>::default();
+        return this;
+    }
+    let is_host_dictionary = env
+        .objc
+        .get_host_object(other_dict)
+        .is_some_and(|o| o.as_any().is::<DictionaryHostObject>());
+    if !is_host_dictionary {
+        // Some other NSDictionary implementation (e.g. a guest subclass):
+        // go through its public interface.
+        let keys: id = msg![env; other_dict allKeys];
+        let count: NSUInteger = msg![env; keys count];
+        let mut host_object = <DictionaryHostObject as Default>::default();
+        for i in 0..count {
+            let key: id = msg![env; keys objectAtIndex:i];
+            let object: id = msg![env; other_dict objectForKey:key];
+            host_object.insert(env, key, object, /* copy_key: */ true);
+        }
+        *env.objc.borrow_mut(this) = host_object;
+        return this;
+    }
     let other_host_object: DictionaryHostObject = std::mem::take(env.objc.borrow_mut(other_dict));
 
     let mut host_object = <DictionaryHostObject as Default>::default();
@@ -432,6 +455,69 @@ pub const CLASSES: ClassExports = objc_classes! {
     autorelease(env, new_dict)
 }
 
+- (id)keysSortedByValueUsingComparator:(MutPtr<u32>)comparator { // NSComparator block
+    let invoke: GuestFunction = env.mem.read((comparator + 3).cast());
+    let keys: id = msg![env; this allKeys];
+    let keys = env.objc.borrow::<ArrayHostObject>(keys).array.clone();
+    let mut pairs: Vec<(id, id)> = keys
+        .into_iter()
+        .map(|k| {
+            let v: id = msg![env; this objectForKey:k];
+            (k, v)
+        })
+        .collect();
+    // Stable insertion sort, calling the guest comparator.
+    for i in 1..pairs.len() {
+        let mut j = i;
+        while j > 0 {
+            let res: super::NSComparisonResult =
+                invoke.call_from_host(env, (comparator, pairs[j - 1].1, pairs[j].1));
+            if res <= 0 {
+                break;
+            }
+            pairs.swap(j - 1, j);
+            j -= 1;
+        }
+    }
+    let sorted: Vec<id> = pairs.into_iter().map(|(k, _)| k).collect();
+    for &k in &sorted {
+        retain(env, k);
+    }
+    let arr = ns_array::from_vec(env, sorted);
+    autorelease(env, arr)
+}
+
+- (id)keysSortedByValueUsingSelector:(crate::objc::SEL)sel {
+    let keys: id = msg![env; this allKeys];
+    let keys = env.objc.borrow::<ArrayHostObject>(keys).array.clone();
+    let mut pairs: Vec<(id, id)> = keys
+        .into_iter()
+        .map(|k| {
+            let v: id = msg![env; this objectForKey:k];
+            (k, v)
+        })
+        .collect();
+    for i in 1..pairs.len() {
+        let mut j = i;
+        while j > 0 {
+            let (a, b) = (pairs[j - 1].1, pairs[j].1);
+            let res: super::NSComparisonResult =
+                crate::objc::msg_send(env, (a, sel, b));
+            if res <= 0 {
+                break;
+            }
+            pairs.swap(j - 1, j);
+            j -= 1;
+        }
+    }
+    let sorted: Vec<id> = pairs.into_iter().map(|(k, _)| k).collect();
+    for &k in &sorted {
+        retain(env, k);
+    }
+    let arr = ns_array::from_vec(env, sorted);
+    autorelease(env, arr)
+}
+
 - (id)init {
     todo!("TODO: Implement [dictionary init] for custom subclasses")
 }
@@ -538,6 +624,10 @@ pub const CLASSES: ClassExports = objc_classes! {
     msg![env; this objectForKey:file_type_key]
 }
 
+- (id)objectForKeyedSubscript:(id)key {
+    msg![env; this objectForKey:key]
+}
+
 @end
 
 // NSMutableDictionary is an abstract class. A subclass must provide everything
@@ -591,6 +681,14 @@ pub const CLASSES: ClassExports = objc_classes! {
     let res = msg![env; res initWithDictionary:tmp];
     release(env, tmp);
     res
+}
+
+- (())setObject:(id)obj forKeyedSubscript:(id)key {
+    if obj == nil {
+        () = msg![env; this removeObjectForKey:key];
+    } else {
+        () = msg![env; this setObject:obj forKey:key];
+    }
 }
 
 @end

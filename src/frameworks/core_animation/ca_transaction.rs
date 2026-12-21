@@ -64,6 +64,17 @@ impl ThreadLocalState {
         };
     }
 
+    /// Like [Self::get_current_transaction_mut], but if there is no
+    /// transaction, the implicit transaction is started, as Core Animation
+    /// does for any use of `CATransaction` outside of `begin`/`commit`.
+    pub fn current_or_implicit_transaction(env: &mut Environment) -> &mut Transaction {
+        if ThreadLocalState::get_current_transaction(env).is_none() {
+            let transaction = Transaction::new(env);
+            ThreadLocalState::get_mut(env).implicit_transaction = Some(transaction);
+        }
+        ThreadLocalState::get_current_transaction_mut(env).unwrap()
+    }
+
     pub fn commit_implicit_transaction(env: &mut Environment) {
         let state = ThreadLocalState::get_mut(env);
         assert!(state.explicit_transactions.is_empty()); // TODO: Verify what should happen
@@ -79,11 +90,8 @@ impl ThreadLocalState {
             .push(transaction);
     }
 
-    fn pop_explicit_transaction(env: &mut Environment) -> Transaction {
-        ThreadLocalState::get_mut(env)
-            .explicit_transactions
-            .pop()
-            .unwrap()
+    fn pop_explicit_transaction(env: &mut Environment) -> Option<Transaction> {
+        ThreadLocalState::get_mut(env).explicit_transactions.pop()
     }
 }
 
@@ -99,6 +107,7 @@ impl Transaction {
         let animation_timing_function_name = get_static_str(env, kCAMediaTimingFunctionDefault);
         let animation_timing_function =
             msg_class![env; CAMediaTimingFunction functionWithName:animation_timing_function_name];
+        retain(env, animation_timing_function);
         Self {
             disable_actions: false,
             animation_duration: 0.25,
@@ -127,6 +136,7 @@ impl Transaction {
             release(env, animation);
         }
 
+        release(env, self.animation_timing_function);
         for (_key, value) in self.data {
             release(env, value);
         }
@@ -169,14 +179,14 @@ pub const CLASSES: ClassExports = objc_classes! {
     match &*key_string  {
         kCATransactionAnimationDuration => {
             let value: CFTimeInterval = msg![env; value doubleValue];
-            ThreadLocalState::get_current_transaction_mut(env).unwrap().animation_duration = value;
+            ThreadLocalState::current_or_implicit_transaction(env).animation_duration = value;
         },
         kCATransactionDisableActions => {
             let value: bool = msg![env; value boolValue];
-            ThreadLocalState::get_current_transaction_mut(env).unwrap().disable_actions = value;
+            ThreadLocalState::current_or_implicit_transaction(env).disable_actions = value;
         },
         kCATransactionAnimationTimingFunction => {
-            let transaction = ThreadLocalState::get_current_transaction_mut(env).unwrap();
+            let transaction = ThreadLocalState::current_or_implicit_transaction(env);
             let old_value = std::mem::replace(&mut transaction.animation_timing_function, value);
             retain(env, value);
             release(env, old_value);
@@ -185,7 +195,7 @@ pub const CLASSES: ClassExports = objc_classes! {
             unimplemented!();
         },
         _ => {
-            let transaction = ThreadLocalState::get_current_transaction_mut(env).unwrap();
+            let transaction = ThreadLocalState::current_or_implicit_transaction(env);
             let old_value = transaction.data.insert(key_string.to_string(), value).unwrap_or(nil);
             retain(env, value);
             release(env, old_value);
@@ -196,21 +206,21 @@ pub const CLASSES: ClassExports = objc_classes! {
     let key_string = to_rust_string(env, key);
     let value = match &*key_string {
         kCATransactionAnimationDuration => {
-            let animation_duration = ThreadLocalState::get_current_transaction(env).unwrap().animation_duration;
+            let animation_duration = ThreadLocalState::current_or_implicit_transaction(env).animation_duration;
             msg_class![env; NSNumber numberWithDouble:animation_duration]
         },
         kCATransactionDisableActions => {
-            let disable_actions = ThreadLocalState::get_current_transaction(env).unwrap().disable_actions;
+            let disable_actions = ThreadLocalState::current_or_implicit_transaction(env).disable_actions;
             msg_class![env; NSNumber numberWithBool:disable_actions]
         },
         kCATransactionAnimationTimingFunction => {
-            ThreadLocalState::get_current_transaction(env).unwrap().animation_timing_function
+            ThreadLocalState::current_or_implicit_transaction(env).animation_timing_function
         },
         kCATransactionCompletionBlock => {
             unimplemented!()
         },
         _ => {
-            ThreadLocalState::get_current_transaction(env).unwrap().data.get(&*key_string).cloned().unwrap_or(nil)
+            ThreadLocalState::current_or_implicit_transaction(env).data.get(&*key_string).cloned().unwrap_or(nil)
         }
     };
     log_dbg!("[CATransaction valueForKey:{:?} ({})] => {:?}", key, key_string, value);
@@ -224,7 +234,11 @@ pub const CLASSES: ClassExports = objc_classes! {
 
 + (())commit {
     log_dbg!("[CATransaction commit]");
-    ThreadLocalState::pop_explicit_transaction(env).commit(env);
+    if let Some(transaction) = ThreadLocalState::pop_explicit_transaction(env) {
+        transaction.commit(env);
+    } else {
+        log!("Warning: [CATransaction commit] without a matching begin, ignoring");
+    }
 }
 
 + (bool)disableActions {

@@ -39,7 +39,11 @@ mod frameworks;
 mod fs;
 mod gdb;
 mod gles;
-mod image;
+#[doc(hidden)]
+pub mod hotkey_actions; // Also used by the launcher (Keybinds page).
+mod hotkeys;
+#[doc(hidden)]
+pub mod image; // Also used by the launcher (game icons).
 mod libc;
 mod licenses;
 mod mach_o;
@@ -47,7 +51,10 @@ mod matrix;
 mod mem;
 mod objc;
 mod options;
+pub mod p2p;
+mod perf_overlay;
 mod paths;
+mod spice_levels;
 mod stack;
 mod window;
 
@@ -211,6 +218,8 @@ pub fn main<T: Iterator<Item = String>>(mut args: T) -> Result<(), String> {
         log!("Warning: The bundle path has a trailing quotation mark! This often happens accidentally on Windows when tab-completing, because '\\\"' gets interpreted by Rust in the wrong way. Did you meant to write {:?}?", fixed);
     }
 
+    p2p::start(&bundle_path);
+
     let bundle_data = fs::BundleData::open_any(&bundle_path)
         .map_err(|e| format!("Could not open app bundle: {e}"))?;
     let (bundle, fs) = match bundle::Bundle::new_bundle_and_fs_from_host_path(
@@ -367,4 +376,12 @@ pub fn main<T: Iterator<Item = String>>(mut args: T) -> Result<(), String> {
     };
     env.run();
     Ok(())
+}
+
+/// With `TOUCHHLE_STRICT=1`, calls to things touchHLE doesn't implement
+/// panic (useful for development). Otherwise they log a warning once and
+/// return nil/0, so the app keeps running.
+pub fn strict_mode() -> bool {
+    static STRICT: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *STRICT.get_or_init(|| std::env::var("TOUCHHLE_STRICT").is_ok_and(|v| v != "0"))
 }

@@ -8,6 +8,7 @@
 //! Useful resources:
 //! - Apple's [View Programming Guide for iOS](https://developer.apple.com/library/archive/documentation/WindowsViews/Conceptual/ViewPG_iPhoneOS/Introduction/Introduction.html)
 
+pub(super) mod gestures;
 pub mod ui_alert_view;
 pub mod ui_control;
 pub mod ui_image_view;
@@ -21,6 +22,7 @@ pub mod ui_window;
 use core::panic;
 
 use super::ui_graphics::{UIGraphicsPopContext, UIGraphicsPushContext};
+use crate::abi::{CallFromHost, GuestFunction};
 use crate::frameworks::core_animation::ca_animation::{
     kCAFillModeBackwards, CAMediaTimingFillMode,
 };
@@ -37,7 +39,7 @@ use crate::frameworks::core_graphics::cg_context::{CGContextClearRect, CGContext
 use crate::frameworks::core_graphics::{CGFloat, CGPoint, CGRect, CGSize};
 use crate::frameworks::foundation::ns_string::{from_rust_string, get_static_str, to_rust_string};
 use crate::frameworks::foundation::{ns_array, NSInteger, NSTimeInterval, NSUInteger};
-use crate::mem::{ConstVoidPtr, GuestUSize};
+use crate::mem::{ConstVoidPtr, GuestUSize, MutPtr};
 use crate::objc::{
     autorelease, id, msg, msg_class, msg_send, nil, objc_classes, release, retain,
     todo_objc_setter, Class, ClassExports, HostObject, NSZonePtr, ObjC, SEL,
@@ -70,8 +72,14 @@ const UIViewAnimationCurveLinear: UIViewAnimationCurve = 3;
 pub struct State {
     /// List of views for internal purposes. Non-retaining!
     pub(super) views: Vec<id>,
+    /// Views waiting for layoutSubviews, in the order they were marked.
+    /// Non-retaining; dead views are dropped in [layout_pending_views].
+    needs_layout: Vec<id>,
+    /// UIImageViews running an image animation. Non-retaining.
+    pub(super) animating_image_views: Vec<id>,
     pub ui_window: ui_window::State,
     pub animation_block_count: usize,
+    pub animations_disabled: bool,
 }
 
 pub(super) struct UIViewHostObject {
@@ -79,6 +87,7 @@ pub(super) struct UIViewHostObject {
     layer: id,
     /// Subviews in back-to-front order. These are strong references.
     subviews: Vec<id>,
+    gestures: Vec<id>,
     /// The superview. This is a weak reference.
     superview: id,
     /// The view controller that controls this view. This is a weak reference
@@ -87,6 +96,8 @@ pub(super) struct UIViewHostObject {
     clears_context_before_drawing: bool,
     user_interaction_enabled: bool,
     multiple_touch_enabled: bool,
+    autoresizing_mask: NSUInteger,
+    autoresizes_subviews: bool,
 }
 impl HostObject for UIViewHostObject {}
 impl Default for UIViewHostObject {
@@ -96,12 +107,15 @@ impl Default for UIViewHostObject {
         UIViewHostObject {
             layer: nil,
             subviews: Vec::new(),
+            gestures: Vec::new(),
             superview: nil,
             view_controller: nil,
             tag: 0,
             clears_context_before_drawing: true,
             user_interaction_enabled: true,
             multiple_touch_enabled: false,
+            autoresizing_mask: 0,
+            autoresizes_subviews: true,
         }
     }
 }
@@ -116,8 +130,34 @@ struct UIViewAnimationDelegateHostObject {
     total_animation_count: u32,
     started_animation_count: u32,
     finished_animation_count: u32,
+    completion: Block,
 }
 impl HostObject for UIViewAnimationDelegateHostObject {}
+
+// Guest block pointers are not registered Objective-C objects. Use the
+// libdispatch exports for ownership and the ARM32 literal's invoke field.
+type Block = MutPtr<u32>;
+fn block_invoke(env: &Environment, block: Block) -> GuestFunction {
+    env.mem.read((block + 3).cast())
+}
+
+fn block_runtime(env: &mut Environment, symbol: &str) -> GuestFunction {
+    env.dyld
+        .create_proc_address(&mut env.mem, &mut env.cpu, symbol)
+        .unwrap()
+}
+
+fn complete(env: &mut Environment, block: Block, finished: bool) {
+    if !block.is_null() {
+        () = block_invoke(env, block).call_from_host(env, (block, finished));
+    }
+}
+
+fn release_block(env: &mut Environment, block: Block) {
+    if !block.is_null() {
+        () = block_runtime(env, "__Block_release").call_from_host(env, (block,));
+    }
+}
 
 pub fn set_view_controller(env: &mut Environment, view: id, controller: id) {
     let host_obj = env.objc.borrow_mut::<UIViewHostObject>(view);
@@ -158,6 +198,47 @@ pub const CLASSES: ClassExports = objc_classes! {
 
 + (Class)layerClass {
     env.objc.get_known_class("CALayer", &mut env.mem)
+}
+
++ (())setAnimationsEnabled:(bool)enabled {
+    env.framework_state.uikit.ui_view.animations_disabled = !enabled;
+}
++ (bool)areAnimationsEnabled {
+    !env.framework_state.uikit.ui_view.animations_disabled
+}
+
++ (())animateWithDuration:(NSTimeInterval)duration animations:(Block)animations {
+    () = msg![env; this animateWithDuration:duration animations:animations completion:(Block::null())];
+}
+
++ (())animateWithDuration:(NSTimeInterval)duration animations:(Block)animations completion:(Block)completion {
+    () = msg![env; this animateWithDuration:duration delay:0.0f64 options:0u32 animations:animations completion:completion];
+}
+
++ (())animateWithDuration:(NSTimeInterval)duration delay:(NSTimeInterval)delay
+                  options:(NSUInteger)options animations:(Block)animations completion:(Block)completion {
+    () = msg![env; this beginAnimations:nil context:(ConstVoidPtr::null())];
+    let disabled = duration <= 0.0 || env.framework_state.uikit.ui_view.animations_disabled;
+    if disabled {
+        () = msg_class![env; CATransaction setDisableActions:true];
+    } else {
+        let curve = ((options >> 16) & 3) as UIViewAnimationCurve;
+        () = msg![env; this setAnimationCurve:curve];
+        () = msg![env; this setAnimationDuration:duration];
+        if delay > 0.0 {
+            () = msg![env; this setAnimationDelay:delay];
+        }
+        if options & (1 << 3) != 0 {
+            () = msg![env; this setAnimationRepeatCount:(f32::MAX)];
+        }
+        if options & (1 << 4) != 0 {
+            () = msg![env; this setAnimationRepeatAutoreverses:true];
+        }
+    }
+    if !animations.is_null() {
+        () = block_invoke(env, animations).call_from_host(env, (animations,));
+    }
+    () = msg![env; this _touchHLE_commitAnimationsWithCompletion:completion];
 }
 
 + (())setAnimationDuration:(NSTimeInterval)duration {
@@ -245,21 +326,27 @@ pub const CLASSES: ClassExports = objc_classes! {
 }
 
 + (())commitAnimations {
+    () = msg![env; this _touchHLE_commitAnimationsWithCompletion:(Block::null())];
+}
+
++ (())_touchHLE_commitAnimationsWithCompletion:(Block)completion {
     log_dbg!("[UIView commitAnimations]");
 
     // TODO: What if there's interleaved UIView animations and CATransactions?
     let animations = ca_transaction::ThreadLocalState::get_current_transaction(env).unwrap().get_animations();
 
     let delegate: id = msg_class![env; CATransaction valueForKey:(get_static_str(env, touchHLE_kCATransactionAnimationDelegate))];
-    if animations.is_empty() && delegate == nil {
-        log_dbg!("[UIView commitAnimations] with no animations and no delegate, skipping");
-    } else {
-        // Even if the animation block is committed with no animations,
-        // we still proceed so the delegate gets called
-        let animation_delegate = if delegate == nil {
+    let disabled: bool = msg_class![env; CATransaction disableActions];
+    let immediate = animations.is_empty() || disabled;
+    if !immediate {
+        let animation_delegate = if delegate == nil && completion.is_null() {
             nil
         } else {
             let animation_delegate = msg_class![env; _touchHLE_UIView_AnimationDelegate new];
+            if !completion.is_null() {
+                let copy: Block = block_runtime(env, "__Block_copy").call_from_host(env, (completion,));
+                env.objc.borrow_mut::<UIViewAnimationDelegateHostObject>(animation_delegate).completion = copy;
+            }
             () = msg![env; animation_delegate setDelegate:delegate];
             let animation_id: id = msg_class![env; CATransaction valueForKey:(get_static_str(env, touchHLE_kCATransactionAnimationId))];
             () = msg![env; animation_delegate setAnimationId:animation_id];
@@ -307,11 +394,15 @@ pub const CLASSES: ClassExports = objc_classes! {
                 () = msg![env; animation setAutoreverses:repeat_autoreverses];
             }
         }
+        release(env, animation_delegate);
     }
 
     () = msg_class![env; CATransaction commit];
 
     env.framework_state.uikit.ui_view.animation_block_count -= 1;
+    if immediate {
+        complete(env, completion, true);
+    }
 }
 
 // TODO: accessors etc
@@ -364,8 +455,41 @@ pub const CLASSES: ClassExports = objc_classes! {
     let key_ns_string = get_static_str(env, "UITag");
     let tag: NSInteger = msg![env; coder decodeIntegerForKey:key_ns_string];
 
+    let key_ns_string = get_static_str(env, "UIAutoresizingMask");
+    let autoresizing_mask: NSInteger = msg![env; coder decodeIntegerForKey:key_ns_string];
+    let key_ns_string = get_static_str(env, "UIAutoresizeSubviews");
+    let autoresizes_subviews: bool = if msg![env; coder containsValueForKey:key_ns_string] {
+        msg![env; coder decodeBoolForKey:key_ns_string]
+    } else {
+        true
+    };
+    {
+        let host = env.objc.borrow_mut::<UIViewHostObject>(this);
+        host.autoresizing_mask = autoresizing_mask as NSUInteger;
+        host.autoresizes_subviews = autoresizes_subviews;
+    }
+    if std::env::var_os("TOUCHHLE_TRACE_TOUCH").is_some() {
+        let c = crate::objc::ObjC::read_isa(this, &env.mem);
+        let f: CGRect = msg![env; this frame];
+        eprintln!("[trace] nib {} {:?} frame {:?} mask {} autoresizeSubviews {}", env.objc.get_class_name(c), this, f, autoresizing_mask, autoresizes_subviews);
+    }
+
     let key_ns_string = get_static_str(env, "UIMultipleTouchEnabled");
     let multi_touch_enabled: bool = msg![env; coder decodeBoolForKey:key_ns_string];
+    let key_ns_string = get_static_str(env, "UIUserInteractionDisabled");
+    let interaction_disabled: bool = msg![env; coder decodeBoolForKey:key_ns_string];
+    if interaction_disabled {
+        () = msg![env; this setUserInteractionEnabled:false];
+    }
+    let key_ns_string = get_static_str(env, "UIClipsToBounds");
+    if msg![env; coder decodeBoolForKey:key_ns_string] {
+        () = msg![env; this setClipsToBounds:true];
+    }
+    let key_ns_string = get_static_str(env, "UIAlpha");
+    if msg![env; coder containsValueForKey:key_ns_string] {
+        let alpha: f32 = msg![env; coder decodeFloatForKey:key_ns_string];
+        () = msg![env; this setAlpha:(alpha as CGFloat)];
+    }
 
     let key_ns_string = get_static_str(env, "UISubviews");
     let subviews: id = msg![env; coder decodeObjectForKey:key_ns_string];
@@ -448,6 +572,18 @@ pub const CLASSES: ClassExports = objc_classes! {
     // nothing.
 }
 
+- (())setNeedsLayout {
+    mark_needs_layout(env, this);
+}
+
+- (())layoutIfNeeded {
+    let pending = &mut env.framework_state.uikit.ui_view.needs_layout;
+    if let Some(i) = pending.iter().position(|&v| v == this) {
+        pending.remove(i);
+        () = msg![env; this layoutSubviews];
+    }
+}
+
 - (id)superview {
     env.objc.borrow::<UIViewHostObject>(this).superview
 }
@@ -499,6 +635,8 @@ pub const CLASSES: ClassExports = objc_classes! {
         let this_layer = this_obj.layer;
         () = msg![env; this_layer addSublayer:subview_layer];
     }
+    mark_needs_layout(env, view);
+    mark_needs_layout(env, this);
 }
 
 - (())insertSubview:(id)view atIndex:(NSInteger)index {
@@ -620,13 +758,20 @@ pub const CLASSES: ClassExports = objc_classes! {
         layer,
         superview,
         subviews,
+        gestures,
         view_controller,
         tag: _,
         clears_context_before_drawing: _,
         user_interaction_enabled: _,
         multiple_touch_enabled: _,
+        autoresizing_mask: _,
+        autoresizes_subviews: _,
     } = std::mem::take(env.objc.borrow_mut(this));
 
+    for gesture in gestures {
+        env.objc.borrow_mut::<gestures::Recognizer>(gesture).view = nil;
+        release(env, gesture);
+    }
     release(env, layer);
     assert!(view_controller == nil);
     assert!(superview == nil);
@@ -639,8 +784,40 @@ pub const CLASSES: ClassExports = objc_classes! {
     state.swap_remove(
         state.iter().position(|&v| v == this).unwrap()
     );
+    env.framework_state.uikit.ui_view.needs_layout.retain(|&v| v != this);
 
     env.objc.dealloc_object(this, &mut env.mem);
+}
+
+- (())addGestureRecognizer:(id)gesture {
+    let previous = env.objc.borrow::<gestures::Recognizer>(gesture).view;
+    if previous == this {
+        return;
+    }
+    retain(env, gesture);
+    if previous != nil {
+        () = msg![env; previous removeGestureRecognizer:gesture];
+    }
+    env.objc.borrow_mut::<UIViewHostObject>(this).gestures.push(gesture);
+    env.objc.borrow_mut::<gestures::Recognizer>(gesture).view = this;
+}
+
+- (())removeGestureRecognizer:(id)gesture {
+    let gestures = &mut env.objc.borrow_mut::<UIViewHostObject>(this).gestures;
+    if let Some(i) = gestures.iter().position(|&g| g == gesture) {
+        gestures.remove(i);
+        env.objc.borrow_mut::<gestures::Recognizer>(gesture).view = nil;
+        release(env, gesture);
+    }
+}
+
+- (id)gestureRecognizers {
+    let gestures = env.objc.borrow::<UIViewHostObject>(this).gestures.clone();
+    for &gesture in &gestures {
+        retain(env, gesture);
+    }
+    let array = ns_array::from_vec(env, gestures);
+    autorelease(env, array)
 }
 
 - (id)layer {
@@ -657,7 +834,12 @@ pub const CLASSES: ClassExports = objc_classes! {
 }
 
 - (())setClipsToBounds:(bool)clips {
-    todo_objc_setter!(this, clips);
+    let layer = env.objc.borrow::<UIViewHostObject>(this).layer;
+    msg![env; layer setMasksToBounds:clips]
+}
+- (bool)clipsToBounds {
+    let layer = env.objc.borrow::<UIViewHostObject>(this).layer;
+    msg![env; layer masksToBounds]
 }
 
 - (bool)isOpaque {
@@ -724,7 +906,12 @@ pub const CLASSES: ClassExports = objc_classes! {
 }
 - (())setBounds:(CGRect)bounds {
     let layer = env.objc.borrow::<UIViewHostObject>(this).layer;
-    msg![env; layer setBounds:bounds]
+    let old: CGRect = msg![env; layer bounds];
+    () = msg![env; layer setBounds:bounds];
+    if old.size != bounds.size {
+        autoresize_subviews(env, this, old.size, bounds.size);
+        mark_needs_layout(env, this);
+    }
 }
 - (CGPoint)center {
     // FIXME: what happens if [layer anchorPoint] isn't (0.5, 0.5)?
@@ -741,7 +928,13 @@ pub const CLASSES: ClassExports = objc_classes! {
 }
 - (())setFrame:(CGRect)frame {
     let layer = env.objc.borrow::<UIViewHostObject>(this).layer;
-    msg![env; layer setFrame:frame]
+    let old: CGRect = msg![env; layer bounds];
+    () = msg![env; layer setFrame:frame];
+    let new: CGRect = msg![env; layer bounds];
+    if old.size != new.size {
+        autoresize_subviews(env, this, old.size, new.size);
+        mark_needs_layout(env, this);
+    }
 }
 - (CGAffineTransform)transform {
     let layer = env.objc.borrow::<UIViewHostObject>(this).layer;
@@ -892,11 +1085,17 @@ pub const CLASSES: ClassExports = objc_classes! {
     msg![env; this_layer convertRect:rect toLayer:other_layer]
 }
 
+- (NSUInteger)autoresizingMask {
+    env.objc.borrow::<UIViewHostObject>(this).autoresizing_mask
+}
 - (())setAutoresizingMask:(NSUInteger)mask {
-    todo_objc_setter!(this, mask);
+    env.objc.borrow_mut::<UIViewHostObject>(this).autoresizing_mask = mask;
+}
+- (bool)autoresizesSubviews {
+    env.objc.borrow::<UIViewHostObject>(this).autoresizes_subviews
 }
 - (())setAutoresizesSubviews:(bool)enabled {
-    todo_objc_setter!(this, enabled);
+    env.objc.borrow_mut::<UIViewHostObject>(this).autoresizes_subviews = enabled;
 }
 
 - (CGSize)sizeThatFits:(CGSize)size {
@@ -904,7 +1103,10 @@ pub const CLASSES: ClassExports = objc_classes! {
     size
 }
 - (())sizeToFit {
-    log!("TODO: [(UIView *){:?} sizeToFit]", this);
+    let mut frame: CGRect = msg![env; this frame];
+    let size: CGSize = msg![env; this sizeThatFits:(frame.size)];
+    frame.size = size;
+    () = msg![env; this setFrame:frame];
 }
 
 - (())setContentScaleFactor:(CGFloat)factor {
@@ -953,8 +1155,10 @@ pub const CLASSES: ClassExports = objc_classes! {
     let UIViewAnimationDelegateHostObject {
         animation_id,
         delegate,
+        completion,
         ..
     } = *env.objc.borrow::<UIViewAnimationDelegateHostObject>(this);
+    release_block(env, completion);
     release(env, animation_id);
     release(env, delegate);
     env.objc.dealloc_object(this, &mut env.mem)
@@ -1003,8 +1207,243 @@ pub const CLASSES: ClassExports = objc_classes! {
         log_dbg!("Notifying delegate {:?} {:?} {} with args {:?}, {:?}, {:?}", delegate, did_stop_selector, did_stop_selector.as_str(&env.mem), animation_id, finished, context);
         () = msg_send(env, (delegate, did_stop_selector, animation_id, finished, context));
     }
+    if finished_animation_count == total_animation_count {
+        let block = std::mem::take(&mut env.objc.borrow_mut::<UIViewAnimationDelegateHostObject>(this).completion);
+        complete(env, block, finished);
+        release_block(env, block);
+    }
 }
 
 @end
 
 };
+
+/// Queue layoutSubviews for a view, as -[UIView setNeedsLayout] does.
+pub fn mark_needs_layout(env: &mut Environment, view: id) {
+    let pending = &mut env.framework_state.uikit.ui_view.needs_layout;
+    if !pending.contains(&view) {
+        pending.push(view);
+    }
+}
+
+/// For use by NSRunLoop: send layoutSubviews to every queued view that is
+/// in a window, like iOS's layout pass before drawing. Views not yet in a
+/// window stay queued until they are added to one.
+pub fn layout_pending_views(env: &mut Environment) {
+    // Layout can queue more layout; stop after a few passes so a view that
+    // keeps re-marking itself can't stall the run loop.
+    for _ in 0..8 {
+        let pending = std::mem::take(&mut env.framework_state.uikit.ui_view.needs_layout);
+        if pending.is_empty() {
+            return;
+        }
+        let mut waiting = Vec::new();
+        let mut did_any = false;
+        for view in pending {
+            if !env.framework_state.uikit.ui_view.views.contains(&view) {
+                continue; // deallocated
+            }
+            let window: id = msg![env; view window];
+            let is_window = {
+                let class: Class = msg![env; view class];
+                let window_class = env.objc.get_known_class("UIWindow", &mut env.mem);
+                env.objc.class_is_subclass_of(class, window_class)
+            };
+            if window == nil && !is_window {
+                waiting.push(view);
+                continue;
+            }
+            did_any = true;
+            if std::env::var_os("TOUCHHLE_TRACE_PC").is_some() {
+                let class: Class = msg![env; view class];
+                let frame: CGRect = msg![env; view frame];
+                let sup = env.objc.borrow::<UIViewHostObject>(view).superview;
+                eprintln!(
+                    "[trace] layout {} {:?} frame {:?} superview {:?}",
+                    env.objc.get_class_name(class),
+                    view,
+                    frame,
+                    sup
+                );
+            }
+            () = msg![env; view layoutSubviews];
+        }
+        let pending = &mut env.framework_state.uikit.ui_view.needs_layout;
+        for view in waiting {
+            if !pending.contains(&view) {
+                pending.push(view);
+            }
+        }
+        if !did_any {
+            return;
+        }
+    }
+}
+/// Apply each subview's `autoresizingMask` after `view`'s size changed, like
+/// UIKit does: the size change is shared between the flexible margins and
+/// dimensions, in proportion to their current sizes.
+fn autoresize_subviews(env: &mut Environment, view: id, old: CGSize, new: CGSize) {
+    const FLEX_LEFT: NSUInteger = 1;
+    const FLEX_WIDTH: NSUInteger = 2;
+    const FLEX_RIGHT: NSUInteger = 4;
+    const FLEX_TOP: NSUInteger = 8;
+    const FLEX_HEIGHT: NSUInteger = 16;
+    const FLEX_BOTTOM: NSUInteger = 32;
+
+    // Returns the new (start, length) along one axis.
+    fn resize_axis(
+        start: f32,
+        len: f32,
+        old_total: f32,
+        delta: f32,
+        flex: [bool; 3],
+    ) -> (f32, f32) {
+        let end_margin = old_total - start - len;
+        let parts = [start, len, end_margin];
+        // Signed sizes, as UIKit uses: a view wider than its superview with
+        // both margins flexible keeps its zero left margin.
+        let flexible: f32 = parts
+            .iter()
+            .zip(flex)
+            .filter(|(_, f)| *f)
+            .map(|(p, _)| *p)
+            .sum();
+        let count = flex.iter().filter(|f| **f).count();
+        if count == 0 {
+            return (start, len);
+        }
+        let share = |i: usize| -> f32 {
+            if !flex[i] {
+                0.0
+            } else if flexible.abs() > 0.001 {
+                delta * parts[i] / flexible
+            } else {
+                delta / count as f32
+            }
+        };
+        (start + share(0), (len + share(1)).max(0.0))
+    }
+
+    let host = env.objc.borrow::<UIViewHostObject>(view);
+    if !host.autoresizes_subviews {
+        return;
+    }
+    let subviews = host.subviews.clone();
+    let (dw, dh) = (new.width - old.width, new.height - old.height);
+    for subview in subviews {
+        let mask = env
+            .objc
+            .borrow::<UIViewHostObject>(subview)
+            .autoresizing_mask;
+        if mask == 0 {
+            continue;
+        }
+        let frame: CGRect = msg![env; subview frame];
+        let (x, w) = resize_axis(
+            frame.origin.x,
+            frame.size.width,
+            old.width,
+            dw,
+            [
+                mask & FLEX_LEFT != 0,
+                mask & FLEX_WIDTH != 0,
+                mask & FLEX_RIGHT != 0,
+            ],
+        );
+        let (y, h) = resize_axis(
+            frame.origin.y,
+            frame.size.height,
+            old.height,
+            dh,
+            [
+                mask & FLEX_TOP != 0,
+                mask & FLEX_HEIGHT != 0,
+                mask & FLEX_BOTTOM != 0,
+            ],
+        );
+        let new_frame = CGRect {
+            origin: CGPoint { x, y },
+            size: CGSize {
+                width: w,
+                height: h,
+            },
+        };
+        if new_frame != frame {
+            () = msg![env; subview setFrame:new_frame];
+        }
+    }
+}
+/// Debug aid: with `TOUCHHLE_VIEW_DUMP` set, print the view tree of every
+/// window about every 5 seconds (class, frame, hidden, alpha, layer opacity).
+pub fn dump_views_if_enabled(env: &mut Environment) {
+    use std::sync::Mutex;
+    use std::time::{Duration, Instant};
+    static LAST: Mutex<Option<Instant>> = Mutex::new(None);
+    let Some(setting) = std::env::var_os("TOUCHHLE_VIEW_DUMP") else {
+        return;
+    };
+    // The value may be the interval in milliseconds (default 5000).
+    let interval = setting
+        .to_str()
+        .and_then(|s| s.parse().ok())
+        .unwrap_or(5000u64);
+    {
+        let mut last = LAST.lock().unwrap();
+        if last.is_some_and(|t| t.elapsed() < Duration::from_millis(interval)) {
+            return;
+        }
+        *last = Some(Instant::now());
+    }
+    fn walk(env: &mut Environment, view: id, depth: usize) {
+        let class = crate::objc::ObjC::read_isa(view, &env.mem);
+        let name = env.objc.get_class_name(class).to_string();
+        let frame: CGRect = msg![env; view frame];
+        let hidden: bool = msg![env; view isHidden];
+        let alpha: CGFloat = msg![env; view alpha];
+        let layer: id = msg![env; view layer];
+        let opacity: f32 = msg![env; layer opacity];
+        let layer_hidden: bool = msg![env; layer isHidden];
+        let opaque: bool = msg![env; view isOpaque];
+        let bg: id = msg![env; view backgroundColor];
+        let n_anims = 0;
+        let has_contents: id = msg![env; layer contents];
+        let bg = if bg == nil { nil } else { bg };
+        let _ = has_contents;
+        let extra = if name == "UIImageView" {
+            let img: id = msg![env; view image];
+            if img == nil {
+                " img nil".to_string()
+            } else {
+                let s: CGSize = msg![env; img size];
+                format!(" img {}x{}", { s.width }, { s.height })
+            }
+        } else if name == "UILabel" {
+            let text: id = msg![env; view text];
+            format!(
+                " text {:?}",
+                if text == nil {
+                    String::new()
+                } else {
+                    crate::frameworks::foundation::ns_string::to_rust_string(env, text).to_string()
+                }
+            )
+        } else {
+            String::new()
+        };
+        echo!(
+            "[views] {}{} {:?} ({},{} {}x{}) hidden {} alpha {} opacity {} layerHidden {} opaque {} bg {} anims {}{}",
+            "  ".repeat(depth), name, view,
+            { frame.origin.x }, { frame.origin.y }, { frame.size.width }, { frame.size.height },
+            hidden, alpha, opacity, layer_hidden, opaque, bg != nil, n_anims, extra
+        );
+        let subviews = env.objc.borrow::<UIViewHostObject>(view).subviews.clone();
+        for sub in subviews {
+            walk(env, sub, depth + 1);
+        }
+    }
+    echo!("[views] ---- dump ----");
+    let windows = env.framework_state.uikit.ui_view.ui_window.windows.clone();
+    for w in windows {
+        walk(env, w, 0);
+    }
+}

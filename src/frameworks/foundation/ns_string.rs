@@ -449,6 +449,27 @@ pub const CLASSES: ClassExports = objc_classes! {
     msg![env; this initWithBytes:c_string length:len encoding:encoding]
 }
 
+- (id)initWithBytesNoCopy:(MutPtr<u8>)bytes
+                   length:(NSUInteger)length
+                 encoding:(NSStringEncoding)encoding
+             freeWhenDone:(bool)free_when_done {
+    // Both concrete string classes decode into owned storage. Once decoded,
+    // the original guest buffer is no longer needed.
+    let initialized = if length == 0 {
+        msg![env; this init]
+    } else if bytes.is_null() {
+        release(env, this);
+        nil
+    } else {
+        let bytes = bytes.cast_const();
+        msg![env; this initWithBytes:bytes length:length encoding:encoding]
+    };
+    if free_when_done && !bytes.is_null() {
+        env.mem.free(bytes.cast_void());
+    }
+    initialized
+}
+
 - (id)dataUsingEncoding:(NSStringEncoding)encoding {
     msg![env; this dataUsingEncoding:encoding allowLossyConversion:false]
 }
@@ -541,6 +562,29 @@ pub const CLASSES: ClassExports = objc_classes! {
                 if is_match_at_position(env, this, search_string, i, len, len_search, |a, b| a == b) {
                     return NSRange { location: i, length: len_search }
                 }
+            }
+        },
+        // NSRegularExpressionSearch, possibly with NSCaseInsensitiveSearch
+        // (the Crystal SDK's achievement popup uses it).
+        o if o & 1024 != 0 && o & !(1024 | NSCaseInsensitiveSearch) == 0 => {
+            let haystack = to_rust_string(env, this);
+            let pattern = to_rust_string(env, search_string);
+            let re = regex_lite::RegexBuilder::new(&pattern)
+                .case_insensitive(o & NSCaseInsensitiveSearch != 0)
+                .build();
+            let found = match re {
+                Ok(re) => re.find(&haystack),
+                Err(e) => {
+                    log!("rangeOfString: bad regular expression {:?}: {}", pattern, e);
+                    None
+                }
+            };
+            if let Some(m) = found {
+                let utf16_len = |s: &str| s.encode_utf16().count() as NSUInteger;
+                return NSRange {
+                    location: utf16_len(&haystack[..m.start()]),
+                    length: utf16_len(m.as_str()),
+                };
             }
         },
         _ => unimplemented!("options {}", options)
@@ -647,7 +691,12 @@ pub const CLASSES: ClassExports = objc_classes! {
         num
     }
 
-    assert_ne!(other, nil);
+    // Some iOS callers compare a name with an unset preference (for
+    // example, Crystal's current theme on first launch). Treat nil as
+    // distinct from and ordered before every actual string.
+    if other == nil {
+        return NSOrderedDescending;
+    }
 
     // TODO: support foreign subclasses (perhaps via a helper function that
     // copies the string first)
@@ -921,6 +970,13 @@ pub const CLASSES: ClassExports = objc_classes! {
     }
 }
 
+- (id)stringByReplacingCharactersInRange:(NSRange)range
+                              withString:(id)replacement { // NSString*
+    let head: id = msg![env; this substringToIndex:(range.location)];
+    let tail: id = msg![env; this substringFromIndex:(range.location + range.length)];
+    let joined: id = msg![env; head stringByAppendingString:replacement];
+    msg![env; joined stringByAppendingString:tail]
+}
 - (id)stringByReplacingOccurrencesOfString:(id)target // NSString*
                                 withString:(id)replacement { // NSString*
     let length: NSUInteger = msg![env; this length];
@@ -943,6 +999,28 @@ pub const CLASSES: ClassExports = objc_classes! {
     let new_middle: id = string_by_replacing_occurrences_inner(env, middle, target, replacement, options);
     let res: id = msg![env; left stringByAppendingString:new_middle];
     msg![env; res stringByAppendingString:right]
+}
+
+- (id)stringByPaddingToLength:(NSUInteger)new_len
+                    withString:(id)pad // NSString*
+               startingAtIndex:(NSUInteger)pad_index {
+    let mut units = Vec::new();
+    for_each_code_unit(env, this, |_idx, c| units.push(c));
+    let mut pad_units = Vec::new();
+    for_each_code_unit(env, pad, |_idx, c| pad_units.push(c));
+    let new_len = new_len as usize;
+    if units.len() >= new_len {
+        units.truncate(new_len);
+    } else if !pad_units.is_empty() {
+        let mut i = pad_index as usize % pad_units.len();
+        while units.len() < new_len {
+            units.push(pad_units[i]);
+            i = (i + 1) % pad_units.len();
+        }
+    }
+    let class = env.objc.get_known_class("_touchHLE_NSString", &mut env.mem);
+    let res = env.objc.alloc_object(class, Box::new(StringHostObject::Utf16(units)), &mut env.mem);
+    autorelease(env, res)
 }
 
 - (id)stringByAppendingString:(id)other { // NSString*
@@ -1254,6 +1332,25 @@ pub const CLASSES: ClassExports = objc_classes! {
     autorelease(env, res)
 }
 
+- (id)capitalizedString {
+    // First letter of each word upper case, the rest lower case. Words are
+    // separated by whitespace.
+    let mut out = String::new();
+    let mut at_word_start = true;
+    for c in to_rust_string(env, this).chars() {
+        if c.is_whitespace() {
+            at_word_start = true;
+            out.push(c);
+        } else if at_word_start {
+            at_word_start = false;
+            out.extend(c.to_uppercase());
+        } else {
+            out.extend(c.to_lowercase());
+        }
+    }
+    let res = from_rust_string(env, out);
+    autorelease(env, res)
+}
 @end
 
 // NSMutableString is an abstract class. A subclass must everything
@@ -1283,6 +1380,20 @@ pub const CLASSES: ClassExports = objc_classes! {
     msg![env; new initWithString:this]
 }
 
+- (NSUInteger)replaceOccurrencesOfString:(id)target // NSString*
+                              withString:(id)replacement // NSString*
+                                 options:(NSStringCompareOptions)options
+                                   range:(NSRange)range {
+    let middle: id = msg![env; this substringWithRange:(NSRange { location: range.location, length: range.length })];
+    let parts: id = msg![env; middle componentsSeparatedByString:target];
+    let count: NSUInteger = msg![env; parts count];
+    let new: id = msg![env; this stringByReplacingOccurrencesOfString:target
+                                                           withString:replacement
+                                                              options:options
+                                                                range:range];
+    () = msg![env; this setString:new];
+    count.saturating_sub(1)
+}
 - (())appendString:(id)a_string { // NSString*
     assert_ne!(a_string, nil);
     // TODO: this is inefficient? append in place instead
@@ -1594,6 +1705,16 @@ pub const CLASSES: ClassExports = objc_classes! {
 + (id)allocWithZone:(NSZonePtr)_zone {
     let host_object = Box::new(StringHostObject::Utf8(Cow::Borrowed("")));
     env.objc.alloc_object(this, host_object, &mut env.mem)
+}
+
+// NSCoding implementation: decode as an immutable string, then copy.
+- (id)initWithCoder:(id)coder {
+    let tmp: id = msg_class![env; _touchHLE_NSString alloc];
+    let tmp: id = msg![env; tmp initWithCoder:coder];
+    let new_str: id = msg![env; tmp mutableCopy];
+    release(env, tmp);
+    release(env, this);
+    new_str
 }
 
 - (id)initWithCapacity:(NSUInteger)_capacity {

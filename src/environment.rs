@@ -372,11 +372,19 @@ impl Environment {
         };
         log!("{:?} device family is chosen.", device_family);
         options.device_family = Some(device_family);
+        crate::perf_overlay::set_info(options.scale_hack.get(), options.fps_limit);
 
         let window = if options.headless {
             None
         } else {
-            let icon = bundle.load_icon(&fs);
+            // The window and taskbar show the Spice Launcher icon, so the
+            // game and the launcher look like one app. The app's own icon
+            // is the fallback.
+            let icon = image::Image::from_bytes(include_bytes!(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/res/icons/hicolor/256x256/apps/spice-launcher.png"
+            )))
+            .or_else(|_| bundle.load_icon(&fs));
             if let Err(ref e) = icon {
                 log!("Warning: {}", e);
             }
@@ -515,6 +523,131 @@ impl Environment {
 
         let mut dyld = dyld::Dyld::new();
         dyld.do_initial_linking(&bins, &mut mem, &mut objc);
+
+        // Spice Bandits HD 1.14: its servers are gone, so it believes it is
+        // offline and refuses things like the fitting room. Make
+        // -[O5Player offline] always return NO (it only reads an ivar).
+        // Set SPICE_ONLINE=0 to keep the original behaviour.
+        if bundle.bundle_identifier() == "com.chillingo.spicepirateshd"
+            && std::env::var("SPICE_ONLINE").map_or(true, |v| v != "0")
+        {
+            let at: mem::MutPtr<u16> = mem::Ptr::from_bits(0x49b8);
+            if mem.read(at) == 0x5640 && mem.read(at + 1) == 0x4770 {
+                mem.write(at, 0x2000); // movs r0, #0
+                log!("Applied Spice Bandits patch: -[O5Player offline] returns NO");
+                crate::spice_levels::install(&objc);
+                crate::p2p::game::install(&objc);
+                crate::hotkeys::install(&objc);
+            } else {
+                log!("Spice Bandits offline patch: unexpected code, not applied");
+            }
+            // No ads: the ad networks are gone, so the game only ever showed
+            // "Returning after an ad...". Make -[AdManager canDisplayAds]
+            // return NO, as when ads are bought off. SPICE_NO_ADS=0 restores
+            // the original (meant as a switch in the launcher's debug menu).
+            if std::env::var("SPICE_NO_ADS").map_or(true, |v| v != "0") {
+                let at: mem::MutPtr<u16> = mem::Ptr::from_bits(0x63a18);
+                if mem.read(at) == 0xb5f0 && mem.read(at + 1) == 0x4604 {
+                    mem.write(at, 0x2000); // movs r0, #0
+                    mem.write(at + 1, 0x4770); // bx lr
+                    log!("Applied Spice Bandits patch: ads turned off");
+                } else {
+                    log!("Spice Bandits no-ads patch: unexpected code, not applied");
+                }
+            }
+            // Launcher cheats. Each patch is (address, expected halfwords,
+            // replacement halfwords); a patch whose code differs is skipped.
+            let patch = |mem: &mut mem::Mem, name: &str, fixes: &[(u32, &[u16], &[u16])]| {
+                let fits = fixes.iter().all(|&(addr, old, _)| {
+                    old.iter().enumerate().all(|(i, &h)| {
+                        mem.read(mem::Ptr::<u16, false>::from_bits(addr + 2 * i as u32)) == h
+                    })
+                });
+                if !fits {
+                    log!("Spice Bandits {} patch: unexpected code, not applied", name);
+                    return;
+                }
+                for &(addr, _, new) in fixes {
+                    for (i, &h) in new.iter().enumerate() {
+                        mem.write(mem::Ptr::<u16, true>::from_bits(addr + 2 * i as u32), h);
+                    }
+                }
+                log!("Applied Spice Bandits patch: {}", name);
+            };
+            // Unlimited money (TOUCHHLE_UNLIMITED_MONEY=1): the level's cash
+            // (CRoom +0x4bc) starts at 50000 instead of the saved "money"
+            // (CRoom::GameStart), and building a tower
+            // (CRoom::EndTowerBuilding) or buying an upgrade (CRoom::Buy)
+            // no longer subtracts the price.
+            if std::env::var("TOUCHHLE_UNLIMITED_MONEY").is_ok_and(|v| v == "1") {
+                patch(
+                    &mut mem,
+                    "unlimited money",
+                    &[
+                        // blx integerForKeyPath: -> movw r0, #50000
+                        (0xd4c88, &[0xf297, 0xe8f0], &[0xf24c, 0x3050]),
+                        // subs r2, r2, r1 -> movs r2, r2
+                        (0xcad9e, &[0x1a52], &[0x0012]),
+                        (0xd99a0, &[0x1a52], &[0x0012]),
+                    ],
+                );
+            }
+            // Unlimited spells (TOUCHHLE_UNLIMITED_SPELLS=1): using a spell,
+            // mine or portal from the bottom bar
+            // (CMagicPanel::UseConsumableWithTag) no longer takes a charge:
+            // the -[TDPlayer modUseConsumableWithTag:] send that lowers the
+            // saved count is skipped, and the room's own count (multiplayer)
+            // is not lowered.
+            if std::env::var("TOUCHHLE_UNLIMITED_SPELLS").is_ok_and(|v| v == "1") {
+                patch(
+                    &mut mem,
+                    "unlimited spells",
+                    &[
+                        // blx objc_msgSend -> nop; nop
+                        (0x998b2, &[0xf2d2, 0xeadc], &[0xbf00, 0xbf00]),
+                        // subne r0, #1 -> subne r0, #0
+                        (0x99862, &[0x3801], &[0x3800]),
+                    ],
+                );
+            }
+            // Play every wave on timed levels (TOUCHHLE_ALL_WAVES=1): a level
+            // whose settings have "survive_time" (only Madagascar) gets a
+            // countdown in CRoom::CRoom (CRoom +0x90/+0x94) that wins the
+            // level when it runs out (CRoom::CheckGameState), before its last
+            // waves. The settings lookup is made to find nothing, so there is
+            // no clock and the level ends when all waves are cleared.
+            if std::env::var("TOUCHHLE_ALL_WAVES").is_ok_and(|v| v == "1") {
+                patch(
+                    &mut mem,
+                    "play every wave on timed levels",
+                    &[
+                        // blx objc_msgSend (objectForKey:@"survive_time")
+                        // -> movs r0, #0; nop
+                        (0xc627a, &[0xf2a5, 0xedf8], &[0x2000, 0xbf00]),
+                    ],
+                );
+            }
+            // Infinite tower range (TOUCHHLE_INFINITE_RANGE=1): the range
+            // test (IsPointInEllipse on the tower's range oval) is made to
+            // pass when a tower picks a target
+            // (CCreepManager::GetNearestCreep, three loops) and when it
+            // checks that its current target is still in range
+            // (CTower::Update). The range value itself and the green range
+            // oval keep their normal size.
+            if std::env::var("TOUCHHLE_INFINITE_RANGE").is_ok_and(|v| v == "1") {
+                patch(
+                    &mut mem,
+                    "infinite tower range",
+                    &[
+                        // bl IsPointInEllipse -> movs r0, #1; nop
+                        (0xfbaee, &[0xf014, 0xff9f], &[0x2001, 0xbf00]),
+                        (0xfbbd8, &[0xf014, 0xff2a], &[0x2001, 0xbf00]),
+                        (0xfbc64, &[0xf014, 0xfee4], &[0x2001, 0xbf00]),
+                        (0xe5728, &[0xf02b, 0xf982], &[0x2001, 0xbf00]),
+                    ],
+                );
+            }
+        }
 
         let cpu = cpu::Cpu::new(match options.direct_memory_access {
             true => Some(&mut mem),
@@ -1663,7 +1796,36 @@ impl Environment {
                     }
                 }
             }
+            self.trace_pc_if_enabled();
             self.yield_thread(ThreadBlock::NotBlocked);
+        }
+    }
+
+    /// Debug aid for hangs: with the environment variable `TOUCHHLE_TRACE_PC`
+    /// set, log the running thread's PC and LR about once a second.
+    fn trace_pc_if_enabled(&mut self) {
+        use std::sync::{Mutex, OnceLock};
+        static ENABLED: OnceLock<bool> = OnceLock::new();
+        static LAST: Mutex<Option<Instant>> = Mutex::new(None);
+        if !*ENABLED.get_or_init(|| std::env::var_os("TOUCHHLE_TRACE_PC").is_some()) {
+            return;
+        }
+        let mut last = LAST.lock().unwrap();
+        if last.is_some_and(|t| t.elapsed() < Duration::from_secs(1)) {
+            return;
+        }
+        *last = Some(Instant::now());
+        let regs = self.cpu.regs();
+        echo!(
+            "[trace] thread {} PC {:#x} LR {:#x}",
+            self.current_thread,
+            regs[15],
+            regs[14]
+        );
+        // TOUCHHLE_TRACE_WORD=0x1234 also prints the guest word at that address.
+        if let Some(addr) = std::env::var("TOUCHHLE_TRACE_WORD").ok().and_then(|s| u32::from_str_radix(s.trim_start_matches("0x"), 16).ok()) {
+            let value: u32 = self.mem.read(crate::mem::ConstPtr::from_bits(addr));
+            echo!("[trace] word {:#x} = {:#x}", addr, value);
         }
     }
 
@@ -1855,7 +2017,15 @@ impl Environment {
             if let Some(next_awakening) = next_awakening {
                 let duration = next_awakening.duration_since(Instant::now());
                 log_dbg!("All threads blocked/asleep, sleeping for {:?}.", duration);
+                if std::env::var_os("TOUCHHLE_TRACE_PC").is_some() {
+                    for (i, t) in self.threads.iter().enumerate() {
+                        echo!("[trace] idle: thread {} blocked by {:?}", i, t.blocked_by);
+                    }
+                    echo!("[trace] idle: sleeping {:?}", duration);
+                }
+                let before = Instant::now();
                 std::thread::sleep(duration);
+                crate::perf_overlay::add_idle(before.elapsed());
                 // Try again, there should be some thread awake now (or
                 // there will be soon, since timing is approximate).
                 continue;

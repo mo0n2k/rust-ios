@@ -64,6 +64,13 @@ pub const CLASSES: ClassExports = objc_classes! {
     msg![env; main_bundle objectForInfoDictionaryKey:name_key]
 }
 
+- (id)globallyUniqueString {
+    let n = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
+    let s = format!("{:032X}", n ^ 0x5EED_0000_0000_0000_0000_0000_0000_0000u128);
+    let s = crate::frameworks::foundation::ns_string::from_rust_string(env, s);
+    crate::objc::autorelease(env, s)
+}
+
 @end
 
 };

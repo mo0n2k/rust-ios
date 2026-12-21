@@ -140,6 +140,20 @@ pub const CLASSES: ClassExports = objc_classes! {
         ..
     } = env.objc.borrow(this);
 
+    if std::env::var_os("TOUCHHLE_TRACE_PC").is_some() {
+        use std::collections::HashMap;
+        use std::sync::Mutex;
+        static SEEN: Mutex<Option<HashMap<String, u32>>> = Mutex::new(None);
+        let class = crate::objc::ObjC::read_isa(target, &env.mem);
+        let key = format!("{} -> {}", env.objc.get_class_name(class), selector.as_str(&env.mem));
+        let mut seen = SEEN.lock().unwrap();
+        let n = seen.get_or_insert_with(HashMap::new).entry(key.clone()).or_insert(0);
+        if *n % 600 == 0 {
+            eprintln!("[trace] timer fire #{} {}", n, key);
+        }
+        *n += 1;
+    }
+
     let pool: id = msg_class![env; NSAutoreleasePool new];
 
     // Signature should be `- (void)timerDidFire:(NSTimer *)which`.
@@ -252,6 +266,20 @@ pub(super) fn handle_timer(env: &mut Environment, timer: id) -> Option<Instant> 
         selector.as_str(&env.mem),
         target
     );
+
+    if std::env::var_os("TOUCHHLE_TRACE_PC").is_some() {
+        use std::collections::HashMap;
+        use std::sync::Mutex;
+        static SEEN: Mutex<Option<HashMap<String, u32>>> = Mutex::new(None);
+        let class = crate::objc::ObjC::read_isa(target, &env.mem);
+        let key = format!("{} -> {}", env.objc.get_class_name(class), selector.as_str(&env.mem));
+        let mut seen = SEEN.lock().unwrap();
+        let n = seen.get_or_insert_with(HashMap::new).entry(key.clone()).or_insert(0);
+        if *n % 600 == 0 {
+            eprintln!("[trace] timer fire #{} {}", n, key);
+        }
+        *n += 1;
+    }
 
     let pool: id = msg_class![env; NSAutoreleasePool new];
 

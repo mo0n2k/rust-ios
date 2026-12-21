@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Spice Launcher
+Comment=Play Spice Bandits on desktop (touchHLE)
+Exec=touchHLE-launcher
+Icon=spice-launcher
+Terminal=false
+Categories=Game;

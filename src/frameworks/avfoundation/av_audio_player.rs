@@ -446,7 +446,9 @@ fn _touchHLE_AVAudioPlayerOutputBufferHelper(
             .borrow_mut::<AVAudioPlayerHostObject>(av_audio_player)
             .current_packet = current_packet + num_packets as i64;
     } else {
-        assert_eq!(status, eofErr);
+        // No packets left means end of file, whether or not the read also
+        // reported eofErr.
+        assert!(status == 0 || status == eofErr);
         let number_of_loops = env
             .objc
             .borrow::<AVAudioPlayerHostObject>(av_audio_player)

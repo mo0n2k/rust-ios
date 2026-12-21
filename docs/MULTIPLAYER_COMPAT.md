@@ -1,0 +1,83 @@
+# Multiplayer compatibility
+
+What has been checked, and how. "Live" means real matches between several copies of the game on one Windows PC. Nothing here covers games over the Internet, packet loss, or players on different operating systems.
+
+Last updated 2026-12-21.
+
+## By player count
+
+| Players | Status |
+| --- | --- |
+| 2 | Tested live in Cooperative, Competition and Camps |
+| 3 | Tested live in all three modes |
+| 4 | Tested live in Camps (Buenos Aires Airport): 0 desyncs, 0 missed snapshots |
+| 5 to 8 | Untested, but highly likely to work. The data check below covers them |
+
+## What stays in sync
+
+| | 2 players | 3 or 4 players |
+| --- | --- | --- |
+| Towers, upgrades, selling | Yes | Yes |
+| Waves, base damage, end screens | Yes | Yes |
+| Chat | Yes | Yes (3 players) |
+| Spells | Yes (all four) | Not tested: the test saves had no charges |
+| A player leaving mid-match | Yes | Yes, the others play on |
+| Lobby with an empty slot (player 2 leaves, 1 and 3 start) | n/a | Yes |
+
+## Live matches
+
+| Config | Map | Mode | Players | Result |
+| --- | --- | --- | --- | --- |
+| 11 | 300 Desert Freighter | Cooperative | 2 | Pass |
+| 12 | 300 Desert Freighter | Camps | 2 | Pass |
+| 87 | 717 Aircraft Boneyard | Cooperative | 2 | Pass |
+| 56 | 500 Football (hard) | Competition | 3 | Pass |
+| 91 | 609 | Cooperative | 3 | Pass, including a guest leaving |
+| 107 | 800 | Camps | 3 | Pass, one guest without the map's files |
+| 101 | 722 Buenos Aires Airport | Camps | 4 | Pass |
+| 238 | 905 Pillar Garden | Camps | 2 | Pass (failed before the fixes) |
+| 312 | 1007 The Arctic | Camps | 2 | Pass (end screens disagreed before the fixes) |
+| 29 | 301 Containers | Camps | 2 | Pass |
+| 176 | 804 Factory Backyard | Camps | 2 | Pass |
+| 248 | 901 The Cave | Camps | 2 | Pass |
+| 43 | 304 Athens | Camps | 2 | Pass, before the spawn changes; retest running |
+| 111 | 802 Berlin Wall | Camps | 2 | Pass, before the spawn changes; retest running |
+| 181 | 811 Concrete Jungle | Camps | 2 | Pass, before the spawn changes; retest running |
+| 306 | 1004 Skate Track | Camps | 2 | Worked, but the camps were one tile apart; moved apart since, retest running |
+
+Any config not in this table has only had the data check.
+
+## Data check of every level
+
+Every multiplayer config in the game (146 on 56 maps) is built for each player count it allows, 276 setups in all, and checked against the map: every player has a base, every spawn is on a tile bandits can walk on, no spawn sits on a base, no two camps are side by side, and every wave uses a spawn that exists.
+
+- Before the fixes: 61 setups had problems.
+- Now: 3, all the same thing. Map 802 (Berlin Wall) has its base on a blocked tile in the game's own data. It played fine live.
+
+This finds broken setups. It does not prove a map plays well.
+
+To run it, export the game's own data from a save and the level files to JSON (`configs`, `offlineConfigs`, and `grids` with `w`, `h` and `cells`, one `[walkable, buildable, p]` per tile, row by row). Never commit that file. Then:
+
+```
+MP_LEVELS=target/mp-compat/levels.json cargo test --release --lib catalogue -- --ignored --nocapture
+```
+
+## Bugs found and fixed
+
+| Problem | Fix |
+| --- | --- |
+| A guest who joined from another location than the host's loaded forever | The host's level files are unpacked before the match |
+| Camps spawns inside trees and walls; one side's bandits never moved | Spawns use the map's real hexes and walkable tiles |
+| Camps with more players than bases used one shared spawn | Extra camps get a reachable tile, far from the others |
+| With several bases each, one player saw "You failed!" while still having a base | One camp per player |
+| Camps one tile apart, so matches ended at once | Close camps move to an entrance or a free tile |
+| A guest kept a tower the host didn't have; 50 repairs didn't remove it | Repairs now remove extra towers and place missing ones |
+| A third player was told the game was full before a level was picked | Up to 8 can connect first |
+| Someone could end up without a base after a player left the lobby | Bases go to the slots that are filled |
+| Two "missed snapshots" at every start | The game ignores requests while loading; counting starts when it is ready |
+
+## Known issues
+
+- Joining from the launcher walks through the menus by tapping, and doesn't always reach the lobby. Then open the same mode by hand.
+- A player refused because the level is full shows on the host as "left the game".
+- The tower repair passed its unit test, but the original stray tower couldn't be reproduced live.

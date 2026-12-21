@@ -6,10 +6,11 @@
 //! `UIScrollView`.
 
 pub mod ui_text_view;
-use crate::frameworks::core_graphics::{CGPoint, CGRect, CGSize};
+use crate::environment::Environment;
+use crate::frameworks::core_graphics::{CGFloat, CGPoint, CGRect, CGSize};
 use crate::frameworks::foundation::NSInteger;
 use crate::objc::{
-    id, impl_HostObject_with_superclass, msg, nil, objc_classes, todo_objc_setter, ClassExports,
+    id, impl_HostObject_with_superclass, Class, msg, msg_super, nil, objc_classes, todo_objc_setter, ClassExports,
     NSZonePtr, SEL,
 };
 
@@ -48,6 +49,18 @@ pub const CLASSES: ClassExports = objc_classes! {
 + (id)allocWithZone:(NSZonePtr)_zone {
     let host_object = Box::<UIScrollViewHostObject>::default();
     env.objc.alloc_object(this, host_object, &mut env.mem)
+}
+
+// Scroll views clip their content by default, so lists don't spill out.
+- (id)initWithFrame:(CGRect)frame {
+    let this: id = msg_super![env; this initWithFrame:frame];
+    () = msg![env; this setClipsToBounds:true];
+    this
+}
+- (id)initWithCoder:(id)coder {
+    let this: id = msg_super![env; this initWithCoder:coder];
+    () = msg![env; this setClipsToBounds:true];
+    this
 }
 
 - (id)delegate {
@@ -136,7 +149,18 @@ pub const CLASSES: ClassExports = objc_classes! {
 
     let delta_y = y - prev_y;
     let delta_x = x - prev_x;
+    scroll_by(env, this, delta_x, delta_y);
+}
 
+@end
+
+};
+
+/// Scrolls like a finger moving by (dx, dy): the content follows, clamped to
+/// its size, and the delegate hears scrollViewDidScroll:. Returns whether the
+/// offset changed.
+pub fn scroll_by(env: &mut Environment, this: id, delta_x: CGFloat, delta_y: CGFloat) -> bool {
+    let bounds: CGRect = msg![env; this bounds];
     let offset: CGPoint = msg![env; this contentOffset];
     let content_size: CGSize = msg![env; this contentSize];
 
@@ -161,9 +185,26 @@ pub const CLASSES: ClassExports = objc_classes! {
         if responds {
             () = msg![env; delegate scrollViewDidScroll:this];
         }
+        return true;
     }
+    false
 }
 
-@end
+/// Whether `view` or one of its superviews is a scroll view that can scroll.
+pub fn scrolling_ancestor(env: &mut Environment, mut view: id) -> Option<id> {
+    let class = env.objc.get_known_class("UIScrollView", &mut env.mem);
+    while view != nil {
+        let c: Class = msg![env; view class];
+        if env.objc.class_is_subclass_of(c, class) {
+            let enabled: bool = msg![env; view scrollEnabled];
+            let bounds: CGRect = msg![env; view bounds];
+            let size: CGSize = msg![env; view contentSize];
+            if enabled && (size.width > bounds.size.width + 1.0 || size.height > bounds.size.height + 1.0) {
+                return Some(view);
+            }
+        }
+        view = msg![env; view superview];
+    }
+    None
+}
 
-};

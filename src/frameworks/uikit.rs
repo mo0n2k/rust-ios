@@ -52,6 +52,7 @@ pub const DYLIB: crate::dyld::HostDylib = crate::dyld::HostDylib {
         ui_screen::CLASSES,
         ui_touch::CLASSES,
         ui_view::CLASSES,
+        ui_view::gestures::CLASSES,
         ui_view::ui_alert_view::CLASSES,
         ui_view::ui_control::CLASSES,
         ui_view::ui_control::ui_button::CLASSES,
@@ -80,6 +81,7 @@ pub const DYLIB: crate::dyld::HostDylib = crate::dyld::HostDylib {
         ui_application::FUNCTIONS,
         ui_geometry::FUNCTIONS,
         ui_graphics::FUNCTIONS,
+        ui_image::FUNCTIONS,
     ],
 };
 
@@ -107,8 +109,21 @@ pub fn handle_events(env: &mut Environment) -> Option<Instant> {
     use crate::window::TextInputEvent;
 
     // NSRunLoop will never call this function in headless mode.
+    crate::hotkeys::tick(env);
     while let Some(event) = env.window_mut().pop_event() {
         match event {
+            Event::Hotkey(action) => {
+                let responder = env.framework_state.uikit.ui_responder.first_responder;
+                // Keys typed into a text field are text, not shortcuts.
+                let typing = !responder.is_null() && {
+                    let class = msg![env; responder class];
+                    let field = env.objc.get_known_class("UITextField", &mut env.mem);
+                    env.objc.class_is_subclass_of(class, field)
+                };
+                if !typing {
+                    crate::hotkeys::run(env, action);
+                }
+            }
             Event::Quit => {
                 echo!("User requested quit, exiting.");
                 ui_application::exit(env);
@@ -116,6 +131,7 @@ pub fn handle_events(env: &mut Environment) -> Option<Instant> {
             Event::TouchesDown(..) | Event::TouchesMove(..) | Event::TouchesUp(..) => {
                 ui_touch::handle_event(env, event)
             }
+            Event::Wheel(coords, dx, dy) => ui_touch::handle_wheel(env, coords, dx, dy),
             Event::AppWillResignActive => {
                 // Getting this event means touchHLE is becoming inactive, e.g.
                 // due to switching apps. The obvious way to handle this would

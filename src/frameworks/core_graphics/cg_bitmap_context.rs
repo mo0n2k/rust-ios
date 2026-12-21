@@ -92,6 +92,8 @@ pub fn CGBitmapContextCreate(
         blend_mode: kCGBlendModeNormal,
         text_transform: None,
         state_stack: Vec::new(),
+        clip_mask: None,
+        draw: Default::default(),
     };
     let isa = env
         .objc
@@ -154,7 +156,12 @@ pub fn CGBitmapContextCreateImage(env: &mut Environment, context: CGContextRef) 
 fn components_for_rgb(bitmap_info: CGBitmapInfo) -> Result<GuestUSize, ()> {
     let byte_order = bitmap_info & kCGBitmapByteOrderMask;
     if byte_order != kCGImageByteOrderDefault && byte_order != kCGImageByteOrder32Big {
-        return Err(()); // TODO: handle other byte orders
+        // TODO: little-endian layouts store channels reversed. Treat them
+        // as big-endian rather than crash; colours may be swapped.
+        log_dbg!(
+            "CGBitmapContext: byte order {:#x} treated as big-endian",
+            byte_order
+        );
     }
 
     let alpha_info = bitmap_info & kCGBitmapAlphaInfoMask;
@@ -177,7 +184,12 @@ fn components_for_rgb(bitmap_info: CGBitmapInfo) -> Result<GuestUSize, ()> {
 fn components_for_gray(bitmap_info: CGBitmapInfo) -> Result<GuestUSize, ()> {
     let byte_order = bitmap_info & kCGBitmapByteOrderMask;
     if byte_order != kCGImageByteOrderDefault && byte_order != kCGImageByteOrder32Big {
-        return Err(()); // TODO: handle other byte orders
+        // TODO: little-endian layouts store channels reversed. Treat them
+        // as big-endian rather than crash; colours may be swapped.
+        log_dbg!(
+            "CGBitmapContext: byte order {:#x} treated as big-endian",
+            byte_order
+        );
     }
 
     let alpha_info = bitmap_info & kCGBitmapAlphaInfoMask;
@@ -224,7 +236,15 @@ fn blend_straight(
     fg: (f32, f32, f32, f32),
     blend_mode: CGBlendMode,
 ) -> (f32, f32, f32, f32) {
-    assert_eq!(blend_mode, kCGBlendModeNormal); // TODO
+    if blend_mode != kCGBlendModeNormal {
+        let pre = |c: (f32, f32, f32, f32)| (c.0 * c.3, c.1 * c.3, c.2 * c.3, c.3);
+        let r = blend_premultiplied(pre(bg), pre(fg), blend_mode);
+        return if r.3 == 0.0 {
+            (0.0, 0.0, 0.0, 0.0)
+        } else {
+            (r.0 / r.3, r.1 / r.3, r.2 / r.3, r.3)
+        };
+    }
     if fg.3 == 0.0 {
         // If fg.3 == 0.0 we attempt to blend fully transparent color.
         bg
@@ -250,6 +270,32 @@ fn blend_premultiplied(
 ) -> (f32, f32, f32, f32) {
     if blend_mode == kCGBlendModeCopy {
         return fg;
+    }
+    // Porter-Duff modes (CGBlendMode values 16 to 27).
+    let pd = |fa: f32, ba: f32| {
+        (
+            fg.0 * fa + bg.0 * ba,
+            fg.1 * fa + bg.1 * ba,
+            fg.2 * fa + bg.2 * ba,
+            fg.3 * fa + bg.3 * ba,
+        )
+    };
+    match blend_mode {
+        16 => return (0.0, 0.0, 0.0, 0.0),       // Clear
+        18 => return pd(bg.3, 0.0),              // SourceIn
+        19 => return pd(1.0 - bg.3, 0.0),        // SourceOut
+        20 => return pd(bg.3, 1.0 - fg.3),       // SourceAtop
+        21 => return pd(1.0 - bg.3, 1.0),        // DestinationOver
+        22 => return pd(0.0, fg.3),              // DestinationIn
+        23 => return pd(0.0, 1.0 - fg.3),        // DestinationOut
+        24 => return pd(1.0 - bg.3, fg.3),       // DestinationAtop
+        25 => return pd(1.0 - bg.3, 1.0 - fg.3), // XOR
+        27 => {
+            // PlusLighter
+            let s = pd(1.0, 1.0);
+            return (s.0.min(1.0), s.1.min(1.0), s.2.min(1.0), s.3.min(1.0));
+        }
+        _ => {}
     }
     // Blend
     let blend_res = match blend_mode {
@@ -444,6 +490,32 @@ impl CGBitmapContextDrawer<'_> {
     pub fn width(&self) -> GuestUSize {
         self.bitmap_info.width
     }
+    /// Use another colour (sRGB, straight alpha) as the "fill" colour for
+    /// this drawer, e.g. to stroke.
+    pub fn set_color(&mut self, rgba: (CGFloat, CGFloat, CGFloat, CGFloat)) {
+        self.rgb_fill_color = rgba;
+    }
+    pub fn transform(&self) -> CGAffineTransform {
+        self.transform
+    }
+    /// If the current transform magnifies user space by about an integer
+    /// factor of 2 or more (e.g. a layer drawn at a higher render scale),
+    /// returns that factor, so text can be rasterized at full resolution
+    /// rather than magnified. Otherwise 1.
+    pub fn supersample_factor(&self) -> f32 {
+        let t = self.transform;
+        let scale = (t.a * t.d - t.b * t.c).abs().sqrt();
+        if scale.is_finite() && scale >= 1.5 {
+            scale.round().min(4.0)
+        } else {
+            1.0
+        }
+    }
+    /// Make co-ordinates passed to this drawer `factor` times larger than
+    /// the context's user space.
+    pub fn prescale(&mut self, factor: f32) {
+        self.transform = self.transform.scale(1.0 / factor, 1.0 / factor);
+    }
     pub fn height(&self) -> GuestUSize {
         self.bitmap_info.height
     }
@@ -481,6 +553,90 @@ impl CGBitmapContextDrawer<'_> {
             blend,
             self.blend_mode,
         )
+    }
+
+    /// Fast path for drawing an opaque 8-bit pixel with normal blending into
+    /// a 4-byte RGB context: the result is just the pixel itself, so the
+    /// float blending and gamma round trip can be skipped. Returns false when
+    /// the slow path must be used.
+    pub fn put_opaque_rgba8(&mut self, coords: (i32, i32), rgba: [u8; 4]) -> bool {
+        let data = &self.bitmap_info;
+        if rgba[3] != 255
+            || self.blend_mode != kCGBlendModeNormal
+            || data.color_space != kCGColorSpaceGenericRGB
+            || data.alpha_info == kCGImageAlphaOnly
+            || bytes_per_pixel(data) != 4
+        {
+            return false;
+        }
+        let (x, y) = coords;
+        if x < 0 || y < 0 || x as GuestUSize >= data.width || y as GuestUSize >= data.height {
+            return true;
+        }
+        let y = data.height - 1 - y as GuestUSize;
+        let idx = (y * data.bytes_per_row + x as GuestUSize * 4) as usize;
+        let (r, g, b, a) = pixel_offsets(data);
+        self.pixels[idx + r] = rgba[0];
+        self.pixels[idx + g] = rgba[1];
+        self.pixels[idx + b] = rgba[2];
+        if let Some(a) = a {
+            self.pixels[idx + a] = 255;
+        }
+        true
+    }
+
+    /// Draws `image` into `rect` like the generic loop in [draw_image], but
+    /// row by row for the common case of a transform without rotation or
+    /// shear. Returns false (drawing nothing) if the case doesn't apply.
+    fn draw_image_axis_aligned(&mut self, rect: CGRect, image: &Image) -> bool {
+        let inv = self.transform.invert();
+        if inv.b != 0.0 || inv.c != 0.0 || rect.size.width <= 0.0 || rect.size.height <= 0.0 {
+            return false;
+        }
+        let bounding_rect = self.transform.apply_to_rect(rect);
+        let x_start = bounding_rect.origin.x.round().max(0.0) as GuestUSize;
+        let y_start = bounding_rect.origin.y.round().max(0.0) as GuestUSize;
+        let x_end = (bounding_rect.origin.x + bounding_rect.size.width)
+            .round()
+            .min(self.width() as f32) as GuestUSize;
+        let y_end = (bounding_rect.origin.y + bounding_rect.size.height)
+            .round()
+            .min(self.height() as f32) as GuestUSize;
+        let (iw, ih) = image.dimensions();
+        let pixels = image.pixels();
+        // Texel column for each destination column, computed once.
+        let cols: Vec<Option<usize>> = (x_start..x_end)
+            .map(|x| {
+                let ux = inv.a * (x as f32 + 0.5) + inv.tx;
+                let xw = (ux - rect.origin.x) / rect.size.width;
+                (0.0..1.0)
+                    .contains(&xw)
+                    .then(|| ((iw as f32 * xw) as i32).clamp(0, iw as i32 - 1) as usize)
+            })
+            .collect();
+        for y in y_start..y_end {
+            let uy = inv.d * (y as f32 + 0.5) + inv.ty;
+            let yw = (uy - rect.origin.y) / rect.size.height;
+            if !(0.0..1.0).contains(&yw) {
+                continue;
+            }
+            let ty = (ih as f32 * (1.0 - yw)) as i32;
+            if ty < 0 || ty >= ih as i32 {
+                continue;
+            }
+            let row = &pixels[ty as usize * iw as usize * 4..][..iw as usize * 4];
+            for (x, tx) in (x_start..x_end).zip(cols.iter()) {
+                let Some(tx) = *tx else { continue };
+                let rgba: [u8; 4] = row[tx * 4..tx * 4 + 4].try_into().unwrap();
+                let coords = (x as i32, y as i32);
+                if !self.put_opaque_rgba8(coords, rgba) {
+                    if let Some(color) = image.get_pixel((tx as i32, ty)) {
+                        self.put_pixel(coords, color, /* blend: */ true);
+                    }
+                }
+            }
+        }
+        true
     }
 
     /// Takes a [CGRect] and applies the current transform to it, and iterates
@@ -626,6 +782,33 @@ fn test_iter_transformed_pixels() {
 /// Implementation of `CGContextFillRect` (`clear` == [false]) and
 /// `CGContextClearRect` (`clear` == [true]) for `CGBitmapContext`.
 pub(super) fn fill_rect(env: &mut Environment, context: CGContextRef, rect: CGRect, clear: bool) {
+    let mask = env.objc.borrow::<CGContextHostObject>(context).clip_mask;
+    if let (Some((mask_rect, mask_image, _)), false) = (mask, clear) {
+        let image = cg_image::borrow_image(&env.objc, mask_image);
+        let (iw, ih) = image.dimensions();
+        let mut drawer = CGBitmapContextDrawer::new(&env.objc, &mut env.mem, context);
+        let color = drawer.rgb_fill_color();
+        for ((x, y), (u, v)) in drawer.iter_transformed_pixels(rect) {
+            let ux = rect.origin.x + u * rect.size.width;
+            let uy = rect.origin.y + v * rect.size.height;
+            let mu = (ux - mask_rect.origin.x) / mask_rect.size.width;
+            let mv = (uy - mask_rect.origin.y) / mask_rect.size.height;
+            if !(0.0..1.0).contains(&mu) || !(0.0..1.0).contains(&mv) {
+                continue;
+            }
+            let tx = (iw as f32 * mu) as i32;
+            let ty = (ih as f32 * (1.0 - mv)) as i32;
+            let Some((_, _, _, a)) = image.get_pixel((tx, ty)) else {
+                continue;
+            };
+            if a <= 0.0 {
+                continue;
+            }
+            let c = (color.0 * a, color.1 * a, color.2 * a, color.3 * a);
+            drawer.put_pixel((x, y), c, /* blend: */ true);
+        }
+        return;
+    }
     let mut drawer = CGBitmapContextDrawer::new(&env.objc, &mut env.mem, context);
     let color = if clear {
         (0.0, 0.0, 0.0, 0.0)
@@ -645,7 +828,13 @@ pub(super) fn draw_image(
     rect: CGRect,
     image: CGImageRef,
 ) {
+    // Like Apple's, drawing a NULL image does nothing.
+    if image == crate::objc::nil || context == crate::objc::nil {
+        log!("CGContextDrawImage: NULL image or context, nothing drawn");
+        return;
+    }
     let image = cg_image::borrow_image(&env.objc, image);
+    let started = std::time::Instant::now();
 
     let mut drawer = CGBitmapContextDrawer::new(&env.objc, &mut env.mem, context);
 
@@ -671,13 +860,49 @@ pub(super) fn draw_image(
 
     // TODO: non-nearest-neighbour filtering? (what does CG actually do?)
 
+    if drawer.draw_image_axis_aligned(rect, image) {
+        if started.elapsed().as_millis() > 30 && std::env::var_os("TOUCHHLE_LOG_TIME").is_some() {
+            log!(
+                "CGContextDrawImage {:?} took {:?}",
+                image.dimensions(),
+                started.elapsed()
+            );
+        }
+        return;
+    }
+
     for ((x, y), (texel_x, texel_y)) in drawer.iter_transformed_pixels(rect) {
         let texel_x = (image_width as f32 * texel_x) as i32;
         // Image is in top-to-bottom order, but the bitmap is bottom-to-top
         let texel_y = (image_height as f32 * (1.0 - texel_y)) as i32;
+        if texel_x >= 0
+            && texel_y >= 0
+            && (texel_x as u32) < image_width
+            && (texel_y as u32) < image_height
+        {
+            let i = (texel_y as usize * image_width as usize + texel_x as usize) * 4;
+            let rgba: [u8; 4] = image.pixels()[i..i + 4].try_into().unwrap();
+            if drawer.put_opaque_rgba8((x, y), rgba) {
+                continue;
+            }
+        }
         // FIXME: might need alpha format conversion here
         if let Some(color) = image.get_pixel((texel_x, texel_y)) {
             drawer.put_pixel((x, y), color, /* blend: */ true)
+        }
+    }
+    if started.elapsed().as_millis() > 30 {
+        log_dbg!(
+            "CGContextDrawImage {:?} took {:?}",
+            image.dimensions(),
+            started.elapsed()
+        );
+        if std::env::var_os("TOUCHHLE_LOG_TIME").is_some() {
+            log!(
+                "CGContextDrawImage {:?} took {:?}",
+                image.dimensions(),
+                started.elapsed()
+            );
         }
     }
 

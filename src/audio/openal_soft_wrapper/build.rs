@@ -44,6 +44,7 @@ fn main() {
 
         // Don't build extras, we don't need them and they can encounter issues
         // when cross-compiling.
+        build.define("ALSOFT_BACKEND_SNDIO", "OFF");
         build.define("ALSOFT_UTILS", "OFF");
         build.define("ALSOFT_NO_CONFIG_UTIL", "ON");
         build.define("ALSOFT_EXAMPLES", "OFF");
@@ -56,8 +57,9 @@ fn main() {
 
         // Some dependencies of OpenAL Soft.
         if os.eq_ignore_ascii_case("linux") {
-            // OpenAL on Linux depends on sndio, needs to be dynamically linked
-            println!("cargo:rustc-link-lib=dylib=sndio");
+            // Nothing to link: PulseAudio, PipeWire and ALSA are loaded at run
+            // time. The sndio backend is off (see above), because linking it
+            // would make every player install libsndio.
         }
         if os.eq_ignore_ascii_case("android") {
             println!("cargo:rustc-link-lib=dylib=OpenSLES");

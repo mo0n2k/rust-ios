@@ -85,7 +85,13 @@ pub const CLASSES: ClassExports = objc_classes! {
 + (id)arrayWithObject:(id)object {
     retain(env, object);
     let objects = vec![object];
-    let array = from_vec(env, objects);
+    // [NSMutableArray arrayWithObject:] must give a mutable array.
+    let mutable_class = env.objc.get_known_class("NSMutableArray", &mut env.mem);
+    let array = if env.objc.class_is_subclass_of(this, mutable_class) {
+        mutable_from_vec(env, objects)
+    } else {
+        from_vec(env, objects)
+    };
     autorelease(env, array)
 }
 + (id)arrayWithObjects:(id)first_obj, ...args {
@@ -248,6 +254,10 @@ pub const CLASSES: ClassExports = objc_classes! {
     true
 }
 
+- (id)objectAtIndexedSubscript:(NSUInteger)index {
+    msg![env; this objectAtIndex:index]
+}
+
 @end
 
 // NSMutableArray is an abstract class. A subclass must provide everything
@@ -346,6 +356,22 @@ pub const CLASSES: ClassExports = objc_classes! {
     other
 }
 
+- (())removeObjectsAtIndexes:(id)indexes { // NSIndexSet*
+    // Highest first, so earlier removals don't shift later indexes.
+    for index in super::ns_index_set::indexes(env, indexes).into_iter().rev() {
+        () = msg![env; this removeObjectAtIndex:index];
+    }
+}
+
+- (())setObject:(id)obj atIndexedSubscript:(NSUInteger)index {
+    let count: NSUInteger = msg![env; this count];
+    if index == count {
+        () = msg![env; this addObject:obj];
+    } else {
+        () = msg![env; this replaceObjectAtIndex:index withObject:obj];
+    }
+}
+
 @end
 
 // Our private subclass that is the single implementation of NSArray for the
@@ -368,18 +394,10 @@ pub const CLASSES: ClassExports = objc_classes! {
 }
 
 - (id)initWithArray:(id)array { // NSArray*
-    let mut objects = Vec::new();
-    let enumerator: id = msg![env; array objectEnumerator];
-    loop {
-        let next: id = msg![env; enumerator nextObject];
-        if next == nil {
-            break;
-        }
-        objects.push(next);
-        retain(env, next);
-    }
-    env.objc.borrow_mut::<ArrayHostObject>(this).array = objects;
-    this
+    init_with_array(env, this, array, false)
+}
+- (id)initWithArray:(id)array copyItems:(bool)copy_items {
+    init_with_array(env, this, array, copy_items)
 }
 
 - (id)initWithObjects:(id)first_obj, ...args {
@@ -417,6 +435,30 @@ pub const CLASSES: ClassExports = objc_classes! {
 - (id)objectEnumerator { // NSEnumerator*
     object_enumerator_inner(env, this)
 }
+- (id)sortedArrayUsingComparator:(MutPtr<u32>)comparator { // NSComparator block
+    let array = msg![env; this mutableCopy];
+    () = msg![env; array sortUsingComparator:comparator];
+    let array_imm = msg![env; array copy];
+    release(env, array);
+    autorelease(env, array_imm)
+}
+
+- (())enumerateObjectsUsingBlock:(MutPtr<u32>)block {
+    // void (^)(id obj, NSUInteger idx, BOOL *stop)
+    let invoke: GuestFunction = env.mem.read((block + 3).cast());
+    let objects = env.objc.borrow::<ArrayHostObject>(this).array.clone();
+    let stop: MutPtr<u8> = env.mem.alloc(1).cast();
+    env.mem.write(stop, 0);
+    for (i, obj) in objects.into_iter().enumerate() {
+        let idx: NSUInteger = i.try_into().unwrap();
+        () = invoke.call_from_host(env, (block, obj, idx, stop));
+        if env.mem.read(stop) != 0 {
+            break;
+        }
+    }
+    env.mem.free(stop.cast());
+}
+
 - (id)reverseObjectEnumerator { // NSEnumerator*
     reverse_object_enumerator_inner(env, this)
 }
@@ -464,6 +506,12 @@ pub const CLASSES: ClassExports = objc_classes! {
 - (id)sortedArrayUsingSelector:(SEL)comparator {
     let new = msg![env; this mutableCopy];
     () = msg![env; new sortUsingSelector:comparator];
+    autorelease(env, new)
+}
+
+- (id)sortedArrayUsingDescriptors:(id)descriptors { // NSArray<NSSortDescriptor*>*
+    let new = msg![env; this mutableCopy];
+    () = msg![env; new sortUsingDescriptors:descriptors];
     autorelease(env, new)
 }
 
@@ -516,18 +564,10 @@ pub const CLASSES: ClassExports = objc_classes! {
 }
 
 - (id)initWithArray:(id)array { // NSArray*
-    let mut objects = Vec::new();
-    let enumerator: id = msg![env; array objectEnumerator];
-    loop {
-        let next: id = msg![env; enumerator nextObject];
-        if next == nil {
-            break;
-        }
-        objects.push(next);
-        retain(env, next);
-    }
-    env.objc.borrow_mut::<ArrayHostObject>(this).array = objects;
-    this
+    init_with_array(env, this, array, false)
+}
+- (id)initWithArray:(id)array copyItems:(bool)copy_items {
+    init_with_array(env, this, array, copy_items)
 }
 
 // NSCoding implementation
@@ -576,6 +616,30 @@ pub const CLASSES: ClassExports = objc_classes! {
 - (id)objectEnumerator { // NSEnumerator*
     object_enumerator_inner(env, this)
 }
+- (id)sortedArrayUsingComparator:(MutPtr<u32>)comparator { // NSComparator block
+    let array = msg![env; this mutableCopy];
+    () = msg![env; array sortUsingComparator:comparator];
+    let array_imm = msg![env; array copy];
+    release(env, array);
+    autorelease(env, array_imm)
+}
+
+- (())enumerateObjectsUsingBlock:(MutPtr<u32>)block {
+    // void (^)(id obj, NSUInteger idx, BOOL *stop)
+    let invoke: GuestFunction = env.mem.read((block + 3).cast());
+    let objects = env.objc.borrow::<ArrayHostObject>(this).array.clone();
+    let stop: MutPtr<u8> = env.mem.alloc(1).cast();
+    env.mem.write(stop, 0);
+    for (i, obj) in objects.into_iter().enumerate() {
+        let idx: NSUInteger = i.try_into().unwrap();
+        () = invoke.call_from_host(env, (block, obj, idx, stop));
+        if env.mem.read(stop) != 0 {
+            break;
+        }
+    }
+    env.mem.free(stop.cast());
+}
+
 - (id)reverseObjectEnumerator { // NSEnumerator*
     reverse_object_enumerator_inner(env, this)
 }
@@ -599,6 +663,51 @@ pub const CLASSES: ClassExports = objc_classes! {
         },
     );
     let (env, _) = user_data;
+    env.objc.borrow_mut::<ArrayHostObject>(this).array = array;
+}
+
+- (())sortUsingComparator:(MutPtr<u32>)comparator { // NSComparator block
+    let invoke: GuestFunction = env.mem.read((comparator + 3).cast());
+    let host_object: &mut ArrayHostObject = env.objc.borrow_mut(this);
+    let mut array = std::mem::take(&mut host_object.array);
+    let len = array.len().try_into().unwrap();
+    let mut user_data = (env, &mut array);
+    qsort_generic(
+        &mut user_data,
+        len,
+        &mut |(env, array), l, r| {
+            let (l, r): (usize, usize) = (l.try_into().unwrap(), r.try_into().unwrap());
+            let res: NSComparisonResult = invoke.call_from_host(env, (comparator, array[l], array[r]));
+            res
+        },
+        &mut |(_, array), l, r| {
+            let (l, r): (usize, usize) = (l.try_into().unwrap(), r.try_into().unwrap());
+            array.swap(l, r);
+        },
+    );
+    let (env, _) = user_data;
+    env.objc.borrow_mut::<ArrayHostObject>(this).array = array;
+}
+
+- (())sortUsingDescriptors:(id)descriptors { // NSArray<NSSortDescriptor*>*
+    let host_object: &mut ArrayHostObject = env.objc.borrow_mut(this);
+    let mut array = std::mem::take(&mut host_object.array);
+    // A stable sort, as Foundation's is.
+    let mut keyed: Vec<(usize, id)> = array.iter().copied().enumerate().collect();
+    let mut i = 1;
+    while i < keyed.len() {
+        let mut j = i;
+        while j > 0 {
+            let res = super::ns_sort_descriptor::compare_with_descriptors(env, descriptors, keyed[j - 1].1, keyed[j].1);
+            if res <= 0 {
+                break;
+            }
+            keyed.swap(j - 1, j);
+            j -= 1;
+        }
+        i += 1;
+    }
+    array = keyed.into_iter().map(|(_, obj)| obj).collect();
     env.objc.borrow_mut::<ArrayHostObject>(this).array = array;
 }
 
@@ -890,6 +999,21 @@ fn encode_with_coder_inner(env: &mut Environment, arr: id, coder: id) {
 
     let scope = get_value_to_encode_for_current_key(env, coder);
     scope.insert("NS.objects".to_string(), plist::Value::Array(encoded_vals));
+}
+
+fn init_with_array(env: &mut Environment, this: id, array: id, copy_items: bool) -> id {
+    let count: NSUInteger = msg![env; array count];
+    let mut objects = Vec::with_capacity(count as usize);
+    for index in 0..count {
+        let item: id = msg![env; array objectAtIndex:index];
+        objects.push(if copy_items {
+            msg![env; item copy]
+        } else {
+            retain(env, item)
+        });
+    }
+    env.objc.borrow_mut::<ArrayHostObject>(this).array = objects;
+    this
 }
 
 /// Helper for initWithObjects.

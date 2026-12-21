@@ -172,6 +172,26 @@ pub const CLASSES: ClassExports = objc_classes! {
 
     // TODO: cache result of lookups
 
+    // Device-specific resources (iOS 4+): "Name~iphone.ext" or "Name~ipad.ext"
+    // win over "Name.ext".
+    let name_str = ns_string::to_rust_string(env, name).to_string();
+    if !name_str.contains('~') {
+        let modifier = match env.window.as_ref().map(|w| w.device_family()) {
+            Some(crate::window::DeviceFamily::iPad) => "~ipad",
+            _ => "~iphone",
+        };
+        let modified = match name_str.rfind('.') {
+            Some(dot) if extension == nil => format!("{}{}{}", &name_str[..dot], modifier, &name_str[dot..]),
+            _ => format!("{name_str}{modifier}"),
+        };
+        let modified = ns_string::from_rust_string(env, modified);
+        let path: id = msg![env; this pathForResource:modified ofType:extension inDirectory:directory];
+        release(env, modified);
+        if path != nil {
+            return path;
+        }
+    }
+
     let path = path_for_resource_helper(env, this, name, nil, directory, extension);
     if path != nil {
         return path
