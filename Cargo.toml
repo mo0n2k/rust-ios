@@ -34,6 +34,9 @@ path = "src/launcher/main.rs"
 [features]
 default = ["static"]
 static = ["sdl2/bundled", "sdl2/static-link", "touchHLE_openal_soft_wrapper/static"]
+# Lets TOUCHHLE_UPDATE_BASE point the launcher's updater at a test server on
+# this computer. Never build a release with it.
+updater-test = []
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
@@ -48,6 +51,8 @@ hound = "3.5.0"
 mach_object = "0.1.17"
 plist = "1.8.0"
 zip = { version = "0.6.4", default-features = false, features = ["deflate"] }
+# Already used by zip. Unpacks the Linux update (.tar.gz).
+flate2 = "1.0.25"
 rusttype = "0.9.3"
 # Needed so we can access underlying OwnedFace from rusttype
 # (bump version if rusttype is updated!)

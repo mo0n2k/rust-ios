@@ -23,6 +23,8 @@ mod profiles;
 mod save;
 mod setup;
 mod ui;
+mod updater;
+mod updater_page;
 
 use sdl2::event::{Event, WindowEvent};
 use sdl2::keyboard::Keycode;
@@ -652,6 +654,7 @@ struct App {
     /// next launch passes for it.
     mp: multiplayer::Page,
     mp_env: Vec<(&'static str, String)>,
+    updater: updater_page::Updater,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -1140,6 +1143,22 @@ impl App {
         ui.canvas.draw_backdrop();
         if self.modification.is_some() {
             return self.draw_modification(ui);
+        }
+        if let Some((ok, msg)) = self.updater.poll() {
+            self.set_status(ok, msg);
+        }
+        if self.setup.is_none() && self.updater.open(running) {
+            let busy = if running {
+                Some("Close the game first.")
+            } else if self.assets.busy() {
+                Some("Wait for the server files to finish first.")
+            } else if self.editor.has_pending() {
+                Some("Apply or undo your changes in the save editor first.")
+            } else {
+                None
+            };
+            self.updater.draw(ui, (w, h), PANEL_R, busy);
+            return ui.end_frame();
         }
         // ---- end backdrop wiring ----
 
@@ -1862,6 +1881,10 @@ impl App {
                 Some((Popup::Volume, rx, r2, colw))
             };
         }
+        let uy = sy + 18 + ROW + 4 + 26;
+        ui.section(rx, uy, "Updates");
+        let r3 = ui.card(rx, uy + 18, colw, 1);
+        self.updater.draw_row(ui, rx, r3, colw);
         ui.row(rx, r, colw, "See-through glass", true);
         if ui.toggle(rx, r, colw, self.settings.see_through) {
             self.settings.see_through = !self.settings.see_through;
@@ -2675,6 +2698,11 @@ fn title_case(s: &str) -> String {
 }
 
 fn main() {
+    // The updater asks a new launcher this before installing it.
+    if std::env::args().nth(1).as_deref() == Some("--version") {
+        println!("{}", updater::VERSION);
+        return;
+    }
     let base = dirs::data_dir();
     let first_run = setup::first_run(&Settings::path(&base));
     let settings = Settings::load(&base);
@@ -2758,7 +2786,9 @@ fn main() {
         .into_iter()
         .map(|(name, p)| (name, Img::from_rgba(p.w, p.h, p.px)))
         .collect();
+    let updater = updater_page::Updater::new(&base);
     let mut app = App {
+        updater,
         base,
         logo,
         settings,
@@ -2941,8 +2971,9 @@ fn main() {
             app.status.clear();
         }
         app.draw(&mut ui);
-        if app.want_quit {
+        if app.want_quit || app.updater.wants_restart() {
             app.settings.save(&app.base);
+            app.updater.restart();
             return;
         }
         if app.want_minimize {
