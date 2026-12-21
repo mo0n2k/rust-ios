@@ -55,14 +55,13 @@ pub fn upscale_rgba8(
     if factor == 1 || w == 0 || h == 0 {
         return src.to_vec();
     }
-    let premul = to_premultiplied(src);
     match (filter, factor) {
-        (UpscaleFilter::Xbr, 2) => from_premultiplied(&xbr2x(&premul, w, h)),
+        (UpscaleFilter::Xbr, 2) => from_premultiplied(&xbr2x(&to_premultiplied(src), w, h)),
         (UpscaleFilter::Xbr, 4) => {
-            let twice = xbr2x(&premul, w, h);
+            let twice = xbr2x(&to_premultiplied(src), w, h);
             from_premultiplied(&xbr2x(&twice, w * 2, h * 2))
         }
-        _ => bicubic(&premul, w, h, factor as usize),
+        _ => bicubic(src, w, h, factor as usize),
     }
 }
 
@@ -147,56 +146,78 @@ const SPRITE_EDGE_RUN: usize = 5;
 
 /// Whether the alpha step between two neighbouring texels is a hard sprite
 /// border: one side (nearly) fully transparent, the other clearly visible.
-#[inline]
-fn hard_alpha_step(a: f32, b: f32) -> bool {
-    a.min(b) <= 4.0 && a.max(b) >= 32.0
+#[inline(always)]
+fn hard_alpha_step(a: u8, b: u8) -> bool {
+    (a.min(b) <= 4) & (a.max(b) >= 32)
 }
 
-/// Sprite borders in an atlas. `vertical[y * w + x]` marks the border between
-/// columns `x` and `x + 1` in row `y`; `horizontal[y * w + x]` the border
-/// between rows `y` and `y + 1` in column `x`. Only straight borders at least
-/// [SPRITE_EDGE_RUN] texels long count, so curved silhouettes are filtered as
-/// before.
+/// Sprite borders in an atlas. `vertical[y * w + x]` is 1 for the border
+/// between columns `x` and `x + 1` in row `y`; `horizontal[y * w + x]` for the
+/// one between rows `y` and `y + 1` in column `x`. Only straight borders at
+/// least [SPRITE_EDGE_RUN] texels long count, so curved silhouettes are
+/// filtered as before.
 struct SpriteEdges {
-    vertical: Vec<bool>,
-    horizontal: Vec<bool>,
+    vertical: Vec<u8>,
+    horizontal: Vec<u8>,
 }
 
 impl SpriteEdges {
-    fn find(src: &[Px], w: usize, h: usize) -> SpriteEdges {
-        let a = |x: usize, y: usize| src[y * w + x][3];
-        let mut vertical = vec![false; w * h];
-        for x in 0..w.saturating_sub(1) {
-            let mut y = 0;
-            while y < h {
-                let start = y;
-                while y < h && hard_alpha_step(a(x, y), a(x + 1, y)) {
-                    y += 1;
-                }
-                if y - start >= SPRITE_EDGE_RUN {
-                    (start..y).for_each(|yy| vertical[yy * w + x] = true);
-                }
-                y += 1;
-            }
+    /// [None] if there are none, e.g. in an opaque image.
+    fn find(src: &[u8], w: usize, h: usize) -> Option<SpriteEdges> {
+        let alpha: Vec<u8> = src.chunks_exact(4).map(|p| p[3]).collect();
+        if alpha.iter().fold(255, |m, &a| m.min(a)) > 4 {
+            return None;
         }
-        let mut horizontal = vec![false; w * h];
-        for y in 0..h.saturating_sub(1) {
+        // Mark every hard step, then drop the runs that are too short.
+        let mut vertical = vec![0u8; w * h];
+        for_rows_parallel(&mut vertical, w, |y, out| {
+            let a = &alpha[y * w..][..w];
+            for ((out, &a), &b) in out.iter_mut().zip(a).zip(&a[1..]) {
+                *out = hard_alpha_step(a, b) as u8;
+            }
+        });
+        let mut horizontal = vec![0u8; w * h];
+        for_rows_parallel(&mut horizontal, w, |y, out| {
+            if y + 1 == h {
+                return;
+            }
+            let (a, b) = alpha[y * w..][..2 * w].split_at(w);
+            for ((out, &a), &b) in out.iter_mut().zip(a).zip(b) {
+                *out = hard_alpha_step(a, b) as u8;
+            }
+            // The runs are along the row here.
             let mut x = 0;
             while x < w {
                 let start = x;
-                while x < w && hard_alpha_step(a(x, y), a(x, y + 1)) {
+                while x < w && out[x] != 0 {
                     x += 1;
                 }
-                if x - start >= SPRITE_EDGE_RUN {
-                    (start..x).for_each(|xx| horizontal[y * w + xx] = true);
+                if x - start < SPRITE_EDGE_RUN {
+                    out[start..x].fill(0);
                 }
                 x += 1;
             }
+        });
+        // Runs down the columns, a whole row at a time.
+        let mut run = vec![0u32; w];
+        for y in 0..=h {
+            for (x, run) in run.iter_mut().enumerate() {
+                if y < h && vertical[y * w + x] != 0 {
+                    *run += 1;
+                } else if *run > 0 {
+                    if (*run as usize) < SPRITE_EDGE_RUN {
+                        for yy in y - *run as usize..y {
+                            vertical[yy * w + x] = 0;
+                        }
+                    }
+                    *run = 0;
+                }
+            }
         }
-        SpriteEdges {
+        Some(SpriteEdges {
             vertical,
             horizontal,
-        }
+        })
     }
 }
 
@@ -232,48 +253,258 @@ fn tap_indices(
     idx
 }
 
-fn bicubic(src: &[Px], w: usize, h: usize, factor: usize) -> Vec<u8> {
-    let phases = phases(factor);
-    let ow = w * factor;
-    let oh = h * factor;
-    let edges = SpriteEdges::find(src, w, h);
-    // Which of the four taps is the texel the output pixel lies in (see
-    // [phases]: the taps start one texel before it, or two in the first half).
-    let nearest = |p: usize| {
-        if (p as f32 + 0.5) / (factor as f32) < 0.5 {
-            2
-        } else {
-            1
+/// Which of the four taps is the texel the output pixel at phase `p` lies in
+/// (see [phases]: the taps start one texel before it, or two in the first
+/// half).
+fn nearest_tap(p: usize, factor: usize) -> usize {
+    if (p as f32 + 0.5) / (factor as f32) < 0.5 {
+        2
+    } else {
+        1
+    }
+}
+
+/// How far the taps of an output pixel reach from its texel, in either
+/// direction.
+const REACH: usize = 2;
+
+/// A row of premultiplied pixels, one slice per channel, so the compiler can
+/// vectorize the filter loops.
+#[derive(Clone)]
+struct Planes([Vec<f32>; 4]);
+
+impl Planes {
+    fn new(len: usize) -> Planes {
+        Planes([(); 4].map(|_| vec![0.0; len]))
+    }
+    fn get(&self, x: usize) -> Px {
+        [0, 1, 2, 3].map(|c| self.0[c][x])
+    }
+    fn set(&mut self, x: usize, px: Px) {
+        for c in 0..4 {
+            self.0[c][x] = px[c];
         }
+    }
+}
+
+struct Bicubic<'a> {
+    src: &'a [u8],
+    w: usize,
+    h: usize,
+    factor: usize,
+    phases: Vec<(isize, [f32; 4])>,
+    edges: Option<SpriteEdges>,
+}
+
+/// Puts together a channel's values for each output phase.
+#[inline(always)]
+fn interleave(phases: &[Planes], channel: usize, out: &mut [f32]) {
+    if let [first, second] = phases {
+        // 2x is the usual case, and the compiler can vectorize this.
+        let pairs = first.0[channel].iter().zip(&second.0[channel]);
+        for (out, (&a, &b)) in out.chunks_exact_mut(2).zip(pairs) {
+            out.copy_from_slice(&[a, b]);
+        }
+        return;
+    }
+    for (p, phase) in phases.iter().enumerate() {
+        for (out, &v) in out.chunks_exact_mut(phases.len()).zip(&phase.0[channel]) {
+            out[p] = v;
+        }
+    }
+}
+
+/// Like [filter4], for one channel of a whole row. `alpha`: the row's
+/// filtered alpha, for the colour channels.
+#[inline(always)]
+fn filter_row(taps: [&[f32]; 4], w: [f32; 4], alpha: Option<&[f32]>, out: &mut [f32]) {
+    let n = out.len();
+    let [t0, t1, t2, t3] = taps.map(|t| &t[..n]);
+    for i in 0..n {
+        let v = t0[i] * w[0] + t1[i] * w[1] + t2[i] * w[2] + t3[i] * w[3];
+        out[i] = v.max(t1[i].min(t2[i])).min(t1[i].max(t2[i]));
+    }
+    if let Some(alpha) = alpha {
+        for (out, &a) in out.iter_mut().zip(&alpha[..n]) {
+            *out = out.min(a);
+        }
+    }
+}
+
+/// Like [unpremultiply], for a whole row.
+#[inline(always)]
+fn unpremultiply_row(row: &Planes, out: &mut [u8]) {
+    let n = out.len() / 4;
+    let [r, g, b, a] = [0, 1, 2, 3].map(|c| &row.0[c][..n]);
+    // f32::round() (half away from zero), for values in 0..=255.
+    let round = |v: f32| {
+        // SAFETY: it is in range, the callers clamp it.
+        let t = unsafe { v.to_int_unchecked::<i32>() };
+        (t + (v - t as f32 >= 0.5) as i32) as u32
     };
+    for (i, out) in out.chunks_exact_mut(4).enumerate() {
+        let a = a[i].max(0.0).min(255.0);
+        let visible = a >= 0.5;
+        let inv = 255.0 / if visible { a } else { 1.0 };
+        let colour = |v: f32| round(if visible { v * inv } else { 0.0 }.max(0.0).min(255.0));
+        let a = round(if visible { a } else { 0.0 });
+        // One 32-bit store: the compiler can vectorize this, unlike 4 bytes.
+        let px = colour(r[i]) | colour(g[i]) << 8 | colour(b[i]) << 16 | a << 24;
+        out.copy_from_slice(&px.to_le_bytes());
+    }
+}
 
-    // Horizontal pass: w*h -> ow*h
-    let mut horiz = vec![[0.0f32; 4]; ow * h];
-    for_rows_parallel(&mut horiz, ow, |y, row| {
-        let src_row = &src[y * w..][..w];
-        let border = |x: usize| edges.vertical[y * w + x];
-        for (ox, out) in row.iter_mut().enumerate() {
-            let (off, wts) = phases[ox % factor];
-            let first = (ox / factor) as isize + off;
-            let idx = tap_indices(first, w, nearest(ox % factor), border);
-            *out = filter4(idx.map(|i| src_row[i]), wts);
+impl Bicubic<'_> {
+    /// Horizontal pass for source row `y`. `padded` and `phases` are scratch
+    /// space.
+    #[inline(always)]
+    fn horizontal(&self, y: usize, padded: &mut Planes, phases: &mut [Planes], out: &mut Planes) {
+        let (w, factor) = (self.w, self.factor);
+        // Premultiply, and repeat the first and last texel at the ends.
+        {
+            let [r, g, b, a] = &mut padded.0;
+            let [r, g, b, a] = [r, g, b, a].map(|v| &mut v[REACH..][..w]);
+            let out = r.iter_mut().zip(g).zip(b).zip(a);
+            for (p, (((r, g), b), a)) in self.src[y * w * 4..].chunks_exact(4).zip(out) {
+                let p = u32::from_le_bytes([p[0], p[1], p[2], p[3]]);
+                let channel = |c: u32| (p >> (c * 8) & 0xff) as i32 as f32;
+                let alpha = channel(3) / 255.0;
+                *r = channel(0) * alpha;
+                *g = channel(1) * alpha;
+                *b = channel(2) * alpha;
+                *a = channel(3);
+            }
         }
-    });
+        for plane in &mut padded.0 {
+            let (first, last) = (plane[REACH], plane[REACH + w - 1]);
+            plane[..REACH].fill(first);
+            plane[REACH + w..].fill(last);
+        }
+        for (phase, &(off, wts)) in phases.iter_mut().zip(&self.phases) {
+            for c in [3, 0, 1, 2] {
+                let first = (REACH as isize + off) as usize;
+                let taps = [0, 1, 2, 3].map(|t| &padded.0[c][first + t..]);
+                let (colour, alpha) = phase.0.split_at_mut(3);
+                if c == 3 {
+                    filter_row(taps, wts, None, &mut alpha[0][..w]);
+                } else {
+                    filter_row(taps, wts, Some(&alpha[0]), &mut colour[c][..w]);
+                }
+            }
+        }
+        for (c, out) in out.0.iter_mut().enumerate() {
+            interleave(phases, c, out);
+        }
+        // Do the pixels whose taps cross a sprite border again.
+        let Some(edges) = &self.edges else { return };
+        let borders = &edges.vertical[y * w..][..w];
+        let mut done = 0;
+        for (b, _) in borders.iter().enumerate().filter(|b| *b.1 != 0) {
+            for x in b.saturating_sub(REACH - 1).max(done)..(b + REACH + 1).min(w) {
+                for (p, &(off, wts)) in self.phases.iter().enumerate() {
+                    let idx = tap_indices(x as isize + off, w, nearest_tap(p, factor), |x| {
+                        borders[x] != 0
+                    });
+                    let taps = idx.map(|x| padded.get(REACH + x));
+                    out.set(x * factor + p, filter4(taps, wts));
+                }
+                done = x + 1;
+            }
+        }
+    }
 
-    // Vertical pass: ow*h -> ow*oh, straight to RGBA8
-    let mut out = vec![0u8; ow * oh * 4];
-    for_rows_parallel(&mut out, ow * 4, |oy, row| {
-        let (off, wts) = phases[oy % factor];
-        let first = (oy / factor) as isize + off;
-        let near = nearest(oy % factor);
-        for (ox, out) in row.chunks_exact_mut(4).enumerate() {
-            let sx = ox / factor;
-            let idx = tap_indices(first, h, near, |y| edges.horizontal[y * w + sx]);
-            let p = filter4(idx.map(|y| horiz[y * ow + ox]), wts);
-            unpremultiply(p, out);
+    /// Upscale to the output rows starting at source row `y0`.
+    #[inline(always)]
+    fn rows(&self, y0: usize, out: &mut [u8]) {
+        let (w, h, factor) = (self.w, self.h, self.factor);
+        let ow = w * factor;
+        let mut padded = Planes::new(w + 2 * REACH);
+        let mut phases = vec![Planes::new(w); factor];
+        let mut filtered = Planes::new(ow);
+        // The last few horizontally filtered rows; row `y` is in `y % 8`.
+        let mut horiz = vec![Planes::new(ow); 8];
+        let mut have = y0.saturating_sub(REACH);
+        for (i, out) in out.chunks_exact_mut(ow * 4).enumerate() {
+            let (y, p) = (y0 + i / factor, i % factor);
+            while have < (y + REACH + 1).min(h) {
+                self.horizontal(have, &mut padded, &mut phases, &mut horiz[have % 8]);
+                have += 1;
+            }
+            let (off, wts) = self.phases[p];
+            let first = y as isize + off;
+            let taps = [0, 1, 2, 3].map(|t| {
+                &horiz[(first + t).clamp(0, h as isize - 1) as usize % 8]
+            });
+            let (colour, alpha) = filtered.0.split_at_mut(3);
+            filter_row(taps.map(|t| &t.0[3][..]), wts, None, &mut alpha[0]);
+            for (c, colour) in colour.iter_mut().enumerate() {
+                filter_row(taps.map(|t| &t.0[c][..]), wts, Some(&alpha[0]), colour);
+            }
+            if let Some(edges) = &self.edges {
+                let border = |y: usize, x: usize| edges.horizontal[y * w + x] != 0;
+                let near = y.saturating_sub(REACH)..(y + REACH).min(h);
+                for x in 0..w {
+                    if !near.clone().any(|y| border(y, x)) {
+                        continue;
+                    }
+                    let idx = tap_indices(first, h, nearest_tap(p, factor), |y| border(y, x));
+                    for ox in x * factor..(x + 1) * factor {
+                        let taps = idx.map(|y| horiz[y % 8].get(ox));
+                        filtered.set(ox, filter4(taps, wts));
+                    }
+                }
+            }
+            unpremultiply_row(&filtered, out);
         }
-    });
+    }
+
+    /// [Self::rows] compiled for newer processors. The results are the same
+    /// to the bit: only the vector size differs.
+    #[cfg(target_arch = "x86_64")]
+    #[target_feature(enable = "avx2")]
+    unsafe fn rows_avx2(&self, y0: usize, out: &mut [u8]) {
+        self.rows(y0, out)
+    }
+}
+
+fn bicubic(src: &[u8], w: usize, h: usize, factor: usize) -> Vec<u8> {
+    let job = Bicubic {
+        src,
+        w,
+        h,
+        factor,
+        phases: phases(factor),
+        edges: SpriteEdges::find(src, w, h),
+    };
+    let row_len = w * factor * factor * 4; // output of one source row
+    let mut out = vec![0u8; h * row_len];
+    // Small textures aren't worth starting threads for.
+    let threads = if w * h < 128 * 128 { 1 } else { threads() };
+    let rows_per_chunk = h.div_ceil(threads);
+    let run = |i: usize, chunk: &mut [u8]| {
+        let y0 = i * rows_per_chunk;
+        #[cfg(target_arch = "x86_64")]
+        if is_x86_feature_detected!("avx2") {
+            // SAFETY: just checked.
+            return unsafe { job.rows_avx2(y0, chunk) };
+        }
+        job.rows(y0, chunk)
+    };
+    if threads == 1 {
+        run(0, &mut out);
+    } else {
+        std::thread::scope(|s| {
+            for (i, chunk) in out.chunks_mut(rows_per_chunk * row_len).enumerate() {
+                let run = &run;
+                s.spawn(move || run(i, chunk));
+            }
+        });
+    }
     out
+}
+
+fn threads() -> usize {
+    std::thread::available_parallelism().map_or(1, |n| n.get()).min(8)
 }
 
 /// Run `f(row_index, row)` over all rows of `buf`, splitting the work across
@@ -283,10 +514,7 @@ where
     F: Fn(usize, &mut [T]) + Sync,
 {
     let rows = buf.len() / row_len;
-    let threads = std::thread::available_parallelism()
-        .map(|n| n.get())
-        .unwrap_or(1)
-        .min(8);
+    let threads = threads();
     if threads <= 1 || buf.len() < 256 * 1024 {
         for (y, row) in buf.chunks_exact_mut(row_len).enumerate() {
             f(y, row);
