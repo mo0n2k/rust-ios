@@ -245,6 +245,18 @@ fn room(env: &Environment) -> Option<u32> {
     Some(room)
 }
 
+/// Keeps a level zoomed in once the mouse wheel stops. The game itself slides
+/// back to its normal size as soon as the fingers lift: lifting them sets
+/// CMap (CRoom +0xc) +0x1be, which starts that on the next frame.
+pub fn keep_level_zoom(env: &mut Environment) {
+    if let Some(room) = room(env) {
+        let map = read_u32(env, room + 0xc);
+        if map != 0 {
+            env.mem.write(MutPtr::<u8>::from_bits(map + 0x1be), 0);
+        }
+    }
+}
+
 /// The pause menu (CRoom +0x390) is open while CPauseScreen +0x8 > 0.
 fn pause_open(env: &Environment, room: u32) -> bool {
     let pause = read_u32(env, room + 0x390);

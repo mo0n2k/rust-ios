@@ -363,7 +363,16 @@ pub fn on_message(env: &mut Environment, receiver: id, selector: SEL) -> SEL {
         && is_td_player(env, receiver)
     {
         let regs = *env.cpu.regs();
-        local_room(env, receiver);
+        if regs[2] == 0 {
+            // Room 0 is leaving (the lobby's Done, or a level): answering
+            // with the lobby's room again would put the player back in it.
+            // The game forgets the room here; kept, its player list left the
+            // next level without a tower bar.
+            ROOM_CONFIG.store(0, Ordering::Relaxed);
+            () = msg![env; receiver clearRoomData];
+        } else {
+            local_room(env, receiver);
+        }
         *env.cpu.regs_mut() = regs;
         return crate::abi::GuestArg::from_regs(&[NOOP_SEL.load(Ordering::Relaxed)]);
     }
@@ -705,6 +714,11 @@ fn local_room(env: &mut Environment, player: id) {
     let config_n: id = msg_class![env; NSNumber numberWithInt:config];
     set(env, room, "configid", config_n);
     set(env, room, "players", players);
+    // The game merges this into the last room it was in. After a single-player
+    // level that one says 1 player, and the map enters any such room at once:
+    // the lobby turned into a match behind the map.
+    let two: id = msg_class![env; NSNumber numberWithInt:2];
+    set(env, room, "numplayers", two);
     let response: id = msg_class![env; NSMutableDictionary dictionary];
     set(env, response, "roomData", room);
     log!("Spice Bandits: answering the lobby's room request locally (level {})", config);

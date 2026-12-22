@@ -125,6 +125,7 @@ pub fn handle_events(env: &mut Environment) -> Option<Instant> {
     crate::hotkeys::tick(env);
     crate::presence::tick(env);
     crate::quit_prompt::tick(env);
+    ui_touch::wheel_pinch_tick(env);
     if quit_asked_on_stdin() {
         echo!("The launcher asked the game to quit, exiting.");
         ui_application::exit(env);

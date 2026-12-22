@@ -168,7 +168,7 @@ Then follow the setup guide that opens (see [Getting started](#getting-started))
 | Memory | About 500 MB free for the game |
 | Disk | About 500 MB with the game and server files |
 
-The Windows version is the one that's played and tested most. The Mac and Linux versions are new in this beta.
+The Windows version is the one that's played and tested most. The Mac and Linux versions have been played much less.
 
 ## Multiplayer and hosting
 

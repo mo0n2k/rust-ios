@@ -183,6 +183,8 @@ pub enum FingerId {
     ButtonToTouch(crate::options::Button),
     StickToTouch,
     DpadToTouch,
+    /// The two fingers of the pinch a mouse wheel stands for.
+    WheelPinch(bool),
 }
 pub type Coords = (f32, f32);
 

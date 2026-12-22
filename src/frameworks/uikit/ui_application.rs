@@ -163,6 +163,18 @@ pub const CLASSES: ClassExports = objc_classes! {
 - (bool)openURL:(id)url { // NSURL
     let ns_string = msg![env; url absoluteString];
     let url_string = ns_string::to_rust_string(env, ns_string);
+    // Spice Bandits opens a link once per press ("Rate Now"), so it can go on
+    // running behind the browser.
+    if env.bundle.bundle_identifier() == "com.chillingo.spicepirateshd" {
+        // Tests must not open pages on the desktop.
+        let opened = if std::env::var_os("TOUCHHLE_LOCAL_ONLY").is_some() {
+            Err("test run".to_string())
+        } else {
+            crate::window::open_url(env, &url_string)
+        };
+        echo!("App opened URL {:?}: {:?}. The game keeps running.", url_string, opened);
+        return opened.is_ok();
+    }
     if let Err(e) = crate::window::open_url(env, &url_string) {
         echo!("App opened URL {:?} unsuccessfully ({}), exiting.", url_string, e);
     } else {

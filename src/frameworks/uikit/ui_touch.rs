@@ -116,6 +116,13 @@ pub const CLASSES: ClassExports = objc_classes! {
 
 /// [super::handle_events] will forward touch events to this function.
 pub fn handle_event(env: &mut Environment, event: Event) {
+    if matches!(event, Event::TouchesDown(..)) {
+        end_wheel_pinch(env);
+    }
+    send_event(env, event);
+}
+
+fn send_event(env: &mut Environment, event: Event) {
     // before processing anything, we mark all current touches as stationary
     let current_touches = &env.framework_state.uikit.ui_touch.current_touches;
     for &touch in (*current_touches).values() {
@@ -558,6 +565,119 @@ fn handle_touches_up(env: &mut Environment, map: HashMap<FingerId, Coords>) {
     release(env, pool);
 }
 
+/// The pinch the mouse wheel is doing: middle, half the distance between the
+/// fingers, and when the wheel last turned.
+static WHEEL_PINCH: std::sync::Mutex<Option<(Coords, f32, std::time::Instant)>> =
+    std::sync::Mutex::new(None);
+const PINCH_START: f32 = 110.0;
+
+/// Half the finger distance after the wheel turns by `dy` notches (up is
+/// positive and zooms in), or None when the fingers must be put down anew.
+fn pinch_half(half: f32, dy: f32) -> Option<f32> {
+    let next = half * 1.12f32.powf(dy.clamp(-4.0, 4.0));
+    (40.0..=330.0).contains(&next).then_some(next)
+}
+
+fn pinch_fingers((x, y): Coords, half: f32) -> HashMap<FingerId, Coords> {
+    // Side by side on the screen's long axis, which is y in the game's
+    // portrait coordinates.
+    HashMap::from([
+        (FingerId::WheelPinch(false), (x, y - half)),
+        (FingerId::WheelPinch(true), (x, y + half)),
+    ])
+}
+
+/// The view a touch at this screen point would go to.
+fn view_at(env: &mut Environment, (x, y): Coords) -> id {
+    let location = CGPoint { x, y };
+    let windows = env.framework_state.uikit.ui_view.ui_window.windows.clone();
+    for window in windows.into_iter().rev() {
+        let p: CGPoint = msg![env; window convertPoint:location fromWindow:nil];
+        if msg![env; window pointInside:p withEvent:nil] {
+            return msg![env; window hitTest:p withEvent:nil];
+        }
+    }
+    nil
+}
+
+/// The wheel over the game's own drawing (a level or the world map): zooms as
+/// a two-finger pinch at the pointer would.
+fn wheel_pinch(env: &mut Environment, at: Coords, dy: f32) {
+    if dy == 0.0 {
+        return;
+    }
+    let now = std::time::Instant::now();
+    let active = *WHEEL_PINCH.lock().unwrap();
+    if let Some((mid, half, _)) = active {
+        if let Some(half) = pinch_half(half, dy) {
+            *WHEEL_PINCH.lock().unwrap() = Some((mid, half, now));
+            send_event(env, Event::TouchesMove(pinch_fingers(mid, half)));
+            return;
+        }
+        end_wheel_pinch(env);
+    }
+    // Not while a finger or the mouse button is down.
+    if !env.framework_state.uikit.ui_touch.current_touches.is_empty() {
+        return;
+    }
+    let screen: id = msg_class![env; UIScreen mainScreen];
+    let bounds: CGRect = msg![env; screen bounds];
+    let edge = PINCH_START + 1.0;
+    let mid = (at.0, at.1.clamp(edge, (bounds.size.height - edge).max(edge)));
+    let fingers = pinch_fingers(mid, PINCH_START);
+    for &finger in fingers.values() {
+        let view = view_at(env, finger);
+        if view == nil {
+            return;
+        }
+        let class = crate::objc::ObjC::read_isa(view, &env.mem);
+        if env.objc.try_get_class_name(class) != Some("EAGLView") {
+            return;
+        }
+    }
+    send_event(env, Event::TouchesDown(fingers));
+    let half = pinch_half(PINCH_START, dy).unwrap_or(PINCH_START);
+    *WHEEL_PINCH.lock().unwrap() = Some((mid, half, now));
+    send_event(env, Event::TouchesMove(pinch_fingers(mid, half)));
+}
+
+fn end_wheel_pinch(env: &mut Environment) {
+    let Some((mid, half, _)) = WHEEL_PINCH.lock().unwrap().take() else {
+        return;
+    };
+    send_event(env, Event::TouchesUp(pinch_fingers(mid, half)));
+    crate::hotkeys::keep_level_zoom(env);
+}
+
+/// Lifts the wheel's fingers once it has stopped turning.
+pub fn wheel_pinch_tick(env: &mut Environment) {
+    let done = WHEEL_PINCH
+        .lock()
+        .unwrap()
+        .is_some_and(|(_, _, last)| last.elapsed().as_millis() > 250);
+    if done {
+        end_wheel_pinch(env);
+    }
+}
+
+#[cfg(test)]
+mod wheel_tests {
+    use super::{pinch_half, PINCH_START};
+
+    #[test]
+    fn wheel_up_spreads_the_fingers_and_down_closes_them() {
+        assert!(pinch_half(PINCH_START, 1.0).unwrap() > PINCH_START);
+        assert!(pinch_half(PINCH_START, -1.0).unwrap() < PINCH_START);
+        // Any single turn, however fast, works from the starting distance.
+        for dy in [-100.0, -4.0, 4.0, 100.0] {
+            assert!(pinch_half(PINCH_START, dy).is_some());
+        }
+        // Turning on ends by putting the fingers down anew.
+        assert_eq!(pinch_half(45.0, -4.0), None);
+        assert_eq!(pinch_half(320.0, 4.0), None);
+    }
+}
+
 /// Mouse wheel: scrolls the scroll view under the pointer. A notch moves about
 /// a third of a screen row of items. Lists that only scroll sideways take the
 /// vertical wheel as sideways.
@@ -591,6 +711,8 @@ pub fn handle_wheel(env: &mut Environment, coords: Coords, dx: f32, dy: f32) {
             }
             // Wheel up (positive) shows earlier content, like a finger moving down.
             super::ui_view::ui_scroll_view::scroll_by(env, sv, mx, my);
+        } else {
+            wheel_pinch(env, coords, dy);
         }
     }
     release(env, pool);

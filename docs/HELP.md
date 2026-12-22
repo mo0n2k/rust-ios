@@ -273,6 +273,13 @@ There are 18 towers in six families, each with three levels. Build a tower in a 
 
 **Placing several of the same tower.** Hold **Shift** (either one) while you place a tower and it stays picked, so you can place the next one straight away. It works however you picked the tower: with its number key, a click or a drag. A spot where you can't build keeps the tower picked too. Let go of Shift to put the tower back. It also stops when you can't afford another one, and when you open the pause menu or the chat. The tutorial level is the exception: there the game decides which tower comes next. You can change the key on the **Hotkeys** page.
 
+**Zooming the camera.** Point at the world map or a level, then:
+
+* **Windows and Linux**: turn the mouse wheel up to zoom in and down to zoom out.
+* **Mac**: use the mouse wheel, or slide two fingers up or down on the trackpad. The pinch gesture isn't supported.
+
+Drag to look around while zoomed in. The game sets the limits: levels zoom in to about 1.3 times, and only levels bigger than the screen, such as Silver mine, zoom out.
+
 Enemies include marines, tanks, mechs, spiders, planes and bombers. The Anti-Aircraft family is built to deal with air units.
 
 ## Spells (magic)

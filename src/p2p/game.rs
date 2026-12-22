@@ -180,6 +180,9 @@ pub fn on_message(env: &mut Environment, receiver: id, selector: SEL) -> SEL {
             if roomid == 0 {
                 LOBBY_OPEN.store(false, Ordering::Relaxed);
                 with(|s| s.lobby_closed());
+                // As the game's own code does when leaving a room: kept, the
+                // room's players would leak into the next level.
+                () = msg![env; receiver clearRoomData];
             } else {
                 with(|s| s.request("room", json!({"roomid": roomid})));
             }
