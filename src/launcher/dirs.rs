@@ -57,6 +57,16 @@ fn user_dir() -> Option<PathBuf> {
     Some(base?.join(APP))
 }
 
+/// Where the game kept its files on a Mac up to beta 3: not the launcher's
+/// folder, so the launcher never saw the save. See [crate::save::adopt_old].
+pub fn old_mac_dir() -> Option<PathBuf> {
+    if !cfg!(target_os = "macos") {
+        return None;
+    }
+    let home = std::env::var_os("HOME").filter(|v| !v.is_empty())?;
+    Some(PathBuf::from(home).join("Library/Application Support/touchhle.org/touchHLE"))
+}
+
 /// The folder with settings, saves, games, server files, logs and backups.
 pub fn data_dir() -> PathBuf {
     let here = exe_dir();

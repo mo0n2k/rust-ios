@@ -19,11 +19,13 @@ mod dirs;
 mod discord;
 mod editor;
 mod editor_page;
+mod first_save;
 mod friends_page;
 mod help;
 mod keybinds;
 mod multiplayer;
 mod news;
+mod premade;
 mod profile;
 mod profiles;
 mod real_friends;
@@ -40,6 +42,7 @@ use sdl2::event::{Event, WindowEvent};
 use sdl2::keyboard::Keycode;
 use sdl2::mouse::MouseButton;
 use std::fs;
+use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant};
@@ -50,6 +53,9 @@ const H: u32 = 720;
 const SPICE: &str = "com.chillingo.spicepirateshd";
 
 // ---------- settings ----------
+
+/// How long Stop game waits for the game to save and close by itself.
+const STOP_WAIT: Duration = Duration::from_secs(5);
 
 #[derive(Clone)]
 struct Settings {
@@ -117,6 +123,8 @@ struct Settings {
     avatar: String,
     /// The News card on the Library page (off: nothing is fetched).
     news: bool,
+    /// Show "Saved" in the game after each save.
+    save_note: bool,
     /// Show what is being played on the Discord profile.
     discord: bool,
 }
@@ -179,6 +187,7 @@ impl Default for Settings {
             keys: keybinds::Keys::default(),
             avatar: String::new(),
             news: true,
+            save_note: true,
             discord: false,
         }
     }
@@ -275,6 +284,7 @@ impl Settings {
                 "selected" => s.selected = v,
                 "avatar" => s.avatar = v,
                 "news" => s.news = b,
+                "save_note" => s.save_note = b,
                 "discord" => s.discord = b,
                 k if s.keys.load_line(k, &v) => (),
                 _ => (),
@@ -340,6 +350,7 @@ impl Settings {
         );
         let text = format!("{text}{}", self.keys.save_lines());
         let text = format!("{text}news={}\n", b(self.news));
+        let text = format!("{text}save_note={}\n", b(self.save_note));
         let text = format!("{text}discord={}\n", b(self.discord));
         let _ = fs::write(Self::path(base), text);
     }
@@ -662,6 +673,9 @@ struct App {
     games: Vec<Game>,
     tab: Tab,
     child: Option<(Child, String)>,
+    /// When Stop game asked the game to quit. It is only killed if it hasn't
+    /// closed by itself after `STOP_WAIT`.
+    stop_asked: Option<Instant>,
     crash: crash::State,
     status: String,
     status_ok: bool,
@@ -671,6 +685,9 @@ struct App {
     /// The display the launcher window is on, for "Same as the launcher".
     launcher_display: i32,
     save_info: Option<save::Info>,
+    /// Before the game's first save: the new player it would make (read
+    /// from this game file), shown on the Debug page.
+    new_player: Option<(PathBuf, Option<save::Info>)>,
     /// Backups card (Debug page): this profile's backups, newest first,
     /// and the one waiting for a second click (true: restore, false: delete).
     backups: Vec<save::BackupEntry>,
@@ -682,6 +699,8 @@ struct App {
     prof_open: bool,
     /// 0 list, 1 new fresh save, 2 copy of this save, 3 rename.
     prof_mode: u8,
+    /// Pre-made saves / Add new save menu, while it is open.
+    premade: Option<premade::Menu>,
     prof_names: Vec<String>,
     prof_active: String,
     want_minimize: bool,
@@ -819,6 +838,9 @@ impl App {
 
     fn running(&mut self) -> bool {
         if let Some((child, name)) = &mut self.child {
+            if self.stop_asked.is_some_and(|t| t.elapsed() > STOP_WAIT) {
+                let _ = child.kill();
+            }
             match child.try_wait() {
                 Ok(None) => return true,
                 Ok(Some(code)) => {
@@ -894,6 +916,19 @@ impl App {
         self.refresh_save();
     }
 
+    /// Reads the new player of the selected game once (see first_save.rs).
+    fn load_new_player(&mut self) {
+        let Some(game) = self.selected().filter(|g| g.bundle_id == SPICE) else {
+            return;
+        };
+        if self.new_player.as_ref().is_some_and(|(p, _)| *p == game.path) {
+            return;
+        }
+        let path = game.path.clone();
+        let info = first_save::new_player(&path).ok().map(|u| save::Info::of(&u));
+        self.new_player = Some((path, info));
+    }
+
     fn refresh_save(&mut self) {
         let sandbox = self.sandbox(SPICE);
         self.save_info = save::Info::read(&sandbox);
@@ -959,11 +994,16 @@ impl App {
         };
         let mut cmd = Command::new(exe);
         cmd.current_dir(&self.base)
+            // The same folder as the launcher's, on every system.
+            .env("TOUCHHLE_DATA_DIR", &self.base)
             .arg(&path)
             .arg(format!("--render-scale={}", s.render_scale))
             .arg(format!("--texture-upscale={}", s.texture_upscale))
             .stdout(Stdio::from(log.try_clone().unwrap()))
             .stderr(Stdio::from(log))
+            // Stop game asks the game to quit through this pipe.
+            .stdin(Stdio::piped())
+            .env("TOUCHHLE_QUIT_ON_STDIN", "1")
             // The launcher shows crashes itself.
             .arg("--no-error-popup");
         if s.stretch {
@@ -1055,6 +1095,9 @@ impl App {
         if !s.avatar.is_empty() && avatar.is_file() {
             cmd.env("TOUCHHLE_AVATAR", avatar);
         }
+        if !s.save_note {
+            cmd.env("TOUCHHLE_SAVE_NOTE", "0");
+        }
         if s.discord {
             cmd.env(discord::ENV, "1");
         }
@@ -1122,6 +1165,7 @@ impl App {
                 self.crash.game_started(&log_path, &s, &mp_env);
                 self.set_status(true, format!("{name} is running."));
                 self.child = Some((child, name));
+                self.stop_asked = None;
             }
             Err(e) => self.set_status(false, format!("Could not start touchHLE: {e}")),
         }
@@ -1136,6 +1180,19 @@ impl App {
             return;
         }
         use save::Action::*;
+        if !matches!(action, None | OpenFolder | OpenLogs(_) | Backup | RestoreNewest) {
+            // No save yet: make the new player's save the game would make on
+            // its first start, then change that.
+            let sandbox = self.sandbox(SPICE);
+            let game = self.selected().filter(|g| g.bundle_id == SPICE).map(|g| g.path.clone());
+            if let Some(game) = game.filter(|_| self.save_info.is_none()) {
+                if let Err(e) = first_save::create(&sandbox, &game) {
+                    self.set_status(false, e);
+                    return;
+                }
+                self.refresh_save();
+            }
+        }
         if !matches!(action, None | OpenFolder | OpenLogs(_) | Backup | RestoreNewest | SetName(_))
             && self.needs_confirmation()
         {
@@ -1226,6 +1283,10 @@ impl App {
         }
         if self.modification.is_some() {
             return self.draw_modification(ui);
+        }
+        if self.premade.is_some() {
+            self.draw_premade(ui);
+            return ui.end_frame();
         }
         if let Some((ok, msg)) = self.updater.poll() {
             self.set_status(ok, msg);
@@ -1449,9 +1510,19 @@ impl App {
             self.tab = Tab::Keybinds;
         }
         if running {
-            if ui.pill(px, 22, 110, 32, "Stop game", 0xb4403a) {
+            let stopping = self.stop_asked.is_some();
+            let label = if stopping { "Stopping..." } else { "Stop game" };
+            if ui.pill(px, 22, 110, 32, label, 0xb4403a) && !stopping {
                 if let Some((child, _)) = &mut self.child {
-                    let _ = child.kill();
+                    // Quit like closing the window does, so the game saves.
+                    let asked = child
+                        .stdin
+                        .as_mut()
+                        .is_some_and(|pipe| pipe.write_all(b"quit\n").is_ok());
+                    if !asked {
+                        let _ = child.kill();
+                    }
+                    self.stop_asked = Some(Instant::now());
                     self.crash.stop_pressed();
                 }
             }
@@ -1565,7 +1636,7 @@ impl App {
     /// Where the save switcher sits: above the bottom-left corner.
     fn popover_rect(&self, h: i32, m: i32) -> (i32, i32, i32, i32) {
         let rows = self.prof_names.len().max(1) as i32;
-        let ph = 44 + rows * 34 + 10 + if self.prof_mode == 0 { 3 * 34 } else { 76 } + 10;
+        let ph = 44 + rows * 34 + 10 + if self.prof_mode == 0 { 4 * 34 } else { 76 } + 10;
         (m + 8, h - m - 76 - ph, 300, ph)
     }
 
@@ -1651,6 +1722,10 @@ impl App {
                     ui.focus_text(100, &prefill);
                 }
                 ry += 34;
+            }
+            if ui.action_row(x, ry, w, "Pre-made saves...", enabled) {
+                self.premade = Some(premade::Menu::premade());
+                self.prof_open = false;
             }
         } else {
             let (title, hint) = match self.prof_mode {
@@ -1766,19 +1841,21 @@ impl App {
                 false,
             );
         }
-        let ay = y0 + 18 + 132 + 26;
-        ui.section(rx, ay, "Library");
-        let r = ui.card(rx, ay + 18, colw, 2);
-        if ui.action_row(rx, r, colw, "Refresh library", true) {
+        // Two plain buttons under the selected game, shown even when the
+        // library is empty: that's when a new player needs them.
+        let by = y0 + 18 + 132 + 10;
+        let bw = (colw - 10) / 2;
+        let refresh = if self.games.is_empty() { accent() } else { control() };
+        if ui.pill(rx, by, bw, 34, "Refresh library", refresh) {
             self.games = scan_games(&self.base, &self.settings.apps_dir);
             self.backdrop_for = None;
             self.set_status(true, format!("Found {} game(s).", self.games.len()));
         }
-        if ui.action_row(rx, r + ROW, colw, "Open games folder", true) {
+        if ui.pill(rx + bw + 10, by, bw, 34, "Open games folder", control()) {
             save::open(&self.base.join(&self.settings.apps_dir));
         }
         if self.settings.news {
-            let ny = ay + 18 + 2 * ROW + 4 + 26;
+            let ny = by + 34 + 26;
             self.news
                 .draw(ui, (rx, ny, colw, y0 + h - ny), &self.base);
         }
@@ -1893,6 +1970,15 @@ impl App {
                 line,
                 false,
             );
+        }
+        // In the game: under the Window card and its note.
+        let gy = r + 4 * ROW + 10 + 2 * 17 + 18;
+        ui.section(x0, gy, "In the game");
+        let rg = ui.card(x0, gy + 18, colw, 1);
+        ui.row(x0, rg, colw, "Say when the game has saved", true);
+        if ui.toggle(x0, rg, colw, self.settings.save_note) {
+            self.settings.save_note = !self.settings.save_note;
+            changed = true;
         }
         {
             let s = &mut self.settings;
@@ -2014,7 +2100,7 @@ impl App {
             self.settings.save(&self.base);
             self.set_status(true, "Restart the launcher to switch the glass.");
         }
-        self.draw_discord(ui, rx, sy + 18 + ROW + 4 + 26, colw);
+        self.draw_discord(ui, rx, uy + 18 + ROW + 4 + 26, colw);
     }
 
     /// Properties of the performance overlay, in a floating panel.
@@ -2590,17 +2676,21 @@ impl App {
         }
         let y0 = top;
 
-        // Player.
+        // Player. Before the game's first save this shows the new player it
+        // would make; the first change here makes that save.
         let rx = x0 + colw + 12;
-        let enabled = !running && self.save_info.is_some();
-        ui.section(rx, y0, "Player");
-        let r = ui.card(rx, y0 + 18, colw, 5);
-        let name = self
+        if self.save_info.is_none() {
+            self.load_new_player();
+        }
+        let info = self
             .save_info
             .as_ref()
-            .map(|i| i.name.clone())
-            .unwrap_or_else(|| "-".into());
-        let (rank, level, xp, spice, points) = match &self.save_info {
+            .or_else(|| self.new_player.as_ref().and_then(|(_, i)| i.as_ref()));
+        let enabled = !running && info.is_some();
+        ui.section(rx, y0, "Player");
+        let r = ui.card(rx, y0 + 18, colw, 5);
+        let name = info.map(|i| i.name.clone()).unwrap_or_else(|| "-".into());
+        let (rank, level, xp, spice, points) = match info {
             Some(i) => (
                 title_case(&i.rank),
                 i.level.to_string(),
@@ -2647,10 +2737,15 @@ impl App {
         let uy = y0 + 18 + 5 * ROW + 12 + 26;
         ui.section(rx, uy, "Unlocks");
         let r = ui.card(rx, uy + 18, colw, 5);
-        let (lv, all, up, fr, st) = self
-            .save_info
-            .as_ref()
-            .map_or((false, false, false, false, false), |i| {
+        let note = match (&self.save_info, info) {
+            (Some(i), _) => format!(
+                "{} of {} map locations open. A backup is made first.",
+                i.levels_unlocked, i.levels_total
+            ),
+            (None, Some(_)) => "No save yet: a change here makes the first save.".into(),
+            (None, None) => "No save yet: play the game once first.".into(),
+        };
+        let (lv, all, up, fr, st) = info.map_or((false, false, false, false, false), |i| {
                 (
                     i.all_levels,
                     i.all_unlocked,
@@ -2691,13 +2786,6 @@ impl App {
                 false,
             );
         } else {
-            let note = match &self.save_info {
-                Some(i) => format!(
-                    "{} of {} map locations open. A backup is made first.",
-                    i.levels_unlocked, i.levels_total
-                ),
-                None => "No save yet: play the game once first.".into(),
-            };
             ui.canvas.text(rx + 2, note_y, 12.0, section_col(), &note, false);
         }
         if let Some(a) = act {
@@ -2948,6 +3036,7 @@ fn main() {
         modification: None,
         mp_env: Vec::new(),
         child: None,
+        stop_asked: None,
         crash: Default::default(),
         status: String::new(),
         status_ok: true,
@@ -2955,12 +3044,14 @@ fn main() {
         displays,
         launcher_display: 0,
         save_info: None,
+        new_player: None,
         backups: Vec::new(),
         backup_ask: None,
         log_scroll: 0,
         backdrop_for: None,
         prof_open: false,
         prof_mode: 0,
+        premade: None,
         prof_names: Vec::new(),
         prof_active: profiles::DEFAULT.into(),
         want_minimize: false,
@@ -2981,6 +3072,13 @@ fn main() {
     };
     app.load_avatar();
     app.refresh_profiles();
+    if let Some(old) = dirs::old_mac_dir() {
+        match save::adopt_old(&old, &app.base) {
+            Ok(Some(text)) => app.set_status(true, text),
+            Ok(None) => {}
+            Err(e) => app.set_status(false, e),
+        }
+    }
     app.refresh_save();
     app.check_launcher_crash();
     let mut ui = Ui::new(W, H);

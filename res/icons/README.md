@@ -7,7 +7,7 @@ The official app icon, made by mo0n2k for this fork.
 | `spice-launcher.png` | 1024 px master image |
 | `spice-launcher.ico` | Windows: embedded in `touchHLE.exe` and `touchHLE-launcher.exe` by `build.rs` (via `res/spice_launcher.rc` and the Windows SDK's `rc.exe`) |
 | `spice-launcher.icns` | macOS app bundle icon |
-| `hicolor/<size>/apps/spice-launcher.png` | Linux icon theme (16 to 1024 px). The 256 px copy is also the runtime window icon of the game and the launcher, the launcher's logo and the README logo |
+| `hicolor/<size>/apps/spice-launcher.png` | Linux icon theme (16 to 1024 px). The 256 px copy is also the launcher's window icon and logo, and the README logo. The game window uses the icon from the player's own IPA, or this one in blue if it has none |
 
 ## Packaging
 

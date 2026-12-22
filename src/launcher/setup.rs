@@ -83,6 +83,15 @@ pub struct Setup {
     save_filled: bool,
 }
 
+impl Setup {
+    /// A save was made from the menu: show its name in the name box, and
+    /// the result under the step.
+    pub(crate) fn saved_name(&mut self, msg: String) {
+        self.save_filled = false;
+        self.msg = Some((true, msg));
+    }
+}
+
 impl App {
     /// The Spice Bandits copy setup works with: the selected game if it is
     /// Spice Bandits, else the first copy in the library.
@@ -503,29 +512,51 @@ impl App {
             false,
         );
         let (count, bytes) = self.assets.present(&self.base);
+        let have = self.assets.have(&self.base, game.as_deref());
+        let busy = self.assets.busy();
         let sy = y0 + 52;
         ui.section(x0, sy, "Server files");
-        let r = ui.card(x0, sy + 18, w, 2);
-        let have = if count == 0 {
-            "None yet".to_string()
-        } else {
-            format!("{count} files, {:.1} MB", bytes as f64 / 1_048_576.0)
+        let ch = 96;
+        let cy = sy + 18;
+        ui.canvas.glass_card(x0, cy, w, ch, CARD_R);
+        crate::assets::have_mark(ui, (x0 + 40) as f32, (cy + ch / 2) as f32, 16.0, have);
+        let (title, col) = match self.assets.job_fraction() {
+            Some(_) => ("Downloading the server files...".to_string(), text_col()),
+            None => have.line(),
         };
-        ui.row(x0, r, w, "In the folder", true);
-        let tw = ui.canvas.text_width(13.0, &have, false);
-        ui.canvas.text(
-            x0 + w - 18 - tw,
-            r + (ROW - 13) / 2,
-            13.0,
-            muted(),
-            &have,
-            false,
-        );
-        let busy = self.assets.busy();
-        if ui.action_row(x0, r + ROW, w, "Download game assets (about 120 MB)", !busy) {
-            st.msg = Some(self.assets.download(&self.base, game.as_deref()));
+        let sub = if busy {
+            "Keep the launcher open until it finishes. The progress is below."
+        } else if have.all() {
+            "Every level, map and costume the game uses is here and whole."
+        } else if have == crate::assets::Have::NoList {
+            "Go back a step and add Spice Bandits."
+        } else {
+            "Without them, most levels, maps and costumes are missing in the game."
+        };
+        let folder = if count == 0 {
+            "The folder is empty.".to_string()
+        } else {
+            format!("In the folder: {count} files, {:.1} MB.", bytes as f64 / 1_048_576.0)
+        };
+        let bw = if have.all() { 0 } else { 236 };
+        ui.canvas.push_clip(x0 + 64, cy, w - 64 - bw - 24, ch);
+        ui.canvas.text(x0 + 70, cy + 18, 15.0, col, &title, true);
+        ui.canvas.text(x0 + 70, cy + 44, 12.5, text_col(), sub, false);
+        ui.canvas.text(x0 + 70, cy + 66, 12.0, muted(), &folder, false);
+        ui.canvas.pop_clip();
+        if !have.all() {
+            let label = match self.assets.job_fraction() {
+                Some(f) => format!("Downloading... {}%", (f * 100.0) as u32),
+                None if count == 0 => "Download (about 120 MB)".to_string(),
+                None => "Download the rest".to_string(),
+            };
+            let (bx, by) = (x0 + w - 18 - bw, cy + (ch - 46) / 2);
+            let go = ui.pill(bx, by, bw, 46, &label, if busy { control() } else { accent() });
+            if go && !busy {
+                st.msg = Some(self.assets.download(&self.base, game.as_deref()));
+            }
         }
-        let py = sy + 18 + 2 * ROW + 4 + 24;
+        let py = cy + ch + 24;
         ui.section(x0, py, "Progress");
         self.assets.draw_job(ui, x0, py + 18, w);
 
@@ -765,7 +796,15 @@ impl App {
             "Each save is a separate game: progress, coins and unlocks. You can have several.",
             false,
         );
-        let ly = y0 + 34;
+        ui.canvas.text(
+            x0 + 2,
+            y0 + 19,
+            13.0,
+            muted(),
+            "To skip the tutorial, pick Pre-made saves, then Tutorial skipped.",
+            false,
+        );
+        let ly = y0 + 50;
         ui.section(x0, ly, "Your saves");
         let rows = names.len().clamp(1, 4) as i32;
         ui.canvas.glass_card(x0, ly + 18, w, rows * 34 + 12, 9);
@@ -792,7 +831,15 @@ impl App {
                     .text(x0 + w - 18 - tw, ry + 10, 11.0, section_col(), t, false);
             }
         }
-        let ny = ly + 18 + rows * 34 + 12 + 24;
+        // New saves: an empty one, or a ready-made one.
+        let ay = ly + 18 + rows * 34 + 12 + 10;
+        if ui.pill(x0, ay, 150, 30, "Add new save", control()) {
+            self.premade = Some(crate::premade::Menu::new_save());
+        }
+        if ui.pill(x0 + 162, ay, 170, 30, "Pre-made saves...", control()) {
+            self.premade = Some(crate::premade::Menu::premade());
+        }
+        let ny = ay + 30 + 24;
         ui.section(x0, ny, "Name the save you play on");
         ui.canvas.glass_card(x0, ny + 18, w, 62, 9);
         let (name, entered) = ui.path_field(ID_SAVE, x0 + 14, ny + 34, w - 28 - 104, "e.g. Story");

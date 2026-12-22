@@ -70,9 +70,9 @@ pub fn hit(x: f32, y: f32) -> Option<bool> {
     }
 }
 
-/// Whether the last save failed. Filled in by the save status work.
+/// Whether the last save failed.
 fn save_failed() -> bool {
-    false
+    crate::save_status::failed()
 }
 
 /// Called for every Quit event. Returns true to ask first, false to quit now

@@ -512,6 +512,27 @@ fn render_compact(o: &FpsOverlay, s: &Snapshot) -> Picture {
     c.into_picture()
 }
 
+/// The "Saved" note (see [crate::save_status]), or [None] when there is
+/// nothing to say.
+pub fn save_note(o: &FpsOverlay) -> Option<Picture> {
+    let (text, warning, opacity) = crate::save_status::note()?;
+    let px = (o.scale.max(1.0) * 5.0).round();
+    let vm = font().v_metrics(rusttype::Scale::uniform(px));
+    let (pad_x, pad_y, dot) = ((px * 0.7).round(), (px * 0.4).round(), px * 0.42);
+    let text_x = pad_x + dot + px * 0.45;
+    let w = (text_x + text_width(text, px) + pad_x).ceil() as u32;
+    let h = (vm.ascent - vm.descent + pad_y * 2.0).ceil() as u32;
+    let mut c = Canvas::new(w, h);
+    c.panel(0.8, (h as f32 * 0.32).min(10.0));
+    let mark = if warning { WARN } else { accent() };
+    c.rect(pad_x, (h as f32 - dot) / 2.0, dot, dot, mark, 1.0);
+    let ink = if warning { WARN } else { [1.0; 3] };
+    c.text(text, text_x, pad_y + vm.ascent, px, ink, 1.0);
+    // Premultiplied, so fading scales all four channels.
+    c.px.iter_mut().flatten().for_each(|v| *v *= opacity);
+    Some(c.into_picture())
+}
+
 fn mb(bytes: u64) -> String {
     let m = bytes as f64 / (1024.0 * 1024.0);
     if m >= 1024.0 {

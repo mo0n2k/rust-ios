@@ -142,6 +142,12 @@ unsafe fn draw_fps_overlay(gles: &mut dyn GLES, viewport: (u32, u32, u32, u32)) 
     let _ = crate::perf_overlay::frame(&o, view, |pic, at| {
         draw_picture(gles, viewport, &o, pic, at)
     });
+    // "Saved", at the bottom left: nothing of the game's is there. On the
+    // other side when the frame rate counter has that corner.
+    if let Some(pic) = crate::perf_overlay::save_note(&o) {
+        let corner = if o.corner == 2 { 3 } else { 2 };
+        draw_picture(gles, viewport, &FpsOverlay { corner, ..o }, &pic, None);
+    }
 }
 
 /// Draw the overlay picture at `at` (top-left, viewport pixels), or in the

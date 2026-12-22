@@ -50,7 +50,7 @@ The defaults are a good start: HD rendering at 2x, texture upscaling at 2x, 60 f
 * The online social screens (leaderboards, friends, achievements) no longer crash when opened.
 * After **Reset progress** you stay logged in instead of seeing "Not logged in" for a long time.
 * Fitting room fixes: items stay inside their panel, the mouse wheel scrolls the list, and dragging the list doesn't put on an item.
-* Many crash fixes, including putting on full suits, the second level, the leaderboard, medals and the lobby.
+* Many crash fixes, including putting on full suits, the second level, the leaderboard, medals, the lobby and the main menu's Mute button.
 
 **Optional patches**, switched on the Debug page: No ads, Skip intro movies, Unlimited money, Unlimited spells, Infinite tower range, 2017 menu art, Offline fix, Offline levelling, Diagnostics logging and Fake online player counts.
 
@@ -176,6 +176,10 @@ Colours are saved in `launcher_settings.txt` and kept across launches.
 * Click the box at the bottom left (the game's icon and **Save: name**) to open **Save games**.
 * Click a save to switch to it. The save you were on is stored first.
 * **New save (fresh start)** makes an empty save. **Copy this save** copies the current one. **Rename this save** renames it.
+* **Pre-made saves...** makes a new save from a ready-made player and switches to it. Name it, then press **Create**. It never changes an existing save.
+  * **Tutorial skipped**: a new player with the tutorial level already beaten, so the game starts past it with Desert Freighter open. Nothing else changes, and the save stays legit.
+  * **Maxed out**: level 50 admiral, every level beaten, every tower, outfit and item unlocked, every Upgrades yard skill maxed, 99,999 spice and plenty of upgrade points. It is marked as modified, so it can't join legit-only multiplayer rooms.
+* The setup guide's **Your save** step has the same menu, and **Add new save** for an empty save.
 * Hover a save that isn't being played and click its **x** to delete it. A copy goes to the save backups first.
 * Close the game before switching or deleting saves.
 
@@ -184,6 +188,8 @@ Colours are saved in `launcher_settings.txt` and kept across launches.
 * Every change made by the launcher (Debug page, Save editor) backs up the whole save first.
 * **Debug > Back up save now** makes a backup by hand.
 * **Debug > Restore newest backup** puts the most recent backup back. This is how to undo an unlock.
+
+**Before your first game**: the Debug page already works on a save that has never been played. It shows the new player the game would start with. Your first change there makes that save, the same one the game makes on its first start. The tutorial still plays.
 * **Settings > Open save backups** opens the folder. Each backup is a folder named by date and time.
 
 ## Save editor
@@ -344,6 +350,8 @@ The fork loads those downloads from a local folder instead:
 * In the game, download levels and items as normal. They unzip and play as they did online.
 
 These files are not included in this fork; you need your own copies. Without the folder the game still runs, but those downloads fail.
+
+The launcher's **Server files** page and the setup guide get them for you: press **Download**. The first row says how complete the folder is against the list in your copy of the game. A green check and **You have all the server files (241)** means every file is there and whole (zips are checked entry by entry); otherwise it says how many are missing or damaged, and **Download** fetches just those.
 
 **Debug > All levels open (unbeaten)** opens every map location on the world map, and **All towers, items and outfits** unlocks everything at once. Undo them with **Restore newest backup**.
 

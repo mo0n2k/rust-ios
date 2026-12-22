@@ -174,7 +174,37 @@ pub const CLASSES: ClassExports = objc_classes! {
     let name = to_rust_string(env, key).to_string();
     let sel = env.objc.register_host_selector(name.clone(), &mut env.mem);
     if msg![env; this respondsToSelector:sel] {
-        msg_send_no_type_checking(env, (this, sel))
+        // Scalar getters (a float volume, a BOOL) are boxed in an NSNumber,
+        // as on iOS. Returning the raw value as an object crashed the game.
+        let ty = env.objc.object_getter_return_type(&env.mem, this, sel);
+        match ty {
+            Some(b'f') => {
+                let v: f32 = msg_send_no_type_checking(env, (this, sel));
+                msg_class![env; NSNumber numberWithFloat:v]
+            }
+            Some(b'd') => {
+                let v: f64 = msg_send_no_type_checking(env, (this, sel));
+                msg_class![env; NSNumber numberWithDouble:v]
+            }
+            Some(b'c' | b'B') => {
+                let v: u32 = msg_send_no_type_checking(env, (this, sel));
+                msg_class![env; NSNumber numberWithBool:((v & 0xff) != 0)]
+            }
+            Some(b'C' | b'I' | b'L' | b'S') => {
+                let v: u32 = msg_send_no_type_checking(env, (this, sel));
+                msg_class![env; NSNumber numberWithUnsignedInt:v]
+            }
+            Some(b'i' | b'l' | b's') => {
+                let v: i32 = msg_send_no_type_checking(env, (this, sel));
+                msg_class![env; NSNumber numberWithInt:v]
+            }
+            Some(b'q' | b'Q') => {
+                let v: i64 = msg_send_no_type_checking(env, (this, sel));
+                msg_class![env; NSNumber numberWithLongLong:v]
+            }
+            Some(b'v') => nil,
+            _ => msg_send_no_type_checking(env, (this, sel)),
+        }
     } else {
         log!("Warning: valueForKey: {:?} has no getter on {:?}, returning nil", name, this);
         nil

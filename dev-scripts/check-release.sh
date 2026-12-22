@@ -36,6 +36,14 @@ cd "$dir"
 grep -qi "touchHLE" help.txt || { cat help.txt; exit 1; }
 head -5 help.txt
 
+# The game uses the folder the launcher gives it: when the Mac app used its own,
+# progress was lost.
+mkdir "$dir/data"
+data="$dir/data"; [ "$ext" = .exe ] && data=$(cygpath -m "$data")
+TOUCHHLE_DATA_DIR="$data" "$bin/touchHLE$ext" --help > data.txt 2>&1 || true
+grep -q "Base path for touchHLE files: .*data" data.txt || { cat data.txt; exit 1; }
+test -s "$dir/data/touchHLE_log.txt" || { echo "The game ignored its data folder"; exit 1; }
+
 # The updater asks a new launcher for its version before installing it.
 test "v$("$bin/touchHLE-launcher$ext" --version | tr -d '\r')" = "$version"
 # And a release must not listen to the updater's test address.

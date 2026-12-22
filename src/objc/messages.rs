@@ -219,7 +219,13 @@ fn objc_msgSend_inner(
         }
     }
     let orig_class = super2.unwrap_or_else(|| ObjC::read_isa(receiver, &env.mem));
-    assert!(orig_class != nil);
+    assert!(
+        orig_class != nil,
+        "orig_class != nil: [{:?} {}] from {:#x}",
+        receiver,
+        selector.as_str(&env.mem),
+        env.cpu.regs()[crate::cpu::Cpu::LR]
+    );
     if !skip_initialize {
         maybe_initialize_class(env, receiver);
     }
