@@ -799,7 +799,10 @@ impl App {
                     self.child = None;
                     self.refresh_save();
                     if self.game_ended(code, &name) {
-                        self.set_status(false, format!("{name} crashed. Its log is in the logs folder."));
+                        self.set_status(
+                            false,
+                            format!("{name} crashed. Its log is in the logs folder."),
+                        );
                     } else {
                         self.set_status(true, format!("{name} closed."));
                     }
@@ -1017,7 +1020,11 @@ impl App {
             .env("TOUCHHLE_PERF_LEVEL", s.fps_level.to_string())
             .env("TOUCHHLE_ACCENT", format!("{:06x}", s.theme[0]));
         // The watermark shows the player's name.
-        if let Some(info) = self.save_info.as_ref().filter(|i| !i.name.trim().is_empty()) {
+        if let Some(info) = self
+            .save_info
+            .as_ref()
+            .filter(|i| !i.name.trim().is_empty())
+        {
             cmd.env("TOUCHHLE_PLAYER_NAME", info.name.trim());
         }
         // And the profile picture, in place of its badge.
@@ -1050,11 +1057,12 @@ impl App {
             }
         }
         if s.fake_friends {
-            cmd.env("TOUCHHLE_FAKE_FRIENDS", s.fake_friends_count.to_string()).env(
-                "TOUCHHLE_FAKE_FRIENDS_SEED",
-                friends_seed(&self.prof_active, s.fake_friends_seed).to_string(),
-            )
-            .env("TOUCHHLE_FAKE_FRIENDS_STYLE", &s.fake_friends_style);
+            cmd.env("TOUCHHLE_FAKE_FRIENDS", s.fake_friends_count.to_string())
+                .env(
+                    "TOUCHHLE_FAKE_FRIENDS_SEED",
+                    friends_seed(&self.prof_active, s.fake_friends_seed).to_string(),
+                )
+                .env("TOUCHHLE_FAKE_FRIENDS_STYLE", &s.fake_friends_style);
             if s.fake_friends_custom {
                 cmd.env("TOUCHHLE_FAKE_FRIENDS_FILE", self.friends_file());
             }
@@ -1106,8 +1114,10 @@ impl App {
             return;
         }
         use save::Action::*;
-        if !matches!(action, None | OpenFolder | OpenLogs(_) | Backup | RestoreNewest | SetName(_))
-            && self.needs_confirmation()
+        if !matches!(
+            action,
+            None | OpenFolder | OpenLogs(_) | Backup | RestoreNewest | SetName(_)
+        ) && self.needs_confirmation()
         {
             self.modification = Some(Modification::Save(action));
             return;
@@ -1133,9 +1143,30 @@ impl App {
         let c = &mut ui.canvas;
         c.glass_window(0, 0, w, h, PANEL_R, 0);
         c.round_rect(x, y, 500, 190, 14, popup_bg());
-        c.text(x + 24, y + 22, 18.0, text_col(), "This marks your save as modified", true);
-        c.text(x + 24, y + 60, 14.0, text_col(), "You won’t be able to join legit-only multiplayer rooms.", false);
-        c.text(x + 24, y + 85, 14.0, muted(), "Restoring a backup won’t remove the mark.", false);
+        c.text(
+            x + 24,
+            y + 22,
+            18.0,
+            text_col(),
+            "This marks your save as modified",
+            true,
+        );
+        c.text(
+            x + 24,
+            y + 60,
+            14.0,
+            text_col(),
+            "You won’t be able to join legit-only multiplayer rooms.",
+            false,
+        );
+        c.text(
+            x + 24,
+            y + 85,
+            14.0,
+            muted(),
+            "Restoring a backup won’t remove the mark.",
+            false,
+        );
         if ui.escape || ui.pill(x + 228, y + 131, 112, 34, "Cancel", control()) {
             self.modification = None;
             self.mp_env.clear();
@@ -1300,7 +1331,11 @@ impl App {
                 tab,
                 (m + 33) as f32,
                 y as f32 + 19.0,
-                if active { accent() } else { mix(muted(), accent(), 0.55) },
+                if active {
+                    accent()
+                } else {
+                    mix(muted(), accent(), 0.55)
+                },
             );
             if clicked {
                 self.tab = tab;
@@ -1327,7 +1362,8 @@ impl App {
             {
                 ui.canvas.blit(img, bx + 8, by + 7, 34, 34);
             }
-            ui.canvas.text(bx + 52, by + 8, 13.0, text_col(), &name, true);
+            ui.canvas
+                .text(bx + 52, by + 8, 13.0, text_col(), &name, true);
             let sub = if running {
                 format!("{} \u{00b7} running", self.prof_active)
             } else {
@@ -1380,7 +1416,8 @@ impl App {
         };
         ui.canvas.text(x0, 28, 17.0, text_col(), title, true);
         let tw = ui.canvas.text_width(17.0, title, true);
-        ui.canvas.text(x0 + tw + 12, 32, 12.0, section_col(), sub, false);
+        ui.canvas
+            .text(x0 + tw + 12, 32, 12.0, section_col(), sub, false);
         // Minimise and close, top right.
         let (wx, wy) = (w - m - CLOSE_W + 18, 30);
         for (i, close) in [(0, false), (1, true)] {
@@ -1463,18 +1500,30 @@ impl App {
             }
             Tab::Achievements => {
                 let (base, sandbox) = (self.base.clone(), self.sandbox(SPICE));
-                let game = self.games.iter().find(|g| g.bundle_id == SPICE).map(|g| g.path.clone());
-                let said = self.achievements.draw(ui, area, &base, &sandbox, game.as_deref());
+                let game = self
+                    .games
+                    .iter()
+                    .find(|g| g.bundle_id == SPICE)
+                    .map(|g| g.path.clone());
+                let said = self
+                    .achievements
+                    .draw(ui, area, &base, &sandbox, game.as_deref());
                 if let Some((ok, msg)) = said {
                     self.set_status(ok, msg);
                 }
             }
             Tab::Help => help::draw(ui, area),
             Tab::Multiplayer => {
-                let game = self.games.iter().find(|g| g.bundle_id == SPICE).map(|g| g.path.clone());
+                let game = self
+                    .games
+                    .iter()
+                    .find(|g| g.bundle_id == SPICE)
+                    .map(|g| g.path.clone());
                 let sandbox = self.sandbox(SPICE);
                 let base = self.base.clone();
-                let act = self.mp.draw(ui, area, &base, game.as_deref(), &sandbox, running);
+                let act = self
+                    .mp
+                    .draw(ui, area, &base, game.as_deref(), &sandbox, running);
                 self.play_online(act, game);
             }
             Tab::Keybinds => {
@@ -1510,9 +1559,15 @@ impl App {
             }
         }
         // A friend's invite, on top of whatever page is open.
-        let game = self.games.iter().find(|g| g.bundle_id == SPICE).map(|g| g.path.clone());
+        let game = self
+            .games
+            .iter()
+            .find(|g| g.bundle_id == SPICE)
+            .map(|g| g.path.clone());
         let (base, sandbox) = (self.base.clone(), self.sandbox(SPICE));
-        let act = self.mp.draw_invite(ui, &base, game.is_some(), &sandbox, running);
+        let act = self
+            .mp
+            .draw_invite(ui, &base, game.is_some(), &sandbox, running);
         self.play_online(act, game);
         ui.end_frame();
     }
@@ -1553,8 +1608,14 @@ impl App {
                 ui.canvas
                     .circle((x + 22) as f32, ry as f32 + 16.0, 4.0, accent());
             }
-            ui.canvas
-                .row_text(x + 36, ry, 32, if active { text_col() } else { muted() }, n, active);
+            ui.canvas.row_text(
+                x + 36,
+                ry,
+                32,
+                if active { text_col() } else { muted() },
+                n,
+                active,
+            );
             if active {
                 let t = "Playing";
                 let tw = ui.canvas.text_width(11.0, t, false);
@@ -1678,7 +1739,8 @@ impl App {
             if let Some(img) = &g.icon {
                 ui.canvas.blit(img, x0 + 16, ry + 10, 40, 40);
             }
-            ui.canvas.text(x0 + 68, ry + 13, FONT, text_col(), &g.name, true);
+            ui.canvas
+                .text(x0 + 68, ry + 13, FONT, text_col(), &g.name, true);
             let sub = if g.version.is_empty() {
                 g.bundle_id.clone()
             } else {
@@ -1712,7 +1774,8 @@ impl App {
             if let Some(img) = &self.selected().unwrap().icon {
                 ui.canvas.blit(img, rx + 18, top + 18, 96, 96);
             }
-            ui.canvas.text(rx + 132, top + 30, 17.0, text_col(), &name, true);
+            ui.canvas
+                .text(rx + 132, top + 30, 17.0, text_col(), &name, true);
             ui.canvas.text(
                 rx + 132,
                 top + 56,
@@ -1721,7 +1784,8 @@ impl App {
                 &format!("Version {ver}"),
                 false,
             );
-            ui.canvas.text(rx + 132, top + 74, 12.0, muted(), &id, false);
+            ui.canvas
+                .text(rx + 132, top + 74, 12.0, muted(), &id, false);
             let fps = if s.fps_limit == "off" {
                 "no limit".to_string()
             } else {
@@ -1736,21 +1800,37 @@ impl App {
                 false,
             );
         }
-        let ay = y0 + 18 + 132 + 26;
-        ui.section(rx, ay, "Library");
-        let r = ui.card(rx, ay + 18, colw, 2);
-        if ui.action_row(rx, r, colw, "Refresh library", true) {
+        // Two plain buttons under the selected game, shown even when the
+        // library is empty: that's when a new player needs them.
+        let by = y0 + 18 + 132 + 10;
+        let bw = (colw - 10) / 2;
+        let empty = self.games.is_empty();
+        if ui.pill(
+            rx,
+            by,
+            bw,
+            34,
+            "Refresh library",
+            if empty { accent() } else { control() },
+        ) {
             self.games = scan_games(&self.base, &self.settings.apps_dir);
             self.backdrop_for = None;
             self.set_status(true, format!("Found {} game(s).", self.games.len()));
         }
-        if ui.action_row(rx, r + ROW, colw, "Open games folder", true) {
+        if ui.pill(
+            rx + bw + 10,
+            by,
+            colw - bw - 10,
+            34,
+            "Open games folder",
+            control(),
+        ) {
             save::open(&self.base.join(&self.settings.apps_dir));
         }
+        let ay = by + 34 - 18 - 2 * ROW - 4;
         if self.settings.news {
             let ny = ay + 18 + 2 * ROW + 4 + 26;
-            self.news
-                .draw(ui, (rx, ny, colw, y0 + h - ny), &self.base);
+            self.news.draw(ui, (rx, ny, colw, y0 + h - ny), &self.base);
         }
 
         // Notes about the selected game's version.
@@ -1985,28 +2065,53 @@ impl App {
     fn draw_fps_popup(&mut self, ui: &mut Ui, (x, y, w, h): (i32, i32, i32, i32)) {
         let c = &mut ui.canvas;
         c.frost(x, y, w, h, 14);
-        c.text(x + 18, y + 16, 15.0, text_col(), "Performance overlay", true);
+        c.text(
+            x + 18,
+            y + 16,
+            15.0,
+            text_col(),
+            "Performance overlay",
+            true,
+        );
         let s = &mut self.settings;
         let mut changed = false;
         let r = y + 46;
         ui.row(x, r, w, "Corner", true);
         let opts = ["TL", "TR", "BL", "BR"];
         let sw = ui.segmented_width(&opts);
-        if let Some(v) = ui.segmented(30, x + w - 18 - sw, r + (ROW - SEG_H) / 2, &opts, s.fps_corner as usize) {
+        if let Some(v) = ui.segmented(
+            30,
+            x + w - 18 - sw,
+            r + (ROW - SEG_H) / 2,
+            &opts,
+            s.fps_corner as usize,
+        ) {
             s.fps_corner = v as u8;
             changed = true;
         }
         ui.row(x, r + ROW, w, "Size", true);
         let names = ["S", "M", "L", "XL"];
         let sw = ui.segmented_width(&names);
-        if let Some(v) = ui.segmented(31, x + w - 18 - sw, r + ROW + (ROW - SEG_H) / 2, &names, s.fps_size as usize) {
+        if let Some(v) = ui.segmented(
+            31,
+            x + w - 18 - sw,
+            r + ROW + (ROW - SEG_H) / 2,
+            &names,
+            s.fps_size as usize,
+        ) {
             s.fps_size = v as u8;
             changed = true;
         }
         ui.row(x, r + 2 * ROW, w, "Colour", true);
         let mut sx = x + w - 18 - FPS_COLORS.len() as i32 * 24 + 4;
         for col in FPS_COLORS {
-            if ui.swatch(sx, r + 2 * ROW + (ROW - 20) / 2, 20, col, s.fps_color == col) {
+            if ui.swatch(
+                sx,
+                r + 2 * ROW + (ROW - 20) / 2,
+                20,
+                col,
+                s.fps_color == col,
+            ) {
                 s.fps_color = col;
                 changed = true;
             }
@@ -2021,7 +2126,13 @@ impl App {
         // The watermark is dragged in game; this puts it back under the
         // money counter.
         let wm_file = self.base.join("touchHLE_overlay.txt");
-        if ui.action_row(x, r + 4 * ROW, w, "Reset watermark position", wm_file.exists()) {
+        if ui.action_row(
+            x,
+            r + 4 * ROW,
+            w,
+            "Reset watermark position",
+            wm_file.exists(),
+        ) {
             let _ = std::fs::remove_file(&wm_file);
         }
         ui.canvas.text(
@@ -2062,7 +2173,14 @@ impl App {
     fn draw_online_popup(&mut self, ui: &mut Ui, (x, y, w, h): (i32, i32, i32, i32)) {
         let c = &mut ui.canvas;
         c.frost(x, y, w, h, 14);
-        c.text(x + 18, y + 16, 15.0, text_col(), "Online player counts", true);
+        c.text(
+            x + 18,
+            y + 16,
+            15.0,
+            text_col(),
+            "Online player counts",
+            true,
+        );
         let s = &mut self.settings;
         let mut changed = false;
         let r = y + 46;
@@ -2122,8 +2240,7 @@ impl App {
             s.fake_friends_style = FRIEND_STYLES[i.min(FRIEND_STYLES.len() - 1)].0.into();
             changed = true;
         }
-        let rerolled =
-            ui.action_row(x, r + 2 * ROW, w, "Reroll names, outfits and stats", random);
+        let rerolled = ui.action_row(x, r + 2 * ROW, w, "Reroll names, outfits and stats", random);
         if rerolled {
             let t = std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
@@ -2191,7 +2308,10 @@ impl App {
         }
         ui.end_scroll_area();
         if let Some(name) = pick {
-            match avatar::choices(&self.base).into_iter().find(|c| c.0 == name) {
+            match avatar::choices(&self.base)
+                .into_iter()
+                .find(|c| c.0 == name)
+            {
                 Some((name, pic)) => self.set_avatar(name, &pic),
                 None => self.avatar_msg = Some((false, "That picture is gone.".into())),
             }
@@ -2202,7 +2322,13 @@ impl App {
         let bw = 76;
         let set = !self.settings.avatar.is_empty();
         let fw = colw - 28 - (bw + 8) * if set { 2 } else { 1 };
-        let (path, entered) = ui.path_field(ID_PATH, x0 + 14, ry, fw, "Your own picture: path to a PNG or JPG");
+        let (path, entered) = ui.path_field(
+            ID_PATH,
+            x0 + 14,
+            ry,
+            fw,
+            "Your own picture: path to a PNG or JPG",
+        );
         let upload = ui.pill(x0 + 14 + fw + 8, ry, bw, 30, "Upload", accent());
         if set && ui.pill(x0 + colw - 14 - bw, ry, bw, 30, "Remove", control()) {
             self.settings.avatar.clear();
@@ -2339,13 +2465,15 @@ impl App {
             let active = self.settings.theme == *cols;
             ui.highlight(rx + 6, ry + 4, colw - 12, ROW - 8, 8, active);
             if active {
-                ui.canvas.border_impl(rx + 6, ry + 4, colw - 12, ROW - 8, 8, 1.0, |_| accent());
+                ui.canvas
+                    .border_impl(rx + 6, ry + 4, colw - 12, ROW - 8, 8, 1.0, |_| accent());
             }
             ui.row(rx, ry, colw, name, true);
             let mut sx = rx + colw - 18 - 4 * 18;
             for c in cols {
                 ui.canvas.round_rect(sx, ry + (ROW - 14) / 2, 14, 14, 4, *c);
-                ui.canvas.border_impl(sx, ry + (ROW - 14) / 2, 14, 14, 4, 0.4, |_| edge());
+                ui.canvas
+                    .border_impl(sx, ry + (ROW - 14) / 2, 14, 14, 4, 0.4, |_| edge());
                 sx += 18;
             }
             if ui.clicked(rx, ry, colw, ROW) {
@@ -2505,8 +2633,10 @@ impl App {
             .collect();
         for (i, (path, when, kind)) in list.into_iter().enumerate() {
             let ry = r + (i as i32 + 1) * ROW;
-            ui.canvas.text(x0 + 18, ry + 7, 13.0, text_col(), &when, true);
-            ui.canvas.text(x0 + 18, ry + 25, 11.0, muted(), &kind, false);
+            ui.canvas
+                .text(x0 + 18, ry + 7, 13.0, text_col(), &when, true);
+            ui.canvas
+                .text(x0 + 18, ry + 25, 11.0, muted(), &kind, false);
             let ask = self
                 .backup_ask
                 .as_ref()
@@ -2522,10 +2652,7 @@ impl App {
                         px -= pw;
                         if ui.pill(px, py, pw, ph, label, control()) {
                             if restore && running {
-                                self.set_status(
-                                    false,
-                                    "Close the game before restoring a backup.",
-                                );
+                                self.set_status(false, "Close the game before restoring a backup.");
                             } else {
                                 self.backup_ask = Some((path.clone(), restore));
                             }
@@ -2611,24 +2738,32 @@ impl App {
         let uy = y0 + 18 + 5 * ROW + 12 + 26;
         ui.section(rx, uy, "Unlocks");
         let r = ui.card(rx, uy + 18, colw, 5);
-        let (lv, all, up, fr, st) = self
-            .save_info
-            .as_ref()
-            .map_or((false, false, false, false, false), |i| {
-                (
-                    i.all_levels,
-                    i.all_unlocked,
-                    i.upgrades_maxed,
-                    i.friends_maxed,
-                    i.all_stars,
-                )
-            });
+        let (lv, all, up, fr, st) =
+            self.save_info
+                .as_ref()
+                .map_or((false, false, false, false, false), |i| {
+                    (
+                        i.all_levels,
+                        i.all_unlocked,
+                        i.upgrades_maxed,
+                        i.friends_maxed,
+                        i.all_stars,
+                    )
+                });
         let unlocks: [(&str, bool, save::Action); 5] = [
             ("All levels open (unbeaten)", lv, save::Action::UnlockLevels),
-            ("All towers, items and outfits", all, save::Action::UnlockEverything),
+            (
+                "All towers, items and outfits",
+                all,
+                save::Action::UnlockEverything,
+            ),
             ("Upgrades yard skills maxed", up, save::Action::MaxUpgrades),
             ("Friend Power maxed", fr, save::Action::MaxFriendPower),
-            ("Stars on every beaten level", st, save::Action::StarsOnBeaten),
+            (
+                "Stars on every beaten level",
+                st,
+                save::Action::StarsOnBeaten,
+            ),
         ];
         for (i, (label, on, action)) in unlocks.into_iter().enumerate() {
             let ry = r + i as i32 * ROW;
@@ -2662,7 +2797,8 @@ impl App {
                 ),
                 None => "No save yet: play the game once first.".into(),
             };
-            ui.canvas.text(rx + 2, note_y, 12.0, section_col(), &note, false);
+            ui.canvas
+                .text(rx + 2, note_y, 12.0, section_col(), &note, false);
         }
         if let Some(a) = act {
             self.save_action(a);
@@ -3055,7 +3191,14 @@ fn main() {
                 } => match {
                     // Ctrl with another key is a launcher shortcut; Ctrl alone is a key.
                     let ctrl = matches!(k, Keycode::LCtrl | Keycode::RCtrl);
-                    if ctrl || !keymod.intersects(sdl2::keyboard::Mod::LCTRLMOD | sdl2::keyboard::Mod::RCTRLMOD | sdl2::keyboard::Mod::LGUIMOD | sdl2::keyboard::Mod::RGUIMOD) {
+                    if ctrl
+                        || !keymod.intersects(
+                            sdl2::keyboard::Mod::LCTRLMOD
+                                | sdl2::keyboard::Mod::RCTRLMOD
+                                | sdl2::keyboard::Mod::LGUIMOD
+                                | sdl2::keyboard::Mod::RGUIMOD,
+                        )
+                    {
                         ui.key = Some(touchHLE::hotkey_actions::key_name(&k.name()).to_string());
                     }
                     k
@@ -3064,7 +3207,14 @@ fn main() {
                     Keycode::Return | Keycode::KpEnter => ui.enter = true,
                     Keycode::Escape => ui.escape = true,
                     // Paste (paths and addresses on the Server files page).
-                    Keycode::V if keymod.intersects(sdl2::keyboard::Mod::LCTRLMOD | sdl2::keyboard::Mod::RCTRLMOD | sdl2::keyboard::Mod::LGUIMOD | sdl2::keyboard::Mod::RGUIMOD) => {
+                    Keycode::V
+                        if keymod.intersects(
+                            sdl2::keyboard::Mod::LCTRLMOD
+                                | sdl2::keyboard::Mod::RCTRLMOD
+                                | sdl2::keyboard::Mod::LGUIMOD
+                                | sdl2::keyboard::Mod::RGUIMOD,
+                        ) =>
+                    {
                         if let Ok(t) = video.clipboard().clipboard_text() {
                             ui.typed.push_str(t.trim());
                         }
@@ -3146,7 +3296,8 @@ fn main() {
                                 let p = |xx: usize, yy: usize| src[yy * row + xx * 4 + k] as f32;
                                 let top = p(x0, y0) * (1.0 - tx) + p(x1, y0) * tx;
                                 let bot = p(x0, y1) * (1.0 - tx) + p(x1, y1) * tx;
-                                dst[y * pitch + x * 4 + k] = (top * (1.0 - ty) + bot * ty).round() as u8;
+                                dst[y * pitch + x * 4 + k] =
+                                    (top * (1.0 - ty) + bot * ty).round() as u8;
                             }
                         }
                     }
