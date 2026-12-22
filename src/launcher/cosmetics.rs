@@ -409,7 +409,7 @@ impl App {
         let mut ty = y + 18 + w + 14;
         if self.cosmetics.active.is_some() {
             ui.canvas.glass_card(x, ty, w, ROW, CARD_R);
-            ui.row(x, ty, w, "Name", true);
+            ui.row(x, ty, w, "", true);
             let name = self.cosmetics.look.name.clone();
             if let Some(n) = ui.name_field(NAME_ID, x, ty, w, &name, true) {
                 let n = looks::clean_name(&n);
