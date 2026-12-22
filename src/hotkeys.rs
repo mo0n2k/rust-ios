@@ -323,7 +323,7 @@ fn tap_after(x: f32, y: f32, wait_ms: u64) {
     pending.push((start + Duration::from_millis(150), fx, fy, 2));
 }
 
-fn read_u32(env: &Environment, addr: u32) -> u32 {
+pub(crate) fn read_u32(env: &Environment, addr: u32) -> u32 {
     if addr < 0x1000 {
         return 0;
     }
@@ -332,7 +332,7 @@ fn read_u32(env: &Environment, addr: u32) -> u32 {
 fn read_i32(env: &Environment, addr: u32) -> i32 {
     read_u32(env, addr) as i32
 }
-fn read_u8(env: &Environment, addr: u32) -> u8 {
+pub(crate) fn read_u8(env: &Environment, addr: u32) -> u8 {
     if addr < 0x1000 {
         return 0;
     }
@@ -404,7 +404,7 @@ pub fn waves(env: &Environment) -> Option<(u32, u32)> {
 }
 
 /// The selected tower and its panel, if the tower panel is open.
-fn selected(env: &Environment, room: u32) -> Option<(u32, u32)> {
+pub(crate) fn selected(env: &Environment, room: u32) -> Option<(u32, u32)> {
     let panel = read_u32(env, room + 0x2b8);
     if panel == 0 || read_u8(env, panel + 0x62) & 1 == 0 {
         return None;
@@ -436,7 +436,7 @@ fn tap_dock_button(env: &Environment, btn: u32) {
 }
 
 /// The player's built towers, in build order.
-fn towers(env: &Environment) -> Vec<u32> {
+pub(crate) fn towers(env: &Environment) -> Vec<u32> {
     let (begin, end) = (read_u32(env, TOWER_LIST), read_u32(env, TOWER_LIST + 4));
     if begin == 0 || end < begin || end - begin > 4 * 1000 {
         return Vec::new();

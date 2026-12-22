@@ -520,6 +520,7 @@ fn record_win(env: &mut Environment, params: id) {
     if config < 1.0 || score < 0.0 {
         return;
     }
+    crate::perf_overlay::combat::endless::level_is(config as u32);
     match crate::records::level_won(&crate::p2p::sandbox_dir(), config as u32, score as u64) {
         Ok(best) => {
             log!(

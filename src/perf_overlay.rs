@@ -18,6 +18,7 @@
 //! The picture is drawn on the CPU with the embedded Inter font and handed to
 //! [crate::gles::present], which puts it on screen.
 
+pub mod combat;
 mod watermark;
 pub mod waves;
 

@@ -50,6 +50,7 @@ built exe, and a **copy** of a sandbox folder. Never test on a real save.
 | `TOUCHHLE_CONTROLLER=0` | No on-screen cursor for controllers; touchHLE's own controller support instead. `_SPEED=0..3` and `_RUMBLE=0` set the cursor speed and vibration |
 | `TOUCHHLE_COLORS`, `_TEXT_SIZE`, `_CURSOR`, `_LESS_MOTION` | Accessibility (`src/access.rs`), 0 = off |
 | `TOUCHHLE_SAVE_LOCK` | A file the game keeps locked while it runs, so save sync knows (`src/launcher/sync.rs`) |
+| `TOUCHHLE_DAMAGE_NUMBERS=1`, `TOUCHHLE_TOWER_STATS=1`, `TOUCHHLE_ENDLESS=1` | Damage numbers, tower stats and endless mode, off without them |
 | `TOUCHHLE_SAVE_NOTE=0` | No "Saved" note in the game; a failed save still shows |
 | `TOUCHHLE_DATA_DIR` | Where the game keeps saves, server files and its log. The launcher sets it to its own folder |
 | `TOUCHHLE_LOCAL_ONLY=1` | **Always set it in tests.** Hosting, discovery and the asset mirror stay on 127.0.0.1, so Windows Firewall never asks |
