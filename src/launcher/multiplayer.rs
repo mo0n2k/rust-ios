@@ -372,8 +372,11 @@ impl Page {
         if ui.clicked(fx, fy, fw, 30) && !ui.typing() {
             ui.focus_text(901, &self.direct);
         }
-        let placeholder = if self.direct.is_empty() { "IP or IP:port, Ctrl+V pastes" } else { &self.direct };
-        let placeholder = placeholder.to_string();
+        let placeholder = if self.direct.is_empty() {
+            format!("IP or IP:port, {} pastes", crate::ui::shortcut("V"))
+        } else {
+            self.direct.clone()
+        };
         let submitted = ui.text_field(901, fx, fy, fw, &placeholder);
         let _ = typing_here;
         if let Some(t) = &submitted {

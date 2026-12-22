@@ -1237,7 +1237,10 @@ impl Page {
         // Local fallback.
         let ly = iy + ih + 26;
         ui.section(x0, ly, "Use local folder or zip");
-        ui.canvas.glass_card(x0, ly + 18, colw, 108, CARD_R);
+        let hint = crate::picker::path_hint();
+        let hint_h = ui.canvas.wrap_lines(12.0, hint, colw - 36).len() as i32 * 16;
+        let card_h = 108 + hint_h + 6;
+        ui.canvas.glass_card(x0, ly + 18, colw, card_h, CARD_R);
         let (path, entered) = ui.path_field(
             ID_PATH,
             x0 + 14,
@@ -1245,7 +1248,28 @@ impl Page {
             colw - 28,
             "Path to a folder or .zip",
         );
-        let can = !busy && !path.trim().is_empty();
+        // Browse for a zip or a folder; the pick is imported straight away.
+        let zip = ui.browse(
+            ID_PATH,
+            x0 + 14,
+            ly + 74,
+            84,
+            32,
+            "Zip...",
+            crate::picker::Kind::Zip,
+        );
+        let dir = ui.browse(
+            ID_PATH,
+            x0 + 102,
+            ly + 74,
+            84,
+            32,
+            "Folder...",
+            crate::picker::Kind::Folder,
+        );
+        let picked = zip.is_some() || dir.is_some();
+        let path = crate::picker::clean_path(&zip.or(dir).unwrap_or(path));
+        let can = !busy && !path.is_empty();
         let go = ui.pill(
             x0 + colw - 14 - 90,
             ly + 74,
@@ -1254,15 +1278,9 @@ impl Page {
             "Import",
             if can { accent() } else { control() },
         );
-        ui.canvas.text(
-            x0 + 18,
-            ly + 74 + 9,
-            12.0,
-            section_col(),
-            "Ctrl+V pastes a path",
-            false,
-        );
-        if (go || entered) && can {
+        ui.canvas
+            .text_wrapped(x0 + 18, ly + 116, colw - 36, 12.0, section_col(), hint, 16);
+        if (go || entered || picked) && can {
             status = Some(self.import(base, &path, game));
         }
 
@@ -1458,7 +1476,7 @@ impl Page {
         for (i, (l, c, b)) in lines.iter().enumerate() {
             ui.canvas.text(rx + 2, ty + i as i32 * 18, 12.0, *c, l, *b);
         }
-        let bottom = (ly + 18 + 108).max(ty + lines.len() as i32 * 18);
+        let bottom = (ly + 18 + card_h).max(ty + lines.len() as i32 * 18);
         (status, bottom)
     }
 

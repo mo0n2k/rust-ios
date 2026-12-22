@@ -580,7 +580,13 @@ impl Page {
         y += 16;
         ui.section(x, y, "Add a friend");
         let r = ui.card(x, y + 18, w, 2);
-        let (code, _) = ui.path_field(F_CODE, x + 18, r + 8, w - 36, "Their code, Ctrl+V pastes");
+        let (code, _) = ui.path_field(
+            F_CODE,
+            x + 18,
+            r + 8,
+            w - 36,
+            &format!("Their code, {} pastes", crate::ui::shortcut("V")),
+        );
         // Pasting a second code replaces the first.
         let code = match code.to_ascii_uppercase().rfind("SPICE-") {
             Some(i) if i > 0 => {

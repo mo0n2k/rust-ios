@@ -421,14 +421,24 @@ impl App {
         // Adding an IPA.
         let ay = cy + 18 + 92 + 24;
         ui.section(x0, ay, "Add an .ipa");
-        ui.canvas.glass_card(x0, ay + 18, colw, 84, 9);
+        ui.canvas.glass_card(x0, ay + 18, colw, 100, 9);
         let busy = st.copy.is_some();
         let (path, entered) = ui.path_field(
             ID_IPA,
             x0 + 14,
             ay + 32,
-            colw - 28 - 140,
+            colw - 28 - 140 - 96,
             "Path to Spice Bandits 1.14.ipa",
+        );
+        // Browse picks the file and adds it straight away.
+        let picked = ui.browse(
+            ID_IPA,
+            x0 + colw - 14 - 128 - 96,
+            ay + 31,
+            88,
+            32,
+            "Browse...",
+            crate::picker::Kind::Ipa,
         );
         let add = ui.pill(
             x0 + colw - 14 - 128,
@@ -440,36 +450,34 @@ impl App {
         );
         ui.canvas.text(
             x0 + 18,
-            ay + 74,
+            ay + 72,
             12.0,
             section_col(),
-            "It is copied into the games folder. Ctrl+V pastes a path.",
+            crate::picker::path_hint(),
             false,
         );
-        if (add || entered) && !busy && !path.trim().is_empty() {
-            let src = PathBuf::from(path.trim().trim_matches('"'));
+        ui.canvas.text(
+            x0 + 18,
+            ay + 90,
+            12.0,
+            section_col(),
+            "It is copied into the games folder. You can also drop the .ipa on this window.",
+            false,
+        );
+        let ui_picked = picked.is_some();
+        // A file dropped on the window counts as Add to library.
+        let dropped = if busy { None } else { ui.dropped.take() };
+        let path = dropped.clone().or(picked).unwrap_or(path);
+        let go = add || entered || ui_picked || dropped.is_some();
+        if go && !busy && !path.trim().is_empty() {
             let dir = self.base.join(&self.settings.apps_dir);
-            if !src.is_file()
-                || !src
-                    .extension()
-                    .is_some_and(|e| e.eq_ignore_ascii_case("ipa"))
-            {
-                st.msg = Some((false, "Give the path of an .ipa file.".into()));
-            } else {
-                st.msg = Some((true, "Copying the game...".into()));
-                ui.set_search_text(ID_IPA, "");
-                st.copy = Some(spawn(move || {
-                    let name = src.file_name().ok_or("No file name.")?;
-                    fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
-                    let dest = dir.join(name);
-                    if fs::canonicalize(&dest).ok() != fs::canonicalize(&src).ok() {
-                        let tmp = dir.join(format!("{}.part", name.to_string_lossy()));
-                        fs::copy(&src, &tmp).map_err(|e| format!("Could not copy it: {e}"))?;
-                        let _ = fs::remove_file(&dest);
-                        fs::rename(&tmp, &dest).map_err(|e| e.to_string())?;
-                    }
-                    Ok(dest)
-                }));
+            match crate::add_ipa::check(&path) {
+                Err(e) => st.msg = Some((false, e)),
+                Ok(src) => {
+                    st.msg = Some((true, "Copying the game...".into()));
+                    ui.set_search_text(ID_IPA, "");
+                    st.copy = Some(spawn(move || crate::add_ipa::copy_into(&src, &dir)));
+                }
             }
         }
         chosen.is_some()
@@ -536,10 +544,16 @@ impl App {
             ID_ASSETS,
             x0 + 14,
             ly + 34,
-            w - 28 - 104,
+            w - 28 - 104 - 176,
             "Folder or .zip with tditems and tdlevels",
         );
-        let can = !busy && !path.trim().is_empty();
+        // Browse for a zip or a folder; the pick is imported straight away.
+        let bx = x0 + w - 14 - 92 - 176;
+        let zip = ui.browse(ID_ASSETS, bx, ly + 33, 84, 32, "Zip...", crate::picker::Kind::Zip);
+        let dir = ui.browse(ID_ASSETS, bx + 88, ly + 33, 84, 32, "Folder...", crate::picker::Kind::Folder);
+        let picked = zip.is_some() || dir.is_some();
+        let path = crate::picker::clean_path(&zip.or(dir).unwrap_or(path));
+        let can = !busy && !path.is_empty();
         let go = ui.pill(
             x0 + w - 14 - 92,
             ly + 33,
@@ -548,7 +562,7 @@ impl App {
             "Import",
             if can { accent() } else { control() },
         );
-        if (go || entered) && can {
+        if (go || entered || picked) && can {
             st.msg = Some(self.assets.import(&self.base, &path, game.as_deref()));
         }
         ui.canvas.text(

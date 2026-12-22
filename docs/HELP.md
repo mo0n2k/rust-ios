@@ -8,7 +8,7 @@ This is a fork of **touchHLE**, a high-level emulator for early iOS apps, writte
 
 The fork is tuned for **Spice Bandits 1.14 (iPad)**. It adds the missing iOS pieces the game needs, offline play without the old servers, many crash fixes, HD rendering and a desktop launcher with a save editor.
 
-* **touchHLE.exe** runs a game. You can still use it on its own from the command line.
+* **touchHLE** (`touchHLE.exe` on Windows) runs a game. You can still use it on its own from the command line.
 * **The launcher** (this window) picks the game, sets the options and patches, manages your saves and starts touchHLE for you.
 * Nothing about you or your saves is sent online. The game's old servers are gone, so the fork answers the game locally instead. For the **News** card, the launcher downloads a public file from GitHub at most once an hour; you can turn that off (see **The launcher pages**). The **Discord status** shares what you play, but only if you turn it on.
 
@@ -18,14 +18,18 @@ The fork is tuned for **Spice Bandits 1.14 (iPad)**. It adds the missing iOS pie
 
 * Use a stock, unmodified `Spice Bandits 1.14.ipa`. Its SHA-1 must be `d9cb9ec934ca04db541ccf8d35927f7ed7013611`.
 * To check it on Windows, run `certutil -hashfile "Spice Bandits 1.14.ipa" SHA1` in PowerShell. On macOS or Linux, run `shasum "Spice Bandits 1.14.ipa"`.
-* Put the IPA in the `touchHLE_apps` folder next to the launcher. **Settings > Open games folder** opens it. Then press **Refresh library** on the Library page.
+* Add it on the Library page with **Add a game**, in the setup guide with **Browse...**, or drop the `.ipa` file on the launcher window. Browse opens your system's own file window, and the game is copied into the `touchHLE_apps` folder.
+* You can also type or paste its path. To copy a path: on Windows, right-click the file and choose **Copy as path** (on Windows 10, hold Shift while right-clicking). On macOS, select the file in Finder and press **Option + Command + C**. On Linux, copy the file in your file manager. Quotes, `file://` addresses and Terminal-style `\ ` spaces are cleaned up for you.
+* If adding fails, the launcher says why: no file at that path, a folder, a file that isn't an `.ipa` (rename `Game.ipa.zip` to `Game.ipa`), or a file that isn't a zip. On macOS, files in Downloads, Desktop or Documents may need permission: allow the launcher in **System Settings > Privacy & Security > Files and Folders**, or move the IPA to your home folder.
+* Or put the IPA in the `touchHLE_apps` folder yourself (**Settings > Open games folder** opens it) and press **Refresh library**.
+* **Text boxes**: click to place the cursor, drag or Shift + arrows to select, double-click selects a word, and Ctrl + A, C, X and V select all, copy, cut and paste (Command on a Mac). Home and End jump to the start and end.
 * **Your IPA is never changed.** Every fix and patch is applied to the game's code in memory each time it starts, so the file stays byte-for-byte identical.
 * Only use touchHLE with software you obtained legally.
 
 ## Quick start
 
-1. Put `touchHLE.exe` and the launcher in the same folder.
-2. Put your `Spice Bandits 1.14.ipa` in the `touchHLE_apps` folder and press **Refresh library**.
+1. Keep `touchHLE` (`touchHLE.exe` on Windows) and the launcher in the same folder.
+2. Add your `Spice Bandits 1.14.ipa`: drop it on the launcher, or use **Add a game** on the Library page.
 3. Optional: put the recovered server files in `touchHLE_server_assets` (see **Recovered levels and costumes**) and the 2017 art in `touchHLE_art_2017`.
 4. Pick the game on the **Library** page and press **Play** at the top right.
 5. Press **Stop game** to close it from the launcher, or close the game window.
@@ -64,7 +68,7 @@ The defaults are a good start: HD rendering at 2x, texture upscaling at 2x, 60 f
 
 The left side lists the pages. The box at the bottom left shows the selected game and the save being played; click it to switch saves.
 
-* **Library**: your games, the selected game's version and settings, **Refresh library** and **Open games folder**. For Spice Bandits 1.14 it also notes which levels the version includes. **News** shows the project's latest updates: a dot marks the ones you haven't opened, and the last ones stay readable offline. Turn it off with **Settings > News on the Library page**; then nothing is downloaded for it.
+* **Library**: your games, the selected game's version and settings, **Add a game** (or drop an `.ipa` on the window), **Refresh library** and **Open games folder**. For Spice Bandits 1.14 it also notes which levels the version includes. **News** shows the project's latest updates: a dot marks the ones you haven't opened, and the last ones stay readable offline. Turn it off with **Settings > News on the Library page**; then nothing is downloaded for it.
 * **Achievements**: profiles, your medals, best scores and friends' score cards. See **Achievements and score cards**.
 * **Settings**: how games run. Display, window, folders, launcher size, sound, the see-through glass and updates.
 * **Customise**: the launcher's colours.
@@ -355,7 +359,7 @@ The art isn't included in this fork, and the switch does nothing without the fol
 
 Coop, Competition and Camps work online, peer to peer: the host's own game is the server, and there is no central server. Everyone needs the same touchHLE build and the stock Spice Bandits HD 1.14 IPA.
 
-**Join a game.** Open the launcher's **Multiplayer** page. Games hosted on your network show up by themselves under **On your network**, with the host's name, mode, players and ping. Click one and press **Join** (or double-click it). For a friend elsewhere, type or paste (Ctrl+V) their address, like `203.0.113.7:8518`, in **Address** and press **Join**. **Save** keeps an address under **Saved servers** (click the dot to make it a favourite); games you joined are listed under **Recent**. The game starts connected to the host and walks through the menus into the host's lobby by itself (if it stops on the way, open the multiplayer screen and pick the host's mode). A greyed row says why you can't join it: a different version, a different game file, a full lobby, a match in progress, or a lobby for legit players only.
+**Join a game.** Open the launcher's **Multiplayer** page. Games hosted on your network show up by themselves under **On your network**, with the host's name, mode, players and ping. Click one and press **Join** (or double-click it). For a friend elsewhere, type or paste (Ctrl+V, or Command+V on a Mac) their address, like `203.0.113.7:8518`, in **Address** and press **Join**. **Save** keeps an address under **Saved servers** (click the dot to make it a favourite); games you joined are listed under **Recent**. The game starts connected to the host and walks through the menus into the host's lobby by itself (if it stops on the way, open the multiplayer screen and pick the host's mode). A greyed row says why you can't join it: a different version, a different game file, a full lobby, a match in progress, or a lobby for legit players only.
 
 **Host a game.** On the same page pick a **Port** (8518 by default) and **Who joins**:
 
@@ -426,8 +430,8 @@ The launcher looks for a new version when it starts, at most once a day. **Setti
 
 ## Troubleshooting
 
-* **"touchHLE.exe was not found next to the launcher."**: put the launcher and `touchHLE.exe` in the same folder.
-* **"No games yet"**: put your IPA in `touchHLE_apps` and press **Refresh library**.
+* **"The emulator (touchHLE) was not found next to the launcher."**: keep the launcher and touchHLE (`touchHLE.exe` on Windows) in the same folder.
+* **"No games yet"**: drop your IPA on the launcher, or use **Add a game** on the Library page.
 * **"Close the game first"**: the launcher won't change the save while the game runs, because the game would write over it.
 * **A level or costume download fails**: check the `touchHLE_server_assets` folder (see **Recovered levels and costumes**).
 * **The game crashes at once**: turn off overlays such as RivaTuner Statistics Server, Steam or Discord overlays; they inject into the game and can break touchHLE.
