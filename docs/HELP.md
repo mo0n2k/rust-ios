@@ -50,7 +50,7 @@ The defaults are a good start: HD rendering at 2x, texture upscaling at 2x, 60 f
 * The online social screens (leaderboards, friends, achievements) no longer crash when opened.
 * After **Reset progress** you stay logged in instead of seeing "Not logged in" for a long time.
 * Fitting room fixes: items stay inside their panel, the mouse wheel scrolls the list, and dragging the list doesn't put on an item.
-* Many crash fixes, including putting on full suits, the second level, the leaderboard, medals and the lobby.
+* Many crash fixes, including putting on full suits, the second level, the leaderboard, medals, the lobby and the main menu's Mute button.
 
 **Optional patches**, switched on the Debug page: No ads, Skip intro movies, Unlimited money, Unlimited spells, Infinite tower range, 2017 menu art, Offline fix, Offline levelling, Diagnostics logging and Fake online player counts.
 

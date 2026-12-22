@@ -260,6 +260,59 @@ impl ObjC {
         self.class_get_method_signature(ObjC::read_isa(obj, mem), sel)
     }
 
+    /// The Objective-C type code (`@`, `f`, `i`, `B`...) of what a method with
+    /// no arguments returns, for key-value coding, which must box scalars.
+    /// `None` if the object doesn't respond to it or the type is unknown.
+    pub fn object_getter_return_type(&self, mem: &Mem, obj: id, sel: SEL) -> Option<u8> {
+        let mut class = ObjC::read_isa(obj, mem);
+        let (imp, sig) = loop {
+            if class == nil {
+                return None;
+            }
+            let host = self.borrow::<ClassHostObject>(class);
+            if let Some(imp) = host.methods.get(&sel) {
+                break (imp, host.guest_method_signatures.get(&sel));
+            }
+            class = host.superclass;
+        };
+        match imp {
+            IMP::Guest(_) => {
+                let types = mem.cstr_at(*sig?);
+                // Skip qualifiers such as `r` (const) or `V` (oneway).
+                types.iter().copied().find(|c| !b"rnNoORV".contains(c))
+            }
+            IMP::Host(host_imp) => {
+                let ty = host_imp.type_info().0;
+                macro_rules! is {
+                    ($t:ty) => {
+                        ty == TypeId::of::<($t, (id, SEL))>()
+                    };
+                }
+                Some(if is!(id) {
+                    b'@'
+                } else if is!(f32) {
+                    b'f'
+                } else if is!(f64) {
+                    b'd'
+                } else if is!(bool) {
+                    b'B'
+                } else if is!(i32) {
+                    b'i'
+                } else if is!(u32) {
+                    b'I'
+                } else if is!(i64) {
+                    b'q'
+                } else if is!(u64) {
+                    b'Q'
+                } else if is!(()) {
+                    b'v'
+                } else {
+                    return None;
+                })
+            }
+        }
+    }
+
     /// Same as [Self::object_has_method], but using a named selector (rather
     /// than a pointer).
     pub fn object_has_method_named(&self, mem: &Mem, obj: id, sel_name: &str) -> bool {
