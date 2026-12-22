@@ -33,16 +33,48 @@ pub struct Extra {
     pub original: Option<u8>,
 }
 
-pub const EXTRAS: &[Extra] = &[Extra {
-    key: "wave_preview",
-    group: "In a level",
-    label: "Show what is in the next waves",
-    note: "",
-    env: "TOUCHHLE_WAVE_PREVIEW",
-    choices: &[],
-    default: 1,
-    original: Some(0),
-}];
+pub const EXTRAS: &[Extra] = &[
+    Extra {
+        key: "wave_preview",
+        group: "In a level",
+        label: "Show what is in the next waves",
+        note: "",
+        env: "TOUCHHLE_WAVE_PREVIEW",
+        choices: &[],
+        default: 1,
+        original: Some(0),
+    },
+    Extra {
+        key: "controller",
+        group: "Controls",
+        label: "Play with a controller",
+        note: "Works here too. The buttons are on the Help page.",
+        env: "TOUCHHLE_CONTROLLER",
+        choices: &[],
+        default: 1,
+        original: Some(0),
+    },
+    Extra {
+        key: "controller_speed",
+        group: "Controls",
+        label: "Controller cursor speed",
+        note: "",
+        env: "TOUCHHLE_CONTROLLER_SPEED",
+        choices: &["Slow", "Normal", "Fast", "Very fast"],
+        default: 1,
+        original: None,
+    },
+    Extra {
+        key: "controller_rumble",
+        group: "Controls",
+        label: "Vibrate when your base is hit",
+        note: "",
+        env: "TOUCHHLE_CONTROLLER_RUMBLE",
+        choices: &[],
+        default: 1,
+        original: Some(0),
+    },
+];
 
 /// Features with a page of their own: (name, page).
 pub const PAGES: &[(&str, Tab)] = &[];

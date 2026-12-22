@@ -47,6 +47,7 @@ built exe, and a **copy** of a sandbox folder. Never test on a real save.
 | `TOUCHHLE_WINDOW_DISPLAY`, `_POS=bottom`, `_SLOT`, `_SLOTS` | Tile test windows side by side |
 | `TOUCHHLE_QUIT_ON_STDIN=1` | A line `quit` on stdin saves and closes the game (the launcher's Stop game) |
 | `TOUCHHLE_WAVE_PREVIEW=0` | No preview of the next waves in a level |
+| `TOUCHHLE_CONTROLLER=0` | No on-screen cursor for controllers; touchHLE's own controller support instead. `_SPEED=0..3` and `_RUMBLE=0` set the cursor speed and vibration |
 | `TOUCHHLE_SAVE_NOTE=0` | No "Saved" note in the game; a failed save still shows |
 | `TOUCHHLE_DATA_DIR` | Where the game keeps saves, server files and its log. The launcher sets it to its own folder |
 | `TOUCHHLE_LOCAL_ONLY=1` | **Always set it in tests.** Hosting, discovery and the asset mirror stay on 127.0.0.1, so Windows Firewall never asks |

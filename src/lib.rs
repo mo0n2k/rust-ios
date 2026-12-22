@@ -39,6 +39,8 @@ mod environment;
 mod font;
 mod frameworks;
 mod fs;
+#[doc(hidden)]
+pub mod gamepad; // Also used by the launcher.
 mod gdb;
 mod gles;
 #[doc(hidden)]

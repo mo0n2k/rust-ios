@@ -12,6 +12,8 @@
 //! window system interaction in general, because it is assumed only one window
 //! will be needed for the runtime of the app.
 
+mod pad;
+
 use crate::gles::present::present_frame;
 use crate::gles::{create_gles1_ctx_no_parent_stack, GLESContext, GLES};
 use crate::image::Image;
@@ -183,6 +185,8 @@ pub enum FingerId {
     ButtonToTouch(crate::options::Button),
     StickToTouch,
     DpadToTouch,
+    /// The controller's right stick dragging the world map.
+    PadDrag,
     /// A tap made for a hotkey.
     Hotkey,
     /// The two fingers of the pinch a mouse wheel stands for.
@@ -309,6 +313,7 @@ pub struct Window {
     virtual_cursor_last: Option<(f32, f32, bool, bool)>,
     virtual_cursor_last_unsticky: Option<(f32, f32, Instant)>,
     virtual_accelerometer_last: Option<(f32, f32, bool)>,
+    pad: pad::State,
     /// The left button went down in a letterbox bar, outside the picture:
     /// that press and its drag are not touches.
     mouse_in_bar: bool,
@@ -345,6 +350,9 @@ impl Window {
         // (https://github.com/libsdl-org/SDL/issues/7479). Once that's fixed,
         // remove this (https://github.com/touchHLE/touchHLE/issues/85).
         sdl2::hint::set("SDL_JOYSTICK_HIDAPI", "0");
+        if env::var("TOUCHHLE_CONTROLLER").is_ok_and(|v| v != "0") {
+            crate::gamepad::set_hints();
+        }
 
         if env::consts::OS == "android" {
             // It's important to set context version BEFORE window creation
@@ -567,6 +575,7 @@ impl Window {
             virtual_cursor_last: None,
             virtual_cursor_last_unsticky: None,
             virtual_accelerometer_last: None,
+            pad: Default::default(),
             mouse_in_bar: false,
             on_main_stack: true,
         };
@@ -796,6 +805,10 @@ impl Window {
                     E::MouseMotion { .. } | E::Unknown { .. } => (),
                     _ => eprintln!("[trace] SDL event: {:?}", event),
                 }
+            }
+
+            if crate::gamepad::active(options) && self.pad_event(&event) {
+                continue;
             }
 
             // Virtual accelerometer
@@ -1310,6 +1323,10 @@ impl Window {
             })
         }
 
+        if crate::gamepad::active(options) {
+            self.pad_poll();
+            return;
+        }
         if controller_updated {
             let (new_x, new_y, pressed, pressed_changed, moved) =
                 self.update_virtual_cursor(options);
@@ -1573,6 +1590,9 @@ impl Window {
     /// analog stick of the game controllers. Each axis value is in the range
     /// [-1, 1].
     fn get_controller_stick(&self, options: &Options, left: bool) -> (f32, f32, bool) {
+        if crate::gamepad::active(options) {
+            return (0.0, 0.0, false); // The sticks have other uses.
+        }
         fn convert_axis(axis: i16, deadzone: f32) -> f32 {
             assert!(deadzone >= 0.0);
             let axis = ((axis as f32) / (i16::MAX as f32)).clamp(-1.0, 1.0);
@@ -1928,22 +1948,27 @@ impl Window {
     /// Queue a touch phase (0 down, 1 move, 2 up) at a point given as
     /// fractions (0..1) of the app's screen as shown, for synthesized taps.
     pub fn queue_fraction_touch(&mut self, fx: f32, fy: f32, phase: u8) {
-        let [x, y] = self
-            .rotation_matrix()
-            .inverse()
-            .unwrap()
-            .transform([fx - 0.5, fy - 0.5]);
-        let (w, h) = self.size_unrotated_unscaled();
-        let coords = (
-            ((x + 0.5) * w as f32).round(),
-            ((y + 0.5) * h as f32).round(),
-        );
+        let coords = self.fraction_coords(fx, fy);
         let touch = HashMap::from([(FingerId::Hotkey, coords)]);
         self.event_queue.push_back(match phase {
             0 => Event::TouchesDown(touch),
             1 => Event::TouchesMove(touch),
             _ => Event::TouchesUp(touch),
         });
+    }
+
+    /// The touch point for fractions (0..1) of the app's screen as shown.
+    pub fn fraction_coords(&self, fx: f32, fy: f32) -> Coords {
+        let [x, y] = self
+            .rotation_matrix()
+            .inverse()
+            .unwrap()
+            .transform([fx - 0.5, fy - 0.5]);
+        let (w, h) = self.size_unrotated_unscaled();
+        (
+            ((x + 0.5) * w as f32).round(),
+            ((y + 0.5) * h as f32).round(),
+        )
     }
 
     /// Special offset to add to y co-ordinates, only when drawing to screen.
@@ -1983,6 +2008,9 @@ impl Window {
         assert!(self.on_main_stack);
         unsafe {
             sdl2_sys::SDL_StartTextInput();
+        }
+        if self.pad.used() {
+            crate::gamepad::open_keyboard();
         }
     }
     pub fn stop_text_input(&self) {

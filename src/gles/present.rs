@@ -110,6 +110,16 @@ pub unsafe fn present_frame(
     draw_fps_overlay(gles, viewport);
     crate::p2p::overlay::draw(gles, viewport);
     crate::quit_prompt::draw(gles, viewport);
+    crate::gamepad::picture((viewport.2 as f32, viewport.3 as f32), |pic, at| {
+        // Only its place counts, so the look is any.
+        let look = FpsOverlay {
+            corner: 0,
+            scale: 1.0,
+            color: 0,
+            background: 0.0,
+        };
+        draw_picture(gles, viewport, &look, pic, Some(at))
+    });
 }
 
 /// Settings for the on-screen frame rate counter (`--show-fps`).

@@ -219,7 +219,7 @@ fn pick(env: &mut Environment, room: u32, kind: u32) {
     write_u8(env, room + 0xb8, 0);
 }
 
-fn put_back(env: &mut Environment, room: u32) {
+pub(super) fn put_back(env: &mut Environment, room: u32) {
     let map = read_u32(env, room + 0xc);
     write_u8(env, map + 0x168, 0);
     write_u8(env, map + 0x1b, 0);

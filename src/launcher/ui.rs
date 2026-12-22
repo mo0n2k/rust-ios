@@ -1879,6 +1879,11 @@ impl Ui {
         submit
     }
 
+    /// True while a drop-down list is open.
+    pub fn menu_open(&self) -> bool {
+        self.combo.is_some()
+    }
+
     /// True while a text box has the keyboard.
     pub fn typing(&self) -> bool {
         self.focus.is_some()
