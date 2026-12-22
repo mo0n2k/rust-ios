@@ -241,10 +241,11 @@ impl Page {
             (WARN, "Your friends can see your IP address, because your PCs connect to each other. A friend code can contain your address too, if you choose to put it in; then everyone who gets the code can see it.".into()),
             (muted(), format!("While it is on, the launcher listens on port {port} (TCP, and UDP {PORT} to find friends at home), and your system's firewall may ask about it. The launcher never changes your firewall or router.")),
             (muted(), "Only people you added are told anything about you. Strangers and people you block get no answer, though others on your network could tell that a launcher is running.".into()),
+            (WARN, "Messages are signed, so nobody can pose as a friend, but not encrypted yet: someone on the same network could see who you talk to and which game you host.".into()),
             (muted(), "A friend can show you an invite and nothing else. Nothing starts unless you press Join.".into()),
         ];
         let top = y0 + 18;
-        let card_h = 330;
+        let card_h = 380;
         ui.canvas.glass_card(x0, top, w, card_h, CARD_R);
         let mut y = top + 18;
         for (col, t) in &text {
