@@ -136,11 +136,17 @@ All of these are on the **Settings** page and apply the next time a game starts.
 
 **Window**
 
-* **Monitor**: which display the game window opens on.
-* **Position**: Centred, or the bottom half of the screen.
-* **Full screen**: fills the monitor.
-* **Stretch to fill (no black bars)**: stretches the picture to the window instead of keeping its shape.
-* **Resolution**: the window size. **Automatic** uses the render scale (adjusted for your display's DPI scaling) and shrinks it to fit; **Fit the screen** makes the largest window that fits; or pick a size from 1024 x 768 up to 3840 x 2160. The window can be resized freely and the picture is letterboxed to keep its shape.
+* **Display**: how the game is shown. Full screen never changes your monitor's resolution, so switching to other windows stays quick.
+  * **Full screen** (the default for new installs): borderless full screen on the chosen monitor, with the picture stretched to fill it.
+  * **Letterboxed**: borderless full screen too, but the picture keeps the iPad's 4:3 shape, with black bars at the sides. Clicks in the black bars do nothing.
+  * **Window**: a normal window, sized by **Window size** below.
+* **Monitor**: which display the game opens on. **Same as the launcher** (the default for new installs) follows the launcher window.
+* **Window position**: Centred, or the bottom half of the screen (Window only).
+* **Window size** (Window only): **Automatic** uses the render scale (adjusted for your display's DPI scaling) and shrinks it to fit; **Fit the screen** makes the largest window that fits; or pick a size from 1024 x 768 up to 3840 x 2160. The window can be resized freely and the picture is letterboxed to keep its shape.
+
+**Getting out of full screen**: Esc or P opens the game's pause menu. To close the game, press Ctrl+Q or Alt+F4 (Cmd+Q on a Mac), or close its window.
+
+**Quitting safely.** Ctrl+Q, Alt+F4 (Cmd+Q on a Mac) and the window's close button all quit the same way: the game saves, then closes. In the middle of a level it asks first, **Quit now? Progress in this level will be lost.**, with **Keep playing** and **Quit**. Enter quits, Esc keeps playing, and pressing the quit key again quits. To play in a window instead of full screen, set **Display** to **Window** in the launcher's Settings, then press Play again.
 
 **DPI**: the game window is DPI-aware, so Windows display scaling doesn't blur it. For the launcher itself, **Launcher size** (75% to 200%) scales the whole launcher; restart the launcher to apply it.
 

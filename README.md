@@ -61,7 +61,7 @@ The launcher opens a short setup guide the first time it starts. It follows thes
 2. **Add your game.** You need your own copy of `Spice Bandits 1.14.ipa`. On the **Your game** step, click **Browse...** and pick it, or drop the `.ipa` on the launcher window. You can also paste its path (Ctrl+V, or Command+V on a Mac) and click **Add to library**. It is copied into the `touchHLE_apps` folder. You can also drop the `.ipa` in that folder yourself and click **Refresh library** on the Library page.
 3. **Check it is the stock IPA.** The guide works out the file's SHA-1 and compares it with the stock 1.14 one (`d9cb9ec934ca04db541ccf8d35927f7ed7013611`). A match is shown in green. A different file gets a warning: it may still run, but the fixes are made for the stock 1.14. To check by hand, see the commands above.
 4. **Get the server files.** On **Server files**, click the big **Download** button (about 120 MB, 241 files). Until they are there, a warning says what is missing; once every file is there and whole, a green check says **You have all the server files (241)**. If you have no internet or the servers are gone, paste the path to a folder or `.zip` with `tditems/` and `tdlevels/` and click **Import**. You can skip this step: the game runs without them, but the downloadable levels and costumes stay missing until you get them from the **Server files** page.
-5. **Basic settings.** Pick the HD rendering level, the game window size, the volume and the launcher colours. Everything else is on the Settings and Customise pages.
+5. **Basic settings.** Pick the HD rendering level, full screen (stretched or letterboxed) or a window, the volume and the launcher colours. New installs start in full screen. Everything else is on the Settings and Customise pages.
 6. **Name your save.** Each save is a separate game. Name the one you play on. **Add new save** makes another, empty save. **Pre-made saves** makes a new save from a ready-made player, for example **Tutorial skipped** to start past the tutorial level. More saves can be made, copied and switched from the game at the bottom left of the launcher.
 7. **Play.** The last step shows where each page is. Click **Finish**, then **Play** at the top right.
 
@@ -192,6 +192,7 @@ Shortcuts work while a level of Spice Bandits is being played (F1 and F2 work in
 | `Esc` | Cancel / back | Drop the tower being placed, close the tower panel, or pause |
 | `F1` | Performance overlay | Cycle the overlay: off, simple, detailed, full |
 | `F2` | Connection stats | Cycle the multiplayer connection stats |
+| `Ctrl+Q` (`Cmd+Q` on a Mac) | Quit | Save and close the game; in a level it asks first. Not rebindable |
 
 While the pause menu is open, only `P` and `Esc` act. Shortcuts are ignored while you type in a text box.
 

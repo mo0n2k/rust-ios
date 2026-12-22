@@ -170,6 +170,15 @@ impl Page {
             );
             ui.canvas
                 .text(x0 + 16, top + 44, 12.0, muted(), note, false);
+        } else {
+            // The fixed quit key, in that line when there is no note.
+            let quit = if cfg!(target_os = "macos") {
+                "Cmd+Q quits the game, like closing its window. In a level it asks first."
+            } else {
+                "Ctrl+Q (or Alt+F4) quits the game, like closing its window. In a level it asks first."
+            };
+            ui.canvas
+                .text(x0 + 2, top + 44, 12.0, section_col(), quit, false);
         }
 
         // The rows, by group.

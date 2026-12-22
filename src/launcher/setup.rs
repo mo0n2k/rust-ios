@@ -669,7 +669,7 @@ impl App {
     fn setup_settings(&mut self, ui: &mut Ui, (x0, y0, w, _h): (i32, i32, i32, i32)) {
         let mut changed = false;
         ui.section(x0, y0, "Game window");
-        let r = ui.card(x0, y0 + 18, w, 3);
+        let r = ui.card(x0, y0 + 18, w, 4);
         {
             let s = &mut self.settings;
             ui.row(x0, r, w, "HD rendering (sharper 3D and text)", true);
@@ -678,22 +678,40 @@ impl App {
                 s.render_scale = v as u32 + 1;
                 changed = true;
             }
-            ui.row(x0, r + ROW, w, "Window size", true);
+            // Same choice as Settings > Window > Display, spelled out.
+            ui.row(x0, r + ROW, w, "Display", true);
+            let opts = [
+                "Full screen (stretched)",
+                "Full screen (letterboxed)",
+                "Window",
+            ];
+            let sw = ui.segmented_width(&opts);
+            if let Some(v) = ui.segmented(
+                7314,
+                x0 + w - 18 - sw,
+                r + ROW + (ROW - SEG_H) / 2,
+                &opts,
+                s.display_mode(),
+            ) {
+                s.set_display_mode(v);
+                changed = true;
+            }
+            ui.row(x0, r + 2 * ROW, w, "Window size", !s.fullscreen);
             let cur = RESOLUTIONS
                 .iter()
                 .position(|(v, _)| *v == s.resolution)
                 .unwrap_or(0);
             let labels: Vec<String> = RESOLUTIONS.iter().map(|(_, l)| l.to_string()).collect();
-            if let Some(v) = ui.combo(7312, x0 + w - 280, r + ROW, 280, &labels, cur) {
+            if let Some(v) = ui.combo(7312, x0 + w - 280, r + 2 * ROW, 280, &labels, cur) {
                 s.resolution = RESOLUTIONS[v].0.into();
                 changed = true;
             }
-            ui.row(x0, r + 2 * ROW, w, "Game volume", true);
+            ui.row(x0, r + 3 * ROW, w, "Game volume", true);
             let v = s.volume[0];
             if let Some(n) = ui.slider(
                 7313,
                 x0,
-                r + 2 * ROW,
+                r + 3 * ROW,
                 w,
                 21,
                 (v / 5) as usize,
@@ -703,7 +721,7 @@ impl App {
                 changed = true;
             }
         }
-        let cy = y0 + 18 + 3 * ROW + 4 + 24;
+        let cy = y0 + 18 + 4 * ROW + 4 + 24;
         ui.section(x0, cy, "Launcher colours");
         let r = ui.card(x0, cy + 18, w, 2);
         let size = 34;
@@ -749,7 +767,7 @@ impl App {
             cy + 18 + 2 * ROW + 4 + 16,
             12.0,
             section_col(),
-            "Full screen, frame rate, monitor and the rest are in Settings.",
+            "Monitor, frame rate and the rest are in Settings.",
             false,
         );
         if changed {

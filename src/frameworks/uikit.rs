@@ -135,6 +135,9 @@ pub fn handle_events(env: &mut Environment) -> Option<Instant> {
                     crate::hotkeys::run(env, action);
                 }
             }
+            // Closing the window, Alt+F4, Ctrl+Q or Cmd+Q: in a level this
+            // asks first (see quit_prompt.rs).
+            Event::Quit if crate::quit_prompt::should_ask(env) => (),
             Event::Quit => {
                 echo!("User requested quit, exiting.");
                 ui_application::exit(env);
