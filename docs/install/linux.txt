@@ -1,0 +1,40 @@
+SPICE LAUNCHER - SETUP (Linux)
+
+Spice Launcher runs Spice Bandits 1.14 on your computer. No game files are
+included: you need your own copy of the game, "Spice Bandits 1.14.ipa".
+
+
+INSTALL (64-bit, glibc 2.35 or newer: Ubuntu 22.04, Debian 12, Fedora 36...)
+
+  1. tar xzf SpiceLauncher-*-Linux-x64.tar.gz
+  2. cd into the new folder and run ./touchHLE-launcher
+
+  You need curl, OpenGL drivers, and PulseAudio, PipeWire or ALSA. Almost every
+  desktop has these already. For the Browse buttons, zenity or kdialog.
+  Settings, saves and logs stay in this folder.
+
+FIRST START
+
+  1. Follow the setup guide that opens.
+  2. Add your Spice Bandits 1.14.ipa. The launcher checks that it's the
+     right file. Your file is never changed.
+  3. Get the server files when the guide offers them. They add the levels and
+     outfits that the game used to download.
+  4. Press Play.
+
+
+UPDATING
+
+  The launcher tells you when there is a new version, and installs it if you
+  choose Update. To do it by hand, unpack the new version and copy its files
+  over the old folder. Your saves and settings stay.
+
+MULTIPLAYER
+
+  Everyone needs the same version of Spice Launcher. Use the Multiplayer page
+  to host or join. The Help page has a guide and a troubleshooter.
+
+
+Spice Launcher is a modified version of touchHLE (https://touchhle.org).
+Licences are in the licenses folder. Source code of this version:
+https://github.com/mo0n2k/rust-ios
