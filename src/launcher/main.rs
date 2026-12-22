@@ -964,6 +964,8 @@ impl App {
         };
         let mut cmd = Command::new(exe);
         cmd.current_dir(&self.base)
+            // The same folder as the launcher's, on every system.
+            .env("TOUCHHLE_DATA_DIR", &self.base)
             .arg(&path)
             .arg(format!("--render-scale={}", s.render_scale))
             .arg(format!("--texture-upscale={}", s.texture_upscale))
@@ -3013,6 +3015,13 @@ fn main() {
     };
     app.load_avatar();
     app.refresh_profiles();
+    if let Some(old) = dirs::old_mac_dir() {
+        match save::adopt_old(&old, &app.base) {
+            Ok(Some(text)) => app.set_status(true, text),
+            Ok(None) => {}
+            Err(e) => app.set_status(false, e),
+        }
+    }
     app.refresh_save();
     app.check_launcher_crash();
     let mut ui = Ui::new(W, H);

@@ -32,6 +32,68 @@ pub fn get_log_file() -> &'static File {
     &LOG_FILE
 }
 
+/// Players post their logs, and paths in them show the name of their computer
+/// account: write the home folder as `~`.
+pub fn hide_home(text: String) -> String {
+    static HOMES: LazyLock<Vec<String>> = LazyLock::new(|| {
+        ["USERPROFILE", "HOME"]
+            .iter()
+            .filter_map(|k| std::env::var(k).ok())
+            .flat_map(|h| home_spellings(&h))
+            .collect()
+    });
+    hide(text, &HOMES)
+}
+
+/// A home folder as it may appear in the log: as it is, with forward slashes,
+/// and with the backslashes doubled (`{:?}`). None for one as short as `/`.
+fn home_spellings(home: &str) -> Vec<String> {
+    let home = home.trim_end_matches(['/', '\\']);
+    if home.len() < 4 {
+        return vec![];
+    }
+    let mut all = vec![
+        home.replace('\\', "\\\\"),
+        home.replace('\\', "/"),
+        home.to_string(),
+    ];
+    all.dedup();
+    all
+}
+
+fn hide(mut text: String, homes: &[String]) -> String {
+    for h in homes {
+        if text.contains(h.as_str()) {
+            text = text.replace(h.as_str(), "~");
+        }
+    }
+    text
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn home_folder_is_hidden() {
+        let win = home_spellings(r"C:\Homes\Jo Smith");
+        for t in [
+            r"at C:\Homes\Jo Smith\Games\x",
+            r#"at "C:\\Homes\\Jo Smith\\Games""#,
+            "at C:/Homes/Jo Smith/Games",
+        ] {
+            let out = hide(t.to_string(), &win);
+            assert!(out.contains('~') && !out.contains("Jo Smith"), "{out}");
+        }
+        let mac = home_spellings("/Users/jo/");
+        assert_eq!(
+            hide("Base path: /Users/jo/Library/x".into(), &mac),
+            "Base path: ~/Library/x"
+        );
+        assert!(home_spellings("/").is_empty());
+    }
+}
+
 /// Prints a log message unconditionally. Use this for errors or warnings.
 ///
 /// The message is prefixed with the module path, so it is clear where it comes
@@ -81,6 +143,7 @@ macro_rules! echo {
     ($($arg:tt)+) => {
         {
             let formatted_str = format!("{}{}", $crate::log::time_prefix(), format!($($arg)+));
+            let formatted_str = $crate::log::hide_home(formatted_str);
 
             #[cfg(target_os = "android")]
             {

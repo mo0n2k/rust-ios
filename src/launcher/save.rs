@@ -317,6 +317,36 @@ pub fn backup(sandbox: &Path, backups: &Path, why: &str) -> Result<PathBuf, Stri
     Ok(to)
 }
 
+/// Brings over the save the game kept in `old_base` (see
+/// `dirs::old_mac_dir`), once. It becomes the save when the launcher's folder
+/// has none; a save that is already here is never replaced, and the old one
+/// goes to the backups, where it can be restored. The old folder is left as it
+/// is. Returns what to tell the player.
+pub fn adopt_old(old_base: &Path, base: &Path) -> Result<Option<String>, String> {
+    let done = base.join(".old-save-adopted");
+    let old = old_base.join("touchHLE_sandbox").join(ID);
+    if done.exists() || old_base == base || player(&old).is_err() {
+        return Ok(None);
+    }
+    let new = base.join("touchHLE_sandbox").join(ID);
+    let backups = base.join("save-backups");
+    let to = backups.join(format!(
+        "{}-old-folder@{}",
+        local_stamp(),
+        profile_of(&new, &backups)
+    ));
+    let err = |e: std::io::Error| format!("Could not bring over your old save: {e}");
+    copy_dir(&old, &to).map_err(err)?;
+    let text = if player(&new).is_ok() {
+        "Your save from the old folder is in the backups (Saves page), ready to restore."
+    } else {
+        copy_dir(&old, &new).map_err(err)?;
+        "Brought over your save from the version before."
+    };
+    fs::write(&done, "").map_err(err)?;
+    Ok(Some(text.into()))
+}
+
 /// One backup folder, for the Backups card.
 pub struct BackupEntry {
     pub path: PathBuf,
@@ -365,6 +395,7 @@ fn parse_backup_name(name: &str) -> Option<(String, String, Option<String>)> {
         "auto" => "Before a Debug page change".to_string(),
         "editor" => "Before a save editor change".to_string(),
         "before-restore" => "Before a restore".to_string(),
+        "old-folder" => "Your save from beta 3".to_string(),
         "auto-before-reset" => "Before an in-game reset".to_string(),
         w => match w.strip_prefix("deleted-") {
             Some(n) => format!("Deleted save \"{n}\""),
@@ -691,6 +722,46 @@ mod tests {
         assert_eq!(kind, "Made by you");
         assert!(p.is_none());
         assert!(parse_backup_name("notes").is_none());
+    }
+
+    #[test]
+    fn old_folder_save_is_brought_over_once() {
+        let root = std::env::temp_dir().join(format!("rios-old-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        let (old, base) = (root.join("touchHLE"), root.join("Spice Launcher"));
+        let write = |base: &Path, xp: i64| {
+            let sandbox = base.join("touchHLE_sandbox").join(ID);
+            fs::create_dir_all(sandbox.join("Library/Preferences")).unwrap();
+            let mut u = Dictionary::new();
+            u.insert("xppoints".into(), xp.into());
+            let mut d = Dictionary::new();
+            // Offline, the game writes this record but starts from another.
+            d.insert("userData-backup-::unknown".into(), Value::Dictionary(u));
+            store(&sandbox, d).unwrap();
+        };
+        let xp = |base: &Path| {
+            player(&base.join("touchHLE_sandbox").join(ID)).map(|u| num(u.get("xppoints")))
+        };
+        fs::create_dir_all(&base).unwrap();
+        assert_eq!(adopt_old(&old, &base), Ok(None), "nothing to bring over");
+
+        write(&old, 31);
+        assert!(adopt_old(&old, &base).unwrap().is_some());
+        assert_eq!(xp(&base), Ok(31.0));
+        assert_eq!(xp(&old), Ok(31.0), "the old folder is untouched");
+        // Only once: later play is not undone.
+        write(&base, 40);
+        write(&old, 99);
+        assert_eq!(adopt_old(&old, &base), Ok(None));
+        assert_eq!(xp(&base), Ok(40.0));
+
+        // A save that is already here stays; the old one goes to the backups.
+        fs::remove_file(base.join(".old-save-adopted")).unwrap();
+        fs::remove_dir_all(base.join("save-backups")).unwrap();
+        assert!(adopt_old(&old, &base).unwrap().is_some());
+        assert_eq!(xp(&base), Ok(40.0));
+        assert_eq!(list_backups(&base.join("save-backups"), "Main").len(), 1);
+        let _ = fs::remove_dir_all(&root);
     }
 
     #[test]

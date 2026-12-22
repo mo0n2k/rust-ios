@@ -121,6 +121,16 @@ pub const WALLPAPER_FILES: &[&str] = &[
 /// the `Documents` directory.
 pub const SANDBOX_DIR: &str = "touchHLE_sandbox";
 
+/// Environment variable naming the folder for the user's files. The launcher
+/// always sets it, so the game reads and writes the same saves, server files
+/// and settings as the launcher. (Before it did, the two used different
+/// folders on macOS, and progress was lost.)
+pub const DATA_DIR_ENV: &str = "TOUCHHLE_DATA_DIR";
+
+fn data_dir_from(value: Option<std::ffi::OsString>) -> Option<PathBuf> {
+    value.filter(|v| !v.is_empty()).map(PathBuf::from)
+}
+
 /// Get a platform-specific base path needed for accessing touchHLE's
 /// user-modifiable files. This is empty on platforms other than Android.
 pub fn user_data_base_path() -> Cow<'static, Path> {
@@ -147,6 +157,9 @@ pub fn user_data_base_path() -> Cow<'static, Path> {
     }
     #[cfg(not(target_os = "android"))]
     {
+        if let Some(dir) = data_dir_from(std::env::var_os(DATA_DIR_ENV)) {
+            return Cow::from(dir);
+        }
         // When touchHLE is run from a .app bundle on macOS, the user might not
         // be able to control the current directory, so user data needs to go in
         // a standard location.
@@ -197,7 +210,8 @@ pub fn prepopulate_user_data_dir() {
         return;
     }
     let base_path = user_data_base_path();
-    if base_path == Path::new(".") {
+    // The launcher looks after its own folder.
+    if base_path == Path::new(".") || std::env::var_os(DATA_DIR_ENV).is_some() {
         return;
     }
 
