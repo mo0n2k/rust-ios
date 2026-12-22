@@ -338,12 +338,15 @@ pub const CLASSES: ClassExports = objc_classes! {
     let delegate: id = msg_class![env; CATransaction valueForKey:(get_static_str(env, touchHLE_kCATransactionAnimationDelegate))];
     let disabled: bool = msg_class![env; CATransaction disableActions];
     let immediate = animations.is_empty() || disabled;
-    if !immediate {
+    // A block that ends up animating nothing still tells its delegate that it
+    // stopped, as on iOS. Apps clean up there: Crystal's achievement popup only
+    // goes away in that callback, and it blocked the game without it.
+    if !immediate || delegate != nil {
         let animation_delegate = if delegate == nil && completion.is_null() {
             nil
         } else {
             let animation_delegate = msg_class![env; _touchHLE_UIView_AnimationDelegate new];
-            if !completion.is_null() {
+            if !completion.is_null() && !immediate {
                 let copy: Block = block_runtime(env, "__Block_copy").call_from_host(env, (completion,));
                 env.objc.borrow_mut::<UIViewAnimationDelegateHostObject>(animation_delegate).completion = copy;
             }
@@ -368,10 +371,15 @@ pub const CLASSES: ClassExports = objc_classes! {
                 let did_stop_selector = env.objc.lookup_selector(&did_stop_selector).unwrap();
                 () = msg![env; animation_delegate setDidStopSelector:did_stop_selector];
             }
-            let total_animation_count = animations.len() as u32;
+            let total_animation_count = if immediate { 1 } else { animations.len() as u32 };
             () = msg![env; animation_delegate setTotalAnimationCount:total_animation_count];
             animation_delegate
         };
+        // Not from in here: the caller may still be setting itself up.
+        if immediate {
+            let sel = env.objc.lookup_selector("_touchHLE_finishWithoutAnimations").unwrap();
+            () = msg![env; animation_delegate performSelector:sel withObject:nil afterDelay:0.0f64];
+        }
         let delay: id = msg_class![env; CATransaction valueForKey:(get_static_str(env, touchHLE_kCATransactionAnimationDelay))];
         let repeat_count: id = msg_class![env; CATransaction valueForKey:(get_static_str(env, touchHLE_kCATransactionAnimationRepeatCount))];
         let repeat_autoreverses: id = msg_class![env; CATransaction valueForKey:(get_static_str(env, touchHLE_kCATransactionAnimationRepeatAutoreverses))];
@@ -1162,6 +1170,12 @@ pub const CLASSES: ClassExports = objc_classes! {
     release(env, animation_id);
     release(env, delegate);
     env.objc.dealloc_object(this, &mut env.mem)
+}
+
+// For a block with nothing to animate.
+- (())_touchHLE_finishWithoutAnimations {
+    () = msg![env; this animationDidStart:nil];
+    () = msg![env; this animationDidStop:nil finished:true];
 }
 
 // CAAnimationDelegate protocol implementation

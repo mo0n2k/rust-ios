@@ -242,13 +242,20 @@ pub const CLASSES: ClassExports = objc_classes! {
         let should = msg![env; vc shouldAutorotateToInterfaceOrientation:orientation];
         log_dbg!("[{:?} shouldAutorotateToInterfaceOrientation:{:?}] => {:?}", vc, orientation, should);
         if should {
-            log_dbg!("App requested autorotation; applying orientation transform to view {:?}.", view);
             let transform = match orientation {
                 UIInterfaceOrientationPortraitUpsideDown => CGAffineTransform::make_rotation(-std::f32::consts::PI),
                 UIInterfaceOrientationLandscapeLeft => CGAffineTransform::make_rotation(-std::f32::consts::FRAC_PI_2),
                 UIInterfaceOrientationLandscapeRight => CGAffineTransform::make_rotation(std::f32::consts::FRAC_PI_2),
                 _ => unimplemented!(),
             };
+            // A view that has its own transform was already placed by the app
+            // (e.g. Crystal's small achievement popup): stretching it over
+            // the window would make it swallow every touch.
+            let own: CGAffineTransform = msg![env; view transform];
+            if !own.is_identity() && own != transform {
+                return;
+            }
+            log_dbg!("App requested autorotation; applying orientation transform to view {:?}.", view);
 
             let window_frame: CGRect = msg![env; this frame];
             log_dbg!("Window frame: {window_frame:?}");

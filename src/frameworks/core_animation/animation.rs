@@ -16,6 +16,7 @@
 //!   <https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/CoreAnimation_guide/AdvancedAnimationTricks/AdvancedAnimationTricks.html>
 //! - Algorithm for choosing interpolation values
 //!   <https://developer.apple.com/documentation/quartzcore/cabasicanimation?language=objc>
+use std::f32::consts::PI;
 use std::ops::Sub;
 
 use crate::frameworks::core_animation::ca_animation::{
@@ -25,6 +26,7 @@ use crate::frameworks::core_animation::ca_animation::{
 use crate::frameworks::core_animation::ca_layer::remove_anonymous_animation;
 use crate::frameworks::core_animation::{ca_layer::CALayerHostObject, CACurrentMediaTime};
 use crate::frameworks::core_foundation::time::CFTimeInterval;
+use crate::frameworks::core_graphics::cg_affine_transform::CGAffineTransform;
 use crate::frameworks::core_graphics::cg_color::CGColorHostObject;
 use crate::frameworks::core_graphics::cg_path::Path;
 use crate::frameworks::foundation::ns_string::{from_rust_string, to_rust_string};
@@ -433,6 +435,16 @@ fn apply_animation(
     // Only these properties are animatable
     // TODO: Implement for all properties
     match &*key_path {
+        // Not a real Core Animation key: only -[CALayer setAffineTransform:]
+        // uses it, always with a from and a to value.
+        "affineTransform" => {
+            if from_value != nil && to_value != nil {
+                let from = msg![env; from_value CGAffineTransformValue];
+                let to = msg![env; to_value CGAffineTransformValue];
+                presentation.affine_transform =
+                    interpolate_transform(from, to, interpolation_amount);
+            }
+        }
         "anchorPoint" => {
             let from_value = id_as_option(from_value).map(|obj| msg![env; obj CGPointValue]);
             let to_value = id_as_option(to_value).map(|obj| msg![env; obj CGPointValue]);
@@ -556,6 +568,40 @@ fn apply_animation(
     }
 }
 
+/// Blend two transforms like Core Animation does: turn the short way round and
+/// scale separately, so that a half turn doesn't shrink to nothing midway.
+fn interpolate_transform(
+    from: CGAffineTransform,
+    to: CGAffineTransform,
+    amount: f32,
+) -> CGAffineTransform {
+    // (angle, x scale, y scale, shear)
+    fn split(t: CGAffineTransform) -> (f32, f32, f32, f32) {
+        let (a, b, c, d) = (t.a, t.b, t.c, t.d);
+        let sx = a.hypot(b);
+        if sx == 0.0 {
+            return (0.0, 0.0, c.hypot(d), 0.0);
+        }
+        let (cos, sin) = (a / sx, b / sx);
+        (b.atan2(a), sx, d * cos - c * sin, c * cos + d * sin)
+    }
+    let mix = |a: f32, b: f32| a + (b - a) * amount;
+    let (from_angle, from_sx, from_sy, from_shear) = split(from);
+    let (to_angle, to_sx, to_sy, to_shear) = split(to);
+    let turn = (to_angle - from_angle + PI).rem_euclid(2.0 * PI) - PI;
+    let (sin, cos) = (from_angle + turn * amount).sin_cos();
+    let (sx, sy) = (mix(from_sx, to_sx), mix(from_sy, to_sy));
+    let shear = mix(from_shear, to_shear);
+    CGAffineTransform {
+        a: sx * cos,
+        b: sx * sin,
+        c: shear * cos - sy * sin,
+        d: shear * sin + sy * cos,
+        tx: mix(from.tx, to.tx),
+        ty: mix(from.ty, to.ty),
+    }
+}
+
 fn get_from_and_by_values<T>(
     current_value: Option<T>,
     from_value: Option<T>,
@@ -603,7 +649,29 @@ fn id_as_option(value: id) -> Option<id> {
 
 #[cfg(test)]
 mod tests {
-    use super::{child_progress, segment};
+    use super::{child_progress, interpolate_transform, segment, CGAffineTransform};
+
+    #[test]
+    fn transform_blend() {
+        let same = |t: CGAffineTransform, want: [f32; 6]| {
+            let got = [t.a, t.b, t.c, t.d, t.tx, t.ty];
+            let near = got.iter().zip(want).all(|(g, w)| (g - w).abs() < 1e-4);
+            assert!(near, "{got:?} != {want:?}");
+        };
+        let t = |[a, b, c, d, tx, ty]: [f32; 6]| CGAffineTransform { a, b, c, d, tx, ty };
+        // The ends are exact, with rotation, shear and a mirrored axis.
+        let from = [0.5, 1.0, -2.0, 0.25, 3.0, 4.0];
+        let to = [1.0, 0.0, 0.3, -1.0, 0.0, 60.0];
+        same(interpolate_transform(t(from), t(to), 0.0), from);
+        same(interpolate_transform(t(from), t(to), 1.0), to);
+        // A quarter turn (the popup on a landscape screen) stays one.
+        let quarter = [0.0, -1.0, 1.0, 0.0, 0.0, 0.0];
+        let moved = [0.0, -1.0, 1.0, 0.0, 60.0, 0.0];
+        same(
+            interpolate_transform(t(quarter), t(moved), 0.5),
+            [0.0, -1.0, 1.0, 0.0, 30.0, 0.0],
+        );
+    }
 
     #[test]
     fn group_child_progress() {

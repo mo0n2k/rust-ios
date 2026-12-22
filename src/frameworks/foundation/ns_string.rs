@@ -1246,6 +1246,38 @@ pub const CLASSES: ClassExports = objc_classes! {
     ui_font::draw_at_point(env, font, &text, point, Some((width, line_break_mode)))
 }
 
+// Draws one line, in a smaller size (down to `min_size`) if it is too wide.
+- (CGSize)drawAtPoint:(CGPoint)point
+             forWidth:(CGFloat)width
+             withFont:(id)font // UIFont*
+          minFontSize:(CGFloat)min_size
+       actualFontSize:(MutPtr<CGFloat>)actual_size
+        lineBreakMode:(UILineBreakMode)line_break_mode
+   baselineAdjustment:(NSInteger)baseline_adjustment { // UIBaselineAdjustment
+    // TODO: avoid copy
+    let text = to_rust_string(env, this);
+    let full_size: CGFloat = msg![env; font pointSize];
+    let full = ui_font::size_with_font(env, font, &text, None);
+    let mut size = full_size;
+    let mut font = font;
+    let mut point = point;
+    if full.width > width && full.width > 0.0 {
+        size = (full_size * width / full.width).max(min_size).min(full_size);
+        font = msg![env; font fontWithSize:size];
+        // The point is where the full-size text would go.
+        let gap = full.height * (1.0 - size / full_size);
+        point.y += match baseline_adjustment {
+            0 => gap * 0.8, // UIBaselineAdjustmentAlignBaselines, about
+            1 => gap / 2.0, // UIBaselineAdjustmentAlignCenters
+            _ => 0.0, // UIBaselineAdjustmentNone
+        };
+    }
+    if !actual_size.is_null() {
+        env.mem.write(actual_size, size);
+    }
+    ui_font::draw_at_point(env, font, &text, point, Some((width, line_break_mode)))
+}
+
 - (CGSize)drawInRect:(CGRect)rect
             withFont:(id)font { // UIFont*
     msg![env; this drawInRect:rect
@@ -1406,6 +1438,15 @@ pub const CLASSES: ClassExports = objc_classes! {
     () = msg![env; this setString:new];
 }
 
+- (())insertString:(id)a_string // NSString*
+           atIndex:(NSUInteger)index {
+    let left: id = msg![env; this substringToIndex:index];
+    let right: id = msg![env; this substringFromIndex:index];
+    let res: id = msg![env; left stringByAppendingString:a_string];
+    let res: id = msg![env; res stringByAppendingString:right];
+    () = msg![env; this setString:res];
+}
+
 - (())deleteCharactersInRange:(NSRange)range {
     let location = range.location;
     let length = range.length;
@@ -1466,7 +1507,6 @@ pub const CLASSES: ClassExports = objc_classes! {
 }
 - (())encodeWithCoder:(id)coder {
     let string = to_rust_string(env, this);
-    assert!(string.as_bytes().iter().all(|byte| byte.is_ascii())); // TODO
 
     // TODO: use some kind of substitution instead?
     // See "Making Substitutions During Coding" in the doc https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/Archiving/Articles/codingobjects.html
@@ -1720,6 +1760,11 @@ pub const CLASSES: ClassExports = objc_classes! {
     release(env, tmp);
     release(env, this);
     new_str
+}
+
+- (())encodeWithCoder:(id)coder {
+    let string = to_rust_string(env, this);
+    set_value_to_encode_for_current_key(env, coder, plist::Value::String(string.to_string()));
 }
 
 - (id)initWithCapacity:(NSUInteger)_capacity {
