@@ -52,7 +52,7 @@ The defaults are a good start: HD rendering at 2x, texture upscaling at 2x, 60 f
 
 **Optional patches**, switched on the Debug page: No ads, Skip intro movies, Unlimited money, Unlimited spells, Infinite tower range, 2017 menu art, Offline fix, Offline levelling, Diagnostics logging and Fake online player counts.
 
-**Speed**: the menu opens without the 5-second wait for the old servers, levels load faster and busy levels need about half the processor time.
+**Speed**: the menu opens without the 5-second wait for the old servers, levels load faster and busy levels need about a third less processor time.
 
 **HD**: render scale for sharp 3D and text, a resizable letterboxed window, DPI awareness, texture upscaling and an on-screen FPS counter.
 
