@@ -425,7 +425,17 @@ Add people you know, see who is around, and invite them to your game. Open the *
 
 **Over the Internet.** Two players who are both behind home routers can't reach each other unless one of them has forwarded a port, the same as for joining a game. That player should host. They forward two TCP ports to their PC, the friends port (8521) and the game's port (8518), and put their public IP in their code with **Other**.
 
-**Safety.** Your launcher knows a friend by the key in their code, so someone who only uses a friend's name or address can't pass as them. Click a friend to rename, **Block** or **Remove** them. Blocked people and strangers get no answer and can't show you anything. What friends send each other is signed, so it can't be faked, but it isn't encrypted: someone on the same network could see that you are talking and what you host. Your private key is in `launcher_friends_key.txt` in the launcher's folder. Never share that file or a copy of the launcher folder that has it: whoever has it can pose as you. If you lose it you get a new code, and your friends have to add you again.
+**Safety.** Your launcher knows a friend by the key in their code, so someone who only uses a friend's name or address can't pass as them. Click a friend to rename, **Block** or **Remove** them. Blocked people and strangers get no answer and can't show you anything. What friends' launchers send each other is signed and encrypted: someone on the same network can see that two PCs connect, but not who you are, who you talk to or what you host. Two things are not covered. The game itself isn't encrypted once you play, and a hosted game answers the search for games on your home network. Both launchers need a version with encryption; older ones show up as **Can't be reached right now**, and nobody has to add friends again after updating. Your private key is in `launcher_friends_key.txt` in the launcher's folder. Never share that file or a copy of the launcher folder that has it: whoever has it can pose as you. If you lose it you get a new code, and your friends have to add you again.
+
+### Invite links
+
+A link invites people without friend codes. Open **Extras > Invite links**, or press **Invite link** on the Multiplayer page while your game is open.
+
+* **Send one.** Host a game, press **Copy** and send the link, which looks like `rust-ios://join/203.0.113.7:8518`. With your home address in it, it works on your home network. For the Internet, type your public IP or name and forward the port, the same as for hosting without a link. Everyone who gets the link can see the address in it.
+* **Join with one.** Paste it under **Join with a link**, or into the address box on the Multiplayer page.
+* **Click to join.** Turn on **Open invite links with this launcher** and a click on a link opens the launcher, or uses the one that is open. It is set for your account only, and the same switch removes it. It is off until you turn it on. On a Mac the app always receives the links, but does nothing with them while the switch is off.
+
+You are always asked before joining, and shown the address. Only join people you know: they will see your IP address.
 
 ### It's not working
 

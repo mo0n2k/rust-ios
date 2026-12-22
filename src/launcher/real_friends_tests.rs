@@ -87,12 +87,16 @@ fn public(n: u8) -> Key {
 fn call(to: &Pc, from: &Key, with: &SigningKey, body: &str) -> io::Result<State> {
     let me = to.s().me();
     let mut l = Link::new(TcpStream::connect(to.at)?)?;
-    l.put(&json!({"v": VERSION, "n": b32(&[7; 32])}))?;
-    let nonces = [[7; 32], bytes(&l.get()?["n"])?];
+    let mine = Fresh::new()?;
+    l.put_hello(&mine.public)?;
+    let theirs: Key = l.get()?;
+    let nonces = [mine.public, theirs];
+    let mut ch = mine.call(&theirs, &usable_key(&me).unwrap())?;
     let sign = |m: Vec<u8>| b32(&with.sign(&m).to_bytes());
     let sig = sign(signed(b'A', &nonces, from, &me, ""));
-    l.put(&json!({"from": b32(from), "to": b32(&me), "sig": sig}))?;
-    let m = l.get()?;
+    let who = json!({"from": b32(from), "to": b32(&me), "sig": sig});
+    l.put_sealed(&mut ch, &who)?;
+    let m = l.get_sealed(&mut ch)?;
     let got = m["body"].as_str().unwrap();
     check(
         &me,
@@ -100,7 +104,7 @@ fn call(to: &Pc, from: &Key, with: &SigningKey, body: &str) -> io::Result<State>
         &bytes(&m["sig"])?,
     )?;
     let sig = sign(signed(b'C', &nonces, from, &me, body));
-    l.put(&json!({"body": body, "sig": sig}))?;
+    l.put_sealed(&mut ch, &json!({"body": body, "sig": sig}))?;
     let _ = l.s.read(&mut [0u8; 1]);
     read_state(got, IpAddr::V4(Ipv4Addr::LOCALHOST))
 }
@@ -355,6 +359,80 @@ fn strangers_and_posers_get_nothing() {
     soon("Cat's invite", || {
         a.s().pending().is_some_and(|i| i.name == "Cat")
     });
+}
+
+/// What someone between two launchers sees: every byte, both ways.
+#[test]
+fn nothing_readable_goes_over_the_wire() {
+    let a = Pc::new(32629, &[]);
+    let b = Pc::new(32630, &[]);
+    a.host(true);
+    let tap = TcpListener::bind(local(0)).unwrap();
+    let through = tap.local_addr().unwrap();
+    let behind = b.at;
+    b.add(&a.s().code(""), "Abe");
+    let seen = Arc::new(Mutex::new([Vec::new(), Vec::new()]));
+    let log = seen.clone();
+    std::thread::spawn(move || {
+        for s in tap.incoming().take(4) {
+            let (Ok(near), Ok(far)) = (s, TcpStream::connect(behind)) else {
+                return;
+            };
+            let ways = [
+                (near.try_clone().unwrap(), far.try_clone().unwrap()),
+                (far, near),
+            ];
+            for (i, (mut from, mut to)) in ways.into_iter().enumerate() {
+                let log = log.clone();
+                std::thread::spawn(move || {
+                    let mut buf = [0u8; 2048];
+                    while let Ok(n @ 1..) = from.read(&mut buf) {
+                        log.lock().unwrap()[i].extend_from_slice(&buf[..n]);
+                        let _ = to.write_all(&buf[..n]);
+                    }
+                    let _ = to.shutdown(std::net::Shutdown::Write);
+                });
+            }
+        }
+    });
+    a.add(&b.s().code(&through.to_string()), "Bea");
+    soon("through the tap", || a.sees(&b) == Presence::Online);
+    soon("b sees the game", || {
+        b.s().view(&a.s().me()).hosted.is_some()
+    });
+    let seen = seen.lock().unwrap();
+    assert!(seen.iter().all(|s| s.len() > SEALED));
+    let (ka, kb) = (a.s().me(), b.s().me());
+    let secret: [&[u8]; 9] = [
+        &ka,
+        &kb,
+        &b32(&ka).into_bytes(),
+        &b32(&kb).into_bytes(),
+        b"host",
+        b"Camps",
+        b"from",
+        b"port",
+        b"127.0.0.1",
+    ];
+    for word in secret {
+        for way in seen.iter() {
+            assert!(!way.windows(word.len()).any(|w| w == word));
+        }
+    }
+}
+
+/// Launchers from before the encryption get a hang-up, not an answer.
+#[test]
+fn there_is_no_plain_way_in() {
+    let a = Pc::new(32632, &[]);
+    let old = br#"{"v":1,"n":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}"#;
+    let mut v1 = [0u8; 33];
+    v1[0] = 1;
+    for hello in [&old[..], &v1[..], &[TALK_VERSION; 1]] {
+        let mut l = Link::new(TcpStream::connect(a.at).unwrap()).unwrap();
+        l.put(hello).unwrap();
+        assert!(l.get::<32>().is_err());
+    }
 }
 
 #[test]

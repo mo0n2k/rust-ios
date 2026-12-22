@@ -30,6 +30,7 @@ use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{Mutex, OnceLock};
 
 pub mod custom;
+pub mod medals;
 
 /// Set while a hook runs: its own sends must not re-enter it.
 static BUSY: AtomicBool = AtomicBool::new(false);
@@ -459,7 +460,7 @@ fn items(env: &mut Environment, array: id) -> Vec<id> {
     (0..n).map(|i| msg![env; array objectAtIndex:i]).collect()
 }
 
-/// What the save's tables offer: outfit items per slot, medal count and
+/// What the save's tables offer: outfit items per slot, the medals and
 /// the level configs (config id, tag granted when beaten) in order.
 fn tables(env: &mut Environment, user_data: id) -> Tables {
     let mut t = Tables::default();
@@ -477,7 +478,16 @@ fn tables(env: &mut Environment, user_data: id) -> Tables {
     }
     t.slots.sort();
     let medals = get(env, user_data, "tower_medals");
-    t.medals = items(env, medals).len();
+    for m in items(env, medals) {
+        let mut number = |k| get_text(env, m, k).parse::<f64>().unwrap_or(0.0);
+        let (need, grade, career) = (number("param"), number("grade"), number("global"));
+        t.medals.push(medals::Medal {
+            key: get_text(env, m, "key"),
+            need: need as u32,
+            grade: grade as i32,
+            career: career != 0.0,
+        });
+    }
     let configs = get(env, user_data, "configs");
     for c in items(env, configs) {
         let grants = get_text(env, c, "grantsunlock");
@@ -618,6 +628,10 @@ fn profile(env: &mut Environment, _user_data: id, i: usize) -> id {
     ] {
         put_int(env, stats, k, v as i64);
     }
+    // Wins per mode and so on, as the medals have it.
+    for &(k, v) in &f.career {
+        put_int(env, stats, k, v as i64);
+    }
     put(env, d, "stats", stats);
     for &(k, v) in &f.upgrades {
         put_float(env, d, k, v as f32);
@@ -670,7 +684,8 @@ fn unlock_tags((towers, places): (u32, u32), t: &Tables) -> Vec<String> {
 pub struct Tables {
     /// (slot, item ids) from tower_dress.
     pub slots: Vec<(i32, Vec<i32>)>,
-    pub medals: usize,
+    /// In the game's order.
+    pub medals: Vec<medals::Medal>,
     /// (config id, tag it grants, location), in the game's order.
     pub levels: Vec<(String, String, String)>,
 }
@@ -691,6 +706,9 @@ pub struct Friend {
     pub star_rate: f64,
     pub star_seed: u64,
     pub wins: u32,
+    /// The game's career counts that go with the medals (empty for edited
+    /// friends).
+    pub career: medals::Counts,
     pub towers: u32,
     pub kills: u32,
     pub money: u32,
@@ -699,6 +717,13 @@ pub struct Friend {
     /// Edited friends: tower tiers owned and places beaten, in place of
     /// `progress`.
     pub counts: Option<(u32, u32)>,
+}
+
+#[cfg(test)]
+impl Friend {
+    fn counts_of(&self, key: &str) -> u32 {
+        self.career.iter().find(|c| c.0 == key).map_or(0, |c| c.1)
+    }
 }
 
 struct Rng(u64);
@@ -970,23 +995,14 @@ pub fn make(seed: u64, count: usize, style: Style, t: &Tables) -> Vec<Friend> {
                 dress.push((*slot, *r.pick(ids)));
             }
         }
-        let mut medals: Vec<(usize, u32)> = vec![];
-        if t.medals > 0 {
-            let want = ((level / 3) as usize + r.below(4)).min(t.medals);
-            while medals.len() < want {
-                let m = r.below(t.medals);
-                if !medals.iter().any(|x| x.0 == m) {
-                    let n = if r.f() < 0.15 { r.range(2, 4) } else { 1 };
-                    medals.push((m, n));
-                }
-            }
-            medals.sort();
-        }
         let progress = ((level as f32 / 50.0) * (0.8 + 0.4 * r.f() as f32)).clamp(0.02, 1.0);
         let wins = (level as u32 * r.range(2, 5)).max(1);
         let towers = wins * r.range(18, 40);
         let kills = towers * r.range(4, 9);
         let money = towers * r.range(60, 130);
+        let mut mr = Rng(r.next());
+        let career = medals::counts(&mut mr, level, wins, towers);
+        let medals = medals::earned(&mut mr, level, &career, &t.medals);
         let mut upgrades: Vec<(&'static str, u32)> = vec![];
         let mut points = (level - 1).max(0) as u32;
         while points > 0 {
@@ -1011,6 +1027,7 @@ pub fn make(seed: u64, count: usize, style: Style, t: &Tables) -> Vec<Friend> {
             star_rate: 0.3 + 0.6 * r.f(),
             star_seed: r.next(),
             wins,
+            career,
             towers,
             kills,
             money,
@@ -1034,7 +1051,7 @@ mod tests {
                 (2, (0..6).collect()),
                 (10, (0..24).collect()),
             ],
-            medals: 78,
+            medals: medals::sample(),
             levels: (1..100)
                 .map(|i| (i.to_string(), format!("t{i}"), i.to_string()))
                 .collect(),
@@ -1084,7 +1101,7 @@ mod tests {
                 assert!(f.xp as f32 >= crate::spice_levels::xp_for_level(f.level));
                 assert!((f.xp as f32) < crate::spice_levels::xp_for_level(f.level + 1));
                 assert!(f.dress.iter().any(|d| d.0 == 1) && f.dress.iter().any(|d| d.0 == 2));
-                assert!(f.medals.iter().all(|m| m.0 < 78));
+                assert!(f.medals.iter().all(|m| m.0 < t.medals.len()));
                 let pts: u32 = f.upgrades.iter().map(|u| u.1).sum();
                 assert!(pts as i32 <= f.level - 1);
             }

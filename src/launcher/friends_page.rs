@@ -154,8 +154,13 @@ impl Page {
                 grade: editor::num(m.get("grade")) as i64,
                 how: text(m, "description").to_string(),
             });
+            self.tables.medals.push(ff::medals::Medal {
+                key: text(m, "key").to_string(),
+                need: editor::num(m.get("param")) as u32,
+                grade: editor::num(m.get("grade")) as i32,
+                career: editor::num(m.get("global")) > 0.0,
+            });
         }
-        self.tables.medals = self.medals.len();
         // Ids are strings in some saves and numbers in others.
         let id = |c: &plist::Dictionary, k: &str| match c.get(k) {
             Some(v) if v.as_string().is_none() => (editor::num(Some(v)) as i64).to_string(),

@@ -11,10 +11,13 @@
 //! friend code holds the public key and, if the player wants, an address.
 //! The private key stays in its own file and is never sent, shown or logged.
 //!
-//! **One exchange**, over TCP, in frames of a 2-byte length and JSON
-//! (C connects to L; each signature covers both nonces and both keys):
-//! 1. C: `{v, n}`: a fresh nonce, no name or key.
-//! 2. L: `{n}`: a fresh nonce, no name or key.
+//! **One exchange**, over TCP, in frames with a 2-byte length (C connects to
+//! L; each signature covers both fresh keys and both players' keys):
+//! 1. C: the version and a key made for this connection, no name or code.
+//! 2. L: a key made for this connection.
+//!
+//!    From here on it is JSON, encrypted and all of one size
+//!    (`friends_crypto.rs`). Only the friend C means to call can read 3.
 //! 3. C: `{from, to, sig}`. L hangs up unless `to` is its own key, `from` is
 //!    a friend who isn't blocked, and the signature is right. Strangers and
 //!    blocked people see the same hang-up.
@@ -22,8 +25,9 @@
 //! 5. C: `{body, sig}`: the same from the other side.
 //!
 //! Either side's connection carries both states, so two players hear from
-//! each other when at least one can be reached. Messages are signed, not
-//! encrypted: someone on the path could read them but not change them.
+//! each other when at least one can be reached. Someone on the path sees that
+//! two PCs talk, but not whose they are, what they say, or who hosts. There is
+//! no unencrypted way in: launchers from before this (version 1) are refused.
 //!
 //! **Finding friends at home**: a UDP question with a nonce; every launcher
 //! with the list on answers with its port and a signature over the nonce.
@@ -32,6 +36,7 @@
 //! Nothing received can start, stop or change anything: the most a friend
 //! can do is show an invite with two buttons.
 
+use crate::friends_crypto::{Channel, Fresh, SEALED};
 use ed25519_dalek::{Signature, Signer, SigningKey, VerifyingKey};
 use serde_json::{json, Value};
 use std::collections::HashMap;
@@ -51,14 +56,15 @@ const KEY_FILE: &str = "launcher_friends_key.txt";
 /// TCP port of the friends list by default, and the UDP port for finding
 /// friends on the home network. (Games use 8518 and 8519.)
 pub const PORT: u16 = 8521;
+/// Of friend codes, and of the messages.
 const VERSION: u8 = 1;
+const TALK_VERSION: u8 = 2;
 const CODE_START: &str = "SPICE-";
 const MAX_FRIENDS: usize = 100;
 const MAX_NAME: usize = 24;
 const MAX_ADDRESS: usize = 80;
 
-/// Largest message accepted, and how long one exchange may take.
-const MAX_FRAME: usize = 1024;
+/// How long one exchange may take.
 const EXCHANGE_TIME: Duration = Duration::from_secs(3);
 const CONNECT_TIME: Duration = Duration::from_secs(2);
 /// Connections handled at once: in all, and from one address.
@@ -476,25 +482,46 @@ impl Link {
         Ok(())
     }
 
-    fn get(&mut self) -> io::Result<Value> {
+    /// Every message has a known size.
+    fn get<const N: usize>(&mut self) -> io::Result<[u8; N]> {
         let mut len = [0u8; 2];
         self.fill(&mut len)?;
-        let len = u16::from_be_bytes(len) as usize;
-        if len > MAX_FRAME {
-            return Err(bad("too long"));
+        if u16::from_be_bytes(len) as usize != N {
+            return Err(bad("wrong size"));
         }
-        let mut b = vec![0u8; len];
+        let mut b = [0u8; N];
         self.fill(&mut b)?;
+        Ok(b)
+    }
+
+    fn put(&mut self, body: &[u8]) -> io::Result<()> {
+        let len = u16::try_from(body.len()).map_err(|_| bad("too long"))?;
+        let mut b = len.to_be_bytes().to_vec();
+        b.extend_from_slice(body);
+        self.s.set_write_timeout(Some(self.left()?))?;
+        self.s.write_all(&b)
+    }
+
+    /// The first message: the version and the caller's fresh key.
+    fn put_hello(&mut self, key: &Key) -> io::Result<()> {
+        self.put(&[&[TALK_VERSION], &key[..]].concat())
+    }
+
+    fn get_hello(&mut self) -> io::Result<Key> {
+        let b: [u8; 33] = self.get()?;
+        if b[0] != TALK_VERSION {
+            return Err(bad("version"));
+        }
+        Ok(b[1..].try_into().unwrap())
+    }
+
+    fn get_sealed(&mut self, ch: &mut Channel) -> io::Result<Value> {
+        let b = ch.open(&self.get::<SEALED>()?)?;
         serde_json::from_slice(&b).map_err(|_| bad("not JSON"))
     }
 
-    fn put(&mut self, v: &Value) -> io::Result<()> {
-        let body = serde_json::to_vec(v)?;
-        let len = u16::try_from(body.len()).map_err(|_| bad("too long"))?;
-        let mut b = len.to_be_bytes().to_vec();
-        b.extend_from_slice(&body);
-        self.s.set_write_timeout(Some(self.left()?))?;
-        self.s.write_all(&b)
+    fn put_sealed(&mut self, ch: &mut Channel, v: &Value) -> io::Result<()> {
+        self.put(&ch.seal(&serde_json::to_vec(v)?)?)
     }
 }
 
@@ -506,14 +533,15 @@ fn bytes<const N: usize>(v: &Value) -> io::Result<[u8; N]> {
         .ok_or_else(|| bad("bad field"))
 }
 
-const SIGNED: &[u8] = b"spice-launcher friends 1 ";
+const SIGNED: &[u8] = b"spice-launcher friends 2 ";
 
-/// What a signature covers. The role letter keeps one message from being
+/// What a signature covers. `fresh` are the caller's and the listener's keys
+/// for this connection. The role letter keeps one message from being
 /// used as another; everything before `body` has a fixed length.
-fn signed(role: u8, nonces: &[Key; 2], signer: &Key, other: &Key, body: &str) -> Vec<u8> {
+fn signed(role: u8, fresh: &[Key; 2], signer: &Key, other: &Key, body: &str) -> Vec<u8> {
     let mut m = SIGNED.to_vec();
     m.push(role);
-    for part in [&nonces[0], &nonces[1], signer, other] {
+    for part in [&fresh[0], &fresh[1], signer, other] {
         m.extend_from_slice(part);
     }
     m.extend_from_slice(body.as_bytes());
@@ -1051,23 +1079,23 @@ impl Inner {
     fn serve(&self, s: TcpStream, ip: IpAddr) -> io::Result<()> {
         let at = s.local_addr()?.ip().to_canonical();
         let mut link = Link::new(s)?;
-        let hello = link.get()?;
-        if hello["v"].as_u64() != Some(VERSION as u64) {
-            return Err(bad("version"));
-        }
-        let nonces = [bytes(&hello["n"])?, random()?];
-        link.put(&json!({"n": b32(&nonces[1])}))?;
-        let who = link.get()?;
+        let theirs = link.get_hello()?;
+        let mine = Fresh::new()?;
+        let fresh = [theirs, mine.public];
+        link.put(&mine.public)?;
+        let mut ch = mine.answer(&theirs, &self.key)?;
+        let who = link.get_sealed(&mut ch)?;
         let from: Key = bytes(&who["from"])?;
         if bytes::<32>(&who["to"])? != self.me || !self.is_friend(&from) {
             return Err(bad("stranger"));
         }
-        let proof = signed(b'A', &nonces, &from, &self.me, "");
+        let proof = signed(b'A', &fresh, &from, &self.me, "");
         check(&from, &proof, &bytes(&who["sig"])?)?;
         let (body, invite) = self.lock().state_for(&from, at);
-        let sig = self.sign(&signed(b'L', &nonces, &self.me, &from, &body));
-        link.put(&json!({"body": body, "sig": b32(&sig)}))?;
-        let st = self.read_body(&mut link, b'C', &nonces, &from, ip)?;
+        let sig = self.sign(&signed(b'L', &fresh, &self.me, &from, &body));
+        link.put_sealed(&mut ch, &json!({"body": body, "sig": b32(&sig)}))?;
+        let m = link.get_sealed(&mut ch)?;
+        let st = self.read_body(&m, b'C', &fresh, &from, ip)?;
         let mut s = self.lock();
         if !allowed(&s.config).any(|f| f.key == from) {
             return Ok(());
@@ -1086,15 +1114,14 @@ impl Inner {
 
     fn read_body(
         &self,
-        link: &mut Link,
+        m: &Value,
         role: u8,
-        nonces: &[Key; 2],
+        fresh: &[Key; 2],
         from: &Key,
         ip: IpAddr,
     ) -> io::Result<State> {
-        let m = link.get()?;
         let body = m["body"].as_str().ok_or_else(|| bad("no body"))?;
-        let proof = signed(role, nonces, from, &self.me, body);
+        let proof = signed(role, fresh, from, &self.me, body);
         check(from, &proof, &bytes(&m["sig"])?)?;
         read_state(body, ip)
     }
@@ -1257,21 +1284,26 @@ impl Inner {
     }
 
     fn dial(&self, key: &Key, to: SocketAddr) -> io::Result<State> {
+        let friend = usable_key(key).ok_or_else(|| bad("weak key"))?;
         let s = TcpStream::connect_timeout(&to, CONNECT_TIME)?;
         let at = s.local_addr()?.ip().to_canonical();
         let mut link = Link::new(s)?;
-        let mine: Key = random()?;
-        link.put(&json!({"v": VERSION, "n": b32(&mine)}))?;
-        let nonces = [mine, bytes(&link.get()?["n"])?];
-        let sig = self.sign(&signed(b'A', &nonces, &self.me, key, ""));
-        link.put(&json!({"from": b32(&self.me), "to": b32(key), "sig": b32(&sig)}))?;
-        let st = self.read_body(&mut link, b'L', &nonces, key, to.ip().to_canonical())?;
+        let mine = Fresh::new()?;
+        link.put_hello(&mine.public)?;
+        let theirs: Key = link.get()?;
+        let fresh = [mine.public, theirs];
+        let mut ch = mine.call(&theirs, &friend)?;
+        let sig = self.sign(&signed(b'A', &fresh, &self.me, key, ""));
+        let who = json!({"from": b32(&self.me), "to": b32(key), "sig": b32(&sig)});
+        link.put_sealed(&mut ch, &who)?;
+        let m = link.get_sealed(&mut ch)?;
+        let st = self.read_body(&m, b'L', &fresh, key, to.ip().to_canonical())?;
         if !self.is_friend(key) {
             return Err(bad("no longer a friend"));
         }
         let (body, invite) = self.lock().state_for(key, at);
-        let sig = self.sign(&signed(b'C', &nonces, &self.me, key, &body));
-        link.put(&json!({"body": body, "sig": b32(&sig)}))?;
+        let sig = self.sign(&signed(b'C', &fresh, &self.me, key, &body));
+        link.put_sealed(&mut ch, &json!({"body": body, "sig": b32(&sig)}))?;
         // A clean goodbye means they read it all.
         if invite != 0 {
             link.s.set_read_timeout(Some(link.left()?))?;
