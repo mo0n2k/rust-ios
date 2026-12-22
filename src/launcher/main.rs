@@ -128,6 +128,9 @@ struct Settings {
     news: bool,
     /// Show "Saved" in the game after each save.
     save_note: bool,
+    /// Original mode: play without any extras. The switches keep their values;
+    /// see [Settings::for_play].
+    original: bool,
     /// Show what is being played on the Discord profile.
     discord: bool,
 }
@@ -191,6 +194,7 @@ impl Default for Settings {
             avatar: String::new(),
             news: true,
             save_note: true,
+            original: false,
             discord: false,
         }
     }
@@ -288,6 +292,7 @@ impl Settings {
                 "avatar" => s.avatar = v,
                 "news" => s.news = b,
                 "save_note" => s.save_note = b,
+                "original" => s.original = b,
                 "discord" => s.discord = b,
                 k if s.keys.load_line(k, &v) => (),
                 _ => (),
@@ -354,6 +359,7 @@ impl Settings {
         let text = format!("{text}{}", self.keys.save_lines());
         let text = format!("{text}news={}\n", b(self.news));
         let text = format!("{text}save_note={}\n", b(self.save_note));
+        let text = format!("{text}original={}\n", b(self.original));
         let text = format!("{text}discord={}\n", b(self.discord));
         let _ = fs::write(Self::path(base), text);
     }
@@ -662,6 +668,32 @@ enum Modification {
 }
 
 impl Settings {
+    /// The settings a game starts with. In Original mode that is the game as
+    /// it was, plus what it needs to work and save without its servers. How
+    /// the window looks and sounds stays the player's choice.
+    fn for_play(&self) -> Settings {
+        let s = self.clone();
+        if !s.original {
+            return s;
+        }
+        Settings {
+            offline_fix: true,
+            local_server: true,
+            no_ads: true,
+            skip_intro: false,
+            unlimited_money: false,
+            unlimited_spells: false,
+            infinite_range: false,
+            all_waves: false,
+            fake_online: false,
+            fake_friends: false,
+            art_2017: false,
+            texture_upscale: "off".into(),
+            fps_level: 0,
+            ..s
+        }
+    }
+
     fn affects_progress(&self) -> bool {
         self.unlimited_money || self.unlimited_spells || self.infinite_range || self.all_waves
     }
@@ -979,7 +1011,7 @@ impl App {
             );
             return;
         }
-        let s = self.settings.clone();
+        let s = self.settings.for_play();
         if id == SPICE && s.affects_progress() && self.needs_confirmation() {
             self.modification = Some(Modification::Launch);
             return;
@@ -1873,8 +1905,25 @@ impl App {
         if ui.pill(rx + bw + 10, by, bw, 34, "Open games folder", control()) {
             save::open(&self.base.join(&self.settings.apps_dir));
         }
+        // Original mode, right under Play.
+        let by = by + 34 + 24;
+        ui.section(rx, by, "How to play");
+        let ry = ui.card(rx, by + 18, colw, 1);
+        ui.canvas
+            .text(rx + 18, ry + (ROW - 18) / 2, FONT, text_col(), "Original mode", false);
+        if ui.toggle(rx, ry, colw, self.settings.original) {
+            self.settings.original = !self.settings.original;
+            self.settings.save(&self.base);
+        }
+        let hint = if self.settings.original {
+            "On: no hacks or extras, only the offline fixes and no ads."
+        } else {
+            "The game as it was, with only the offline fixes and no ads."
+        };
+        let by = by + 18 + ROW + 4 + 8;
+        ui.canvas.text(rx + 2, by, 12.0, section_col(), hint, false);
         if self.settings.news {
-            let ny = by + 34 + 26;
+            let ny = by + 32;
             self.news
                 .draw(ui, (rx, ny, colw, y0 + h - ny), &self.base);
         }
@@ -2530,7 +2579,12 @@ impl App {
             18 + PATCH_ROWS * ROW + 4 + 38 + 18 + 3 * ROW + 4 + 38 + 18 + (1 + shown) * ROW + 4;
         let off = ui.scroll_area(DEBUG_SCROLL_ID, x0, top, colw + 12, h, content);
         let y0 = top - off;
-        ui.section(x0, y0, "Game patches");
+        let title = if self.settings.original {
+            "Game patches (Original mode is on)"
+        } else {
+            "Game patches"
+        };
+        ui.section(x0, y0, title);
         let r = ui.card(x0, y0 + 18, colw, PATCH_ROWS);
         let mut changed = false;
         {
@@ -3515,5 +3569,27 @@ mod display_tests {
             assert_eq!(Settings::load(&dir).display_mode(), m);
         }
         let _ = fs::remove_dir_all(&dir);
+    }
+}
+
+#[cfg(test)]
+mod original_mode_tests {
+    use super::*;
+
+    #[test]
+    fn turns_extras_off_for_the_run_only() {
+        let mut s = Settings::default();
+        (s.unlimited_money, s.fake_friends, s.art_2017) = (true, true, true);
+        (s.offline_fix, s.local_server, s.no_ads) = (false, false, false);
+        (s.fps_level, s.render_scale, s.volume) = (3, 3, [40, 50, 60]);
+        assert!(s.for_play().affects_progress());
+        s.original = true;
+        let p = s.for_play();
+        assert!(!p.affects_progress() && !p.fake_friends && !p.art_2017 && !p.skip_intro);
+        assert!(p.offline_fix && p.local_server && p.no_ads);
+        assert_eq!((p.fps_level, p.texture_upscale.as_str()), (0, "off"));
+        assert_eq!((p.render_scale, p.volume), (3, [40, 50, 60]));
+        // The player's own choices are untouched.
+        assert!(s.unlimited_money && !s.offline_fix && s.fps_level == 3);
     }
 }

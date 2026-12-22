@@ -86,6 +86,9 @@ Built for this fork by [mo0n2k](https://github.com/mo0n2k), on top of upstream t
 **Optional patches** (switches in the launcher)
 * No ads, Skip intro movies, Unlimited money, Unlimited spells, Infinite tower range, 2017 menu art, Offline fix, Offline levelling and Diagnostics logging.
 
+**Original mode**
+* One switch on the Library page plays the game without any extras, keeping only the offline fixes and no ads. Your other settings come back when you turn it off.
+
 **Speed**
 * No waiting for the dead servers at startup, faster level loading and fewer stutters.
 

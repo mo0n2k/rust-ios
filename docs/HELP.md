@@ -78,6 +78,12 @@ The left side lists the pages. The box at the bottom left shows the selected gam
 
 **Play** at the top right starts the selected game; while it runs the button becomes **Stop game**. The line at the bottom shows the last message, green when something worked and red when it didn't.
 
+## Original mode
+
+**Original mode**, on the Library page, plays Spice Bandits as it was. It keeps only what the game needs to work today: the offline fix, offline levelling (so you still earn XP and progress), no ads and the bug fixes. Every other patch, fake friends and counts, the 2017 art, sharper textures and the performance overlay are off while it is on.
+
+Window, volume and HD render scale stay as you set them. Your switches on the Debug page aren't changed: turn Original mode off and everything is back.
+
 ## Game patches
 
 The switches on the **Debug** page change the game in memory when it starts. They apply the next time you press Play. The IPA file is never changed.
