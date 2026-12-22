@@ -26,7 +26,8 @@ use crate::hotkey_actions::ACTIONS;
 use crate::mem::{ConstPtr, MutPtr, Ptr};
 use crate::objc::{id, SEL};
 use crate::Environment;
-use std::collections::HashMap;
+use crate::window::{Coords, Event, FingerId};
+use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
@@ -44,6 +45,27 @@ static BINDS: OnceLock<HashMap<String, Action>> = OnceLock::new();
 /// Synthesized touches waiting for their time: (due, x, y, phase), with x
 /// and y as fractions of the screen.
 static PENDING: Mutex<Vec<(Instant, f32, f32, u8)>> = Mutex::new(Vec::new());
+
+/// Keys pressed while an earlier one still taps, oldest first. Kept short, so
+/// that spamming keys leaves nothing playing after the player stops.
+static WAITING: Mutex<VecDeque<(Instant, Action)>> = Mutex::new(VecDeque::new());
+const MAX_WAITING: usize = 2;
+const MAX_WAIT: Duration = Duration::from_millis(1200);
+/// Between two synthesized taps.
+const TAP_GAP: Duration = Duration::from_millis(80);
+
+struct Fingers {
+    /// The player's own fingers (or mouse button) on the screen.
+    own: Option<HashSet<FingerId>>,
+    /// Where the synthesized finger is down, and when it last went up.
+    tap: Option<Coords>,
+    tap_ended: Option<Instant>,
+}
+static FINGERS: Mutex<Fingers> = Mutex::new(Fingers {
+    own: None,
+    tap: None,
+    tap_ended: None,
+});
 
 // Game addresses (see the module comment).
 const SCENE_IVAR_OFFSET: u32 = 0x47a7b4;
@@ -146,6 +168,7 @@ pub fn on_message(env: &mut Environment, receiver: id, selector: SEL) {
 /// of event handling.
 pub fn tick(env: &mut Environment) {
     keep_placing::tick(env);
+    play_waiting(env);
     let due: Vec<_> = {
         let mut pending = PENDING.lock().unwrap();
         if pending.is_empty() {
@@ -173,6 +196,99 @@ pub fn tick(env: &mut Environment) {
     }
 }
 
+/// A hotkey was pressed: runs it once the taps of earlier ones are done.
+pub fn press(env: &mut Environment, action: Action) {
+    match ACTIONS.get(action as usize) {
+        None => return,
+        // These two don't touch the game.
+        Some(a) if matches!(a.0, "perf_overlay" | "net_stats") => return run(env, action),
+        Some(_) => (),
+    }
+    queue_press(&mut WAITING.lock().unwrap(), action, Instant::now());
+    play_waiting(env);
+}
+
+/// A key waits only once, and the newest keys win.
+fn queue_press(waiting: &mut VecDeque<(Instant, Action)>, action: Action, now: Instant) {
+    waiting.retain(|w| w.1 != action);
+    while waiting.len() >= MAX_WAITING {
+        waiting.pop_front();
+    }
+    waiting.push_back((now, action));
+}
+
+/// Runs waiting keys while nothing is touching the screen. They look at the
+/// game only now, so each one sees what the key before it did.
+fn play_waiting(env: &mut Environment) {
+    loop {
+        {
+            let mut waiting = WAITING.lock().unwrap();
+            waiting.retain(|w| w.0.elapsed() < MAX_WAIT);
+            if waiting.is_empty() {
+                return;
+            }
+            let fingers = FINGERS.lock().unwrap();
+            if fingers.tap.is_some()
+                || fingers.own.as_ref().is_some_and(|o| !o.is_empty())
+                || fingers.tap_ended.is_some_and(|t| t.elapsed() < TAP_GAP)
+                || !PENDING.lock().unwrap().is_empty()
+            {
+                return;
+            }
+        }
+        if crate::frameworks::uikit::typing(env) {
+            WAITING.lock().unwrap().clear();
+            return;
+        }
+        let Some((_, action)) = WAITING.lock().unwrap().pop_front() else {
+            return;
+        };
+        run(env, action);
+    }
+}
+
+/// Called for every touch before the game gets it; false drops it. The player
+/// always wins: touching the screen ends the hotkeys' taps, because the game
+/// takes two fingers for a pinch and ignores clicks during one.
+pub fn allow_touch(env: &mut Environment, event: &Event) -> bool {
+    let (Event::TouchesDown(map) | Event::TouchesMove(map) | Event::TouchesUp(map)) = event else {
+        return true;
+    };
+    let mut fingers = FINGERS.lock().unwrap();
+    if let Some(&coords) = map.get(&FingerId::Hotkey) {
+        let own = fingers.own.as_ref().is_some_and(|o| !o.is_empty());
+        return match event {
+            Event::TouchesDown(_) if own => false,
+            Event::TouchesDown(_) => {
+                fingers.tap = Some(coords);
+                true
+            }
+            Event::TouchesUp(_) => {
+                fingers.tap_ended = Some(Instant::now());
+                fingers.tap.take().is_some()
+            }
+            _ => fingers.tap.is_some(),
+        };
+    }
+    let own = fingers.own.get_or_insert_with(HashSet::new);
+    match event {
+        Event::TouchesDown(_) => own.extend(map.keys()),
+        Event::TouchesUp(_) => own.retain(|f| !map.contains_key(f)),
+        _ => (),
+    }
+    if matches!(event, Event::TouchesDown(_)) {
+        let tap = fingers.tap.take();
+        drop(fingers);
+        PENDING.lock().unwrap().clear();
+        WAITING.lock().unwrap().clear();
+        if let Some(coords) = tap {
+            let up = Event::TouchesUp(HashMap::from([(FingerId::Hotkey, coords)]));
+            crate::frameworks::uikit::ui_touch::handle_event(env, up);
+        }
+    }
+    true
+}
+
 /// Tap the game screen at (x, y) points: a press now, the release a little
 /// later (the game reads touches once a frame and needs to see both).
 fn tap(x: f32, y: f32) {
@@ -186,7 +302,7 @@ fn tap_after(x: f32, y: f32, wait_ms: u64) {
     let now = Instant::now();
     let start = pending
         .iter()
-        .map(|p| p.0 + Duration::from_millis(80 + wait_ms))
+        .map(|p| p.0 + TAP_GAP + Duration::from_millis(wait_ms))
         .max()
         .map_or(now, |t| t.max(now));
     pending.push((start, fx, fy, 0));
@@ -330,7 +446,7 @@ fn tower_on_screen(env: &mut Environment, room: u32, tower: u32) -> (f32, f32) {
     (x as f32, y as f32)
 }
 
-pub fn run(env: &mut Environment, action: Action) {
+fn run(env: &mut Environment, action: Action) {
     let Some(&(name, ..)) = ACTIONS.get(action as usize) else {
         return;
     };
@@ -572,4 +688,27 @@ fn dump(env: &mut Environment, room: u32, name: &str) {
         s += &format!(" [{:#x} at ({}, {})]", t, x, y);
     }
     log!("{}", s);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn spammed_keys_do_not_pile_up() {
+        let mut waiting = VecDeque::new();
+        let now = Instant::now();
+        let keys = |w: &VecDeque<(Instant, Action)>| w.iter().map(|w| w.1).collect::<Vec<_>>();
+        for _ in 0..50 {
+            queue_press(&mut waiting, 1, now);
+        }
+        assert_eq!(keys(&waiting), [1]);
+        // Two different quick presses both count, in order.
+        queue_press(&mut waiting, 2, now);
+        assert_eq!(keys(&waiting), [1, 2]);
+        for i in 0..50 {
+            queue_press(&mut waiting, i % 7, now);
+        }
+        assert_eq!(keys(&waiting), [6, 0]);
+    }
 }

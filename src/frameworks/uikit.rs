@@ -135,7 +135,7 @@ pub fn handle_events(env: &mut Environment) -> Option<Instant> {
             Event::Hotkey(action) => {
                 // Keys typed into a text field are text, not shortcuts.
                 if !typing(env) {
-                    crate::hotkeys::run(env, action);
+                    crate::hotkeys::press(env, action);
                 }
             }
             // Closing the window, Alt+F4, Ctrl+Q or Cmd+Q: in a level this
@@ -146,7 +146,9 @@ pub fn handle_events(env: &mut Environment) -> Option<Instant> {
                 ui_application::exit(env);
             }
             Event::TouchesDown(..) | Event::TouchesMove(..) | Event::TouchesUp(..) => {
-                ui_touch::handle_event(env, event)
+                if crate::hotkeys::allow_touch(env, &event) {
+                    ui_touch::handle_event(env, event)
+                }
             }
             Event::Wheel(coords, dx, dy) => ui_touch::handle_wheel(env, coords, dx, dy),
             Event::AppWillResignActive => {

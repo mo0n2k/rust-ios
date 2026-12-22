@@ -183,6 +183,8 @@ pub enum FingerId {
     ButtonToTouch(crate::options::Button),
     StickToTouch,
     DpadToTouch,
+    /// A tap made for a hotkey.
+    Hotkey,
     /// The two fingers of the pinch a mouse wheel stands for.
     WheelPinch(bool),
 }
@@ -1936,7 +1938,7 @@ impl Window {
             ((x + 0.5) * w as f32).round(),
             ((y + 0.5) * h as f32).round(),
         );
-        let touch = HashMap::from([(FingerId::Touch(-0x4b), coords)]);
+        let touch = HashMap::from([(FingerId::Hotkey, coords)]);
         self.event_queue.push_back(match phase {
             0 => Event::TouchesDown(touch),
             1 => Event::TouchesMove(touch),
