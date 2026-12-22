@@ -61,7 +61,7 @@ The defaults are a good start: HD rendering at 2x, texture upscaling at 2x, 60 f
 The left side lists the pages. The box at the bottom left shows the selected game and the save being played; click it to switch saves.
 
 * **Library**: your games, the selected game's version and settings, **Refresh library** and **Open games folder**. For Spice Bandits 1.14 it also notes which levels the version includes.
-* **Achievements**: your medals, best scores and friends' score cards. See **Achievements and score cards**.
+* **Achievements**: profiles, your medals, best scores and friends' score cards. See **Achievements and score cards**.
 * **Settings**: how games run. Display, window, folders, launcher size, sound and the see-through glass.
 * **Customise**: the launcher's colours.
 * **Debug**: game patches, save backups and quick save changes (level, spice, upgrade points, unlocks).
@@ -276,6 +276,7 @@ Offline, the multiplayer modes' lobby opens with you in the first slot, but ther
 
 The **Achievements** page only reads your save, so you can open it while the game runs. The game saves when a level ends; click the page again to refresh it.
 
+* **Profile**: one player at a time. Pick any of your saves, or a friend's card, from the list on the left. A save shows its name, level and rank with the game's own rank badge, the XP to the next level, spice, towers built, creeps killed, money spent, games won in each mode, medals, stars, best scores and the outfit as the game draws it, and whether the save is **Legit** or **Modified**. The numbers are the ones the game's Career screen shows the next time you play from the launcher. The badge and outfit pictures come from your own copy of the game and the server files. A friend's card shows only what the card holds and is labelled **Unverified**. Click a friend's name on the Friends tab to open their profile.
 * **Medals**: all 78, with a count for the ones that add up over many games, such as "18 of 30". Medals for a single game (such as kill chains) have no count, because the game doesn't keep one. A medal shows its date only if you earned it with this version or later. Older versions lost these counts after every match, so they may start low.
 * **Records**: the levels you have beaten, your stars, and your best score on each level and mode. The score is the XP you earned in that match, medals and the Career builder bonus included. It is the number the game sent to its old leaderboards. The game doesn't store it, so scores start with your first win on this version.
 * **Friends**: compares your score card with your friends' cards, side by side.

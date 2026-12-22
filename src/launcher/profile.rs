@@ -24,7 +24,8 @@ use std::path::{Path, PathBuf};
 const LIST_W: i32 = 196;
 const LIST_RH: i32 = 34;
 const LIST_ID: u32 = 930;
-const BODY_ID: u32 = 931;
+/// Each profile keeps its own scroll position: this plus its row.
+const BODY_ID: u32 = 20_000;
 /// Best scores listed on a profile (the Records tab has them all).
 const BEST_SHOWN: usize = 5;
 /// Biggest picture file read from the game's files.
@@ -64,10 +65,8 @@ pub struct Piece {
     pub name: String,
     /// The picture's file name (checked: plain name, PNG).
     pub file: Option<String>,
-    /// Hides the base body and eyes (a full costume).
+    /// A full costume, drawn instead of most other pieces.
     pub covers: bool,
-    /// Part of the base body (body, eyes).
-    pub base: bool,
 }
 
 /// A save's profile: its statistics and what the profile shows besides.
@@ -120,7 +119,7 @@ fn outfit(u: &plist::Dictionary) -> Vec<Piece> {
     let Some(dress) = u.get("dress").and_then(|v| v.as_dictionary()) else {
         return vec![];
     };
-    let mut out = vec![];
+    let (mut out, mut held) = (vec![], vec![]);
     for (slot, label) in SLOTS {
         let Some(v) = dress.get(&format!("s{slot}")) else {
             continue;
@@ -149,8 +148,14 @@ fn outfit(u: &plist::Dictionary) -> Vec<Piece> {
             name: clean(&name, 40),
             file: picture_name(editor::text(item, "URL")),
             covers: editor::text(item, "stopDrawing") == "YES",
-            base: editor::text(item, "group") == "0",
         });
+        held.push(editor::text(item, "group") == "3");
+    }
+    // Under a full costume the game draws only the costume and group 3
+    // (hand-held items, belt, tie).
+    if out.iter().any(|p| p.covers) {
+        let mut keep = held.into_iter();
+        out.retain(|p| keep.next().unwrap_or(false) || p.covers);
     }
     out
 }
@@ -206,17 +211,18 @@ fn decode(bytes: &[u8]) -> Option<((u32, u32), Vec<u8>)> {
 /// The game's own rank badge, from the player's copy of the game.
 fn badge_picture(game: &Path, short: &str) -> Option<Img> {
     let (size, px) = decode(&app_file(game, &format!("{short}.png"))?)?;
-    Some(Img::from_premultiplied(size, &px))
+    // The cadet's badge is next to empty: show the initial instead.
+    let solid = px.chunks_exact(4).filter(|p| p[3] > 32).count();
+    (solid * 50 >= px.len() / 4).then(|| Img::from_premultiplied(size, &px))
 }
 
 /// The outfit as the game draws it: the pieces' pictures over each other.
 /// They come from the server files (`tditems`), or the app for the base
 /// body. Pieces whose picture is missing are left out.
 fn outfit_picture(base: &Path, game: Option<&Path>, pieces: &[Piece]) -> Option<Img> {
-    let covered = pieces.iter().any(|p| p.covers);
     let items = base.join(assets::DIR).join("tditems");
     let mut acc: Option<((u32, u32), Vec<u8>)> = None;
-    for p in pieces.iter().filter(|p| !(covered && p.base)) {
+    for p in pieces {
         let Some(file) = &p.file else { continue };
         let mut bytes = vec![];
         let from_items = std::fs::File::open(items.join(file))
@@ -463,9 +469,19 @@ impl View {
                 )
             })
             .collect();
-        let content =
-            150 + 22 + 120 + 28 + 120 + 28 + 60 + 22 + 26 * best.len().max(1) as i32 + 34 + 60;
-        let off = ui.scroll_area(BODY_ID, x, y + 2, w, h - 4, content);
+        let content = 150
+            + 22
+            + 120
+            + 28
+            + 120
+            + 28
+            + 60
+            + 22
+            + 26 * best.len().max(1) as i32
+            + 34
+            + 22 * ((p.outfit.len() as i32 + 1) / 2 + 1)
+            + 24;
+        let off = ui.scroll_area(BODY_ID + self.pick as u32, x, y + 2, w, h - 4, content);
         let (x, w) = (x + 20, w - 40);
         let mut top = y + 18 - off;
         let name = if s.name.trim().is_empty() {
@@ -579,16 +595,18 @@ impl View {
             ui.canvas
                 .text(x, top, 12.5, muted(), "The save names no outfit.", false);
         } else {
-            let t: Vec<String> = p
-                .outfit
-                .iter()
-                .map(|o| format!("{}: {}", o.slot, o.name))
-                .collect();
-            let t = fit(&ui.canvas, 12.5, &t.join(", "), false, w);
-            ui.canvas.text(x, top, 12.5, text_col(), &t, false);
+            // Two columns: slot, then the piece's name.
+            let cw = w / 2;
+            for (i, o) in p.outfit.iter().enumerate() {
+                let (ox, oy) = (x + (i as i32 % 2) * cw, top + (i as i32 / 2) * 22);
+                ui.canvas.text(ox, oy, 12.5, muted(), &o.slot, false);
+                let t = fit(&ui.canvas, 12.5, &o.name, false, cw - 100);
+                ui.canvas.text(ox + 84, oy, 12.5, text_col(), &t, false);
+            }
             if outfit_img.is_none() {
                 let t = "Get the server files to see it drawn.";
-                ui.canvas.text(x, top + 20, 11.5, muted(), t, false);
+                let oy = top + (p.outfit.len() as i32 + 1) / 2 * 22;
+                ui.canvas.text(x, oy, 11.5, muted(), t, false);
             }
         }
         ui.end_scroll_area();
@@ -597,7 +615,7 @@ impl View {
     fn draw_card(&mut self, ui: &mut Ui, (x, y, w, h): (i32, i32, i32, i32), c: &Card) {
         let rows = c.levels.len().clamp(1, BEST_SHOWN) as i32;
         let off = ui.scroll_area(
-            BODY_ID + 1,
+            BODY_ID + self.pick as u32,
             x,
             y + 2,
             w,
@@ -787,59 +805,78 @@ mod tests {
     #[test]
     fn outfit_in_drawing_order() {
         let item = |slot: &str, id: f64, url: &str, tag: &str, extra: Vec<(&str, Value)>| {
+            let group = match slot {
+                "1" => "0",
+                "9" => "3",
+                _ => "1",
+            };
             let mut x = d(vec![
                 ("slot", slot.into()),
                 ("id", id.to_string().into()),
                 ("URL", url.into()),
                 ("needsunlock", tag.into()),
                 ("title", "MyHat".into()),
-                ("group", if slot == "1" { "0" } else { "1" }.into()),
+                ("group", group.into()),
             ]);
             for (k, v) in extra {
                 x.insert(k.into(), v);
             }
             Value::Dictionary(x)
         };
-        let u = d(vec![
-            (
-                "dress",
-                Value::Dictionary(d(vec![
-                    ("s10", Value::Real(5.0)),
-                    ("s1", Value::Real(0.0)),
-                    ("s3", Value::Real(-1.0)),
-                    ("s7", Value::Real(9.0)),
-                ])),
-            ),
-            (
-                "tower_dress",
-                Value::Array(vec![
-                    item("10", 5.0, "http://x/hero_hat_5.png", "D5S10", vec![]),
-                    item("1", 0.0, "http://x/hero_body_0.png", "", vec![]),
-                    item(
-                        "3",
-                        0.0,
-                        "http://x/c.png",
-                        "",
-                        vec![("stopDrawing", "YES".into())],
-                    ),
-                ]),
-            ),
-            (
-                "shopList",
-                Value::Array(vec![Value::Dictionary(d(vec![
-                    ("unlockstring", "D5S10".into()),
-                    ("itemname", "Top hat\n".into()),
-                ]))]),
-            ),
-        ]);
-        let o = outfit(&u);
-        let got: Vec<_> = o
-            .iter()
-            .map(|p| (p.slot.as_str(), p.name.as_str(), p.base))
-            .collect();
-        // No costume (-1) and no left hand item 9 in the list.
-        assert_eq!(got, [("Body", "Standard", true), ("Hat", "Top hat", false)]);
-        assert_eq!(o[1].file.as_deref(), Some("hero_hat_5.png"));
+        let save = |costume: f64| {
+            d(vec![
+                (
+                    "dress",
+                    Value::Dictionary(d(vec![
+                        ("s10", Value::Real(5.0)),
+                        ("s1", Value::Real(0.0)),
+                        ("s3", Value::Real(costume)),
+                        ("s9", Value::Real(1.0)),
+                        ("s7", Value::Real(9.0)),
+                    ])),
+                ),
+                (
+                    "tower_dress",
+                    Value::Array(vec![
+                        item("10", 5.0, "http://x/hero_hat_5.png", "D5S10", vec![]),
+                        item("1", 0.0, "http://x/hero_body_0.png", "", vec![]),
+                        item("9", 1.0, "http://x/belt.png", "D1S9", vec![]),
+                        item(
+                            "3",
+                            0.0,
+                            "http://x/c.png",
+                            "",
+                            vec![("stopDrawing", "YES".into())],
+                        ),
+                    ]),
+                ),
+                (
+                    "shopList",
+                    Value::Array(vec![Value::Dictionary(d(vec![
+                        ("unlockstring", "D5S10".into()),
+                        ("itemname", "Top hat\n".into()),
+                    ]))]),
+                ),
+            ])
+        };
+        let names = |o: &[Piece]| -> Vec<(String, String)> {
+            o.iter().map(|p| (p.slot.clone(), p.name.clone())).collect()
+        };
+        // No costume (-1) and no left hand item 9: body, belt, hat.
+        let o = outfit(&save(-1.0));
+        let s = |a: &str, b: &str| (a.to_string(), b.to_string());
+        assert_eq!(
+            names(&o),
+            [
+                s("Body", "Standard"),
+                s("Belt", "MyHat"),
+                s("Hat", "Top hat")
+            ]
+        );
+        assert_eq!(o[2].file.as_deref(), Some("hero_hat_5.png"));
+        // A costume hides the body and hat, but not the belt.
+        let o = outfit(&save(0.0));
+        assert_eq!(names(&o), [s("Costume", "Standard"), s("Belt", "MyHat")]);
         assert!(outfit(&d(vec![])).is_empty());
     }
 
