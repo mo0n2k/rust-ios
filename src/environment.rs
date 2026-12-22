@@ -544,6 +544,8 @@ impl Environment {
                 crate::spice_levels::install(&objc);
                 crate::p2p::game::install(&objc);
                 crate::hotkeys::install(&objc);
+                crate::looks::game::install(&objc);
+                crate::season::install(&objc);
             } else {
                 log!("Spice Bandits offline patch: unexpected code, not applied");
             }

@@ -961,6 +961,7 @@ impl Shared {
             "at": at.to_string(),
             "host": self.hosting,
             "invite": invite,
+            "season": crate::season_page::public(),
         });
         (body.to_string(), invite)
     }
@@ -1096,7 +1097,9 @@ impl Inner {
         let body = m["body"].as_str().ok_or_else(|| bad("no body"))?;
         let proof = signed(role, nonces, from, &self.me, body);
         check(from, &proof, &bytes(&m["sig"])?)?;
-        read_state(body, ip)
+        let state = read_state(body, ip)?;
+        crate::season_page::heard(from, body);
+        Ok(state)
     }
 
     /// Answers launchers on the home network that look for their friends.

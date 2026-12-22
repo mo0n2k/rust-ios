@@ -246,6 +246,10 @@ pub fn on_message(env: &mut Environment, receiver: id, selector: SEL) -> SEL {
             return crate::abi::GuestArg::from_regs(&[CRYSTAL_SAFE_SEL.load(Ordering::Relaxed)]);
         }
     }
+    if let Some(sel) = crate::looks::game::on_message(env, receiver, bits) {
+        return sel;
+    }
+    crate::season::on_message(env, receiver, bits);
     if online_counts::on_message(env, bits) {
         return selector;
     }
@@ -520,6 +524,7 @@ fn record_win(env: &mut Environment, params: id) {
     if config < 1.0 || score < 0.0 {
         return;
     }
+    crate::season::match_xp(score as u64);
     match crate::records::level_won(&crate::p2p::sandbox_dir(), config as u32, score as u64) {
         Ok(best) => {
             log!(

@@ -18,6 +18,8 @@ pub enum Kind {
     Image,
     Zip,
     Folder,
+    /// A shared look for the character.
+    Look,
 }
 
 impl Kind {
@@ -26,7 +28,8 @@ impl Kind {
             Kind::Ipa => "Choose the game (.ipa)",
             Kind::Image => "Choose a picture",
             Kind::Zip => "Choose the server files (.zip)",
-            Kind::Folder => "Choose the server files folder",
+            Kind::Folder => "Choose a folder",
+            Kind::Look => "Choose a look (.spicelook)",
         }
     }
     /// (description, extensions) for the filter.
@@ -36,6 +39,7 @@ impl Kind {
             Kind::Image => ("Pictures (*.png, *.jpg)", &["png", "jpg", "jpeg"]),
             Kind::Zip => ("Zip files (*.zip)", &["zip"]),
             Kind::Folder => ("Folders", &[]),
+            Kind::Look => ("Looks (*.spicelook)", &["spicelook"]),
         }
     }
 }
