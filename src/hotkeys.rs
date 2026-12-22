@@ -194,8 +194,9 @@ fn read_cstr(env: &Environment, addr: u32) -> String {
     s
 }
 
-/// The CRoom of the level being played, if one is running.
-fn room(env: &Environment) -> Option<u32> {
+/// The CRoom of the level that is open, even before it starts or after it
+/// ends.
+fn open_room(env: &Environment) -> Option<u32> {
     let view = VIEW.load(Ordering::Relaxed);
     if view == 0 {
         return None;
@@ -205,9 +206,12 @@ fn room(env: &Environment) -> Option<u32> {
         return None;
     }
     let room = read_u32(env, view + offset + 0x10);
-    if room == 0 {
-        return None;
-    }
+    (room != 0).then_some(room)
+}
+
+/// The CRoom of the level being played, if one is running.
+fn room(env: &Environment) -> Option<u32> {
+    let room = open_room(env)?;
     let state = read_u32(env, room + 0x384);
     if state == 0 || read_u32(env, state) < 2 {
         return None;
@@ -216,10 +220,10 @@ fn room(env: &Environment) -> Option<u32> {
 }
 
 /// The current wave (0 before the first) and how many there are, while a
-/// level is being played. CRoom starts with its vector of waves, and +0x238
-/// is the number of the newest one launched.
+/// level is open (its end screen too). CRoom starts with its vector of waves,
+/// and +0x238 is the number of the newest one launched.
 pub fn waves(env: &Environment) -> Option<(u32, u32)> {
-    let room = room(env)?;
+    let room = open_room(env)?;
     let (begin, end) = (read_u32(env, room), read_u32(env, room + 4));
     let total = end.saturating_sub(begin) / 4;
     Some((read_u32(env, room + 0x238), total))

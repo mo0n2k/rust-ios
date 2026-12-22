@@ -120,13 +120,13 @@ struct Shared {
     done: bool,
 }
 
-type Sync = Arc<(Mutex<Shared>, Condvar)>;
+type Link = Arc<(Mutex<Shared>, Condvar)>;
 
-fn lock(sync: &Sync) -> MutexGuard<'_, Shared> {
+fn lock(sync: &Link) -> MutexGuard<'_, Shared> {
     sync.0.lock().unwrap_or_else(|e| e.into_inner())
 }
 
-pub struct Client(Sync);
+pub struct Client(Link);
 
 impl Client {
     pub fn start(cfg: Config) -> Option<Client> {
@@ -136,7 +136,7 @@ impl Client {
             quit: false,
             done: false,
         };
-        let sync: Sync = Arc::new((Mutex::new(shared), Condvar::new()));
+        let sync: Link = Arc::new((Mutex::new(shared), Condvar::new()));
         let worker = sync.clone();
         std::thread::Builder::new()
             .name("discord".into())
@@ -166,7 +166,7 @@ impl Client {
 }
 
 /// Sleeps, or returns true at once when the game is closing.
-fn sleep(sync: &Sync, time: Duration) -> bool {
+fn sleep(sync: &Link, time: Duration) -> bool {
     match sync.1.wait_timeout_while(lock(sync), time, |s| !s.quit) {
         Ok((s, _)) => s.quit,
         Err(_) => true,
@@ -182,7 +182,7 @@ enum End {
     Lost(bool),
 }
 
-fn run(cfg: &Config, sync: &Sync) {
+fn run(cfg: &Config, sync: &Link) {
     let mut last_sent = None;
     loop {
         for path in &cfg.paths {
@@ -235,7 +235,7 @@ fn activity_message(cfg: &Config, activity: Option<&Activity>, nonce: u64) -> Va
 }
 
 /// One connection, from the handshake until it ends.
-fn talk(cfg: &Config, sync: &Sync, mut conn: Conn, last_sent: &mut Option<Instant>) -> End {
+fn talk(cfg: &Config, sync: &Link, mut conn: Conn, last_sent: &mut Option<Instant>) -> End {
     let hello = json!({"v": 1, "client_id": cfg.client_id});
     if conn.send(HANDSHAKE, hello.to_string().as_bytes()).is_err() {
         return End::Lost(false);
