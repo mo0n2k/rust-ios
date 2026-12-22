@@ -141,8 +141,10 @@ impl Default for Settings {
             texture_upscale: "2x".into(),
             display: 0,
             window_pos: "center".into(),
-            fullscreen: false,
-            stretch: false,
+            // New installs play full screen, stretched. A settings file
+            // always has both lines, so existing players keep their choice.
+            fullscreen: true,
+            stretch: true,
             resolution: "auto".into(),
             see_through: true,
             fps_level: 0,
@@ -181,7 +183,28 @@ impl Default for Settings {
     }
 }
 
+/// The Display choice, short enough for a combo box. Full screen is always
+/// borderless on the chosen monitor; there is no video mode change.
+pub const DISPLAY_MODES: [&str; 3] = ["Full screen", "Letterboxed", "Window"];
+/// What the Display choices do, two short lines shown under them.
+pub const DISPLAY_NOTE: [&str; 2] = [
+    "Full screen stretches the game to fill the monitor.",
+    "Letterboxed is full screen in 4:3 with black bars.",
+];
+
 impl Settings {
+    /// Index into DISPLAY_MODES.
+    fn display_mode(&self) -> usize {
+        match (self.fullscreen, self.stretch) {
+            (true, true) => 0,
+            (true, false) => 1,
+            _ => 2,
+        }
+    }
+    fn set_display_mode(&mut self, mode: usize) {
+        self.fullscreen = mode < 2;
+        self.stretch = mode == 0;
+    }
     fn path(base: &Path) -> PathBuf {
         base.join("launcher_settings.txt")
     }
@@ -1853,21 +1876,43 @@ impl App {
 
         let wy = y0 + 18 + 4 * ROW + 12 + 26;
         ui.section(x0, wy, "Window");
-        let r = ui.card(x0, wy + 18, colw, 5);
+        let r = ui.card(x0, wy + 18, colw, 4);
+        for (i, line) in DISPLAY_NOTE.iter().enumerate() {
+            ui.canvas.text(
+                x0 + 2,
+                r + 4 * ROW + 10 + i as i32 * 17,
+                12.0,
+                section_col(),
+                line,
+                false,
+            );
+        }
         {
             let s = &mut self.settings;
-            ui.row(x0, r, colw, "Monitor", true);
+            ui.row(x0, r, colw, "Display", true);
+            if let Some(v) = ui.combo(
+                11,
+                x0,
+                r,
+                colw,
+                &strings(&DISPLAY_MODES),
+                s.display_mode(),
+            ) {
+                s.set_display_mode(v);
+                changed = true;
+            }
+            ui.row(x0, r + ROW, colw, "Monitor", true);
             let cur = (s.display.max(0) as usize).min(self.displays.len().saturating_sub(1));
-            if let Some(v) = ui.combo(4, x0, r, colw, &self.displays, cur) {
+            if let Some(v) = ui.combo(4, x0, r + ROW, colw, &self.displays, cur) {
                 s.display = v as i32;
                 changed = true;
             }
-            ui.row(x0, r + ROW, colw, "Position", true);
+            ui.row(x0, r + 2 * ROW, colw, "Window position", !s.fullscreen);
             let cur = usize::from(s.window_pos == "bottom");
             if let Some(v) = ui.combo(
                 5,
                 x0,
-                r + ROW,
+                r + 2 * ROW,
                 colw,
                 &strings(&["Centred", "Bottom half"]),
                 cur,
@@ -1875,29 +1920,13 @@ impl App {
                 s.window_pos = if v == 1 { "bottom" } else { "center" }.into();
                 changed = true;
             }
-            ui.row(x0, r + 2 * ROW, colw, "Full screen", true);
-            if ui.toggle(x0, r + 2 * ROW, colw, s.fullscreen) {
-                s.fullscreen = !s.fullscreen;
-                changed = true;
-            }
-            ui.row(
-                x0,
-                r + 3 * ROW,
-                colw,
-                "Stretch to fill (no black bars)",
-                true,
-            );
-            if ui.toggle(x0, r + 3 * ROW, colw, s.stretch) {
-                s.stretch = !s.stretch;
-                changed = true;
-            }
-            ui.row(x0, r + 4 * ROW, colw, "Resolution", !s.fullscreen);
+            ui.row(x0, r + 3 * ROW, colw, "Window size", !s.fullscreen);
             let cur = RESOLUTIONS
                 .iter()
                 .position(|(v, _)| *v == s.resolution)
                 .unwrap_or(0);
             let labels: Vec<String> = RESOLUTIONS.iter().map(|(_, l)| l.to_string()).collect();
-            if let Some(v) = ui.combo(9, x0, r + 4 * ROW, colw, &labels, cur) {
+            if let Some(v) = ui.combo(9, x0, r + 3 * ROW, colw, &labels, cur) {
                 s.resolution = RESOLUTIONS[v].0.into();
                 changed = true;
             }
@@ -3289,5 +3318,37 @@ mod native {
                 SetWindowRgn(hwnd, rgn, 1);
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod display_tests {
+    use super::*;
+
+    #[test]
+    fn display_choice_and_old_settings() {
+        let dir = std::env::temp_dir().join(format!("thle-display-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let f = Settings::path(&dir);
+        // A new install: full screen, stretched.
+        let _ = fs::remove_file(&f);
+        let s = Settings::load(&dir);
+        assert_eq!((s.fullscreen, s.stretch, s.display_mode()), (true, true, 0));
+        // An older file keeps what it had.
+        fs::write(&f, "fullscreen=0\nstretch=0\n").unwrap();
+        assert_eq!(Settings::load(&dir).display_mode(), 2);
+        fs::write(&f, "fullscreen=1\nstretch=0\n").unwrap();
+        assert_eq!(Settings::load(&dir).display_mode(), 1);
+        // A window that was set to stretch keeps stretching.
+        fs::write(&f, "fullscreen=0\nstretch=1\n").unwrap();
+        let mut s = Settings::load(&dir);
+        assert!(s.stretch && s.display_mode() == 2);
+        // Each choice saves and loads back.
+        for m in 0..3 {
+            s.set_display_mode(m);
+            s.save(&dir);
+            assert_eq!(Settings::load(&dir).display_mode(), m);
+        }
+        let _ = fs::remove_dir_all(&dir);
     }
 }

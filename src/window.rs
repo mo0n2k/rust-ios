@@ -305,6 +305,9 @@ pub struct Window {
     virtual_cursor_last: Option<(f32, f32, bool, bool)>,
     virtual_cursor_last_unsticky: Option<(f32, f32, Instant)>,
     virtual_accelerometer_last: Option<(f32, f32, bool)>,
+    /// The left button went down in a letterbox bar, outside the picture:
+    /// that press and its drag are not touches.
+    mouse_in_bar: bool,
     /// Whether or not we are on the "main" environment stack (rather than
     /// a coroutine stack). Checked in various functions to make sure that
     /// certain SDL functions (that call JNI functions) are on the main
@@ -378,9 +381,19 @@ impl Window {
                 .unwrap();
             window
         } else if fullscreen {
-            let (width, height) = video_ctx.display_bounds(0).unwrap().size();
+            // Borderless full screen (no video mode change) on the display
+            // the launcher picked with TOUCHHLE_WINDOW_DISPLAY.
+            if env::var_os("TOUCHHLE_NO_ACTIVATE").is_some() {
+                sdl2::hint::set("SDL_WINDOW_NO_ACTIVATION_WHEN_SHOWN", "1");
+            }
+            let bounds = env::var("TOUCHHLE_WINDOW_DISPLAY")
+                .ok()
+                .and_then(|s| s.parse::<i32>().ok())
+                .and_then(|n| video_ctx.display_bounds(n).ok())
+                .unwrap_or_else(|| video_ctx.display_bounds(0).unwrap());
             let window = video_ctx
-                .window(title, width, height)
+                .window(title, bounds.width(), bounds.height())
+                .position(bounds.x(), bounds.y())
                 .fullscreen_desktop()
                 .opengl()
                 .build()
@@ -485,6 +498,13 @@ impl Window {
             window.set_icon(surface_from_image(&icon));
         }
 
+        log!(
+            "Window: {:?} points, {:?} pixels drawn, full screen {}",
+            window.size(),
+            window.drawable_size(),
+            fullscreen
+        );
+
         let event_pump = sdl_ctx.event_pump().unwrap();
 
         let controller_ctx = sdl_ctx.game_controller().unwrap();
@@ -543,6 +563,7 @@ impl Window {
             virtual_cursor_last: None,
             virtual_cursor_last_unsticky: None,
             virtual_accelerometer_last: None,
+            mouse_in_bar: false,
             on_main_stack: true,
         };
 
@@ -696,9 +717,11 @@ impl Window {
             } else {
                 window.viewport()
             };
-            // normalize to unit square centred on origin
-            let x = (in_x - vx as f32) / vw as f32 - 0.5;
-            let y = (in_y - vy as f32) / vh as f32 - 0.5;
+            // normalize to unit square centred on origin. A drag that leaves
+            // the picture (into the letterbox bars or off the window) stays at
+            // its edge, as on a real screen.
+            let x = ((in_x - vx as f32) / vw as f32 - 0.5).clamp(-0.5, 0.5);
+            let y = ((in_y - vy as f32) / vh as f32 - 0.5).clamp(-0.5, 0.5);
             // rotate
             let matrix = window.rotation_matrix().inverse().unwrap();
             let [x, y] = matrix.transform([x, y]);
@@ -868,6 +891,37 @@ impl Window {
                 if mine {
                     continue;
                 }
+            }
+
+            // A left press in a letterbox bar, outside the picture, is not a
+            // touch (it would land on the picture's edge), and nor are its
+            // drag and release.
+            match event {
+                E::MouseButtonDown {
+                    x,
+                    y,
+                    mouse_btn: MouseButton::Left,
+                    ..
+                } => {
+                    let (vx, vy, vw, vh) = self.viewport();
+                    let (vx, vy) = (vx as i32, vy as i32);
+                    self.mouse_in_bar =
+                        x < vx || y < vy || x >= vx + vw as i32 || y >= vy + vh as i32;
+                    if self.mouse_in_bar {
+                        continue;
+                    }
+                }
+                E::MouseMotion { mousestate, .. } if mousestate.left() && self.mouse_in_bar => {
+                    continue;
+                }
+                E::MouseButtonUp {
+                    mouse_btn: MouseButton::Left,
+                    ..
+                } if self.mouse_in_bar => {
+                    self.mouse_in_bar = false;
+                    continue;
+                }
+                _ => (),
             }
 
             self.event_queue.push_back(match event {
