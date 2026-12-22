@@ -292,7 +292,7 @@ fn render(waves: &[Wave], sprites: &HashMap<String, Option<Sprite>>, view_h: u32
     let gap = px * 0.7;
     let width = |g: &Group| {
         let count = text_width(&format!("x{}", g.count), px);
-        icon + px * 0.2 + count.max(if g.air { text_width("AIR", small) } else { 0.0 })
+        icon + px * 0.2 + count.max(if g.air { text_width(&crate::lang::tr("AIR"), small) } else { 0.0 })
     };
     let row_w = |w: &Wave| w.groups.iter().map(|g| width(g) + gap).sum::<f32>() - gap;
     let w = first_x + waves.iter().map(row_w).fold(0.0, f32::max) + pad;
@@ -331,7 +331,7 @@ fn render(waves: &[Wave], sprites: &HashMap<String, Option<Sprite>>, view_h: u32
             );
             if g.air {
                 c.text(
-                    "AIR",
+                    &crate::lang::tr("AIR"),
                     tx,
                     middle(top) + small * 0.6,
                     small,

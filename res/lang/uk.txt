@@ -1,0 +1,1392 @@
+# uk: the launcher, then (after [game]) the game. How it works: src/lang.rs
+Profile == Профіль
+Medals == Медалі
+Records == Рекорди
+Friends == Друзі
+{n} of {n} medals == Медалі: {1} з {2}
+{n} of {n} levels beaten, {n} {t} == Пройдено рівнів: {1} з {2}, {3} {4}
+Modified save: it can't record new results or export a score card. == Змінене збереження: воно не може записувати нові результати й експортувати картку.
+The records file was changed by hand, so it isn't used. New results start a new one. == Файл рекордів змінено вручну, тому він не використовується. Нові результати створять новий.
+All == Усі
+Earned == Отримані
+Not yet == Бракує
+No medals yet. == Медалей ще немає.
+Every medal is earned. == У тебе всі медалі.
+Bronze == Бронза
+Silver == Срібло
+Gold == Золото
+Special == Особливі
+Earned {s} == Отримано {1}
+{n} times == Разів: {1}
+{n} of {n} == {1} з {2}
+Export my card == Експортувати мою картку
+Your score card is in the folder that just opened. Send it to a friend. == Твоя картка в папці, яка щойно відкрилася. Надішли її другові.
+Friends' cards folder == Картки друзів
+Refresh == Оновити
+Read the friends' score cards again. == Картки друзів прочитано знову.
+Put friends' cards in the folder, then press Refresh. Cards are unverified: anyone determined can fake one. == Поклади картки друзів у папку й натисни Оновити. Їх не перевіряють: за бажання картку можна підробити.
+You == Ти
+No friends' cards yet. == Карток друзів ще немає.
+Not used: {s} ({t}) == Не використано: {1} ({2})
+Win a level and it shows up here. == Виграй рівень, і він з'явиться тут.
+Star == Зірка
+Best score {n} == Найкращий результат: {1}
+1 win == 1 перемога
+{n} wins == Перемог: {1}
+{s}, {t} recorded == {1}, {2}
+Beaten, no score recorded == Пройдено, результат не записано
+That path has no file name. == У цьому шляху немає імені файлу.
+Could not make the games folder {s}: {t} == Не вдалося створити папку ігор {1}: {2}
+Could not copy it into {s}: {t} == Не вдалося скопіювати до {1}: {2}
+Could not finish the copy: {t} == Не вдалося завершити копіювання: {1}
+Still copying the last game. == Попередня гра ще копіюється.
+Copying the game... == Копіювання гри...
+Added {s} to the library. == {1} додано до бібліотеки.
+Copied, but that file is not a readable game. == Скопійовано, але цей файл не читається як гра.
+Could not open the game: {t} == Не вдалося відкрити гру: {1}
+The .ipa is not readable: {t} == Файл .ipa не читається: {1}
+Could not read the file list: {t} == Не вдалося прочитати список файлів: {1}
+The game's data names no server files. == У даних гри немає файлів сервера.
+Stopped. == Зупинено.
+No tditems or tdlevels files were found there. == Там немає файлів tditems або tdlevels.
+Could not open it: {t} == Не вдалося відкрити: {1}
+That file is not a zip. Pick a folder or a .zip. == Цей файл не zip. Вибери папку або .zip.
+Nothing is at that path. == За цим шляхом нічого немає.
+Port {n} is not free ({s}). == Порт {1} зайнятий ({2}).
+Add the game first: its data lists the files. == Спершу додай гру: список файлів є в її даних.
+Checking the server files... == Перевірка файлів сервера...
+You have all the server files ({s}) == У тебе всі файли сервера ({1})
+No server files yet == Файлів сервера ще немає
+{n} of {n} server files are damaged == Пошкоджено файлів сервера: {1} з {2}
+{n} of {n} server files are missing, {n} damaged == Бракує файлів сервера: {1} з {2}, пошкоджено: {3}
+{n} of {n} server files are missing == Бракує файлів сервера: {1} з {2}
+A download or import is already running. == Завантаження або імпорт уже триває.
+Add Spice Bandits to the library first: its data lists the files. == Спершу додай Spice Bandits до бібліотеки: список файлів є в даних гри.
+Downloading {n} files... == Завантаження файлів: {1}...
+Importing server files... == Імпорт файлів сервера...
+{n} of {n} files ok{s} == Справних файлів: {1} з {2}{3}
+{n} of {n} files == Файлів: {1} з {2}
+Every file the game lists is here. == Усі файли зі списку гри на місці.
+{n} files the game lists are still missing. == Ще бракує файлів зі списку гри: {1}.
+Stop == Стоп
+Clear == Очистити
+Nothing running == Нічого не виконується
+Files that are already here and whole are kept. == Файли, які вже є й цілі, залишаються.
+Zips are checked entry by entry, pictures by == Zip перевіряються по одному запису, зображення за
+their header. Failed files are retried. == заголовком. Невдалі файли завантажуються знову.
+Game server files == Файли сервера гри
+Downloading... {n}% == Завантаження... {1}%
+Download game assets (about 120 MB) == Завантажити файли гри (близько 120 МБ)
+Download game assets == Завантажити файли гри
+Check == Перевірити
+Download == Завантажити
+Open server files folder == Відкрити папку файлів сервера
+Import == Імпорт
+Use local folder or zip == Узяти з папки або zip
+Zip... == Zip...
+Folder... == Папка...
+Download sources == Джерела завантаження
+1. The game's own servers == 1. Сервери самої гри
+{n}. Your mirror == {1}. Твоє дзеркало
+Add == Додати
+Up to four mirrors: remove one first. == Не більше чотирьох дзеркал: спершу вилучи одне.
+A mirror address starts with http:// or https:// == Адреса дзеркала починається з http:// або https://
+Host asset mirror == Власне дзеркало
+Share my files == Ділитися моїми файлами
+Stopped sharing the server files. == Файлами сервера більше не діляться.
+Reach == Доступ
+Home network == Домашня мережа
+Internet == Інтернет
+Port == Порт
+Pick a port from 1024 to 65535. == Вибери порт від 1024 до 65535.
+Sharing the server files. == Файли сервера доступні іншим.
+this computer's address == адреса цього комп'ютера
+Friends at home: http://{t}:{n} == Друзі вдома: http://{1}:{2}
+once port {n} is forwarded on your router. == коли порт {1} переспрямовано на роутері.
+{n} files sent so far. == Надіслано файлів: {1}.
+Off. Friends add your address as a mirror. == Вимкнено. Друзі додають твою адресу як дзеркало.
+Internet mode shows your IP address to whoever == Режим Інтернет показує твою IP-адресу всім, хто
+connects and shares the game developer's files. == під'єднується, і роздає файли розробника гри.
+The launcher never opens router or firewall ports. == Лаунчер ніколи не відкриває порти роутера чи брандмауера.
+Only devices on your home network can connect. == Під'єднатися можуть лише пристрої домашньої мережі.
+Sharing hands out the game developer's files. == Так поширюються файли розробника гри.
+Original {s} server == Початковий сервер {1}
+Costume items and previews: the game's own URLs == Костюми й перегляди: адреси самої гри
+Level ZIPs: the game's own URLs == ZIP рівнів: адреси самої гри
+Costume items and previews; {n} game URLs point here == Костюми й перегляди; сюди ведуть адреси гри: {1}
+Level ZIPs (same names as the level server) == ZIP рівнів (ті самі назви, що на сервері)
+Your mirror == Твоє дзеркало
+Added by you: tditems/ and tdlevels/ == Додано тобою: tditems/ і tdlevels/
+Your local mirror == Твоє локальне дзеркало
+Sharing == Роздача
+2017 menu art == Графіка меню 2017 року
+Art from a later game version; you supply it, no download == Графіка з пізнішої версії; додаєш її самостійно
+Not on the list == Немає в списку
+Sources == Джерела
+Opened {t} == Відкрито: {1}
+Opened the 2017 art folder. == Папку з графікою 2017 року відкрито.
+{n} files in the folder == Файлів у папці: {1}
+No folder yet == Папки ще немає
+{n} listed, {n} installed == У списку: {1}, встановлено: {2}
+Add the game to count files == Додай гру, щоб порахувати файли
+Checking == Перевірка
+Online == У мережі
+No answer == Немає відповіді
+The game files and art are not part of this launcher or its source code. == Файли й графіка гри не входять до цього лаунчера та його коду.
+The game's data names the original servers; the launcher tries them, then S3, then mirrors. == У даних гри вказано початкові сервери; лаунчер пробує їх, потім S3, потім дзеркала.
+Could not read it: {t} == Не вдалося прочитати: {1}
+Not a picture this can read (use PNG or JPG). == Це зображення не читається (потрібен PNG або JPG).
+The picture is empty. == Зображення порожнє.
+The computer ran out of memory for the game. == Комп'ютеру забракло пам'яті для гри.
+The emulator hit a serious error and shut itself down. == В емуляторі сталася серйозна помилка, і він закрився.
+The emulator itself crashed. == Збій стався в самому емуляторі.
+The system stopped the game, usually because memory ran out. == Система зупинила гру, зазвичай через брак пам'яті.
+The game could not start: a system file it needs is missing. == Гра не запустилася: бракує системного файлу.
+The emulator hit an error it could not recover from. == В емуляторі сталася помилка, після якої він не зміг продовжити.
+The game could not start. == Гра не запустилася.
+The game closed by itself with error {s}. == Гра закрилася сама з помилкою {1}.
+The game file is missing or damaged. Copy your Spice Bandits 1.14 IPA into the games folder again. == Файл гри відсутній або пошкоджений. Скопіюй свій IPA Spice Bandits 1.14 у папку ігор ще раз.
+The graphics driver is too old: the game needs OpenGL 2.1. Install the newest driver for your graphics card. == Драйвер відеокарти застарий: грі потрібен OpenGL 2.1. Встанови найновіший для своєї відеокарти.
+Close other programs, or lower HD rendering and Texture upscaling on the Settings page. == Закрий інші програми або зменш HD-графіку та збільшення текстур у Налаштуваннях.
+The game filled its own memory, which can happen after a long session. Start it again. == Гра заповнила свою пам'ять, таке буває після довгої гри. Запусти її знову.
+No sound output was found. Connect or switch on speakers or headphones, then start the game again. == Не знайдено виводу звуку. Під'єднай або увімкни колонки чи навушники й запусти гру знову.
+Some of the launcher's files are missing or damaged. Unpack the whole download again into the same folder. == Частини файлів лаунчера немає або вони пошкоджені. Розпакуй усе завантаження знову в ту саму папку.
+The launcher's folder can't be written to. Move it somewhere like your Documents folder, and check the disk isn't full. == У папку лаунчера не можна писати. Перенеси її, наприклад, у Документи й перевір, чи не повний диск.
+Unpack the whole download again, and install your system's updates. == Розпакуй усе завантаження знову й встанови оновлення системи.
+This is a bug in the launcher, not your PC. Please send a report with Report on GitHub. == Це помилка лаунчера, а не твого ПК. Надішли звіт кнопкою Повідомити на GitHub.
+Turn off overlays such as RivaTuner, Steam or Discord, and update your graphics driver. == Вимкни оверлеї на кшталт RivaTuner, Steam чи Discord і онови драйвер відеокарти.
+{t} crashed == Збій: {1}
+The launcher == Лаунчер
+It hit an error last time and had to close. == Минулого разу сталася помилка, і він закрився.
+Could not copy it. The report is also in the logs folder, as the newest crash file. == Не вдалося скопіювати. Звіт є і в папці логів: найновіший файл crash.
+Likely fix: {t} == Імовірне рішення: {1}
+There is no known fix for this yet. A report helps to get it fixed. == Рішення ще невідоме. Звіт допоможе це виправити.
+The report == Звіт
+Names, folders and addresses are taken out. Nothing is sent unless you do it. == Імена, папки й адреси вилучено. Без тебе нічого не надсилається.
+Report on GitHub == Повідомити на GitHub
+The report is copied. Paste it into the page that opened, then submit it there. == Звіт скопійовано. Встав його на сторінці, що відкрилася, і надішли там.
+Copy report == Скопіювати звіт
+Copied. == Скопійовано.
+Open logs folder == Відкрити папку логів
+Close == Закрити
+Show what I'm playing == Показувати, у що я граю
+Other people on Discord can see your level and wave. == Інші в Discord побачать твій рівень і хвилю.
+Not available in this version yet. == У цій версії ще недоступно.
+Locked == Закрито
+Unlocked == Відкрито
+Beaten == Пройдено
+Player == Гравець
+Levels == Рівні
+Upgrades yard == Двір покращень
+Towers == Вежі
+Outfits and items == Вбрання й предмети
+Stats == Статистика
+Everything else == Усе інше
+No save yet: play the game once first. == Збереження ще немає: спершу зіграй один раз.
+The save file is not in the expected format. == Файл збереження не в тому форматі.
+Could not write the save: {t} == Не вдалося записати збереження: {1}
+The save has no player data yet. == У збереженні ще немає даних гравця.
+"{s}" is not a number. == "{1}" не число.
+This field needs a number. == Тут потрібне число.
+This field is an on/off switch. == Це поле є перемикачем.
+Normal == Звичайний
+Multiplayer == Мережева гра
+Sudden death == Раптова смерть
+Co-op == Разом
+Camps == Табори
+Air attack == Повітряна атака
+Other == Інше
+Location {n} == Місце {1}
+Shop price: {n} spice. == Ціна в крамниці: {1} прянощів.
+Needs player level {n}. == Потрібен рівень гравця {1}.
+Body == Тіло
+Hat == Капелюх
+Slot {n} == Місце {1}
+whole number == ціле число
+Tutorial tip {n} already shown == Підказку навчання {1} вже показано
+Map location {s} visited == Відвідано місце {1} на мапі
+Last use time of {s} magic == Останнє застосування магії {1}
+Last location played == Останнє місце гри
+Gift spice amount == Прянощі в подарунок
+Special ability == Особлива здібність
+Special ability since == Особлива здібність з
+Last game score == Рахунок останньої гри
+Active == Активно
+Server timestamp == Час сервера
+Save slot == Місце збереження
+XP multiplier == Множник XP
+Multiplayer room == Мережева кімната
+Show ads == Показувати рекламу
+First start == Перший запуск
+Guest player (built-in server logic off) == Гість (без логіки сервера)
+Guest ping sent == Пінг гостя надіслано
+Rate the game prompt shown == Прохання про оцінку показано
+Version rated == Оцінена версія
+Last user id == Останній id користувача
+Login token == Токен входу
+Device id == Id пристрою
+User id == Id користувача
+Game Center id == Id Game Center
+Facebook id == Id Facebook
+Crystal id == Id Crystal
+{s} can't take that kind of value. == {1} не приймає такого значення.
+Player name == Ім'я гравця
+Shown in the career screen. == Видно на екрані кар'єри.
+Player level == Рівень гравця
+1 to 999. Also sets XP to the start of that level and the rank (a new rank every 5 levels). Going up adds one upgrade point per level. == Від 1 до 999. Також ставить XP на початок рівня і звання (нове кожні 5 рівнів). Підвищення дає одне очко покращень за рівень.
+Experience points (XP) == Очки досвіду (XP)
+Total XP. The level and rank follow it. == Усього XP. Від них залежать рівень і звання.
+Rank == Звання
+The rank title only; normally it follows the level. == Лише назва; зазвичай залежить від рівня.
+Spice == Прянощі
+The premium currency, spent in the shop. == Преміальна валюта, витрачається в крамниці.
+Upgrade points == Очки покращень
+Points to spend in the Upgrades yard. == Очки для Двору покращень.
+Money == Гроші
+Stored money value. == Збережена сума грошей.
+XP into this level == XP на цьому рівні
+XP to the next level == XP до наступного рівня
+Worked out from XP. == Обчислюється з XP.
+Worth {n} XP. == Дає {1} XP.
+Secret medal. == Таємна медаль.
+Number of times earned (0 = not earned). == Скільки разів отримано (0 = не отримано).
+Bronze for all == Бронза для всіх
+Silver and below for all == Срібло й нижче для всіх
+Every medal (max) == Усі медалі (макс.)
+Clear all medals == Прибрати всі медалі
+Modes: {s}. Unlocked opens it (marking the level before it beaten if needed); Beaten wins every mode. == Режими: {1}. Відкрито відкриває рівень (і за потреби зараховує попередній); Пройдено виграє всі режими.
+Unlock all (unbeaten) == Відкрити всі (не пройдені)
+Beat all == Пройти всі
+Lock all but the first == Закрити всі, крім першого
+Opens at player level {n}. == Відкривається на рівні гравця {1}.
+Level 0 to {n}; stored as {n} points. == Рівень від 0 до {1}; записано очок: {2}.
+Set by the number of active friends, read only. == Залежить від кількості активних друзів, лише читання.
+Max all == Усе на максимум
+Reset all == Скинути все
+Unlock all == Відкрити все
+Lock all == Закрити все
+Career stat {s}. Some medals check these counts. == Статистика кар'єри {1}. Її перевіряють деякі медалі.
+A medal count can't be negative. == Кількість медалей не може бути від'ємною.
+Medal {s} earned {n} time(s). == Медаль {1}, отримано разів: {2}.
+Medal {s} removed. == Медаль {1} прибрано.
+Unknown level {s}. == Невідомий рівень: {1}.
+Pick Locked, Unlocked or Beaten. == Вибери Закрито, Відкрито або Пройдено.
+Level {n} == Рівень {1}
+{s}: unbeaten, but it stays open because its unlock also opens other content. == {1}: не пройдено, але лишається відкритим, бо відкриває й інший вміст.
+{s} is now locked. == {1}: тепер закрито.
+{s} is now open and not beaten. == {1}: тепер відкрито й не пройдено.
+{s} is now beaten in every mode. == {1}: тепер пройдено в усіх режимах.
+Friend Power depends on friends and can't be changed. == Сила друзів залежить від друзів, її не можна змінити.
+{s} is now level {n} ({n} points). == {1}: тепер рівень {2} (очок: {3}).
+{s} can't be changed here. == {1}: тут змінити не можна.
+The player name must be text. == Ім'я гравця має бути текстом.
+The player name can't be empty. == Ім'я гравця не може бути порожнім.
+Player name is now {s}. == Ім'я гравця тепер {1}.
+You are now level {n}. == Твій рівень тепер {1}.
+XP is now {n} (level {n}). == XP тепер {1} (рівень {2}).
+Unknown rank. == Невідоме звання.
+Pick a rank. == Вибери звання.
+Rank is now {s}. == Звання тепер {1}.
+This is worked out from XP; change XP instead. == Це обчислюється з XP; зміни XP.
+Every medal family is now at bronze. == Усі медалі тепер бронзові.
+Every medal family now has bronze and silver. == Усі медалі тепер мають бронзу й срібло.
+Every medal is now awarded, every tier. == Видано всі медалі всіх ступенів.
+All medals removed. == Усі медалі прибрано.
+Every level is now beaten in every mode. == Усі рівні пройдено в усіх режимах.
+Every level is open. A level opens when the one before it is beaten, so those count as beaten. == Усі рівні відкрито. Рівень відкривається після попереднього, тому ті вважаються пройденими.
+Every level is locked except the first. == Усі рівні закрито, крім першого.
+Every Upgrades yard skill is now level {n}. == Усі навички Двору покращень тепер рівня {1}.
+Every Upgrades yard skill is back to level 0. == Усі навички Двору покращень знову на рівні 0.
+Every {t} is unlocked. == Усе відкрито: {1}.
+Every {t} is locked. == Усе закрито: {1}.
+Upgrades == Покращення
+Outfits == Вбрання
+The save editor only knows Spice Bandits saves. == Редактор знає лише збереження Spice Bandits.
+Search every value == Шукати в усіх значеннях
+Apply == Застосувати
+Revert == Повернути
+1 change == 1 зміна
+{n} changes == Змін: {1}
+No changes == Без змін
+Quick actions == Швидкі дії
+Nothing matches that search. == За цим запитом нічого немає.
+This save has nothing in this section. == У цьому розділі збереження порожньо.
+Changes dropped. The save was not touched. == Зміни відкинуто. Збереження не зачеплено.
+On == Увімк.
+Off == Вимк.
+read only == лише читання
+That is not a number. == Це не число.
+Close the game first: it would write over these changes. == Спершу закрий гру: вона запише поверх цих змін.
+Saved {n} of {n}; one failed: {t} == Збережено {1} з {2}; одне не вдалося: {3}
+{t} A backup was made first. == {1} Перед цим зроблено копію.
+Saved {n} changes. A backup was made first. == Збережено змін: {1}. Перед цим зроблено копію.
+In a level == На рівні
+Show what is in the next waves == Показувати, що буде в наступних хвилях
+Language == Мова
+Translate the game == Перекладати гру
+Menus, towers and hints, in the launcher's language == Меню, вежі й підказки мовою лаунчера
+More == Ще
+The game's new player data was not found. == Не знайдено даних нового гравця з гри.
+The game's new player data is not in the expected format. == Дані нового гравця не в тому форматі.
+Could not make the save: {t} == Не вдалося створити збереження: {1}
+Outfit == Вбрання
+Skills == Навички
+Eyes == Очі
+Costume == Костюм
+Pants == Штани
+Coat == Пальто
+Left hand == Ліва рука
+Right hand == Права рука
+Belt == Пояс
+Tie == Краватка
+Extra == Додатково
+Max == Макс.
+Min == Мін.
+Randomise == Випадково
+Random name == Випадкове ім'я
+Randomise names == Випадкові імена
+Could not save the friends: {t} == Не вдалося зберегти друзів: {1}
+Back == Назад
+Show in game == Показувати в грі
+Undo == Скасувати
+Undone. == Скасовано.
+Everyone == Усі
+No friends yet. Add one on the left. == Друзів ще немає. Додай ліворуч.
+Level {n}, {t} == Рівень {1}, {2}
+Add friend ({n} of {n}) == Додати друга ({1} з {2})
+{n} friends is the most. == Більше друзів не можна: {1}.
+Name == Ім'я
+Duplicate == Дублювати
+Remove == Вилучити
+Removed {s}. == Вилучено: {1}.
+Shows as {n}%. == Видно як {1}%.
+Shown as online in the friends lists. == Показується в мережі у списках друзів.
+1 to {n}. Rank: {s}. == Від 1 до {1}. Звання: {2}.
+Level == Рівень
+Shown on the main menu. Sets the level too. == Видно в головному меню. Змінює і рівень.
+Towers built == Збудовано веж
+Career total. == Усього за кар'єру.
+Creeps killed == Убито ворогів
+Money spent == Витрачено грошей
+Tower development == Розвиток веж
+Location progress == Поступ місць
+Play the game once first: these come from the save. == Спершу зіграй один раз: це береться зі збереження.
+None == Немає
+Search help == Шукати в довідці
+{n} topics == Тем: {1}
+No matches == Нічого не знайдено
+1 topic matches == Підходить 1 тема
+{n} topics match == Підходить тем: {1}
+Collapse all == Згорнути все
+Expand all == Розгорнути все
+Nothing in the guide matches that search. == У довідці немає нічого за цим запитом.
+Building == Будівництво
+Selected tower == Вибрана вежа
+Game == Гра
+Magic == Магія
+Overlays (every game) == Оверлеї (усі ігри)
+Return == Enter
+Enter == Enter
+Shortcuts work while a level is being played. Click a key, then press the new one. == Клавіші працюють під час рівня. Клацни клавішу й натисни нову.
+Esc cancels · right-click a key to clear it · changed keys are highlighted == Esc скасовує · правий клац прибирає клавішу · змінені клавіші виділено
+Reset to defaults == Типові
+All keys are back to their defaults. == Усі клавіші знову типові.
+Cmd+Q quits the game, like closing its window. In a level it asks first. == Cmd+Q виходить із гри, як закриття вікна. На рівні спершу запитає.
+Ctrl+Q (or Alt+F4) quits the game, like closing its window. In a level it asks first. == Ctrl+Q (або Alt+F4) виходить із гри, як закриття вікна. На рівні спершу запитає.
+Press a key... == Натисни клавішу...
+{t} has no key now. == {1}: тепер без клавіші.
+Default: {s} == Типово: {1}
+{s} was already used by {t}, which now has no key. == {1} вже була зайнята: {2}. Тепер там немає клавіші.
+Automatic == Автоматично
+Madagascar's 15:00 clock normally ends the level before the last waves. With this on, the level ends when all waves are cleared. == Годинник 15:00 на Мадагаскарі зазвичай завершує рівень до останніх хвиль. З цим він скінчиться, коли відбито всі хвилі.
+Infinite tower range on: every tower hits bandits anywhere on the map. The range circle keeps its normal size. == Нескінченну дальність увімкнено: кожна вежа б'є бандитів по всій мапі. Коло дальності не змінюється.
+Intro movies on. They can play a bit glitchy in the emulator, which is why they are skipped by default. == Заставки увімкнено. В емуляторі вони можуть глючити, тому зазвичай пропускаються.
+Full screen == Повний екран
+Letterboxed == Зі смугами
+Window == Вікно
+Full screen stretches the game to fill the monitor. == Повний екран розтягує гру на весь монітор.
+Letterboxed is full screen in 4:3 with black bars. == Зі смугами: повний екран 4:3 з чорними краями.
+Mixed == Упереміш
+Normal names == Звичайні імена
+First names only == Лише імена
+Gamer usernames == Ніки геймерів
+HvH-style tags == Теги в стилі HvH
+Geometry Dash-style == У стилі Geometry Dash
+Furry-style == У стилі фурі
+Pirate crew == Піратська команда
+Fit the screen == За розміром екрана
+Default == Звичайна
+Ocean == Океан
+Ember == Жар
+Forest == Ліс
+Rose == Троянда
+Violet == Фіалка
+Light == Світла
+{s} crashed. Its log is in the logs folder. == Збій: {1}. Лог у папці логів.
+{s} closed. == Закрито: {1}.
+Profile picture saved. == Фото профілю збережено.
+Could not save it: {t} == Не вдалося зберегти: {1}
+Close the game before backing up. == Закрий гру перед створенням копії.
+Backed up the save. == Копію збереження зроблено.
+Close the game before restoring a backup. == Закрий гру перед відновленням копії.
+The emulator (touchHLE) was not found next to the launcher. == Емулятор (touchHLE) не знайдено поруч із лаунчером.
+Could not prepare the save: {t} == Не вдалося підготувати збереження: {1}
+Could not create the log file. == Не вдалося створити файл логу.
+{s} is running. == Запущено: {1}.
+Could not start touchHLE: {t} == Не вдалося запустити touchHLE: {1}
+This marks your save as modified == Це позначить збереження як змінене
+You won’t be able to join legit-only multiplayer rooms. == Ти не зможеш заходити в кімнати лише для чесних гравців.
+Restoring a backup won’t remove the mark. == Відновлення копії не зніме позначку.
+Cancel == Скасувати
+Continue == Продовжити
+Close the game first. == Спершу закрий гру.
+Wait for the server files to finish first. == Спершу дочекайся файлів сервера.
+Apply or undo your changes in the save editor first. == Спершу застосуй або скасуй зміни в редакторі.
+Games == Ігри
+Library == Бібліотека
+Achievements == Досягнення
+Emulator == Емулятор
+Settings == Налаштування
+Hotkeys == Клавіші
+Extras == Додатки
+Look == Вигляд
+Customise == Оформлення
+Tools == Інструменти
+Debug == Налагодження
+Save editor == Редактор
+Server files == Файли сервера
+Help == Довідка
+{s} · running == {1} · запущено
+Save: {s} == Збереження: {1}
+Your games == Твої ігри
+Profiles, medals, records and friends == Профілі, медалі, рекорди й друзі
+How games run == Як працюють ігри
+Colours and profile picture == Кольори й фото профілю
+Patches and quick save changes == Патчі та швидкі зміни збереження
+Fake friends == Несправжні друзі
+Display only, never in multiplayer == Лише вигляд, ніколи в мережевій грі
+Every value in the save == Усі значення збереження
+Item and level downloads == Завантаження предметів і рівнів
+Guides and how-tos == Посібники й поради
+Keyboard shortcuts in game == Клавіші в грі
+Optional features, each with its own switch == Додаткові функції, кожна зі своїм перемикачем
+Play online with friends, peer to peer == Грай із друзями мережею напряму
+Stopping... == Зупинка...
+Stop game == Зупинити гру
+Play == Грати
+Save games == Збереження
+Playing == Активне
+Close the game before deleting saves. == Закрий гру, щоб видаляти збереження.
+Close the game before switching saves. == Закрий гру, щоб змінити збереження.
+New save (fresh start) == Нове збереження (з нуля)
+Copy this save == Копіювати збереження
+Rename this save == Перейменувати збереження
+Pre-made saves... == Готові збереження...
+Name for the new save == Назва нового збереження
+e.g. Story == напр. Історія
+Name for the copy == Назва копії
+e.g. Max level == напр. Макс. рівень
+New name == Нова назва
+Installed games == Встановлені ігри
+No games yet: drop an .ipa here. == Ігор ще немає: перетягни сюди .ipa.
+Version {s} == Версія {1}
+Selected game == Вибрана гра
+no limit == без обмеження
+{n}x HD  ·  {t} == {1}x HD  ·  {2}
+Add a game (.ipa), or drop one here == Додай гру (.ipa) або перетягни її сюди
+Refresh library == Оновити бібліотеку
+Found {n} game(s). == Знайдено ігор: {1}.
+Open games folder == Відкрити папку ігор
+How to play == Як грати
+Original mode == Оригінальний режим
+On: no hacks or extras, only the offline fixes and no ads. == Увімкнено: без читів і додатків, лише виправлення для офлайну й без реклами.
+The game as it was, with only the offline fixes and no ads. == Гра, якою вона була, лише з виправленнями для офлайну й без реклами.
+About this version == Про цю версію
+Get the other maps (Server files) == Отримати решту мап
+Display == Екран
+HD rendering == HD-графіка
+Texture upscaling == Збільшення текстур
+Frame rate limit == Обмеження кадрів
+No limit == Без обмеження
+Performance overlay == Панель продуктивності
+Simple == Проста
+Watermark == Водяний знак
+Detailed == Докладна
+Full == Повна
+In the game == У грі
+Say when the game has saved == Повідомляти, коли гра збереглася
+Monitor == Монітор
+Window position == Положення вікна
+Centred == По центру
+Bottom half == Нижня половина
+Window size == Розмір вікна
+Folders == Папки
+Open save backups == Відкрити копії збережень
+Changes apply the next time a game starts. == Зміни спрацюють під час наступного запуску гри.
+Launcher == Лаунчер
+News on the Library page == Новини в Бібліотеці
+Run setup again == Повторити налаштування
+Launcher size == Розмір лаунчера
+Restart the launcher to change its size. == Перезапусти лаунчер, щоб змінити розмір.
+Sound == Звук
+Game volume == Гучність гри
+Updates == Оновлення
+See-through glass == Прозоре скло
+Restart the launcher to switch the glass. == Перезапусти лаунчер, щоб змінити скло.
+Corner == Кут
+Size == Розмір
+Colour == Колір
+Background == Тло
+Reset watermark position == Скинути місце водяного знака
+F1 in game cycles Off, Simple, Watermark, Detailed, Full. == F1 у грі перемикає: Вимк., Проста, Водяний знак, Докладна, Повна.
+Volume == Гучність
+Master == Загальна
+Music == Музика
+Sound effects == Звукові ефекти
+Online player counts == Кількість гравців у мережі
+Randomize per stage == Випадково на кожному рівні
+Players per mode == Гравців у режимі
+Each mode: its last real count, ±30%. == Кожен режим: останнє справжнє число, ±30%.
+Every mode shows this number. == Усі режими показують це число.
+Friends (3 to 20) == Друзі (від 3 до 20)
+Name style == Стиль імен
+Reroll names, outfits and stats == Змінити імена, вбрання й статистику
+Use my edited friends == Використовувати моїх друзів
+Edit friends == Змінити друзів
+Display only. Applies on the next launch. == Лише вигляд. Спрацює під час наступного запуску.
+New fake friends on the next launch. == Нові несправжні друзі під час наступного запуску.
+Profile picture == Фото профілю
+That picture is gone. == Цього зображення вже немає.
+Path to a PNG or JPG == Шлях до PNG або JPG
+Browse... == Огляд...
+Upload == Завантажити
+Profile picture removed. == Фото профілю вилучено.
+Crop to a square == Обрізати до квадрата
+Zoom == Масштаб
+Save == Зберегти
+Accent == Акцент
+Panel == Панель
+Sidebar == Бічна панель
+Cards == Картки
+Presets == Готові теми
+There are no debug options for this game yet. == Для цієї гри ще немає параметрів налагодження.
+Game patches (Original mode is on) == Патчі гри (Оригінальний режим увімкнено)
+Game patches == Патчі гри
+No ads == Без реклами
+Skip intro movies == Пропускати заставки
+Unlimited money == Нескінченні гроші
+Unlimited spells == Нескінченні закляття
+Play every wave on timed levels == Усі хвилі на рівнях із таймером
+Infinite tower range == Нескінченна дальність веж
+Offline fix (shops, fitting room) == Офлайн-виправлення (крамниці, примірочна)
+Offline levelling == Підвищення рівня офлайн
+Diagnostics logging == Журнал діагностики
+Fake online player counts == Несправжня кількість гравців
+Save file == Файл збереження
+Restore newest backup == Повернути останню копію
+Open save folder == Відкрити папку збереження
+Open backups folder == Відкрити папку копій
+Backups · {s} == Копії · {1}
+Back up now == Зробити копію
+No backups of this save yet. == Копій цього збереження ще немає.
+Delete == Видалити
+Restore == Відновити
+Restore it == Відновити
+Delete it == Видалити
+Rank and XP == Звання й XP
+Unlocks == Відкриття
+{n} of {n} map locations open. A backup is made first. == Відкрито місць на мапі: {1} з {2}. Перед цим робиться копія.
+No save yet: a change here makes the first save. == Збереження ще немає: зміна тут створить перше.
+All levels open (unbeaten) == Усі рівні відкрито (не пройдено)
+All towers, items and outfits == Усі вежі, предмети й вбрання
+Upgrades yard skills maxed == Двір покращень на максимум
+Friend Power maxed == Сила друзів на максимум
+Stars on every beaten level == Зірки на кожному пройденому рівні
+That's already done. To undo it, use Restore newest backup. == Це вже зроблено. Скасувати можна через Повернути останню копію.
+Close the game to change the save. == Закрий гру, щоб змінити збереження.
+Version 1.14 includes 8 of the 54 levels. == У версії 1.14 є 8 із 54 рівнів.
+Playable: Tutorial, Desert Freighter, Silver mine, == Доступні: Tutorial, Desert Freighter, Silver mine,
+Barricade, Buenos Aires Airport, Line, The Cave, == Barricade, Buenos Aires Airport, Line, The Cave,
+Pillar Garden. == Pillar Garden.
+The other 46 maps were downloads from the old == Решта 46 мап завантажувалися зі старого сервера,
+server, which is gone. Their waves are still in == якого вже немає. Їхні хвилі досі в грі, бракує
+the game, so they only need the map and its picture. == лише мапи та її зображення.
+You can get all of them back: Server files downloads == Можна повернути всі: Файли сервера завантажують кожну
+every map, preview and costume from the original == мапу, перегляд і костюм з архіву початкових серверів,
+servers' archive, and the levels become playable. == і в рівні можна грати.
+Same as the launcher == Як у лаунчера
+Escape == Escape
+"{s}" is not an address. Use IP or IP:port. == "{1}" не адреса. Потрібен IP або IP:порт.
+Joining {s}... == Вхід: {1}...
+Hosting on port {n}... == Створення гри на порту {1}...
+Different version ({s}); update both to the same build == Інша версія ({1}); оновіть обидві до однієї
+Different game file; both need the stock 1.14 IPA == Інший файл гри; обом потрібен оригінальний IPA 1.14
+Only legit players; your save is marked as modified == Лише чесні гравці; твоє збереження позначено як змінене
+Match in progress == Матч уже триває
+Lobby is full == Кімната повна
+Host == Створити
+Friends ({n}) == Друзі ({1})
+Join a game == Увійти в гру
+Address == Адреса
+IP or IP:port, {s} pastes == IP або IP:порт, {1} вставляє
+Join == Увійти
+Type the host's address first. == Спершу введи адресу хоста.
+Keep it in Saved servers == Тримати в Збережених серверах
+Server {n} == Сервер {1}
+Saved. Click the name to rename it. == Збережено. Клацни назву, щоб змінити її.
+That address is already saved or not valid. == Цю адресу вже збережено або вона хибна.
+On your network == У твоїй мережі
+Searching... games hosted on this network show up here. == Пошук... тут з'являться ігри в цій мережі.
+Saved servers == Збережені сервери
+Type an address above and press Save. == Введи адресу вище й натисни Зберегти.
+Recent == Недавні
+Games you join are listed here. == Тут будуть ігри, у які ти заходиш.
+{t} · {n}/{n} players · {s} == {1} · гравців {2}/{3} · {4}
+Lobby not open yet == Кімнату ще не відкрито
+LEGIT ONLY == ЛИШЕ ЧЕСНІ
+Host a game == Створити гру
+Port (TCP) == Порт (TCP)
+A port is a number from 1 to 65535. == Порт - це число від 1 до 65535.
+Who joins == Хто заходить
+Only legit players == Лише чесні гравці
+A game is already open == Гру вже відкрито
+Start hosting == Створити гру
+this PC's IP == IP цього ПК
+On your router, forward TCP port {n} to {t} (this PC). == На роутері переспрямуй TCP-порт {1} на {2} (цей ПК).
+Friends join with your public IP and the port, e.g. 203.0.113.7: == Друзі заходять за зовнішнім IP і портом, напр. 203.0.113.7:
+Your public IP is visible to everyone you give it to. Only share it == Зовнішній IP бачать усі, кому ти його даси. Давай його лише
+with people you trust. touchHLE never changes router or firewall settings. == тим, кому довіряєш. touchHLE не змінює роутер і брандмауер.
+Friends on the same network join with {t}:{n}, == Друзі в тій самій мережі заходять через {1}:{2}
+or find your game under On your network. == або знаходять гру в розділі У твоїй мережі.
+Connection stats == Дані з'єднання
+In-game panel == Панель у грі
+Hidden until you press the hotkey (F2 by default) == Схована, доки не натиснеш клавішу (зазвичай F2)
+Ping only == Лише пінг
+Ping, jitter, loss, traffic, sync and desyncs == Пінг, стрибки, втрати, трафік, синхронізація і збої
+Everything, with a ping graph and every player == Усе, з графіком пінгу й кожним гравцем
+Status == Стан
+No online game yet == Мережевих ігор ще не було
+Unedited save: Only legit players lobbies let you in == Збереження без змін: у кімнати для чесних пустять
+Save marked as modified: Only legit lobbies refuse it == Збереження змінене: у кімнати для чесних не пустять
+It's not working == Не працює
+Check again == Перевірити знову
+Checking your connection... == Перевірка з'єднання...
+The host runs a different version == У хоста інша версія
+The game files differ == Файли гри різні
+Both players need the stock Spice Bandits HD 1.14 IPA. Re-import the original IPA in the Library. == Обом потрібен оригінальний IPA Spice Bandits HD 1.14. Імпортуй його знову в Бібліотеці.
+The lobby is for legit players only == Кімната лише для чесних гравців
+Your save is marked as modified (save editor or cheats). Join a lobby without Only legit players, or ask the host to turn it off. == Твоє збереження позначено як змінене (редактор або чити). Увійди в кімнату без Лише чесні гравці або попроси хоста вимкнути це.
+The lobby was full == Кімната була повна
+Wait for a free place or ask the host to open a bigger level. == Зачекай на місце або попроси хоста взяти більший рівень.
+The match had already started == Матч уже почався
+Join before the host presses READY, or wait for the next match. == Увійди, перш ніж хост натисне READY, або чекай наступного матчу.
+The last join could not reach the host == Минулого разу до хоста не вдалося достукатися
+Port {n} is free on this PC == Порт {1} на цьому ПК вільний
+Nothing is hosting here right now. Press Host to start; the game listens on this port. == Зараз тут немає гри. Натисни Створити; гра слухатиме цей порт.
+Something is listening on port {n} == Хтось слухає порт {1}
+If that is your game, hosting works locally. If not, another program has the port: pick another port, or close it and restart hosting. == Якщо це твоя гра, локально все працює. Якщо ні, порт зайняла інша програма: вибери інший або закрий її і створи гру знову.
+Port {n} is in use == Порт {1} зайнятий
+Another program holds this port. Choose another port (for example 8520), or restart the PC, then restart hosting. == Цей порт тримає інша програма. Вибери інший (наприклад, 8520) або перезавантаж ПК і створи гру знову.
+Reachable on your network at {s}:{n} == Доступно у твоїй мережі: {1}:{2}
+Friends on the same Wi-Fi or LAN can join with that address. == Друзі в тому ж Wi-Fi або LAN можуть увійти за цією адресою.
+The firewall is probably blocking the game == Схоже, брандмауер блокує гру
+Internet hosting needs a port forward == Для гри через Інтернет треба переспрямувати порт
+On your router, forward TCP port {n} to {t} (this PC). Friends then use your public IP and port {n}. Some providers block incoming connections (CGNAT); then use a VPN-style LAN tool both players trust. == На роутері переспрямуй TCP-порт {1} на {2} (цей ПК). Друзі використають твій зовнішній IP і порт {3}. Деякі провайдери блокують вхідні з'єднання (CGNAT); тоді візьміть LAN-програму на зразок VPN, якій обоє довіряєте.
+Home network mode == Режим домашньої мережі
+Only players on your network can join. For friends elsewhere switch Who joins to Internet and forward the port. == Увійти можуть лише гравці твоєї мережі. Для інших постав Хто заходить на Інтернет і переспрямуй порт.
+{s}:{n} answers == {1}:{2} відповідає
+The host is reachable. If joining still fails, check the version and game file messages above. == Хост доступний. Якщо увійти все одно не вдається, дивись вище повідомлення про версію і файл гри.
+{s}:{n} does not answer == {1}:{2} не відповідає
+Make sure the host has pressed Host and is in the menus, both PCs are on the same network, and the host allowed touchHLE through their firewall. Then try again. == Перевір, що хост натиснув Створити і перебуває в меню, що обидва ПК в одній мережі і що його брандмауер дозволяє touchHLE. Потім спробуй знову.
+{s}:{n} does not answer from the internet == {1}:{2} не відповідає з Інтернету
+The host must forward the TCP port to their PC and allow touchHLE through their firewall. If you are on the same network as the host, use their LAN IP (like 192.168.x.x) instead of the public IP. == Хост має переспрямувати TCP-порт на свій ПК і дозволити touchHLE у брандмауері. Якщо ви в одній мережі, використовуй його локальний IP (як-от 192.168.x.x), а не зовнішній.
+The address is not valid == Адреса хибна
+Use IP or IP:port, for example 192.168.1.20 or 192.168.1.20:8518. == Потрібен IP або IP:порт, наприклад 192.168.1.20 або 192.168.1.20:8518.
+Still stuck? == Досі не виходить?
+News == Новини
+Checking for news... == Перевірка новин...
+The news could not be loaded. == Не вдалося завантажити новини.
+No news yet. == Новин ще немає.
+Open {s} == Відкрити {1}
+Choose the game (.ipa) == Вибери гру (.ipa)
+Choose a picture == Вибери зображення
+Choose the server files (.zip) == Вибери файли сервера (.zip)
+Choose the server files folder == Вибери папку файлів сервера
+No file window is available here: type or paste the path. == Вікна вибору файлів тут немає: введи або встав шлях.
+Or right-click the file and choose Copy as path, then paste here (Windows 10: hold Shift while right-clicking). == Або клацни файл правою кнопкою, вибери Копіювати як шлях і встав сюди (Windows 10: утримуй Shift).
+Or select the file in Finder, press Option + Command + C, then paste here with Command + V. == Або вибери файл у Finder, натисни Option + Command + C і встав сюди через Command + V.
+Or copy the file in your file manager and paste it here. == Або скопіюй файл у файловому менеджері й встав сюди.
+Choose the .ipa file first. == Спершу вибери файл .ipa.
+The launcher isn't allowed to read {s}. Check the file's permissions. == Лаунчеру не можна читати {1}. Перевір права на файл.
+No file at {s}. == Немає файлу: {1}.
+{s} is a folder. Choose the .ipa file itself. == {1} - це папка. Вибери сам файл .ipa.
+{s} ends in .ipa.zip. Rename it to end in .ipa, then add it again. == {1} закінчується на .ipa.zip. Перейменуй, щоб закінчувалося на .ipa, і додай знову.
+{s} is not an .ipa file. == {1} не файл .ipa.
+{s} is not a zip, so it is not a working .ipa. Download it again. == {1} не zip, отже, це не робочий .ipa. Завантаж його знову.
+Tutorial skipped == Навчання пропущено
+A new player with the tutorial level beaten, so Desert Freighter is open. == Новий гравець із пройденим навчанням, тому Desert Freighter відкрито.
+Maxed out == Усе на максимум
+Level 50 admiral, every level beaten, every tower, outfit and upgrade, lots of spice. == Адмірал 50 рівня, пройдено всі рівні, є всі вежі, вбрання й покращення, багато прянощів.
+The new save could not be read back. == Не вдалося прочитати нове збереження.
+Made "{s}": a fresh start. == Створено "{1}": з нуля.
+Could not mark the save: {t} == Не вдалося позначити збереження: {1}
+Made "{s}" from the {s} save. == Створено "{1}" зі збереження {2}.
+Pre-made saves == Готові збереження
+Add new save == Додати збереження
+Each one makes a new save. Your other saves are not changed. == Кожне створює нове збереження. Інші не змінюються.
+A fresh start: the game makes a new player in it. == З нуля: гра створить у ньому нового гравця.
+Modified == Змінене
+Name of the new save == Назва нового збереження
+It is marked as modified: it can't join legit-only multiplayer rooms. == Позначено як змінене: у кімнати лише для чесних не пустять.
+You switch to it straight away. The game must be closed. == Ти одразу перейдеш на нього. Гра має бути закрита.
+Create == Створити
+Type a name for the save first. == Спершу введи назву збереження.
+Add Spice Bandits to the library first. == Спершу додай Spice Bandits до бібліотеки.
+{t} You play on it now. == {1} Тепер ти граєш на ньому.
+Standard == Звичайне
+"{s}" has no player data yet. == У "{1}" ще немає даних гравця.
+It is filled in the first time the game plays on it. == Вони з'являться після першої гри на ньому.
+Saves == Збереження
+Friends' cards == Картки друзів
+None yet == Ще немає
+No name yet == Імені ще немає
+Legit == Чесне
+{n} XP to level {n} == {1} XP до рівня {2}
+{n} XP in all == Усього {1} XP
+Top level reached == Досягнуто найвищого рівня
+Games won == Виграно ігор
+Games won by mode == Виграно ігор за режимами
+Medals and stars == Медалі й зірки
+{n} {t}, {n} of {n} levels beaten == {1} {2}, пройдено рівнів: {3} з {4}
+Best scores == Найкращі результати
+The records file was changed by hand, so it isn't used. == Файл рекордів змінено вручну, тому він не використовується.
+No scores recorded yet. == Результатів ще немає.
+The save names no outfit. == У збереженні не вказано вбрання.
+Get the server files to see it drawn. == Завантаж файли сервера, щоб побачити його.
+Unverified == Не перевірено
+From a friend's score card == З картки друга
+A card holds only a name and totals, and anyone determined can fake one. == У картці лише ім'я та підсумки, і її можна підробити.
+Totals == Підсумки
+Level setup {n} == Розстановка рівня {1}
+No scores on this card. == У цій картці немає результатів.
+No rank == Без звання
+Main == Основне
+Copy failed, nothing changed: {t} == Копіювання не вдалося, нічого не змінилося: {1}
+Could not move the old save: {t} == Не вдалося перемістити старе збереження: {1}
+Could not swap saves: {t} == Не вдалося поміняти збереження: {1}
+Already playing on "{s}". == Ти вже граєш на "{1}".
+Now playing on "{s}". == Тепер ти граєш на "{1}".
+There is already a save called "{s}". == Збереження з назвою "{1}" вже є.
+Made "{s}" as a copy of this save. == Створено "{1}", копію цього збереження.
+Made "{s}": a fresh start. Switch to it to play. == Створено "{1}" з нуля. Перейди на нього, щоб грати.
+Made "{s}" from a backup. == Створено "{1}" з копії.
+Type the new name first. == Спершу введи нову назву.
+Renamed "{s}" to "{s}". == "{1}" тепер називається "{2}".
+Switch to another save before deleting this one. == Перейди на інше збереження, перш ніж видаляти це.
+Deleted "{s}" (a copy is in the save backups). == Видалено "{1}" (копія є серед копій збережень).
+This code is incomplete or changed. Ask for it again. == Код неповний або змінений. Попроси його ще раз.
+That is not a friend code. Codes start with SPICE- == Це не код друга. Коди починаються з SPICE-
+This code is from a different launcher version. Update both. == Цей код з іншої версії лаунчера. Оновіть обидва.
+This code has no valid key in it. == У цьому коді немає правильного ключа.
+Use an IP or a name, like 203.0.113.7 or 203.0.113.7:8521 == Потрібен IP або ім'я, наприклад 203.0.113.7 або 203.0.113.7:8521
+The port in the address must be 1024 or higher. == Порт в адресі має бути 1024 або більший.
+Could not save the friends list: {t}. == Не вдалося зберегти список друзів: {1}.
+That is your own code. Send it to your friend. == Це твій власний код. Надішли його другові.
+This is {s}, who is blocked. == Це {1}, у списку заблокованих.
+{s}'s address is updated. == Адресу оновлено: {1}.
+This code is already in your list: {t}. == Цей код уже є у списку: {1}.
+Give this friend a name first. == Спершу дай другові ім'я.
+{s} is added. They must add your code too. == Додано: {1}. Твій код теж мають додати.
+You already have a {s} with another code. == У тебе вже є {1} з іншим кодом.
+Could not make your key: {t}. == Не вдалося створити твій ключ: {1}.
+Could not save your key: {t}. == Не вдалося зберегти твій ключ: {1}.
+Cooperative == Разом
+Competition == Змагання
+Port {n} is in use, maybe by another launcher. Pick another port. == Порт {1} зайнятий, можливо, іншим лаунчером. Вибери інший.
+Could not start the friends list: {t}. == Не вдалося запустити список друзів: {1}.
+Different version: update both launchers == Інша версія: оновіть обидва лаунчери
+Only legit players; your save is modified == Лише чесні гравці; твоє збереження змінене
+Hosting {s} · {n}/{n} players == Створено гру {1} · гравців {2}/{3}
+Hosting a game == Створено гру
+Hosting, lobby not open yet == Створено гру, кімнату ще не відкрито
+Blocked == Заблоковано
+Looking for them... == Пошук...
+Can't be reached right now == Зараз недоступний
+Launcher open == Лаунчер відкрито
+Launcher open, but this PC can't reach theirs == Лаунчер відкрито, але цей ПК до нього не дістає
+Invite delivered == Запрошення доставлено
+Invite waiting for their launcher... == Запрошення чекає на лаунчер друга...
+Add people you know, see who is around and invite them to your games. == Додай знайомих, дивись, хто в мережі, і запрошуй їх у свої ігри.
+There is no server and no account: your launcher talks straight to theirs. These are real people, apart from the game's fake friends on the Debug page. == Немає ні сервера, ні облікового запису: твій лаунчер спілкується з їхнім напряму. Це справжні люди, а не несправжні друзі зі сторінки Налагодження.
+Before you turn it on: == Перш ніж увімкнути:
+Your friends can see your IP address, because your PCs connect to each other. A friend code can contain your address too, if you choose to put it in; then everyone who gets the code can see it. == Друзі бачать твою IP-адресу, бо ПК з'єднуються між собою. У код друга теж можна вкласти адресу; тоді її побачать усі, хто має код.
+While it is on, the launcher listens on port {n} (TCP, and UDP {n} to find friends at home), and your system's firewall may ask about it. The launcher never changes your firewall or router. == Поки це увімкнено, лаунчер слухає порт {1} (TCP, і UDP {2}, щоб знаходити друзів удома), і брандмауер може запитати про це. Лаунчер ніколи не змінює брандмауер чи роутер.
+Only people you added are told anything about you. Strangers and people you block get no answer, though others on your network could tell that a launcher is running. == Дані про тебе отримують лише додані люди. Чужі й заблоковані не отримують відповіді, хоча інші в мережі можуть помітити, що лаунчер працює.
+Messages are signed, so nobody can pose as a friend, but not encrypted yet: someone on the same network could see who you talk to and which game you host. == Повідомлення підписані, тож ніхто не видасть себе за друга, але ще не шифруються: хтось у тій самій мережі може побачити, з ким ти спілкуєшся і яку гру створюєш.
+A friend can show you an invite and nothing else. Nothing starts unless you press Join. == Друг може лише показати запрошення. Нічого не почнеться, доки ти не натиснеш Увійти.
+Turn on == Увімкнути
+Pick a port from 1024 to 65535, but not 8518 or 8519. == Вибери порт від 1024 до 65535, крім 8518 і 8519.
+Your friends == Твої друзі
+Nobody yet. Send a friend your code, and add theirs. You both have to add each other. == Ще нікого. Надішли другові свій код і додай його код. Додати одне одного мають обоє.
+Invite == Запросити
+Their launcher may be closed or its friends list off, they may not have added your code, or a router or firewall is in the way. == Лаунчер друга може бути закритий або список там вимкнено, там може не бути твого коду, або заважає роутер чи брандмауер.
+Remove them? == Вилучити?
+Keep == Залишити
+Rename == Перейменувати
+Unblock == Розблокувати
+Block == Заблокувати
+Your game is up: press Invite next to a friend. == Гру відкрито: натисни Запросити поруч із другом.
+To invite friends, host a game on the Games side first. == Щоб кликати друзів, спершу створи гру в розділі Ігри.
+On one network friends find each other. Over the Internet, two players who are both behind home routers can't reach each other unless one of them has forwarded a port, the same as for joining a game. == В одній мережі друзі знаходять одне одного самі. Через Інтернет два гравці за домашніми роутерами не з'єднаються, якщо один не переспрямує порт, як і під час входу в гру.
+A friend needs a name. == Другові потрібне ім'я.
+Your friend code == Твій код друга
+this PC's address == адреса цього ПК
+Copy == Копіювати
+Copied. Send it only to people you trust. == Скопійовано. Надсилай лише тим, кому довіряєш.
+Address in it == Адреса в коді
+Home == Дім
+Your public IP or name == Твій зовнішній IP або ім'я
+Friends on your home network find you by themselves. == Друзі в домашній мережі знайдуть тебе самі.
+Holds {s}, for friends on your home network. == Містить {1}, для друзів у домашній мережі.
+Everyone who gets this code can see the address. == Адресу побачать усі, хто отримає цей код.
+On your router, forward TCP port {n} to {t}, and port {n} to host games. == На роутері переспрямуй TCP-порт {1} на {2}, а для створення ігор порт {3}.
+Not in the code yet. {t} == Ще не в коді. {1}
+Add a friend == Додати друга
+Their code, {s} pastes == Код друга, {1} вставляє
+Your name for them == Як ти його звеш
+A good code, with no address in it. == Код правильний, без адреси.
+A good code. Your launcher will connect to {s} == Код правильний. Лаунчер під'єднається до {1}
+Get the code from them directly. It is how your launcher knows it is really them. == Візьми код прямо в друга. Так лаунчер знає, що це точно він.
+Friends list == Список друзів
+Friends list on == Список друзів увімкнено
+{s} invites you == {1} кличе тебе
+Add Spice Bandits to the library first == Спершу додай Spice Bandits до бібліотеки
+Close your game to join == Закрий гру, щоб увійти
+Not now == Не зараз
+Backup failed, nothing changed: {t} == Копія не вдалася, нічого не змінилося: {1}
+Could not bring over your old save: {t} == Не вдалося перенести старе збереження: {1}
+Your save from the old folder is in the backups (Saves page), ready to restore. == Збереження зі старої папки є серед копій (сторінка Збереження), його можна повернути.
+Brought over your save from the version before. == Перенесено збереження з попередньої версії.
+Made by you == Зроблено тобою
+Before a Debug page change == До зміни в Налагодженні
+Before a save editor change == До зміни в редакторі
+Before a restore == До відновлення
+Your save from beta 3 == Твоє збереження з бети 3
+Before an in-game reset == До скидання у грі
+Deleted save "{s}" == Видалене збереження "{1}"
+That backup is gone. == Цієї копії вже немає.
+Restore failed: {t} == Відновити не вдалося: {1}
+Restored the backup from {s}. Your save from before is in the backups too. == Відновлено копію від {1}. Попереднє збереження теж є серед копій.
+That is not a save backup. == Це не копія збереження.
+Could not delete the backup: {t} == Не вдалося видалити копію: {1}
+Deleted the backup. == Копію видалено.
+Opened the save folder. == Папку збереження відкрито.
+Opened the logs folder. == Папку логів відкрито.
+Backed up to {s} == Копію записано в {1}
+There are no backups yet. == Копій ще немає.
+Restored the backup from {s}. == Відновлено копію від {1}.
+The name can't be empty. == Ім'я не може бути порожнім.
+Your name is now {s}. == Тепер тебе звуть {1}.
+Spice is now {s}. == Прянощів тепер: {1}.
+Upgrade points are now {n}. == Очок покращень тепер: {1}.
+Every Upgrades yard skill is now at its top level. == Усі навички Двору покращень тепер на максимумі.
+Friend Power is now at its top level. == Сила друзів тепер на максимумі.
+Stars added to {n} beaten levels. == Зірки додано, пройдених рівнів: {1}.
+Unlocked every level, tower, item and outfit. == Відкрито всі рівні, вежі, предмети й вбрання.
+Unlocked every level (none marked as beaten). == Відкрито всі рівні (жоден не позначено пройденим).
+Medals earned == Отримано медалей
+Stars == Зірки
+it has values no card has == є значення, яких не буває в картках
+not a score card == це не картка
+made by another launcher version == з іншої версії лаунчера
+changed or damaged since it was exported == змінено або пошкоджено після експорту
+This save is marked as modified, so it can't export a score card. == Це збереження позначено як змінене, тому картку експортувати не можна.
+The records file was changed by hand, so there is no card to export. == Файл рекордів змінено вручну, тому експортувати нічого.
+Could not write the score card: {t} == Не вдалося записати картку: {1}
+can't be read == не читається
+not a normal file == не звичайний файл
+too big for a score card == завеликий для картки
+only 50 cards fit == вміщається лише 50 карток
+Welcome == Вітаємо
+Your game == Твоя гра
+Basic settings == Основні налаштування
+Game tweaks == Зміни гри
+Your save == Твоє збереження
+All set == Усе готово
+First-time setup == Перше налаштування
+Step {n} of {n} == Крок {1} з {2}
+Skip setup == Пропустити
+Start == Почати
+Finish == Готово
+Next == Далі
+Setup done. Press Play to start the game. == Налаштування завершено. Натисни Грати, щоб запустити гру.
+Welcome to Rust iOS == Вітаємо в Rust iOS
+This launcher runs Spice Bandits 1.14 with touchHLE. == Цей лаунчер запускає Spice Bandits 1.14 через touchHLE.
+Add your own copy of the game and check it is the stock 1.14. == Додай свою копію гри й перевір, що це оригінальна 1.14.
+Get the level and costume files the game used to download. == Отримай файли рівнів і костюмів, які раніше завантажувала гра.
+Pick a window size, volume and colours. == Вибери розмір вікна, гучність і кольори.
+Name your first save. == Назви перше збереження.
+It takes about two minutes. You can skip it and change everything later. == Це займе близько двох хвилин. Можна пропустити й змінити все пізніше.
+Added to the library. == Додано до бібліотеки.
+That game is not Spice Bandits. == Ця гра не Spice Bandits.
+That file is not a readable .ipa. == Цей файл не читається як .ipa.
+Spice Bandits in your library == Spice Bandits у твоїй бібліотеці
+Not found yet. Add your .ipa below. == Ще не знайдено. Додай свій .ipa нижче.
+Stock 1.14 check (SHA-1) == Перевірка оригіналу 1.14 (SHA-1)
+No game chosen yet. == Гру ще не вибрано.
+A folder (.app) can't be checked. == Папку (.app) перевірити не можна.
+The check needs the original .ipa file. == Для перевірки потрібен оригінальний файл .ipa.
+Checking... == Перевірка...
+Reading the whole file. == Читання всього файлу.
+Matches the stock Spice Bandits 1.14 IPA. == Збігається з оригінальним IPA Spice Bandits 1.14.
+Not the stock 1.14 IPA{s}. It may still run. == Не оригінальний IPA 1.14{1}. Усе одно може працювати.
+Fixes are made in memory, so your IPA is never changed. == Виправлення робляться в пам'яті, твій IPA ніколи не змінюється.
+Copying... == Копіювання...
+Add to library == Додати
+It is copied into the games folder. You can also drop the .ipa on this window. == Він копіюється в папку ігор. Можна й перетягнути .ipa на це вікно.
+The game downloads levels and costumes from servers that no longer run. == Гра завантажує рівні й костюми із серверів, яких уже немає.
+The launcher keeps them in a folder and serves them to the game instead. == Лаунчер тримає їх у папці й сам віддає грі.
+Downloading the server files... == Завантаження файлів сервера...
+Keep the launcher open until it finishes. The progress is below. == Не закривай лаунчер до кінця завантаження. Поступ нижче.
+Every level, map and costume the game uses is here and whole. == Усі рівні, мапи й костюми гри на місці й цілі.
+Go back a step and add Spice Bandits. == Повернися на крок і додай Spice Bandits.
+Without them, most levels, maps and costumes are missing in the game. == Без них у грі бракує більшості рівнів, мап і костюмів.
+The folder is empty. == Папка порожня.
+In the folder: {n} files, {n} MB. == У папці: файлів {1}, {2} МБ.
+Download (about 120 MB) == Завантажити (близько 120 МБ)
+Download the rest == Завантажити решту
+Progress == Поступ
+Or use a local folder or zip == Або взяти з папки чи zip
+Folder or .zip with tditems and tdlevels == Папка або .zip з tditems і tdlevels
+You can skip this: the game runs without them, and the Server files page can get them later. == Можна пропустити: гра працює і без них, а сторінка Файли сервера завантажить їх пізніше.
+Removes the game's ad banners and pop-up offers. == Прибирає рекламу й спливні пропозиції гри.
+The intro movie plays a bit glitchy in the emulator, so it is skipped by default. == Заставка глючить в емуляторі, тому зазвичай пропускається.
+Shops, the fitting room, lobbies and recovered levels work without the old servers. == Крамниці, примірочна, кімнати й повернуті рівні працюють без старих серверів.
+XP, levels, ranks, stars and upgrade points work offline. == XP, рівні, звання, зірки й очки покращень працюють офлайн.
+Game window == Вікно гри
+HD rendering (sharper 3D and text) == HD-графіка (чіткіше 3D і текст)
+Full screen (stretched) == Повний екран (розтягнутий)
+Full screen (letterboxed) == Повний екран (зі смугами)
+Launcher colours == Кольори лаунчера
+Custom == Власні
+{t}. More in the Customise page. == {1}. Більше на сторінці Оформлення.
+Monitor, frame rate and the rest are in Settings. == Монітор, кадри й решта є в Налаштуваннях.
+Add the game first. == Спершу додай гру.
+Saves belong to a game. Go back a step, or name saves later from the bottom-left corner. == Збереження належать до гри. Повернися на крок або назви їх пізніше в лівому нижньому куті.
+Each save is a separate game: progress, coins and unlocks. You can have several. == Кожне збереження - окрема гра: поступ, монети й відкриття. Їх може бути кілька.
+To skip the tutorial, pick Pre-made saves, then Tutorial skipped. == Щоб пропустити навчання, вибери Готові збереження, потім Навчання пропущено.
+Your saves == Твої збереження
+Name the save you play on == Назви збереження, на якому граєш
+You play on "{s}". == Ти граєш на "{1}".
+Later: the game at the bottom left switches, copies and renames saves. Backups are kept. == Потім: гра ліворуч унизу змінює, копіює і перейменовує збереження. Копії зберігаються.
+You're ready. Press Play at the top right to start the game. Here is where things are: == Готово. Натисни Грати праворуч угорі, щоб почати. Ось де що є:
+Your games. Double-click one to play it. == Твої ігри. Подвійний клац запускає гру.
+HD rendering, window size, frame rate, sound. == HD-графіка, розмір вікна, кадри, звук.
+The launcher's colours, with presets. == Кольори лаунчера й готові теми.
+Patches (no ads, skip intro...) and quick save changes. == Патчі (без реклами, без заставки...) і швидкі зміни.
+Every value in the save, with Apply and Revert. == Усі значення збереження, з кнопками Застосувати й Повернути.
+Level and costume files, and sharing them with friends. == Файли рівнів і костюмів, роздача друзям.
+The first time you host a multiplayer game, your firewall may ask about it: allow it, or friends can't join. == Коли вперше створиш мережеву гру, брандмауер може запитати: дозволь, інакше друзі не зможуть увійти.
+Set == ОК
+GitHub's answer couldn't be read. Try again later. == Не вдалося прочитати відповідь GitHub. Спробуй пізніше.
+The system's curl is missing. == Немає системної програми curl.
+The download was cut off. == Завантаження перервалося.
+The download couldn't be saved. Is the disk full? == Не вдалося зберегти завантаження. Диск повний?
+Couldn't make a secure connection to GitHub. == Не вдалося безпечно під'єднатися до GitHub.
+Couldn't reach GitHub. Check your internet connection. == GitHub недоступний. Перевір під'єднання до Інтернету.
+The answer came from somewhere other than GitHub. == Відповідь прийшла не від GitHub.
+GitHub is limiting checks from your network. Try again in an hour. == GitHub обмежує запити з твоєї мережі. Спробуй за годину.
+GitHub doesn't have that file. == На GitHub немає цього файлу.
+GitHub answered with an error ({s}). == GitHub відповів помилкою ({1}).
+The update was stopped. == Оновлення зупинено.
+The download is bigger than it should be. == Завантаження більше, ніж має бути.
+The download has a file with a bad path: {t} == У завантаженні файл із хибним шляхом: {1}
+The download has an unexpected file: {t} == У завантаженні неочікуваний файл: {1}
+The download has a file twice: {t} == У завантаженні файл повторюється: {1}
+Couldn't unpack {s}: {s} == Не вдалося розпакувати {1}: {2}
+The download unpacks to far too much. == Після розпакування завантаження завелике.
+The download is broken: {t} == Завантаження пошкоджене: {1}
+The download has a link in it: {t} == У завантаженні є посилання: {1}
+The download is broken. == Завантаження пошкоджене.
+The download has no {s}. == У завантаженні немає {1}.
+The launcher can't update this copy by itself. == Лаунчер не може сам оновити цю копію.
+The launcher isn't allowed to change the files in {s}. == Лаунчеру не можна змінювати файли в {1}.
+Another launcher window is updating already. == Інше вікно лаунчера вже оновлюється.
+The last update has to be undone first. Restart the launcher. == Спершу треба скасувати минуле оновлення. Перезапусти лаунчер.
+Couldn't clear the last update: {t} == Не вдалося прибрати минуле оновлення: {1}
+This release has no checksum for the file. == Цей випуск не має контрольної суми файлу.
+Downloading == Завантаження
+The download doesn't match its checksum, so it wasn't used. == Завантаження не збіглося з контрольною сумою, тому не використане.
+Unpacking == Розпакування
+Testing == Перевірка
+The new version doesn't start on this computer, so it wasn't installed. == Нова версія не запускається на цьому комп'ютері, тому її не встановлено.
+The new app's signature is broken, so it wasn't installed. == Підпис нового застосунку пошкоджено, тому його не встановлено.
+The download is a different version than it says. == Завантаження не тієї версії, що вказано.
+Couldn't start the update: {t} == Не вдалося почати оновлення: {1}
+Couldn't replace {s} ({s}). == Не вдалося замінити {1} ({2}).
+{t} Putting the old files back failed too ({s}). They are in {s} == {1} Повернути старі файли теж не вдалося ({2}). Вони в {3}
+{t} The old version is still in place. == {1} Стара версія на місці.
+The last update didn't finish, so the old version was put back. == Минуле оновлення не завершилося, тому повернуто стару версію.
+You have the newest version ({s}). == У тебе найновіша версія ({1}).
+Check for updates == Перевірити оновлення
+Updates are only installed when you say so. == Оновлення встановлюються лише за твоєю згодою.
+Look for updates once a day == Перевіряти оновлення раз на день
+Offer betas == Пропонувати бета-версії
+On while you use a beta == Увімкнено, поки в тебе бета
+·  {s} download == ·  завантаження {1}
+Version {s} is available == Доступна версія {1}
+You have {s} == У тебе {1}
+There is no download for this system. == Для цієї системи завантаження немає.
+The launcher restarts. Multiplayer needs the same version on every computer. == Лаунчер перезапуститься. Для мережевої гри потрібна однакова версія на всіх комп'ютерах.
+Later == Пізніше
+Open download page == Відкрити сторінку завантаження
+Update == Оновити
+Updating to {s} == Оновлення до {1}
+The version you have stays in place until the new one is checked. == Твоя версія лишається, доки нову не перевірено.
+Version {s} is ready == Версія {1} готова
+Close the game, then choose Install. == Закрий гру й вибери Встановити.
+Install == Встановити
+The update wasn't installed == Оновлення не встановлено
+Try again == Ще раз
+Updated to {s} == Оновлено до {1}
+What changed == Що нового
+Move Spice Launcher to your Applications folder and try again. Or download the new version and replace the app yourself. Your saves and settings are kept somewhere else, so they stay. == Перенеси Spice Launcher у папку Програми й спробуй знову. Або завантаж нову версію і заміни застосунок самостійно. Збереження й налаштування лежать в іншому місці й залишаться.
+To update by hand, download the new version, unpack it, close the launcher and copy the new files over the old ones. Your saves and settings aren't in the download, so they stay. == Щоб оновити вручну, завантаж нову версію, розпакуй, закрий лаунчер і скопіюй нові файли поверх старих. Збережень і налаштувань у завантаженні немає, вони залишаться.
+AIR == ПОВІТРЯ
+Couldn't save == Не збережено
+Saved == Збережено
+Quit now? == Вийти зараз?
+Progress in this level will be lost. == Поступ на цьому рівні пропаде.
+Quit == Вийти
+The last save failed, so recent progress may be lost. == Останнє збереження не вдалося, недавній поступ може пропасти.
+Quit anyway == Усе одно вийти
+Enter quits · Esc keeps playing == Enter виходить · Esc повертає в гру
+Keep playing == Грати далі
+star == зірка
+stars == зірки
+tower == вежі
+outfit and item == вбрання й предмети
+everyone == усі
+{n} of {n} files ok == Справних файлів: {1} з {2}
+Highest stats for {t}. Applies on the next launch. == Найвища статистика: {1}. Спрацює під час наступного запуску.
+Lowest stats for {t}. Applies on the next launch. == Найнижча статистика: {1}. Спрацює під час наступного запуску.
+New stats and outfit for {t}. Applies on the next launch. == Нова статистика й вбрання: {1}. Спрацює під час наступного запуску.
+New name for {t}. Applies on the next launch. == Нове ім'я: {1}. Спрацює під час наступного запуску.
+Spice is now {n}. == Прянощів тепер: {1}.
+Upgrade points is now {n}. == Очок покращень тепер: {1}.
+Money is now {n}. == Грошей тепер: {1}.
+Not the stock 1.14 IPA (this is {s}). It may still run. == Не оригінальний IPA 1.14 (це {1}). Усе одно може працювати.
+
+[game]
+Play == Грати
+Career == Кар'єра
+Tech shop == Крамниця техніки
+Spice shop == Крамниця спецій
+Upgrades yard == Двір покращень
+Upgrades == Покращення
+Medals == Медалі
+Friends == Друзі
+Map == Мапа
+Menu == Меню
+Mute == Без звуку
+Done == Готово
+Cancel == Скасувати
+Back == Назад
+Apply == Застосувати
+Wear == Одягти
+Fitting == Примірка
+Resume == Продовжити
+Retry == Повторити
+Reset == Скинути
+Skip == Пропустити
+Share == Поділитися
+Invite == Запросити
+Join == Увійти
+Host == Створити
+Confirm == Підтвердити
+Yes == Так
+No == Ні
+OK == ОК
+Sorry == На жаль
+Success == Успіх
+Loading == Завантаження
+Players == Гравці
+Pirate == Пірат
+Points == Очки
+Name == Ім'я
+Level == Рівень
+Info == Інфо
+Description == Опис
+Spice == Спеції
+Free Spice == Безкоштовні спеції
+Free stuff == Безкоштовно
+Get it! == Отримати!
+Your balance == Ваш баланс
+Your base == Ваша база
+your XP: == ваш досвід:
+XP gained: == Отримано досвіду:
+towers built: == збудовано веж:
+creeps killed: == убито ворогів:
+money spent: == витрачено грошей:
+longest kill chain: == найдовша серія:
+early waves: == ранні хвилі:
+top level upgrades: == покращено до межі:
+upgrade points == очки покращень
+tower development: == розвиток веж:
+location progress: == поступ за місцями:
+Highest XP earned: == Найбільше досвіду:
+Personal best: == Особистий рекорд:
+Weekly rank: == Місце за тиждень:
+Top skills == Найкращі навички
+Battle medals == Бойові медалі
+Trip medals == Медалі подорожей
+Friendly pirates == Дружні пірати
+Change name == Змінити ім'я
+Switch account == Змінити акаунт
+Invite people == Запросити людей
+Credits == Автори
+Pull off == Зняти
+Body == Тіло
+Hats == Капелюхи
+Pants == Штани
+Accessories == Аксесуари
+the outfit == вбрання
+place tower == поставте вежу
+build here == будуйте тут
+LOCKED == ЗАКРИТО
+UNLOCKED == ВІДКРИТО
+Still locked == Ще закрито
+LEVEL UP! == НОВИЙ РІВЕНЬ!
+Congratulations! == Вітаємо!
+Tap to continue == Торкніться, щоб продовжити
+Tap to upgrade == Торкніться, щоб покращити
+Tap to skip == Торкніться, щоб пропустити
+#0584228f == Торкніться, щоб застосувати магію або купити її за спеції.
+no medals yet... == медалей ще немає...
+#279f8c55 == медалі (торкніться, щоб дізнатися більше)
+more stats == більше статистики
+reset progress == скинути поступ
+reset tutorial == скинути навчання
+Reset progress? == Скинути поступ?
+#bef2a562 == Справді скинути весь поступ? Пройдені рівні, медалі, відкрита зброя та спеції зникнуть.
+#d8362ea4 == Хочете вийти з поточної гри?
+Do you want to buy {t} for {n} spice? == Купити {1} за {2} спецій?
+Do you want to unlock {t} for {n} spice? == Відкрити {1} за {2} спецій?
+You need {n} more spice to buy {t} == Бракує {1} спецій, щоб купити {2}
+You have {n} upgrade points == Очок покращень: {1}
+get {n} upgrade points for {n}sp == Очки покращень: {1} за {2} сп.
+{n} seconds left == Залишилося секунд: {1}
+{n} seconds remaining... == Залишилося секунд: {1}...
+lvl {n} == рів. {1}
+Lvl {n} == Рів. {1}
+Not enough upgrade points == Бракує очок покращень
+#5fd27e16 == Отримайте більше очок, щоб покращувати далі
+Possible upgrades == Можливі покращення
+New stuff unlocked: == Нове відкрито:
+Congratulations, you are now level {n} == Вітаємо, тепер у вас рівень {1}
+#7325a97c == Рівень зросте, коли ви будете в мережі!
+Entering game... == Вхід у гру...
+Please Wait… == Зачекайте…
+Waiting for opponents... == Чекаємо суперників...
+Waiting for other players... == Чекаємо інших гравців...
+Waiting for sync... == Чекаємо синхронізації...
+Loading room data. == Завантаження кімнати.
+Unable to find opponents == Суперників не знайдено
+You are offline == Ви не в мережі
+Internet connection required == Потрібен інтернет
+#1dd6a25a == Для гри в мережі потрібен інтернет
+Normal == Звичайний
+Sudden Death == Раптова смерть
+Air Attack == Повітряна атака
+Camps == Табори
+Competition == Змагання
+Cooperative == Спільний
+Training == Тренування
+#292c8b3b == Навчіться грати
+Defend the base alone == Захищайте базу самотужки
+#02ad6d84 == Нікого не підпускайте до бази
+Mostly air enemy units == Переважно повітряні вороги
+Protect a base together == Захищайте базу разом
+Play against each other == Грайте одне проти одного
+Play with others == Грайте з іншими
+Enemies appear from here == Вороги з'являються звідси
+#9e9410f7 == Швидкість керує наступними хвилями
+Place a mine here == Поставте міну тут
+Minigun == Мініган
+Guns == Гармати
+Sniper == Снайпер
+Eagle Eye == Орлине око
+Missiles == Ракети
+Baby Nuke == Малюк-атом
+Daddy Nuke == Тато-атом
+Duke Nuke == Герцог-атом
+Chemical == Хімія
+Acid sprinkler == Розпилювач кислоти
+Sprinkler == Розпилювач
+Goo cannon == Слизова гармата
+Electric == Електрика
+Gravity Gun == Гравігармата
+Power Gateway == Енергобрама
+Ultra Gateway == Ультрабрама
+BBQ == Барбекю
+Anti-Aircraft == Зенітка
+AA Missiles == Зенітні ракети
+AA Sniper == Зенітний снайпер
+Buff towers == Вежі підтримки
+Phonograph == Фонограф
+Megaphone == Мегафон
+Radar == Радар
+Ammo Supply == Боєприпаси
+Gatling Supergun == Супергармата Гатлінга
+{t} mk{n} == {1} mk{2}
+ML{n} Missiles == Ракети ML{1}
+{n}MV Tesla Coil == Котушка Тесли {1} МВ
+{n}MV Tesla coil == Котушка Тесли {1} МВ
+#0907d512 == Проста гармата. Стріляє кулями.
+Improved minigun == Покращений мініган
+Best basic minigun == Найкращий простий мініган
+Close range, extreme damage == Мала дальність, величезна шкода
+Improved close range supergun == Покращена супергармата ближнього бою
+The ultimate machine gun == Найкращий кулемет
+Great range, decent damage == Велика дальність, непогана шкода
+Even better range == Дальність ще більша
+Huge range == Величезна дальність
+Short range missiles == Ракети малої дальності
+Mid range improved missiles == Покращені ракети середньої дальності
+#16c1e09e == Далекі ракети з наведенням за свічкою
+Massive damage, radiation effect == Величезна шкода й радіація
+Faster reload, higher damage == Швидше перезаряджання, більша шкода
+#bdf58459 == Найкраща зброя масового ураження
+Double missile launcher == Подвійна ракетна установка
+Triple missile launcher == Потрійна ракетна установка
+Ultimate quadruple launcher == Найкраща четверна установка
+Poison the ground == Отруює землю
+Improved poison tower == Покращена отруйна вежа
+#d3523bb3 == Найкраща з простих отруйних веж
+Slow down the enemy == Сповільнює ворога
+Slow down even more == Сповільнює ще сильніше
+Ultra thick gel == Надгустий гель
+Funnel-Armed Rad-Toxin tower == Радіотоксична вежа з лійками
+Even more toxic == Ще отруйніша
+Ultimate chemical weapon == Найкраща хімічна зброя
+Combat grade Tesla coil == Бойова котушка Тесли
+#2767c3ef == Вища напруга, шкода й дальність
+Ultimate Tesla coil == Найкраща котушка Тесли
+Make the enemies levitate == Піднімає ворогів у повітря
+#330d4bcc == Тримає в повітрі кількох ворогів
+#ac0b9f9c == Найкраща гравігармата з усіх
+Continuous electrical damage == Постійна шкода струмом
+Higher voltage, better range == Вища напруга, більша дальність
+Roast them! == Підсмажте їх!
+#88b67bb4 == Велика шкода повітряним ворогам
+Improved AA == Покращена зенітка
+Best AA turret == Найкраща зенітна турель
+Powerful anti-aircraft missiles == Потужні зенітні ракети
+Better range and damage == Більша дальність і шкода
+The ultimate aircraft destroyer == Найкращий винищувач літаків
+Improved AA sniper == Покращений зенітний снайпер
+Most impressive range == Вражаюча дальність
+Boost the nearby towers == Підсилює сусідні вежі
+Higher bonus, better range == Більший бонус і дальність
+Best versatile booster == Найкращий універсальний підсилювач
+Dramatically boosts range == Значно збільшує дальність
+Boosts the range by {n} == Збільшує дальність на {1}
+Boosts the range {n}! == Збільшує дальність на {1}!
+#5d731963 == Збільшує скорострільність
+Higher boost == Більше підсилення
+Boosts the ROF by {n} == Збільшує скорострільність на {1}
+Freeze magic == Магія холоду
+Disco Magic == Магія диско
+Active Defense == Активний захист
+Mines == Міни
+Portals == Портали
+Freeze == Холод
+Disco == Диско
+Magic == Магія
+#079e4cd2 == Зупиняє всіх на якийсь час
+Disorient the enemy == Збиває ворога з пантелику
+Emergency tower defense mechanism == Екстрений захист веж
+Minefield? Cool! == Мінне поле? Круто!
+#aa32f81f == Телепортуйте ворогів куди завгодно!
+Friend Power == Сила друзів
+Range == Дальність
+Damage == Шкода
+Mass builder == Масовий будівник
+Wizard == Чарівник
+Gunslinger == Стрілець
+Freezeer == Заморожувач
+Frequent upgrader == Частий покращувач
+Disco Star == Зірка диско
+Swift reloader == Швидке перезаряджання
+Miner == Мінер
+Chemical mastery == Майстер хімії
+Career builder == Кар'єрист
+Better bullets == Кращі кулі
+Destructor == Руйнівник
+Interest == Відсотки
+Engineer == Інженер
+Nuke’em == Ядерний удар
+First class == Перший клас
+{n} range of all towers per level == {1} до дальності всіх веж за рівень
+{n} damage of all towers per level == {1} до шкоди всіх веж за рівень
+{n} to cost of all newly placed towers per level == {1} до ціни нових веж за рівень
+{n} to all magic duration == {1} до тривалості всієї магії
+{n} to ROF of all gun based towers per level == {1} до скорострільності кульових веж за рівень
+{n} to Freeze duration == {1} до тривалості холоду
+{n} to cost of all tower upgrades per level == {1} до ціни покращень веж за рівень
+{n} to Disco Magic duration == {1} до тривалості магії диско
+{n} ROF to all missiles per level == {1} до скорострільності ракет за рівень
+{n} to mine damage == {1} до шкоди мін
+{n} to duration of chemical tower effects per level == {1} до тривалості дії хімії за рівень
+{n} to active defense damage == {1} до шкоди активного захисту
+{n} to XP gain on level completion == {1} до досвіду за проходження рівня
+{n} damage of all bullet-guns per level == {1} до шкоди кульової зброї за рівень
+{n} money return on tower demolition per level == {1} до повернення грошей за знесення вежі за рівень
+{n} to money gain from creeps == {1} до грошей за ворогів
+{n} to damage of high-tech towers per level == {1} до шкоди високотехнологічних веж за рівень
+{n} nuke radiation damage per level == {1} до шкоди від радіації за рівень
+{n} to cost of upgrading towers to top-of-the-line ones per level == {1} до ціни найвищих покращень за рівень
+Kills in a row == Убивства поспіль
+Upgraded to top level == Покращено до межі
+Savings genius == Геній ощадливості
+Magician == Маг
+Variety == Розмаїття
+Spice medal == Медаль спецій
+Kill {n} enemies in a single kill chain == Убийте {1} ворогів за одну серію
+Upgrade {n} buildings to the top level == Покращити до межі будівель: {1}
+Have ${n} at the end of a won match == Закінчіть виграну гру з ${1}
+Win {n} games in {t} mode == Перемог у режимі «{2}»: {1}
+Win {n} games in normal multiplayer mode == Перемог у звичайній грі в мережі: {1}
+Win {n} games in sudden death mode == Перемог у режимі «Раптова смерть»: {1}
+#9551976e == Переможіть, запустивши всі хвилі достроково
+#bd6c7321 == Переможіть у раптовій смерті, запустивши всі хвилі достроково
+#11be59f4 == Переможіть, запустивши достроково більшість хвиль
+#2663a8bb == Переможіть, запустивши достроково половину хвиль
+Use {t} {n} times == Застосувати «{1}», разів: {2}
+Use mines {n} times == Застосувати міни, разів: {1}
+Use magic {n} times == Застосувати магію, разів: {1}
+#4d811269 == Застосуйте магію у грі
+Built all tower types == Збудуйте вежі всіх видів
+Build {n} machine guns == Збудувати кулеметів: {1}
+Build {n} Machine Guns == Збудувати кулеметів: {1}
+Build {n} Missile towers == Збудувати ракетних веж: {1}
+Build {n} Acid towers == Збудувати кислотних веж: {1}
+Build {n} Electricity towers == Збудувати електричних веж: {1}
+Build {n} Anti Aircraft towers == Збудувати зенітних веж: {1}
+Build {n} Buff towers == Збудувати веж підтримки: {1}
+#2468767a == Вітаємо в таборі, кадете! Ви будуєте вежі, а вони стріляють.\n\nТоркніться, щоб продовжити...
+#134bd7c1 == Це ваша база. Не дайте людям її знищити!
+#2f05fb89 == Це ваша база. Не дайте її знищити!
+#996f9728 == За кожного вбитого землянина ви отримуєте гроші.\n\nВитрачайте їх на нові вежі або покращуйте наявні.
+#0114afb6 == Тепер збудуйте 4 мінігани в позначених місцях.
+#d9f18398 == Вежі можна покращувати або продавати.\n\nПокращмо їх!
+#e5de2661 == Чудово. Тепер покращте інші вежі.
+#01ce397c == Вежу можна й продати. Спробуйте!
+#51938924 == Ця вежа жодного разу не вистрілила. Продайте її та поверніть частину грошей.
+#b97f7bc7 == На тренуванні так робити не можна!
+#5a767d99 == У вас чудово виходить, новачку.\n\nЗастосуйте до цих людей магію диско. Вона зіб'є їх з пантелику.
+#5f528ca4 == Спробуйте магію диско
+#5df89cca == Гарно, правда?\n\nТепер спробуймо активний захист.\n\nУсі вежі битимуть струмом ворогів поруч із собою.
+Try Active Defense now == Спробуйте активний захист
+Now try using mines! == Тепер спробуйте міни!
+#9ab484a6 == Магія вміє більше. Якщо ворога не можна кудись пускати, поставте міну.\n\nПоставмо одну на шляху до нашої бази.

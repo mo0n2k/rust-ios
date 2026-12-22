@@ -432,6 +432,11 @@ pub(super) fn inject(env: &mut Environment, body: &Value) {
 }
 
 fn alert(env: &mut Environment, text: &str) {
+    let text = &if crate::lang::game_can_draw() {
+        crate::lang::tr(text)
+    } else {
+        text.into()
+    };
     let title = get_static_str(env, "Multiplayer");
     let message = ns_string::from_rust_string(env, text.to_string());
     let ok = get_static_str(env, "OK");

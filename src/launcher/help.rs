@@ -262,9 +262,9 @@ fn wrap(
             if word.is_empty() {
                 continue;
             }
-            let ww = c.text_width(size, word, bold);
+            let ww = c.raw_width(size, word, bold);
             let mut sw = if space && lx > 0 {
-                (c.text_width(size, "a a", bold) - c.text_width(size, "aa", bold)).max(3)
+                (c.raw_width(size, "a a", bold) - c.raw_width(size, "aa", bold)).max(3)
             } else {
                 0
             };
@@ -299,7 +299,7 @@ fn wrap(
             // Measure the whole run, as it is drawn, so the next run starts
             // exactly where this one ends.
             let r = line.last().unwrap();
-            lx = r.x - x + c.text_width(size, &r.text, bold);
+            lx = r.x - x + c.raw_width(size, &r.text, bold);
             space = false;
         }
     }
@@ -308,13 +308,13 @@ fn wrap(
 
 /// Cuts a word that is wider than a whole line into parts that fit.
 fn split_word<'a>(c: &Canvas, size: f32, word: &'a str, bold: bool, max_w: i32) -> Vec<&'a str> {
-    if c.text_width(size, word, bold) <= max_w {
+    if c.raw_width(size, word, bold) <= max_w {
         return vec![word];
     }
     let mut parts = vec![];
     let (mut start, mut w) = (0, 0);
     for (i, ch) in word.char_indices() {
-        let cw = c.text_width(size, ch.encode_utf8(&mut [0; 4]), bold);
+        let cw = c.raw_width(size, ch.encode_utf8(&mut [0; 4]), bold);
         if i > start && w + cw > max_w {
             parts.push(&word[start..i]);
             (start, w) = (i, 0);
@@ -388,7 +388,7 @@ fn layout(c: &Canvas, blocks: &[Block], w: i32, muted: bool) -> (Vec<Line>, i32)
                 let tx = if marker.is_empty() {
                     ind + 16
                 } else {
-                    ind + c.text_width(BODY, marker, true).max(14) + 8
+                    ind + c.raw_width(BODY, marker, true).max(14) + 8
                 };
                 for (i, runs) in wrap(c, &inline(t), BODY, tx, w - tx, false)
                     .into_iter()
@@ -441,23 +441,23 @@ pub fn draw_lines(c: &mut Canvas, lines: &[Line], x: i32, y: i32, clip: (i32, i3
             Mark::None => {}
             Mark::Dot(dx) => c.circle((x + dx) as f32, ly as f32 + LH as f32 / 2.0, 2.4, accent()),
             Mark::Text(dx, t) => {
-                c.text(x + dx, ty, l.size, accent(), t, true);
+                c.text_raw(x + dx, ty, l.size, accent(), t, true);
             }
         }
         for r in &l.runs {
             match r.style {
                 Style::Code => {
-                    let w = c.text_width(l.size, &r.text, false);
+                    let w = c.raw_width(l.size, &r.text, false);
                     c.round_rect_a(x + r.x - 3, ly + 1, w + 6, LH - 2, 4, field(), 0.95);
                     c.round_border_a(x + r.x - 3, ly + 1, w + 6, LH - 2, 4, line_col(), 0.6);
-                    c.text(x + r.x, ty, l.size, accent(), &r.text, false);
+                    c.text_raw(x + r.x, ty, l.size, accent(), &r.text, false);
                 }
                 Style::Bold => {
-                    c.text(x + r.x, ty, l.size, text_col(), &r.text, true);
+                    c.text_raw(x + r.x, ty, l.size, text_col(), &r.text, true);
                 }
                 Style::Normal => {
                     let col = if l.muted { muted() } else { body };
-                    c.text(x + r.x, ty, l.size, col, &r.text, false);
+                    c.text_raw(x + r.x, ty, l.size, col, &r.text, false);
                 }
             }
         }
@@ -672,7 +672,7 @@ fn draw_page(ui: &mut Ui, st: &mut State, (x0, top, w, h): (i32, i32, i32, i32))
 impl Line {
     /// Where the line's text ends.
     pub fn right(&self, c: &Canvas) -> i32 {
-        let end = |r: &Run| r.x + c.text_width(self.size, &r.text, r.style == Style::Bold);
+        let end = |r: &Run| r.x + c.raw_width(self.size, &r.text, r.style == Style::Bold);
         self.runs.iter().map(end).max().unwrap_or(0)
     }
 }

@@ -1,0 +1,1392 @@
+# es: the launcher, then (after [game]) the game. How it works: src/lang.rs
+Profile == Perfil
+Medals == Medallas
+Records == Récords
+Friends == Amigos
+{n} of {n} medals == {1} de {2} medallas
+{n} of {n} levels beaten, {n} {t} == {1} de {2} niveles superados, {3} {4}
+Modified save: it can't record new results or export a score card. == Partida modificada: no puede guardar récords nuevos ni exportar una tarjeta.
+The records file was changed by hand, so it isn't used. New results start a new one. == El archivo de récords se cambió a mano, así que no se usa. Los nuevos resultados crean otro.
+All == Todas
+Earned == Ganadas
+Not yet == Pendientes
+No medals yet. == Aún no hay medallas.
+Every medal is earned. == Tienes todas las medallas.
+Bronze == Bronce
+Silver == Plata
+Gold == Oro
+Special == Especial
+Earned {s} == Ganada el {1}
+{n} times == {1} veces
+{n} of {n} == {1} de {2}
+Export my card == Exportar mi tarjeta
+Your score card is in the folder that just opened. Send it to a friend. == Tu tarjeta está en la carpeta que se acaba de abrir. Envíasela a un amigo.
+Friends' cards folder == Tarjetas de amigos
+Refresh == Actualizar
+Read the friends' score cards again. == Se han vuelto a leer las tarjetas de los amigos.
+Put friends' cards in the folder, then press Refresh. Cards are unverified: anyone determined can fake one. == Pon las tarjetas de tus amigos en la carpeta y pulsa Actualizar. No están verificadas: alguien decidido puede falsificarlas.
+You == Tú
+No friends' cards yet. == Aún no hay tarjetas de amigos.
+Not used: {s} ({t}) == No usada: {1} ({2})
+Win a level and it shows up here. == Gana un nivel y aparecerá aquí.
+Star == Estrella
+Best score {n} == Mejor puntuación: {1}
+1 win == 1 victoria
+{n} wins == {1} victorias
+{s}, {t} recorded == {1}, {2}
+Beaten, no score recorded == Superado, sin puntuación guardada
+That path has no file name. == Esa ruta no tiene nombre de archivo.
+Could not make the games folder {s}: {t} == No se pudo crear la carpeta de juegos {1}: {2}
+Could not copy it into {s}: {t} == No se pudo copiar a {1}: {2}
+Could not finish the copy: {t} == No se pudo terminar la copia: {1}
+Still copying the last game. == Todavía se está copiando el último juego.
+Copying the game... == Copiando el juego...
+Added {s} to the library. == {1} se añadió a la biblioteca.
+Copied, but that file is not a readable game. == Copiado, pero ese archivo no es un juego legible.
+Could not open the game: {t} == No se pudo abrir el juego: {1}
+The .ipa is not readable: {t} == El .ipa no se puede leer: {1}
+Could not read the file list: {t} == No se pudo leer la lista de archivos: {1}
+The game's data names no server files. == Los datos del juego no nombran archivos del servidor.
+Stopped. == Detenido.
+No tditems or tdlevels files were found there. == No se encontraron archivos tditems ni tdlevels ahí.
+Could not open it: {t} == No se pudo abrir: {1}
+That file is not a zip. Pick a folder or a .zip. == Ese archivo no es un zip. Elige una carpeta o un .zip.
+Nothing is at that path. == No hay nada en esa ruta.
+Port {n} is not free ({s}). == El puerto {1} no está libre ({2}).
+Add the game first: its data lists the files. == Añade primero el juego: sus datos listan los archivos.
+Checking the server files... == Comprobando los archivos del servidor...
+You have all the server files ({s}) == Tienes todos los archivos del servidor ({1})
+No server files yet == Aún no hay archivos del servidor
+{n} of {n} server files are damaged == {1} de {2} archivos del servidor están dañados
+{n} of {n} server files are missing, {n} damaged == Faltan {1} de {2} archivos del servidor, {3} dañados
+{n} of {n} server files are missing == Faltan {1} de {2} archivos del servidor
+A download or import is already running. == Ya hay una descarga o importación en curso.
+Add Spice Bandits to the library first: its data lists the files. == Añade primero Spice Bandits a la biblioteca: sus datos listan los archivos.
+Downloading {n} files... == Descargando {1} archivos...
+Importing server files... == Importando archivos del servidor...
+{n} of {n} files ok{s} == {1} de {2} archivos bien{3}
+{n} of {n} files == {1} de {2} archivos
+Every file the game lists is here. == Están todos los archivos que lista el juego.
+{n} files the game lists are still missing. == Aún faltan {1} archivos que lista el juego.
+Stop == Parar
+Clear == Limpiar
+Nothing running == Nada en marcha
+Files that are already here and whole are kept. == Los archivos que ya están y son válidos se conservan.
+Zips are checked entry by entry, pictures by == Los zip se comprueban entrada a entrada y las imágenes
+their header. Failed files are retried. == por su cabecera. Los archivos fallidos se reintentan.
+Game server files == Archivos del servidor del juego
+Downloading... {n}% == Descargando... {1}%
+Download game assets (about 120 MB) == Descargar archivos del juego (unos 120 MB)
+Download game assets == Descargar archivos del juego
+Check == Comprobar
+Download == Descargar
+Open server files folder == Abrir carpeta de archivos del servidor
+Import == Importar
+Use local folder or zip == Usar carpeta o zip local
+Zip... == Zip...
+Folder... == Carpeta...
+Download sources == Fuentes de descarga
+1. The game's own servers == 1. Los servidores del propio juego
+{n}. Your mirror == {1}. Tu espejo
+Add == Añadir
+Up to four mirrors: remove one first. == Máximo cuatro espejos: quita uno primero.
+A mirror address starts with http:// or https:// == La dirección de un espejo empieza por http:// o https://
+Host asset mirror == Compartir como espejo
+Share my files == Compartir mis archivos
+Stopped sharing the server files. == Ya no se comparten los archivos del servidor.
+Reach == Alcance
+Home network == Red doméstica
+Internet == Internet
+Port == Puerto
+Pick a port from 1024 to 65535. == Elige un puerto de 1024 a 65535.
+Sharing the server files. == Compartiendo los archivos del servidor.
+this computer's address == la dirección de este equipo
+Friends at home: http://{t}:{n} == Amigos en casa: http://{1}:{2}
+once port {n} is forwarded on your router. == cuando abras el puerto {1} en tu router.
+{n} files sent so far. == {1} archivos enviados hasta ahora.
+Off. Friends add your address as a mirror. == Desactivado. Tus amigos añaden tu dirección como espejo.
+Internet mode shows your IP address to whoever == El modo Internet muestra tu dirección IP a quien se
+connects and shares the game developer's files. == conecte y comparte los archivos del creador del juego.
+The launcher never opens router or firewall ports. == El launcher nunca abre puertos del router ni del firewall.
+Only devices on your home network can connect. == Solo pueden conectarse los equipos de tu red doméstica.
+Sharing hands out the game developer's files. == Compartir reparte los archivos del creador del juego.
+Original {s} server == Servidor {1} original
+Costume items and previews: the game's own URLs == Trajes y vistas previas: las URL del propio juego
+Level ZIPs: the game's own URLs == ZIP de niveles: las URL del propio juego
+Costume items and previews; {n} game URLs point here == Trajes y vistas previas; {1} URL del juego apuntan aquí
+Level ZIPs (same names as the level server) == ZIP de niveles (mismos nombres que en el servidor)
+Your mirror == Tu espejo
+Added by you: tditems/ and tdlevels/ == Añadido por ti: tditems/ y tdlevels/
+Your local mirror == Tu espejo local
+Sharing == Compartiendo
+2017 menu art == Arte del menú de 2017
+Art from a later game version; you supply it, no download == Arte de una versión posterior; lo aportas tú, sin descarga
+Not on the list == No está en la lista
+Sources == Fuentes
+Opened {t} == Se abrió {1}
+Opened the 2017 art folder. == Se abrió la carpeta del arte de 2017.
+{n} files in the folder == {1} archivos en la carpeta
+No folder yet == Aún no hay carpeta
+{n} listed, {n} installed == {1} en la lista, {2} instalados
+Add the game to count files == Añade el juego para contar los archivos
+Checking == Comprobando
+Online == En línea
+No answer == Sin respuesta
+The game files and art are not part of this launcher or its source code. == Los archivos y el arte del juego no son parte de este launcher ni de su código.
+The game's data names the original servers; the launcher tries them, then S3, then mirrors. == Los datos del juego nombran los servidores originales; se prueban esos, luego S3 y luego los espejos.
+Could not read it: {t} == No se pudo leer: {1}
+Not a picture this can read (use PNG or JPG). == No es una imagen legible (usa PNG o JPG).
+The picture is empty. == La imagen está vacía.
+The computer ran out of memory for the game. == El equipo se quedó sin memoria para el juego.
+The emulator hit a serious error and shut itself down. == El emulador tuvo un error grave y se cerró.
+The emulator itself crashed. == El propio emulador falló.
+The system stopped the game, usually because memory ran out. == El sistema detuvo el juego, normalmente por falta de memoria.
+The game could not start: a system file it needs is missing. == El juego no pudo iniciarse: falta un archivo del sistema.
+The emulator hit an error it could not recover from. == El emulador tuvo un error del que no pudo recuperarse.
+The game could not start. == El juego no pudo iniciarse.
+The game closed by itself with error {s}. == El juego se cerró solo con el error {1}.
+The game file is missing or damaged. Copy your Spice Bandits 1.14 IPA into the games folder again. == El archivo del juego falta o está dañado. Copia otra vez tu IPA de Spice Bandits 1.14 a la carpeta de juegos.
+The graphics driver is too old: the game needs OpenGL 2.1. Install the newest driver for your graphics card. == El controlador gráfico es demasiado antiguo: el juego necesita OpenGL 2.1. Instala el más reciente para tu tarjeta.
+Close other programs, or lower HD rendering and Texture upscaling on the Settings page. == Cierra otros programas, o baja el Renderizado HD y el Escalado de texturas en Ajustes.
+The game filled its own memory, which can happen after a long session. Start it again. == El juego llenó su propia memoria, algo posible tras una sesión larga. Inícialo de nuevo.
+No sound output was found. Connect or switch on speakers or headphones, then start the game again. == No se encontró salida de sonido. Conecta altavoces o auriculares e inicia el juego de nuevo.
+Some of the launcher's files are missing or damaged. Unpack the whole download again into the same folder. == Faltan archivos del launcher o están dañados. Descomprime otra vez toda la descarga en la misma carpeta.
+The launcher's folder can't be written to. Move it somewhere like your Documents folder, and check the disk isn't full. == No se puede escribir en la carpeta del launcher. Muévela, por ejemplo, a Documentos y comprueba que el disco no esté lleno.
+Unpack the whole download again, and install your system's updates. == Descomprime otra vez toda la descarga e instala las actualizaciones del sistema.
+This is a bug in the launcher, not your PC. Please send a report with Report on GitHub. == Es un fallo del launcher, no de tu PC. Envía un informe con Informar en GitHub.
+Turn off overlays such as RivaTuner, Steam or Discord, and update your graphics driver. == Desactiva superposiciones como RivaTuner, Steam o Discord y actualiza el controlador gráfico.
+{t} crashed == {1} falló
+The launcher == El launcher
+It hit an error last time and had to close. == Tuvo un error la última vez y se cerró.
+Could not copy it. The report is also in the logs folder, as the newest crash file. == No se pudo copiar. El informe también está en la carpeta de registros, como el archivo crash más reciente.
+Likely fix: {t} == Posible solución: {1}
+There is no known fix for this yet. A report helps to get it fixed. == Aún no hay solución conocida. Un informe ayuda a arreglarlo.
+The report == El informe
+Names, folders and addresses are taken out. Nothing is sent unless you do it. == Se quitan nombres, carpetas y direcciones. No se envía nada si no lo haces tú.
+Report on GitHub == Informar en GitHub
+The report is copied. Paste it into the page that opened, then submit it there. == El informe está copiado. Pégalo en la página que se abrió y envíalo allí.
+Copy report == Copiar informe
+Copied. == Copiado.
+Open logs folder == Abrir carpeta de registros
+Close == Cerrar
+Show what I'm playing == Mostrar a qué juego
+Other people on Discord can see your level and wave. == Otros en Discord pueden ver tu nivel y oleada.
+Not available in this version yet. == Aún no disponible en esta versión.
+Locked == Bloqueado
+Unlocked == Desbloqueado
+Beaten == Superado
+Player == Jugador
+Levels == Niveles
+Upgrades yard == Patio de mejoras
+Towers == Torres
+Outfits and items == Trajes y objetos
+Stats == Estadísticas
+Everything else == Todo lo demás
+No save yet: play the game once first. == Aún no hay partida: juega primero una vez.
+The save file is not in the expected format. == El archivo de la partida no tiene el formato esperado.
+Could not write the save: {t} == No se pudo escribir la partida: {1}
+The save has no player data yet. == La partida aún no tiene datos del jugador.
+"{s}" is not a number. == "{1}" no es un número.
+This field needs a number. == Este campo necesita un número.
+This field is an on/off switch. == Este campo es un interruptor.
+Normal == Normal
+Multiplayer == Multijugador
+Sudden death == Muerte súbita
+Co-op == Cooperativo
+Camps == Campamentos
+Air attack == Ataque aéreo
+Other == Otro
+Location {n} == Lugar {1}
+Shop price: {n} spice. == Precio en la tienda: {1} de especia.
+Needs player level {n}. == Requiere nivel de jugador {1}.
+Body == Cuerpo
+Hat == Sombrero
+Slot {n} == Hueco {1}
+whole number == número entero
+Tutorial tip {n} already shown == Consejo {1} del tutorial ya mostrado
+Map location {s} visited == Lugar {1} del mapa visitado
+Last use time of {s} magic == Último uso de la magia {1}
+Last location played == Último lugar jugado
+Gift spice amount == Especia de regalo
+Special ability == Habilidad especial
+Special ability since == Habilidad especial desde
+Last game score == Puntuación de la última partida
+Active == Activo
+Server timestamp == Hora del servidor
+Save slot == Hueco de la partida
+XP multiplier == Multiplicador de XP
+Multiplayer room == Sala multijugador
+Show ads == Mostrar anuncios
+First start == Primer inicio
+Guest player (built-in server logic off) == Jugador invitado (sin lógica de servidor)
+Guest ping sent == Ping de invitado enviado
+Rate the game prompt shown == Aviso de valorar mostrado
+Version rated == Versión valorada
+Last user id == Último id de usuario
+Login token == Token de acceso
+Device id == Id del dispositivo
+User id == Id de usuario
+Game Center id == Id de Game Center
+Facebook id == Id de Facebook
+Crystal id == Id de Crystal
+{s} can't take that kind of value. == {1} no admite ese tipo de valor.
+Player name == Nombre del jugador
+Shown in the career screen. == Aparece en la pantalla de carrera.
+Player level == Nivel del jugador
+1 to 999. Also sets XP to the start of that level and the rank (a new rank every 5 levels). Going up adds one upgrade point per level. == De 1 a 999. También pone la XP al inicio de ese nivel y el rango (uno nuevo cada 5 niveles). Al subir, suma un punto de mejora por nivel.
+Experience points (XP) == Puntos de experiencia (XP)
+Total XP. The level and rank follow it. == XP total. El nivel y el rango la siguen.
+Rank == Rango
+The rank title only; normally it follows the level. == Solo el título del rango; normalmente sigue al nivel.
+Spice == Especia
+The premium currency, spent in the shop. == La moneda premium, se gasta en la tienda.
+Upgrade points == Puntos de mejora
+Points to spend in the Upgrades yard. == Puntos para gastar en el Patio de mejoras.
+Money == Dinero
+Stored money value. == Dinero guardado.
+XP into this level == XP en este nivel
+XP to the next level == XP para el siguiente nivel
+Worked out from XP. == Se calcula a partir de la XP.
+Worth {n} XP. == Vale {1} XP.
+Secret medal. == Medalla secreta.
+Number of times earned (0 = not earned). == Veces ganada (0 = no ganada).
+Bronze for all == Bronce en todas
+Silver and below for all == Plata e inferior en todas
+Every medal (max) == Todas las medallas (máx.)
+Clear all medals == Quitar todas las medallas
+Modes: {s}. Unlocked opens it (marking the level before it beaten if needed); Beaten wins every mode. == Modos: {1}. Desbloqueado lo abre (y marca el nivel anterior como superado si hace falta); Superado gana todos los modos.
+Unlock all (unbeaten) == Desbloquear todos (sin superar)
+Beat all == Superar todos
+Lock all but the first == Bloquear todos menos el primero
+Opens at player level {n}. == Se abre en el nivel de jugador {1}.
+Level 0 to {n}; stored as {n} points. == Nivel 0 a {1}; guardado como {2} puntos.
+Set by the number of active friends, read only. == Depende del número de amigos activos, solo lectura.
+Max all == Todo al máximo
+Reset all == Restablecer todo
+Unlock all == Desbloquear todo
+Lock all == Bloquear todo
+Career stat {s}. Some medals check these counts. == Estadística de carrera {1}. Algunas medallas miran estos contadores.
+A medal count can't be negative. == Una medalla no puede tener un número negativo.
+Medal {s} earned {n} time(s). == Medalla {1} ganada {2} vez/veces.
+Medal {s} removed. == Medalla {1} quitada.
+Unknown level {s}. == Nivel desconocido: {1}.
+Pick Locked, Unlocked or Beaten. == Elige Bloqueado, Desbloqueado o Superado.
+Level {n} == Nivel {1}
+{s}: unbeaten, but it stays open because its unlock also opens other content. == {1}: sin superar, pero sigue abierto porque su desbloqueo también abre otro contenido.
+{s} is now locked. == {1} está ahora bloqueado.
+{s} is now open and not beaten. == {1} está ahora abierto y sin superar.
+{s} is now beaten in every mode. == {1} está ahora superado en todos los modos.
+Friend Power depends on friends and can't be changed. == Poder de amigos depende de los amigos y no se puede cambiar.
+{s} is now level {n} ({n} points). == {1} está ahora en el nivel {2} ({3} puntos).
+{s} can't be changed here. == {1} no se puede cambiar aquí.
+The player name must be text. == El nombre del jugador debe ser texto.
+The player name can't be empty. == El nombre del jugador no puede estar vacío.
+Player name is now {s}. == El jugador se llama ahora {1}.
+You are now level {n}. == Ahora eres nivel {1}.
+XP is now {n} (level {n}). == La XP es ahora {1} (nivel {2}).
+Unknown rank. == Rango desconocido.
+Pick a rank. == Elige un rango.
+Rank is now {s}. == El rango es ahora {1}.
+This is worked out from XP; change XP instead. == Se calcula a partir de la XP; cambia la XP.
+Every medal family is now at bronze. == Todas las medallas están ahora en bronce.
+Every medal family now has bronze and silver. == Todas las medallas tienen ahora bronce y plata.
+Every medal is now awarded, every tier. == Todas las medallas concedidas, en todos los grados.
+All medals removed. == Todas las medallas quitadas.
+Every level is now beaten in every mode. == Todos los niveles están superados en todos los modos.
+Every level is open. A level opens when the one before it is beaten, so those count as beaten. == Todos los niveles están abiertos. Un nivel se abre al superar el anterior, así que esos cuentan como superados.
+Every level is locked except the first. == Todos los niveles están bloqueados menos el primero.
+Every Upgrades yard skill is now level {n}. == Todas las habilidades del Patio de mejoras están en el nivel {1}.
+Every Upgrades yard skill is back to level 0. == Todas las habilidades del Patio de mejoras vuelven al nivel 0.
+Every {t} is unlocked. == Desbloqueado todo: {1}.
+Every {t} is locked. == Bloqueado todo: {1}.
+Upgrades == Mejoras
+Outfits == Trajes
+The save editor only knows Spice Bandits saves. == El editor solo entiende partidas de Spice Bandits.
+Search every value == Buscar en todos los valores
+Apply == Aplicar
+Revert == Deshacer
+1 change == 1 cambio
+{n} changes == {1} cambios
+No changes == Sin cambios
+Quick actions == Acciones rápidas
+Nothing matches that search. == Nada coincide con la búsqueda.
+This save has nothing in this section. == Esta partida no tiene nada en esta sección.
+Changes dropped. The save was not touched. == Cambios descartados. La partida no se tocó.
+On == Sí
+Off == No
+read only == solo lectura
+That is not a number. == Eso no es un número.
+Close the game first: it would write over these changes. == Cierra primero el juego: escribiría encima de estos cambios.
+Saved {n} of {n}; one failed: {t} == Guardados {1} de {2}; uno falló: {3}
+{t} A backup was made first. == {1} Antes se hizo una copia de seguridad.
+Saved {n} changes. A backup was made first. == Guardados {1} cambios. Antes se hizo una copia de seguridad.
+In a level == En un nivel
+Show what is in the next waves == Mostrar qué traen las próximas oleadas
+Language == Idioma
+Translate the game == Traducir el juego
+Menus, towers and hints, in the launcher's language == Menús, torres y consejos, en el idioma del launcher
+More == Más
+The game's new player data was not found. == No se encontraron los datos de jugador nuevo del juego.
+The game's new player data is not in the expected format. == Los datos de jugador nuevo no tienen el formato esperado.
+Could not make the save: {t} == No se pudo crear la partida: {1}
+Outfit == Traje
+Skills == Habilidades
+Eyes == Ojos
+Costume == Disfraz
+Pants == Pantalones
+Coat == Abrigo
+Left hand == Mano izquierda
+Right hand == Mano derecha
+Belt == Cinturón
+Tie == Corbata
+Extra == Extra
+Max == Máx.
+Min == Mín.
+Randomise == Al azar
+Random name == Nombre al azar
+Randomise names == Nombres al azar
+Could not save the friends: {t} == No se pudieron guardar los amigos: {1}
+Back == Atrás
+Show in game == Mostrar en el juego
+Undo == Deshacer
+Undone. == Deshecho.
+Everyone == Todos
+No friends yet. Add one on the left. == Aún no hay amigos. Añade uno a la izquierda.
+Level {n}, {t} == Nivel {1}, {2}
+Add friend ({n} of {n}) == Añadir amigo ({1} de {2})
+{n} friends is the most. == El máximo es {1} amigos.
+Name == Nombre
+Duplicate == Duplicar
+Remove == Quitar
+Removed {s}. == Se quitó a {1}.
+Shows as {n}%. == Se muestra como {1}%.
+Shown as online in the friends lists. == Aparece en línea en las listas de amigos.
+1 to {n}. Rank: {s}. == De 1 a {1}. Rango: {2}.
+Level == Nivel
+Shown on the main menu. Sets the level too. == Se ve en el menú principal. También fija el nivel.
+Towers built == Torres construidas
+Career total. == Total de la carrera.
+Creeps killed == Enemigos eliminados
+Money spent == Dinero gastado
+Tower development == Desarrollo de torres
+Location progress == Progreso de lugares
+Play the game once first: these come from the save. == Juega primero una vez: esto sale de la partida.
+None == Ninguno
+Search help == Buscar en la ayuda
+{n} topics == {1} temas
+No matches == Sin resultados
+1 topic matches == 1 tema coincide
+{n} topics match == {1} temas coinciden
+Collapse all == Contraer todo
+Expand all == Expandir todo
+Nothing in the guide matches that search. == Nada en la guía coincide con la búsqueda.
+Building == Construcción
+Selected tower == Torre seleccionada
+Game == Juego
+Magic == Magia
+Overlays (every game) == Superposiciones (todos los juegos)
+Return == Intro
+Enter == Intro
+Shortcuts work while a level is being played. Click a key, then press the new one. == Los atajos funcionan mientras juegas un nivel. Haz clic en una tecla y pulsa la nueva.
+Esc cancels · right-click a key to clear it · changed keys are highlighted == Esc cancela · clic derecho en una tecla para borrarla · las cambiadas se resaltan
+Reset to defaults == Restablecer
+All keys are back to their defaults. == Todas las teclas vuelven a sus valores.
+Cmd+Q quits the game, like closing its window. In a level it asks first. == Cmd+Q cierra el juego, igual que cerrar su ventana. En un nivel pregunta antes.
+Ctrl+Q (or Alt+F4) quits the game, like closing its window. In a level it asks first. == Ctrl+Q (o Alt+F4) cierra el juego, igual que cerrar su ventana. En un nivel pregunta antes.
+Press a key... == Pulsa una tecla...
+{t} has no key now. == {1} ya no tiene tecla.
+Default: {s} == Predeterminada: {1}
+{s} was already used by {t}, which now has no key. == {1} ya la usaba {2}, que ahora no tiene tecla.
+Automatic == Automático
+Madagascar's 15:00 clock normally ends the level before the last waves. With this on, the level ends when all waves are cleared. == El reloj de 15:00 de Madagascar suele acabar el nivel antes de las últimas oleadas. Con esto, el nivel acaba al superar todas.
+Infinite tower range on: every tower hits bandits anywhere on the map. The range circle keeps its normal size. == Alcance infinito activado: cada torre alcanza a los bandidos en todo el mapa. El círculo de alcance no cambia.
+Intro movies on. They can play a bit glitchy in the emulator, which is why they are skipped by default. == Vídeos de introducción activados. Pueden verse con fallos en el emulador; por eso se omiten por defecto.
+Full screen == Pantalla completa
+Letterboxed == Con bandas negras
+Window == Ventana
+Full screen stretches the game to fill the monitor. == Pantalla completa estira el juego para llenar el monitor.
+Letterboxed is full screen in 4:3 with black bars. == Con bandas negras es pantalla completa en 4:3.
+Mixed == Mezcla
+Normal names == Nombres normales
+First names only == Solo nombres de pila
+Gamer usernames == Nombres de gamer
+HvH-style tags == Etiquetas estilo HvH
+Geometry Dash-style == Estilo Geometry Dash
+Furry-style == Estilo furry
+Pirate crew == Tripulación pirata
+Fit the screen == Ajustar a la pantalla
+Default == Predeterminado
+Ocean == Océano
+Ember == Brasa
+Forest == Bosque
+Rose == Rosa
+Violet == Violeta
+Light == Claro
+{s} crashed. Its log is in the logs folder. == {1} falló. Su registro está en la carpeta de registros.
+{s} closed. == {1} se cerró.
+Profile picture saved. == Foto de perfil guardada.
+Could not save it: {t} == No se pudo guardar: {1}
+Close the game before backing up. == Cierra el juego antes de hacer una copia.
+Backed up the save. == Copia de la partida hecha.
+Close the game before restoring a backup. == Cierra el juego antes de restaurar una copia.
+The emulator (touchHLE) was not found next to the launcher. == No se encontró el emulador (touchHLE) junto al launcher.
+Could not prepare the save: {t} == No se pudo preparar la partida: {1}
+Could not create the log file. == No se pudo crear el archivo de registro.
+{s} is running. == {1} está en marcha.
+Could not start touchHLE: {t} == No se pudo iniciar touchHLE: {1}
+This marks your save as modified == Esto marca tu partida como modificada
+You won’t be able to join legit-only multiplayer rooms. == No podrás entrar en salas multijugador solo para partidas legítimas.
+Restoring a backup won’t remove the mark. == Restaurar una copia no quita la marca.
+Cancel == Cancelar
+Continue == Continuar
+Close the game first. == Cierra primero el juego.
+Wait for the server files to finish first. == Espera a que acaben los archivos del servidor.
+Apply or undo your changes in the save editor first. == Aplica o deshaz primero tus cambios en el editor.
+Games == Juegos
+Library == Biblioteca
+Achievements == Logros
+Emulator == Emulador
+Settings == Ajustes
+Hotkeys == Atajos
+Extras == Extras
+Look == Aspecto
+Customise == Personalizar
+Tools == Herramientas
+Debug == Depuración
+Save editor == Editor de partida
+Server files == Archivos servidor
+Help == Ayuda
+{s} · running == {1} · en marcha
+Save: {s} == Partida: {1}
+Your games == Tus juegos
+Profiles, medals, records and friends == Perfiles, medallas, récords y amigos
+How games run == Cómo funcionan los juegos
+Colours and profile picture == Colores y foto de perfil
+Patches and quick save changes == Parches y cambios rápidos de la partida
+Fake friends == Amigos falsos
+Display only, never in multiplayer == Solo visual, nunca en multijugador
+Every value in the save == Todos los valores de la partida
+Item and level downloads == Descargas de objetos y niveles
+Guides and how-tos == Guías y tutoriales
+Keyboard shortcuts in game == Atajos de teclado en el juego
+Optional features, each with its own switch == Funciones opcionales, cada una con su interruptor
+Play online with friends, peer to peer == Juega en línea con amigos, de igual a igual
+Stopping... == Parando...
+Stop game == Parar juego
+Play == Jugar
+Save games == Partidas
+Playing == En uso
+Close the game before deleting saves. == Cierra el juego antes de borrar partidas.
+Close the game before switching saves. == Cierra el juego antes de cambiar de partida.
+New save (fresh start) == Partida nueva (desde cero)
+Copy this save == Copiar esta partida
+Rename this save == Renombrar esta partida
+Pre-made saves... == Partidas preparadas...
+Name for the new save == Nombre de la partida nueva
+e.g. Story == p. ej. Historia
+Name for the copy == Nombre de la copia
+e.g. Max level == p. ej. Nivel máximo
+New name == Nombre nuevo
+Installed games == Juegos instalados
+No games yet: drop an .ipa here. == Aún no hay juegos: suelta aquí un .ipa.
+Version {s} == Versión {1}
+Selected game == Juego seleccionado
+no limit == sin límite
+{n}x HD  ·  {t} == {1}x HD  ·  {2}
+Add a game (.ipa), or drop one here == Añade un juego (.ipa) o suéltalo aquí
+Refresh library == Actualizar biblioteca
+Found {n} game(s). == Juegos encontrados: {1}.
+Open games folder == Abrir carpeta de juegos
+How to play == Cómo jugar
+Original mode == Modo original
+On: no hacks or extras, only the offline fixes and no ads. == Activado: sin trucos ni extras, solo los arreglos sin conexión y sin anuncios.
+The game as it was, with only the offline fixes and no ads. == El juego tal como era, solo con los arreglos sin conexión y sin anuncios.
+About this version == Sobre esta versión
+Get the other maps (Server files) == Conseguir los otros mapas
+Display == Pantalla
+HD rendering == Renderizado HD
+Texture upscaling == Escalado de texturas
+Frame rate limit == Límite de fotogramas
+No limit == Sin límite
+Performance overlay == Panel de rendimiento
+Simple == Simple
+Watermark == Marca de agua
+Detailed == Detallado
+Full == Completo
+In the game == En el juego
+Say when the game has saved == Avisar cuando el juego guarda
+Monitor == Monitor
+Window position == Posición de la ventana
+Centred == Centrada
+Bottom half == Mitad inferior
+Window size == Tamaño de la ventana
+Folders == Carpetas
+Open save backups == Abrir copias de seguridad
+Changes apply the next time a game starts. == Los cambios se aplican la próxima vez que inicies un juego.
+Launcher == Launcher
+News on the Library page == Noticias en la Biblioteca
+Run setup again == Repetir la configuración
+Launcher size == Tamaño del launcher
+Restart the launcher to change its size. == Reinicia el launcher para cambiar su tamaño.
+Sound == Sonido
+Game volume == Volumen del juego
+Updates == Actualizaciones
+See-through glass == Cristal transparente
+Restart the launcher to switch the glass. == Reinicia el launcher para cambiar el cristal.
+Corner == Esquina
+Size == Tamaño
+Colour == Color
+Background == Fondo
+Reset watermark position == Restablecer posición de la marca
+F1 in game cycles Off, Simple, Watermark, Detailed, Full. == F1 en el juego alterna No, Simple, Marca de agua, Detallado y Completo.
+Volume == Volumen
+Master == General
+Music == Música
+Sound effects == Efectos de sonido
+Online player counts == Jugadores en línea
+Randomize per stage == Al azar en cada nivel
+Players per mode == Jugadores por modo
+Each mode: its last real count, ±30%. == Cada modo: su último número real, ±30%.
+Every mode shows this number. == Todos los modos muestran este número.
+Friends (3 to 20) == Amigos (3 a 20)
+Name style == Estilo de nombres
+Reroll names, outfits and stats == Cambiar nombres, trajes y estadísticas
+Use my edited friends == Usar mis amigos editados
+Edit friends == Editar amigos
+Display only. Applies on the next launch. == Solo visual. Se aplica en el próximo inicio.
+New fake friends on the next launch. == Nuevos amigos falsos en el próximo inicio.
+Profile picture == Foto de perfil
+That picture is gone. == Esa imagen ya no está.
+Path to a PNG or JPG == Ruta a un PNG o JPG
+Browse... == Examinar...
+Upload == Subir
+Profile picture removed. == Foto de perfil quitada.
+Crop to a square == Recortar a un cuadrado
+Zoom == Zoom
+Save == Guardar
+Accent == Acento
+Panel == Panel
+Sidebar == Barra lateral
+Cards == Tarjetas
+Presets == Ajustes listos
+There are no debug options for this game yet. == Aún no hay opciones de depuración para este juego.
+Game patches (Original mode is on) == Parches del juego (Modo original activado)
+Game patches == Parches del juego
+No ads == Sin anuncios
+Skip intro movies == Omitir vídeos de introducción
+Unlimited money == Dinero ilimitado
+Unlimited spells == Hechizos ilimitados
+Play every wave on timed levels == Jugar todas las oleadas en niveles con tiempo
+Infinite tower range == Alcance de torres infinito
+Offline fix (shops, fitting room) == Arreglo sin conexión (tiendas, probador)
+Offline levelling == Subir de nivel sin conexión
+Diagnostics logging == Registro de diagnóstico
+Fake online player counts == Jugadores en línea falsos
+Save file == Archivo de la partida
+Restore newest backup == Restaurar la última copia
+Open save folder == Abrir carpeta de la partida
+Open backups folder == Abrir carpeta de copias
+Backups · {s} == Copias · {1}
+Back up now == Copiar ahora
+No backups of this save yet. == Aún no hay copias de esta partida.
+Delete == Borrar
+Restore == Restaurar
+Restore it == Restaurarla
+Delete it == Borrarla
+Rank and XP == Rango y XP
+Unlocks == Desbloqueos
+{n} of {n} map locations open. A backup is made first. == {1} de {2} lugares del mapa abiertos. Antes se hace una copia.
+No save yet: a change here makes the first save. == Aún no hay partida: un cambio aquí crea la primera.
+All levels open (unbeaten) == Todos los niveles abiertos (sin superar)
+All towers, items and outfits == Todas las torres, objetos y trajes
+Upgrades yard skills maxed == Patio de mejoras al máximo
+Friend Power maxed == Poder de amigos al máximo
+Stars on every beaten level == Estrellas en cada nivel superado
+That's already done. To undo it, use Restore newest backup. == Eso ya está hecho. Para deshacerlo, usa Restaurar la última copia.
+Close the game to change the save. == Cierra el juego para cambiar la partida.
+Version 1.14 includes 8 of the 54 levels. == La versión 1.14 incluye 8 de los 54 niveles.
+Playable: Tutorial, Desert Freighter, Silver mine, == Se pueden jugar: Tutorial, Desert Freighter, Silver mine,
+Barricade, Buenos Aires Airport, Line, The Cave, == Barricade, Buenos Aires Airport, Line, The Cave,
+Pillar Garden. == Pillar Garden.
+The other 46 maps were downloads from the old == Los otros 46 mapas se descargaban del antiguo
+server, which is gone. Their waves are still in == servidor, que ya no existe. Sus oleadas siguen en
+the game, so they only need the map and its picture. == el juego: solo necesitan el mapa y su imagen.
+You can get all of them back: Server files downloads == Puedes recuperarlos todos: Archivos servidor descarga
+every map, preview and costume from the original == cada mapa, vista previa y traje del archivo de los
+servers' archive, and the levels become playable. == servidores originales, y los niveles se pueden jugar.
+Same as the launcher == Igual que el launcher
+Escape == Escape
+"{s}" is not an address. Use IP or IP:port. == "{1}" no es una dirección. Usa IP o IP:puerto.
+Joining {s}... == Entrando en {1}...
+Hosting on port {n}... == Creando partida en el puerto {1}...
+Different version ({s}); update both to the same build == Versión distinta ({1}); actualizad ambos a la misma
+Different game file; both need the stock 1.14 IPA == Archivo de juego distinto; ambos necesitáis el IPA 1.14 original
+Only legit players; your save is marked as modified == Solo jugadores legítimos; tu partida está marcada como modificada
+Match in progress == Partida en curso
+Lobby is full == La sala está llena
+Host == Anfitrión
+Friends ({n}) == Amigos ({1})
+Join a game == Unirse a una partida
+Address == Dirección
+IP or IP:port, {s} pastes == IP o IP:puerto, {1} pega
+Join == Unirse
+Type the host's address first. == Escribe primero la dirección del anfitrión.
+Keep it in Saved servers == Guardar en Servidores guardados
+Server {n} == Servidor {1}
+Saved. Click the name to rename it. == Guardado. Haz clic en el nombre para cambiarlo.
+That address is already saved or not valid. == Esa dirección ya está guardada o no es válida.
+On your network == En tu red
+Searching... games hosted on this network show up here. == Buscando... aquí aparecen las partidas de esta red.
+Saved servers == Servidores guardados
+Type an address above and press Save. == Escribe una dirección arriba y pulsa Guardar.
+Recent == Recientes
+Games you join are listed here. == Aquí aparecen las partidas a las que te unes.
+{t} · {n}/{n} players · {s} == {1} · {2}/{3} jugadores · {4}
+Lobby not open yet == La sala aún no está abierta
+LEGIT ONLY == SOLO LEGÍTIMOS
+Host a game == Crear partida
+Port (TCP) == Puerto (TCP)
+A port is a number from 1 to 65535. == Un puerto es un número de 1 a 65535.
+Who joins == Quién entra
+Only legit players == Solo jugadores legítimos
+A game is already open == Ya hay una partida abierta
+Start hosting == Crear partida
+this PC's IP == la IP de este PC
+On your router, forward TCP port {n} to {t} (this PC). == En tu router, reenvía el puerto TCP {1} a {2} (este PC).
+Friends join with your public IP and the port, e.g. 203.0.113.7: == Tus amigos entran con tu IP pública y el puerto, p. ej. 203.0.113.7:
+Your public IP is visible to everyone you give it to. Only share it == Tu IP pública la ve todo el que la recibe. Compártela solo
+with people you trust. touchHLE never changes router or firewall settings. == con gente de confianza. touchHLE nunca cambia el router ni el firewall.
+Friends on the same network join with {t}:{n}, == Amigos en la misma red entran con {1}:{2},
+or find your game under On your network. == o ven tu partida en En tu red.
+Connection stats == Datos de conexión
+In-game panel == Panel en el juego
+Hidden until you press the hotkey (F2 by default) == Oculto hasta que pulses el atajo (F2 por defecto)
+Ping only == Solo ping
+Ping, jitter, loss, traffic, sync and desyncs == Ping, variación, pérdida, tráfico, sincronía y desajustes
+Everything, with a ping graph and every player == Todo, con un gráfico de ping y cada jugador
+Status == Estado
+No online game yet == Aún no hay partida en línea
+Unedited save: Only legit players lobbies let you in == Partida sin editar: puedes entrar en salas solo para legítimos
+Save marked as modified: Only legit lobbies refuse it == Partida modificada: las salas solo para legítimos la rechazan
+It's not working == No funciona
+Check again == Comprobar otra vez
+Checking your connection... == Comprobando tu conexión...
+The host runs a different version == El anfitrión usa otra versión
+The game files differ == Los archivos del juego son distintos
+Both players need the stock Spice Bandits HD 1.14 IPA. Re-import the original IPA in the Library. == Ambos necesitáis el IPA original de Spice Bandits HD 1.14. Impórtalo de nuevo en la Biblioteca.
+The lobby is for legit players only == La sala es solo para jugadores legítimos
+Your save is marked as modified (save editor or cheats). Join a lobby without Only legit players, or ask the host to turn it off. == Tu partida está marcada como modificada (editor o trucos). Entra en una sala sin Solo jugadores legítimos, o pide al anfitrión que lo quite.
+The lobby was full == La sala estaba llena
+Wait for a free place or ask the host to open a bigger level. == Espera a que haya sitio o pide al anfitrión un nivel más grande.
+The match had already started == La partida ya había empezado
+Join before the host presses READY, or wait for the next match. == Entra antes de que el anfitrión pulse READY, o espera a la siguiente.
+The last join could not reach the host == La última vez no se pudo llegar al anfitrión
+Port {n} is free on this PC == El puerto {1} está libre en este PC
+Nothing is hosting here right now. Press Host to start; the game listens on this port. == Aquí no hay ninguna partida ahora. Pulsa Anfitrión para empezar; el juego escucha en este puerto.
+Something is listening on port {n} == Algo escucha en el puerto {1}
+If that is your game, hosting works locally. If not, another program has the port: pick another port, or close it and restart hosting. == Si es tu juego, funciona en local. Si no, otro programa usa el puerto: elige otro, o ciérralo y crea la partida de nuevo.
+Port {n} is in use == El puerto {1} está en uso
+Another program holds this port. Choose another port (for example 8520), or restart the PC, then restart hosting. == Otro programa usa este puerto. Elige otro (por ejemplo 8520) o reinicia el PC, y crea la partida de nuevo.
+Reachable on your network at {s}:{n} == Accesible en tu red en {1}:{2}
+Friends on the same Wi-Fi or LAN can join with that address. == Los amigos en la misma Wi-Fi o LAN pueden entrar con esa dirección.
+The firewall is probably blocking the game == Probablemente el firewall bloquea el juego
+Internet hosting needs a port forward == Jugar por Internet necesita abrir un puerto
+On your router, forward TCP port {n} to {t} (this PC). Friends then use your public IP and port {n}. Some providers block incoming connections (CGNAT); then use a VPN-style LAN tool both players trust. == En tu router, reenvía el puerto TCP {1} a {2} (este PC). Tus amigos usan tu IP pública y el puerto {3}. Algunos proveedores bloquean las conexiones entrantes (CGNAT); entonces usad una herramienta LAN tipo VPN de confianza.
+Home network mode == Modo red doméstica
+Only players on your network can join. For friends elsewhere switch Who joins to Internet and forward the port. == Solo pueden entrar jugadores de tu red. Para amigos de fuera, cambia Quién entra a Internet y abre el puerto.
+{s}:{n} answers == {1}:{2} responde
+The host is reachable. If joining still fails, check the version and game file messages above. == Se puede llegar al anfitrión. Si aún no puedes entrar, mira los mensajes de versión y archivo del juego de arriba.
+{s}:{n} does not answer == {1}:{2} no responde
+Make sure the host has pressed Host and is in the menus, both PCs are on the same network, and the host allowed touchHLE through their firewall. Then try again. == Comprueba que el anfitrión ha pulsado Anfitrión y está en los menús, que ambos PC están en la misma red y que permitió touchHLE en su firewall. Luego inténtalo de nuevo.
+{s}:{n} does not answer from the internet == {1}:{2} no responde desde Internet
+The host must forward the TCP port to their PC and allow touchHLE through their firewall. If you are on the same network as the host, use their LAN IP (like 192.168.x.x) instead of the public IP. == El anfitrión debe reenviar el puerto TCP a su PC y permitir touchHLE en su firewall. Si estáis en la misma red, usa su IP local (como 192.168.x.x) en vez de la pública.
+The address is not valid == La dirección no es válida
+Use IP or IP:port, for example 192.168.1.20 or 192.168.1.20:8518. == Usa IP o IP:puerto, por ejemplo 192.168.1.20 o 192.168.1.20:8518.
+Still stuck? == ¿Sigue sin funcionar?
+News == Noticias
+Checking for news... == Buscando noticias...
+The news could not be loaded. == No se pudieron cargar las noticias.
+No news yet. == Aún no hay noticias.
+Open {s} == Abrir {1}
+Choose the game (.ipa) == Elige el juego (.ipa)
+Choose a picture == Elige una imagen
+Choose the server files (.zip) == Elige los archivos del servidor (.zip)
+Choose the server files folder == Elige la carpeta de archivos del servidor
+No file window is available here: type or paste the path. == Aquí no hay ventana de archivos: escribe o pega la ruta.
+Or right-click the file and choose Copy as path, then paste here (Windows 10: hold Shift while right-clicking). == O haz clic derecho en el archivo, elige Copiar como ruta de acceso y pega aquí (Windows 10: mantén Mayús al hacer clic).
+Or select the file in Finder, press Option + Command + C, then paste here with Command + V. == O selecciona el archivo en Finder, pulsa Opción + Comando + C y pega aquí con Comando + V.
+Or copy the file in your file manager and paste it here. == O copia el archivo en tu gestor de archivos y pégalo aquí.
+Choose the .ipa file first. == Elige primero el archivo .ipa.
+The launcher isn't allowed to read {s}. Check the file's permissions. == El launcher no puede leer {1}. Revisa los permisos del archivo.
+No file at {s}. == No hay ningún archivo en {1}.
+{s} is a folder. Choose the .ipa file itself. == {1} es una carpeta. Elige el propio archivo .ipa.
+{s} ends in .ipa.zip. Rename it to end in .ipa, then add it again. == {1} acaba en .ipa.zip. Cámbiale el nombre para que acabe en .ipa y añádelo otra vez.
+{s} is not an .ipa file. == {1} no es un archivo .ipa.
+{s} is not a zip, so it is not a working .ipa. Download it again. == {1} no es un zip, así que no es un .ipa válido. Descárgalo otra vez.
+Tutorial skipped == Tutorial omitido
+A new player with the tutorial level beaten, so Desert Freighter is open. == Un jugador nuevo con el tutorial superado, así que Desert Freighter está abierto.
+Maxed out == Todo al máximo
+Level 50 admiral, every level beaten, every tower, outfit and upgrade, lots of spice. == Almirante de nivel 50, todos los niveles superados, todas las torres, trajes y mejoras, y mucha especia.
+The new save could not be read back. == No se pudo releer la partida nueva.
+Made "{s}": a fresh start. == "{1}" creada: desde cero.
+Could not mark the save: {t} == No se pudo marcar la partida: {1}
+Made "{s}" from the {s} save. == "{1}" creada a partir de la partida {2}.
+Pre-made saves == Partidas preparadas
+Add new save == Añadir partida nueva
+Each one makes a new save. Your other saves are not changed. == Cada una crea una partida nueva. Las demás no cambian.
+A fresh start: the game makes a new player in it. == Desde cero: el juego crea un jugador nuevo.
+Modified == Modificada
+Name of the new save == Nombre de la partida nueva
+It is marked as modified: it can't join legit-only multiplayer rooms. == Queda marcada como modificada: no puede entrar en salas solo para legítimos.
+You switch to it straight away. The game must be closed. == Cambias a ella enseguida. El juego debe estar cerrado.
+Create == Crear
+Type a name for the save first. == Escribe primero un nombre para la partida.
+Add Spice Bandits to the library first. == Añade primero Spice Bandits a la biblioteca.
+{t} You play on it now. == {1} Ahora juegas en ella.
+Standard == Estándar
+"{s}" has no player data yet. == "{1}" aún no tiene datos del jugador.
+It is filled in the first time the game plays on it. == Se rellenan la primera vez que juegas en ella.
+Saves == Partidas
+Friends' cards == Tarjetas de amigos
+None yet == Aún ninguna
+No name yet == Aún sin nombre
+Legit == Legítima
+{n} XP to level {n} == {1} XP para el nivel {2}
+{n} XP in all == {1} XP en total
+Top level reached == Nivel máximo alcanzado
+Games won == Partidas ganadas
+Games won by mode == Partidas ganadas por modo
+Medals and stars == Medallas y estrellas
+{n} {t}, {n} of {n} levels beaten == {1} {2}, {3} de {4} niveles superados
+Best scores == Mejores puntuaciones
+The records file was changed by hand, so it isn't used. == El archivo de récords se cambió a mano, así que no se usa.
+No scores recorded yet. == Aún no hay puntuaciones guardadas.
+The save names no outfit. == La partida no tiene traje.
+Get the server files to see it drawn. == Consigue los archivos del servidor para verlo dibujado.
+Unverified == Sin verificar
+From a friend's score card == De la tarjeta de un amigo
+A card holds only a name and totals, and anyone determined can fake one. == Una tarjeta solo tiene un nombre y totales, y alguien decidido puede falsificarla.
+Totals == Totales
+Level setup {n} == Configuración de nivel {1}
+No scores on this card. == No hay puntuaciones en esta tarjeta.
+No rank == Sin rango
+Main == Principal
+Copy failed, nothing changed: {t} == La copia falló, nada cambió: {1}
+Could not move the old save: {t} == No se pudo mover la partida anterior: {1}
+Could not swap saves: {t} == No se pudo cambiar de partida: {1}
+Already playing on "{s}". == Ya juegas en "{1}".
+Now playing on "{s}". == Ahora juegas en "{1}".
+There is already a save called "{s}". == Ya hay una partida llamada "{1}".
+Made "{s}" as a copy of this save. == "{1}" creada como copia de esta partida.
+Made "{s}": a fresh start. Switch to it to play. == "{1}" creada desde cero. Cambia a ella para jugar.
+Made "{s}" from a backup. == "{1}" creada desde una copia de seguridad.
+Type the new name first. == Escribe primero el nombre nuevo.
+Renamed "{s}" to "{s}". == "{1}" ahora se llama "{2}".
+Switch to another save before deleting this one. == Cambia a otra partida antes de borrar esta.
+Deleted "{s}" (a copy is in the save backups). == "{1}" borrada (hay una copia en las copias de seguridad).
+This code is incomplete or changed. Ask for it again. == Este código está incompleto o cambiado. Pídelo otra vez.
+That is not a friend code. Codes start with SPICE- == Eso no es un código de amigo. Empiezan por SPICE-
+This code is from a different launcher version. Update both. == Este código es de otra versión del launcher. Actualizad ambos.
+This code has no valid key in it. == Este código no tiene una clave válida.
+Use an IP or a name, like 203.0.113.7 or 203.0.113.7:8521 == Usa una IP o un nombre, como 203.0.113.7 o 203.0.113.7:8521
+The port in the address must be 1024 or higher. == El puerto de la dirección debe ser 1024 o mayor.
+Could not save the friends list: {t}. == No se pudo guardar la lista de amigos: {1}.
+That is your own code. Send it to your friend. == Ese es tu propio código. Envíaselo a tu amigo.
+This is {s}, who is blocked. == Este es {1}, que está bloqueado.
+{s}'s address is updated. == La dirección de {1} se actualizó.
+This code is already in your list: {t}. == Este código ya está en tu lista: {1}.
+Give this friend a name first. == Ponle primero un nombre a este amigo.
+{s} is added. They must add your code too. == {1} añadido. También debe añadir tu código.
+You already have a {s} with another code. == Ya tienes a {1} con otro código.
+Could not make your key: {t}. == No se pudo crear tu clave: {1}.
+Could not save your key: {t}. == No se pudo guardar tu clave: {1}.
+Cooperative == Cooperativo
+Competition == Competición
+Port {n} is in use, maybe by another launcher. Pick another port. == El puerto {1} está en uso, quizá por otro launcher. Elige otro.
+Could not start the friends list: {t}. == No se pudo iniciar la lista de amigos: {1}.
+Different version: update both launchers == Versión distinta: actualizad ambos launchers
+Only legit players; your save is modified == Solo jugadores legítimos; tu partida está modificada
+Hosting {s} · {n}/{n} players == Anfitrión de {1} · {2}/{3} jugadores
+Hosting a game == Tiene una partida abierta
+Hosting, lobby not open yet == Tiene partida, la sala aún no está abierta
+Blocked == Bloqueado
+Looking for them... == Buscando...
+Can't be reached right now == No se le puede alcanzar ahora
+Launcher open == Launcher abierto
+Launcher open, but this PC can't reach theirs == Launcher abierto, pero este PC no llega al suyo
+Invite delivered == Invitación entregada
+Invite waiting for their launcher... == La invitación espera a su launcher...
+Add people you know, see who is around and invite them to your games. == Añade a gente que conoces, mira quién está e invítala a tus partidas.
+There is no server and no account: your launcher talks straight to theirs. These are real people, apart from the game's fake friends on the Debug page. == No hay servidor ni cuenta: tu launcher habla directamente con el suyo. Son personas reales, aparte de los amigos falsos de la página Depuración.
+Before you turn it on: == Antes de activarlo:
+Your friends can see your IP address, because your PCs connect to each other. A friend code can contain your address too, if you choose to put it in; then everyone who gets the code can see it. == Tus amigos pueden ver tu dirección IP, porque los PC se conectan entre sí. Un código de amigo también puede llevar tu dirección si decides ponerla; entonces la ve todo el que tenga el código.
+While it is on, the launcher listens on port {n} (TCP, and UDP {n} to find friends at home), and your system's firewall may ask about it. The launcher never changes your firewall or router. == Mientras está activado, el launcher escucha en el puerto {1} (TCP, y UDP {2} para encontrar amigos en casa), y el firewall puede preguntar. El launcher nunca cambia tu firewall ni tu router.
+Only people you added are told anything about you. Strangers and people you block get no answer, though others on your network could tell that a launcher is running. == Solo reciben datos tuyos las personas que añadiste. Los desconocidos y los bloqueados no reciben respuesta, aunque otros en tu red podrían notar que hay un launcher.
+Messages are signed, so nobody can pose as a friend, but not encrypted yet: someone on the same network could see who you talk to and which game you host. == Los mensajes van firmados, así que nadie puede hacerse pasar por un amigo, pero aún no cifrados: alguien en la misma red podría ver con quién hablas y qué partida creas.
+A friend can show you an invite and nothing else. Nothing starts unless you press Join. == Un amigo puede mostrarte una invitación y nada más. Nada empieza si no pulsas Unirse.
+Turn on == Activar
+Pick a port from 1024 to 65535, but not 8518 or 8519. == Elige un puerto de 1024 a 65535, menos 8518 y 8519.
+Your friends == Tus amigos
+Nobody yet. Send a friend your code, and add theirs. You both have to add each other. == Aún nadie. Envía tu código a un amigo y añade el suyo. Tenéis que añadiros los dos.
+Invite == Invitar
+Their launcher may be closed or its friends list off, they may not have added your code, or a router or firewall is in the way. == Su launcher puede estar cerrado o con la lista desactivada, quizá no añadió tu código, o un router o firewall lo impide.
+Remove them? == ¿Quitarlo?
+Keep == Dejar
+Rename == Renombrar
+Unblock == Desbloquear
+Block == Bloquear
+Your game is up: press Invite next to a friend. == Tu partida está abierta: pulsa Invitar junto a un amigo.
+To invite friends, host a game on the Games side first. == Para invitar a amigos, crea primero una partida en Juegos.
+On one network friends find each other. Over the Internet, two players who are both behind home routers can't reach each other unless one of them has forwarded a port, the same as for joining a game. == En una misma red los amigos se encuentran solos. Por Internet, dos jugadores tras routers domésticos no se alcanzan si uno no abre un puerto, igual que al entrar en una partida.
+A friend needs a name. == Un amigo necesita un nombre.
+Your friend code == Tu código de amigo
+this PC's address == la dirección de este PC
+Copy == Copiar
+Copied. Send it only to people you trust. == Copiado. Envíalo solo a gente de confianza.
+Address in it == Dirección incluida
+Home == Casa
+Your public IP or name == Tu IP pública o nombre
+Friends on your home network find you by themselves. == Los amigos de tu red doméstica te encuentran solos.
+Holds {s}, for friends on your home network. == Contiene {1}, para amigos de tu red doméstica.
+Everyone who gets this code can see the address. == Todo el que tenga este código puede ver la dirección.
+On your router, forward TCP port {n} to {t}, and port {n} to host games. == En tu router, reenvía el puerto TCP {1} a {2}, y el {3} para crear partidas.
+Not in the code yet. {t} == Aún no está en el código. {1}
+Add a friend == Añadir un amigo
+Their code, {s} pastes == Su código, {1} pega
+Your name for them == Cómo le llamas
+A good code, with no address in it. == Código válido, sin dirección.
+A good code. Your launcher will connect to {s} == Código válido. Tu launcher se conectará a {1}
+Get the code from them directly. It is how your launcher knows it is really them. == Pídeselo directamente. Así sabe tu launcher que es de verdad él o ella.
+Friends list == Lista de amigos
+Friends list on == Lista de amigos activada
+{s} invites you == {1} te invita
+Add Spice Bandits to the library first == Añade primero Spice Bandits a la biblioteca
+Close your game to join == Cierra tu juego para unirte
+Not now == Ahora no
+Backup failed, nothing changed: {t} == La copia falló, nada cambió: {1}
+Could not bring over your old save: {t} == No se pudo traer tu partida anterior: {1}
+Your save from the old folder is in the backups (Saves page), ready to restore. == Tu partida de la carpeta antigua está en las copias, lista para restaurar.
+Brought over your save from the version before. == Se trajo tu partida de la versión anterior.
+Made by you == Hecha por ti
+Before a Debug page change == Antes de un cambio en Depuración
+Before a save editor change == Antes de un cambio en el editor
+Before a restore == Antes de restaurar
+Your save from beta 3 == Tu partida de la beta 3
+Before an in-game reset == Antes de reiniciar en el juego
+Deleted save "{s}" == Partida borrada "{1}"
+That backup is gone. == Esa copia ya no está.
+Restore failed: {t} == La restauración falló: {1}
+Restored the backup from {s}. Your save from before is in the backups too. == Copia de {1} restaurada. Tu partida anterior también está en las copias.
+That is not a save backup. == Eso no es una copia de partida.
+Could not delete the backup: {t} == No se pudo borrar la copia: {1}
+Deleted the backup. == Copia borrada.
+Opened the save folder. == Se abrió la carpeta de la partida.
+Opened the logs folder. == Se abrió la carpeta de registros.
+Backed up to {s} == Copia guardada en {1}
+There are no backups yet. == Aún no hay copias.
+Restored the backup from {s}. == Copia de {1} restaurada.
+The name can't be empty. == El nombre no puede estar vacío.
+Your name is now {s}. == Ahora te llamas {1}.
+Spice is now {s}. == La especia es ahora {1}.
+Upgrade points are now {n}. == Los puntos de mejora son ahora {1}.
+Every Upgrades yard skill is now at its top level. == Todas las habilidades del Patio de mejoras están al máximo.
+Friend Power is now at its top level. == Poder de amigos está al máximo.
+Stars added to {n} beaten levels. == Estrellas añadidas a {1} niveles superados.
+Unlocked every level, tower, item and outfit. == Desbloqueados todos los niveles, torres, objetos y trajes.
+Unlocked every level (none marked as beaten). == Desbloqueados todos los niveles (ninguno marcado como superado).
+Medals earned == Medallas ganadas
+Stars == Estrellas
+it has values no card has == tiene valores que ninguna tarjeta tiene
+not a score card == no es una tarjeta
+made by another launcher version == hecha con otra versión del launcher
+changed or damaged since it was exported == cambiada o dañada desde que se exportó
+This save is marked as modified, so it can't export a score card. == Esta partida está marcada como modificada, así que no puede exportar una tarjeta.
+The records file was changed by hand, so there is no card to export. == El archivo de récords se cambió a mano, así que no hay tarjeta que exportar.
+Could not write the score card: {t} == No se pudo escribir la tarjeta: {1}
+can't be read == no se puede leer
+not a normal file == no es un archivo normal
+too big for a score card == demasiado grande para una tarjeta
+only 50 cards fit == solo caben 50 tarjetas
+Welcome == Bienvenida
+Your game == Tu juego
+Basic settings == Ajustes básicos
+Game tweaks == Retoques del juego
+Your save == Tu partida
+All set == Todo listo
+First-time setup == Primera configuración
+Step {n} of {n} == Paso {1} de {2}
+Skip setup == Omitir
+Start == Empezar
+Finish == Terminar
+Next == Siguiente
+Setup done. Press Play to start the game. == Configuración lista. Pulsa Jugar para iniciar el juego.
+Welcome to Rust iOS == Te damos la bienvenida a Rust iOS
+This launcher runs Spice Bandits 1.14 with touchHLE. == Este launcher ejecuta Spice Bandits 1.14 con touchHLE.
+Add your own copy of the game and check it is the stock 1.14. == Añade tu propia copia del juego y comprueba que es la 1.14 original.
+Get the level and costume files the game used to download. == Consigue los archivos de niveles y trajes que el juego descargaba.
+Pick a window size, volume and colours. == Elige tamaño de ventana, volumen y colores.
+Name your first save. == Ponle nombre a tu primera partida.
+It takes about two minutes. You can skip it and change everything later. == Tarda unos dos minutos. Puedes omitirlo y cambiarlo todo después.
+Added to the library. == Añadido a la biblioteca.
+That game is not Spice Bandits. == Ese juego no es Spice Bandits.
+That file is not a readable .ipa. == Ese archivo no es un .ipa legible.
+Spice Bandits in your library == Spice Bandits en tu biblioteca
+Not found yet. Add your .ipa below. == Aún no se encontró. Añade tu .ipa abajo.
+Stock 1.14 check (SHA-1) == Comprobación de la 1.14 original (SHA-1)
+No game chosen yet. == Aún no hay juego elegido.
+A folder (.app) can't be checked. == Una carpeta (.app) no se puede comprobar.
+The check needs the original .ipa file. == La comprobación necesita el archivo .ipa original.
+Checking... == Comprobando...
+Reading the whole file. == Leyendo todo el archivo.
+Matches the stock Spice Bandits 1.14 IPA. == Coincide con el IPA original de Spice Bandits 1.14.
+Not the stock 1.14 IPA{s}. It may still run. == No es el IPA 1.14 original{1}. Puede que funcione igual.
+Fixes are made in memory, so your IPA is never changed. == Los arreglos se hacen en memoria; tu IPA nunca cambia.
+Copying... == Copiando...
+Add to library == Añadir
+It is copied into the games folder. You can also drop the .ipa on this window. == Se copia a la carpeta de juegos. También puedes soltar el .ipa en esta ventana.
+The game downloads levels and costumes from servers that no longer run. == El juego descarga niveles y trajes de servidores que ya no funcionan.
+The launcher keeps them in a folder and serves them to the game instead. == El launcher los guarda en una carpeta y se los sirve al juego.
+Downloading the server files... == Descargando los archivos del servidor...
+Keep the launcher open until it finishes. The progress is below. == Deja el launcher abierto hasta que acabe. El progreso está abajo.
+Every level, map and costume the game uses is here and whole. == Están todos los niveles, mapas y trajes que usa el juego.
+Go back a step and add Spice Bandits. == Vuelve un paso atrás y añade Spice Bandits.
+Without them, most levels, maps and costumes are missing in the game. == Sin ellos faltan casi todos los niveles, mapas y trajes del juego.
+The folder is empty. == La carpeta está vacía.
+In the folder: {n} files, {n} MB. == En la carpeta: {1} archivos, {2} MB.
+Download (about 120 MB) == Descargar (unos 120 MB)
+Download the rest == Descargar el resto
+Progress == Progreso
+Or use a local folder or zip == O usa una carpeta o zip local
+Folder or .zip with tditems and tdlevels == Carpeta o .zip con tditems y tdlevels
+You can skip this: the game runs without them, and the Server files page can get them later. == Puedes omitirlo: el juego funciona sin ellos, y Archivos servidor puede conseguirlos después.
+Removes the game's ad banners and pop-up offers. == Quita los anuncios y las ofertas emergentes del juego.
+The intro movie plays a bit glitchy in the emulator, so it is skipped by default. == El vídeo de introducción se ve con fallos en el emulador, así que se omite por defecto.
+Shops, the fitting room, lobbies and recovered levels work without the old servers. == Las tiendas, el probador, las salas y los niveles recuperados funcionan sin los servidores antiguos.
+XP, levels, ranks, stars and upgrade points work offline. == XP, niveles, rangos, estrellas y puntos de mejora funcionan sin conexión.
+Game window == Ventana del juego
+HD rendering (sharper 3D and text) == Renderizado HD (3D y texto más nítidos)
+Full screen (stretched) == Pantalla completa (estirada)
+Full screen (letterboxed) == Pantalla completa (con bandas)
+Launcher colours == Colores del launcher
+Custom == Personalizado
+{t}. More in the Customise page. == {1}. Más en la página Personalizar.
+Monitor, frame rate and the rest are in Settings. == Monitor, fotogramas y lo demás están en Ajustes.
+Add the game first. == Añade primero el juego.
+Saves belong to a game. Go back a step, or name saves later from the bottom-left corner. == Las partidas son de un juego. Vuelve un paso atrás, o ponles nombre después desde la esquina inferior izquierda.
+Each save is a separate game: progress, coins and unlocks. You can have several. == Cada partida es un juego aparte: progreso, monedas y desbloqueos. Puedes tener varias.
+To skip the tutorial, pick Pre-made saves, then Tutorial skipped. == Para saltar el tutorial, elige Partidas preparadas y luego Tutorial omitido.
+Your saves == Tus partidas
+Name the save you play on == Ponle nombre a tu partida
+You play on "{s}". == Juegas en "{1}".
+Later: the game at the bottom left switches, copies and renames saves. Backups are kept. == Después: el juego de abajo a la izquierda cambia, copia y renombra partidas. Las copias se guardan.
+You're ready. Press Play at the top right to start the game. Here is where things are: == Todo listo. Pulsa Jugar arriba a la derecha para empezar. Aquí está cada cosa:
+Your games. Double-click one to play it. == Tus juegos. Haz doble clic en uno para jugar.
+HD rendering, window size, frame rate, sound. == Renderizado HD, tamaño de ventana, fotogramas y sonido.
+The launcher's colours, with presets. == Los colores del launcher, con opciones listas.
+Patches (no ads, skip intro...) and quick save changes. == Parches (sin anuncios, omitir introducción...) y cambios rápidos.
+Every value in the save, with Apply and Revert. == Todos los valores de la partida, con Aplicar y Deshacer.
+Level and costume files, and sharing them with friends. == Archivos de niveles y trajes, y cómo compartirlos.
+The first time you host a multiplayer game, your firewall may ask about it: allow it, or friends can't join. == La primera vez que crees una partida multijugador, el firewall puede preguntar: permítelo, o tus amigos no podrán entrar.
+Set == OK
+GitHub's answer couldn't be read. Try again later. == No se pudo leer la respuesta de GitHub. Inténtalo más tarde.
+The system's curl is missing. == Falta el curl del sistema.
+The download was cut off. == La descarga se cortó.
+The download couldn't be saved. Is the disk full? == No se pudo guardar la descarga. ¿Está lleno el disco?
+Couldn't make a secure connection to GitHub. == No se pudo conectar de forma segura con GitHub.
+Couldn't reach GitHub. Check your internet connection. == No se pudo llegar a GitHub. Revisa tu conexión a Internet.
+The answer came from somewhere other than GitHub. == La respuesta no venía de GitHub.
+GitHub is limiting checks from your network. Try again in an hour. == GitHub limita las consultas desde tu red. Inténtalo en una hora.
+GitHub doesn't have that file. == GitHub no tiene ese archivo.
+GitHub answered with an error ({s}). == GitHub respondió con un error ({1}).
+The update was stopped. == La actualización se detuvo.
+The download is bigger than it should be. == La descarga es más grande de lo que debería.
+The download has a file with a bad path: {t} == La descarga tiene un archivo con una ruta incorrecta: {1}
+The download has an unexpected file: {t} == La descarga tiene un archivo inesperado: {1}
+The download has a file twice: {t} == La descarga tiene un archivo repetido: {1}
+Couldn't unpack {s}: {s} == No se pudo descomprimir {1}: {2}
+The download unpacks to far too much. == La descarga ocupa demasiado al descomprimirse.
+The download is broken: {t} == La descarga está dañada: {1}
+The download has a link in it: {t} == La descarga contiene un enlace: {1}
+The download is broken. == La descarga está dañada.
+The download has no {s}. == La descarga no tiene {1}.
+The launcher can't update this copy by itself. == El launcher no puede actualizar esta copia por sí mismo.
+The launcher isn't allowed to change the files in {s}. == El launcher no puede cambiar los archivos de {1}.
+Another launcher window is updating already. == Otra ventana del launcher ya está actualizando.
+The last update has to be undone first. Restart the launcher. == Primero hay que deshacer la última actualización. Reinicia el launcher.
+Couldn't clear the last update: {t} == No se pudo limpiar la última actualización: {1}
+This release has no checksum for the file. == Esta versión no tiene suma de comprobación para el archivo.
+Downloading == Descargando
+The download doesn't match its checksum, so it wasn't used. == La descarga no coincide con su suma de comprobación, así que no se usó.
+Unpacking == Descomprimiendo
+Testing == Probando
+The new version doesn't start on this computer, so it wasn't installed. == La versión nueva no arranca en este equipo, así que no se instaló.
+The new app's signature is broken, so it wasn't installed. == La firma de la app nueva está rota, así que no se instaló.
+The download is a different version than it says. == La descarga es de una versión distinta a la que dice.
+Couldn't start the update: {t} == No se pudo iniciar la actualización: {1}
+Couldn't replace {s} ({s}). == No se pudo reemplazar {1} ({2}).
+{t} Putting the old files back failed too ({s}). They are in {s} == {1} Tampoco se pudieron devolver los archivos anteriores ({2}). Están en {3}
+{t} The old version is still in place. == {1} La versión anterior sigue en su sitio.
+The last update didn't finish, so the old version was put back. == La última actualización no terminó, así que se recuperó la versión anterior.
+You have the newest version ({s}). == Tienes la versión más reciente ({1}).
+Check for updates == Buscar actualizaciones
+Updates are only installed when you say so. == Las actualizaciones solo se instalan cuando tú lo digas.
+Look for updates once a day == Buscar actualizaciones una vez al día
+Offer betas == Ofrecer betas
+On while you use a beta == Activado mientras uses una beta
+·  {s} download == ·  descarga de {1}
+Version {s} is available == La versión {1} está disponible
+You have {s} == Tienes {1}
+There is no download for this system. == No hay descarga para este sistema.
+The launcher restarts. Multiplayer needs the same version on every computer. == El launcher se reinicia. El multijugador necesita la misma versión en todos los equipos.
+Later == Después
+Open download page == Abrir página de descarga
+Update == Actualizar
+Updating to {s} == Actualizando a {1}
+The version you have stays in place until the new one is checked. == Tu versión actual se queda hasta comprobar la nueva.
+Version {s} is ready == La versión {1} está lista
+Close the game, then choose Install. == Cierra el juego y elige Instalar.
+Install == Instalar
+The update wasn't installed == La actualización no se instaló
+Try again == Reintentar
+Updated to {s} == Actualizado a {1}
+What changed == Qué cambió
+Move Spice Launcher to your Applications folder and try again. Or download the new version and replace the app yourself. Your saves and settings are kept somewhere else, so they stay. == Mueve Spice Launcher a tu carpeta Aplicaciones e inténtalo de nuevo. O descarga la versión nueva y reemplaza la app tú mismo. Tus partidas y ajustes están en otro sitio, así que se conservan.
+To update by hand, download the new version, unpack it, close the launcher and copy the new files over the old ones. Your saves and settings aren't in the download, so they stay. == Para actualizar a mano, descarga la versión nueva, descomprímela, cierra el launcher y copia los archivos nuevos sobre los antiguos. Tus partidas y ajustes no van en la descarga, así que se conservan.
+AIR == AIRE
+Couldn't save == No se pudo guardar
+Saved == Guardado
+Quit now? == ¿Salir ahora?
+Progress in this level will be lost. == Se perderá el progreso de este nivel.
+Quit == Salir
+The last save failed, so recent progress may be lost. == El último guardado falló, así que podrías perder progreso reciente.
+Quit anyway == Salir igualmente
+Enter quits · Esc keeps playing == Intro sale · Esc sigue jugando
+Keep playing == Seguir jugando
+star == estrella
+stars == estrellas
+tower == torres
+outfit and item == trajes y objetos
+everyone == todos
+{n} of {n} files ok == {1} de {2} archivos bien
+Highest stats for {t}. Applies on the next launch. == Estadísticas máximas para {1}. Se aplica en el próximo inicio.
+Lowest stats for {t}. Applies on the next launch. == Estadísticas mínimas para {1}. Se aplica en el próximo inicio.
+New stats and outfit for {t}. Applies on the next launch. == Nuevas estadísticas y traje para {1}. Se aplica en el próximo inicio.
+New name for {t}. Applies on the next launch. == Nombre nuevo para {1}. Se aplica en el próximo inicio.
+Spice is now {n}. == La especia es ahora {1}.
+Upgrade points is now {n}. == Los puntos de mejora son ahora {1}.
+Money is now {n}. == El dinero es ahora {1}.
+Not the stock 1.14 IPA (this is {s}). It may still run. == No es el IPA 1.14 original (es {1}). Puede que funcione igual.
+
+[game]
+Play == Jugar
+Career == Carrera
+Tech shop == Tienda técnica
+Spice shop == Tienda de especias
+Upgrades yard == Patio de mejoras
+Upgrades == Mejoras
+Medals == Medallas
+Friends == Amigos
+Map == Mapa
+Menu == Menú
+Mute == Silencio
+Done == Listo
+Cancel == Cancelar
+Back == Atrás
+Apply == Aplicar
+Wear == Poner
+Fitting == Probador
+Resume == Continuar
+Retry == Reintentar
+Reset == Restablecer
+Skip == Saltar
+Share == Compartir
+Invite == Invitar
+Join == Unirse
+Host == Crear
+Confirm == Confirmar
+Yes == Sí
+No == No
+OK == OK
+Sorry == Lo sentimos
+Success == Hecho
+Loading == Cargando
+Players == Jugadores
+Pirate == Pirata
+Points == Puntos
+Name == Nombre
+Level == Nivel
+Info == Info
+Description == Descripción
+Spice == Especias
+Free Spice == Especias gratis
+Free stuff == Cosas gratis
+Get it! == ¡Consíguelo!
+Your balance == Tu saldo
+Your base == Tu base
+your XP: == tu XP:
+XP gained: == XP ganada:
+towers built: == torres construidas:
+creeps killed: == enemigos eliminados:
+money spent: == dinero gastado:
+longest kill chain: == cadena más larga:
+early waves: == oleadas adelantadas:
+top level upgrades: == mejoras al máximo:
+upgrade points == puntos de mejora
+tower development: == desarrollo de torres:
+location progress: == progreso de lugares:
+Highest XP earned: == Mayor XP ganada:
+Personal best: == Récord personal:
+Weekly rank: == Puesto semanal:
+Top skills == Mejores habilidades
+Battle medals == Medallas de batalla
+Trip medals == Medallas de viaje
+Friendly pirates == Piratas amigos
+Change name == Cambiar nombre
+Switch account == Cambiar cuenta
+Invite people == Invitar gente
+Credits == Créditos
+Pull off == Quitar
+Body == Cuerpo
+Hats == Sombreros
+Pants == Pantalones
+Accessories == Accesorios
+the outfit == el traje
+place tower == coloca una torre
+build here == construye aquí
+LOCKED == BLOQUEADO
+UNLOCKED == DESBLOQUEADO
+Still locked == Aún bloqueado
+LEVEL UP! == ¡SUBES DE NIVEL!
+Congratulations! == ¡Felicidades!
+Tap to continue == Toca para continuar
+Tap to upgrade == Toca para mejorar
+Tap to skip == Toca para saltar
+#0584228f == Toca para usar o comprar magia con especias.
+no medals yet... == aún no hay medallas...
+#279f8c55 == medallas (toca para saber más)
+more stats == más estadísticas
+reset progress == restablecer progreso
+reset tutorial == restablecer tutorial
+Reset progress? == ¿Restablecer el progreso?
+#bef2a562 == ¿Seguro que quieres borrar todo tu progreso? Se perderán los niveles completados, las medallas, las armas desbloqueadas y las especias.
+#d8362ea4 == ¿Quieres abandonar la partida actual?
+Do you want to buy {t} for {n} spice? == ¿Comprar {1} por {2} especias?
+Do you want to unlock {t} for {n} spice? == ¿Desbloquear {1} por {2} especias?
+You need {n} more spice to buy {t} == Te faltan {1} especias para comprar {2}
+You have {n} upgrade points == Tienes {1} puntos de mejora
+get {n} upgrade points for {n}sp == {1} puntos de mejora por {2} esp.
+{n} seconds left == Quedan {1} segundos
+{n} seconds remaining... == Quedan {1} segundos...
+lvl {n} == nv. {1}
+Lvl {n} == Nv. {1}
+Not enough upgrade points == Faltan puntos de mejora
+#5fd27e16 == Consigue más puntos para seguir mejorando
+Possible upgrades == Mejoras posibles
+New stuff unlocked: == Novedades desbloqueadas:
+Congratulations, you are now level {n} == Felicidades, ahora eres nivel {1}
+#7325a97c == ¡Subirás de nivel cuando te conectes!
+Entering game... == Entrando en la partida...
+Please Wait… == Espera…
+Waiting for opponents... == Esperando rivales...
+Waiting for other players... == Esperando a otros jugadores...
+Waiting for sync... == Sincronizando...
+Loading room data. == Cargando la sala.
+Unable to find opponents == No se encontraron rivales
+You are offline == Estás sin conexión
+Internet connection required == Se necesita internet
+#1dd6a25a == Necesitas conexión para el multijugador
+Normal == Normal
+Sudden Death == Muerte súbita
+Air Attack == Ataque aéreo
+Camps == Campamentos
+Competition == Competición
+Cooperative == Cooperativo
+Training == Entrenamiento
+#292c8b3b == Aprende a jugar
+Defend the base alone == Defiende la base tú solo
+#02ad6d84 == No dejes que nadie se acerque a la base
+Mostly air enemy units == Casi todo unidades aéreas
+Protect a base together == Proteged una base juntos
+Play against each other == Jugad unos contra otros
+Play with others == Juega con otros
+Enemies appear from here == Los enemigos salen de aquí
+#9e9410f7 == La velocidad controla las próximas oleadas
+Place a mine here == Coloca una mina aquí
+Minigun == Minigun
+Guns == Ametralladoras
+Sniper == Francotirador
+Eagle Eye == Ojo de águila
+Missiles == Misiles
+Baby Nuke == Bebé nuclear
+Daddy Nuke == Papá nuclear
+Duke Nuke == Duque nuclear
+Chemical == Química
+Acid sprinkler == Rociador de ácido
+Sprinkler == Rociador
+Goo cannon == Cañón de baba
+Electric == Eléctrica
+Gravity Gun == Pistola de gravedad
+Power Gateway == Portal de energía
+Ultra Gateway == Ultraportal
+BBQ == Barbacoa
+Anti-Aircraft == Antiaérea
+AA Missiles == Misiles antiaéreos
+AA Sniper == Francotirador AA
+Buff towers == Torres de apoyo
+Phonograph == Fonógrafo
+Megaphone == Megáfono
+Radar == Radar
+Ammo Supply == Munición
+Gatling Supergun == Superametralladora Gatling
+{t} mk{n} == {1} mk{2}
+ML{n} Missiles == Misiles ML{1}
+{n}MV Tesla Coil == Bobina Tesla {1} MV
+{n}MV Tesla coil == Bobina Tesla {1} MV
+#0907d512 == El arma básica. Dispara balas.
+Improved minigun == Minigun mejorada
+Best basic minigun == La mejor minigun básica
+Close range, extreme damage == Corto alcance, daño extremo
+Improved close range supergun == Superametralladora mejorada de corto alcance
+The ultimate machine gun == La ametralladora definitiva
+Great range, decent damage == Gran alcance, daño decente
+Even better range == Aún más alcance
+Huge range == Alcance enorme
+Short range missiles == Misiles de corto alcance
+Mid range improved missiles == Misiles mejorados de medio alcance
+#16c1e09e == Misiles de largo alcance guiados por vela
+Massive damage, radiation effect == Daño masivo y radiación
+Faster reload, higher damage == Recarga más rápida, más daño
+#bdf58459 == El arma definitiva de destrucción masiva
+Double missile launcher == Lanzamisiles doble
+Triple missile launcher == Lanzamisiles triple
+Ultimate quadruple launcher == El lanzador cuádruple definitivo
+Poison the ground == Envenena el suelo
+Improved poison tower == Torre de veneno mejorada
+#d3523bb3 == La mejor torre de veneno básica
+Slow down the enemy == Frena al enemigo
+Slow down even more == Lo frena aún más
+Ultra thick gel == Gel ultraespeso
+Funnel-Armed Rad-Toxin tower == Torre radiotóxica con embudos
+Even more toxic == Aún más tóxica
+Ultimate chemical weapon == El arma química definitiva
+Combat grade Tesla coil == Bobina Tesla de combate
+#2767c3ef == Más voltaje: más daño y alcance
+Ultimate Tesla coil == La bobina Tesla definitiva
+Make the enemies levitate == Hace levitar a los enemigos
+#330d4bcc == Mantiene varias unidades en el aire
+#ac0b9f9c == La mejor pistola de gravedad que hay
+Continuous electrical damage == Daño eléctrico continuo
+Higher voltage, better range == Más voltaje, más alcance
+Roast them! == ¡Ásalos!
+#88b67bb4 == Gran daño a las unidades aéreas
+Improved AA == Antiaérea mejorada
+Best AA turret == La mejor torreta antiaérea
+Powerful anti-aircraft missiles == Potentes misiles antiaéreos
+Better range and damage == Más alcance y daño
+The ultimate aircraft destroyer == El destructor de aviones definitivo
+Improved AA sniper == Francotirador AA mejorado
+Most impressive range == Un alcance impresionante
+Boost the nearby towers == Potencia las torres cercanas
+Higher bonus, better range == Más bonificación, más alcance
+Best versatile booster == El mejor potenciador versátil
+Dramatically boosts range == Aumenta mucho el alcance
+Boosts the range by {n} == Aumenta el alcance un {1}
+Boosts the range {n}! == ¡Aumenta el alcance un {1}!
+#5d731963 == Aumenta la cadencia de fuego
+Higher boost == Más potencia
+Boosts the ROF by {n} == Aumenta la cadencia un {1}
+Freeze magic == Magia de hielo
+Disco Magic == Magia disco
+Active Defense == Defensa activa
+Mines == Minas
+Portals == Portales
+Freeze == Hielo
+Disco == Disco
+Magic == Magia
+#079e4cd2 == Los detiene a todos un rato
+Disorient the enemy == Desorienta al enemigo
+Emergency tower defense mechanism == Defensa de emergencia de las torres
+Minefield? Cool! == ¿Un campo de minas? ¡Genial!
+#aa32f81f == ¡Teletransporta a los enemigos adonde quieras!
+Friend Power == Poder de amigos
+Range == Alcance
+Damage == Daño
+Mass builder == Constructor en masa
+Wizard == Mago
+Gunslinger == Pistolero
+Freezeer == Congelador
+Frequent upgrader == Mejorador frecuente
+Disco Star == Estrella disco
+Swift reloader == Recarga veloz
+Miner == Minero
+Chemical mastery == Maestría química
+Career builder == Constructor de carrera
+Better bullets == Mejores balas
+Destructor == Destructor
+Interest == Interés
+Engineer == Ingeniero
+Nuke’em == ¡Bombardéalos!
+First class == Primera clase
+{n} range of all towers per level == {1} de alcance de todas las torres por nivel
+{n} damage of all towers per level == {1} de daño de todas las torres por nivel
+{n} to cost of all newly placed towers per level == {1} al coste de las torres nuevas por nivel
+{n} to all magic duration == {1} a la duración de toda la magia
+{n} to ROF of all gun based towers per level == {1} a la cadencia de las torres de balas por nivel
+{n} to Freeze duration == {1} a la duración del hielo
+{n} to cost of all tower upgrades per level == {1} al coste de las mejoras de torres por nivel
+{n} to Disco Magic duration == {1} a la duración de la magia disco
+{n} ROF to all missiles per level == {1} de cadencia de los misiles por nivel
+{n} to mine damage == {1} al daño de las minas
+{n} to duration of chemical tower effects per level == {1} a la duración de los efectos químicos por nivel
+{n} to active defense damage == {1} al daño de la defensa activa
+{n} to XP gain on level completion == {1} a la XP al completar un nivel
+{n} damage of all bullet-guns per level == {1} de daño de las armas de balas por nivel
+{n} money return on tower demolition per level == {1} de dinero devuelto al demoler torres por nivel
+{n} to money gain from creeps == {1} al dinero por enemigos
+{n} to damage of high-tech towers per level == {1} al daño de las torres de alta tecnología por nivel
+{n} nuke radiation damage per level == {1} al daño por radiación nuclear por nivel
+{n} to cost of upgrading towers to top-of-the-line ones per level == {1} al coste de las mejoras de gama más alta por nivel
+Kills in a row == Bajas seguidas
+Upgraded to top level == Mejorado al máximo
+Savings genius == Genio del ahorro
+Magician == Mago
+Variety == Variedad
+Spice medal == Medalla de especias
+Kill {n} enemies in a single kill chain == Elimina a {1} enemigos en una sola cadena
+Upgrade {n} buildings to the top level == Mejora {1} edificios al nivel máximo
+Have ${n} at the end of a won match == Ten ${1} al final de una partida ganada
+Win {n} games in {t} mode == Gana {1} partidas en modo {2}
+Win {n} games in normal multiplayer mode == Gana {1} partidas en multijugador normal
+Win {n} games in sudden death mode == Gana {1} partidas en muerte súbita
+#9551976e == Gana una partida adelantando todas las oleadas
+#bd6c7321 == Gana una partida de muerte súbita adelantando todas las oleadas
+#11be59f4 == Gana una partida adelantando casi todas las oleadas
+#2663a8bb == Gana una partida adelantando la mitad de las oleadas
+Use {t} {n} times == Usa {1} {2} veces
+Use mines {n} times == Usa minas {1} veces
+Use magic {n} times == Usa magia {1} veces
+#4d811269 == Usa magia en la partida
+Built all tower types == Construye todos los tipos de torre
+Build {n} machine guns == Construye {1} ametralladoras
+Build {n} Machine Guns == Construye {1} ametralladoras
+Build {n} Missile towers == Construye {1} torres de misiles
+Build {n} Acid towers == Construye {1} torres de ácido
+Build {n} Electricity towers == Construye {1} torres eléctricas
+Build {n} Anti Aircraft towers == Construye {1} torres antiaéreas
+Build {n} Buff towers == Construye {1} torres de apoyo
+#2468767a == ¡Bienvenido al campamento, cadete! Tú construyes las torres y ellas disparan.\n\nToca para continuar...
+#134bd7c1 == Es tu base. ¡No dejes que los humanos la destruyan!
+#2f05fb89 == Es tu base. ¡No dejes que la destruyan!
+#996f9728 == Cada vez que matas a un terrícola ganas dinero.\n\nGástalo en construir torres nuevas o mejorar las que tienes.
+#0114afb6 == Ahora construye 4 torres minigun en los lugares marcados.
+#d9f18398 == Puedes mejorar o vender tus torres.\n\n¡Vamos a mejorarlas!
+#e5de2661 == Genial. Ahora mejora las otras torres.
+#01ce397c == También puedes vender la torre. ¡Pruébalo!
+#51938924 == Esa torre no ha disparado ni una vez. Véndela y recupera parte del dinero.
+#b97f7bc7 == ¡Eso no se hace en la zona de entrenamiento!
+#5a767d99 == Lo haces muy bien, novato.\n\nUsa la magia disco con estos humanos. Los desorientará.
+#5f528ca4 == Prueba la magia disco
+#5df89cca == Bonito, ¿verdad?\n\nAhora prueba la defensa activa.\n\nTodas las torres dañarán con electricidad a los enemigos a su alcance.
+Try Active Defense now == Prueba ahora la defensa activa
+Now try using mines! == ¡Ahora prueba las minas!
+#9ab484a6 == La magia da para más. Si no quieres que un enemigo pase por un sitio, pon una mina.\n\nPongamos una de camino a nuestra base.

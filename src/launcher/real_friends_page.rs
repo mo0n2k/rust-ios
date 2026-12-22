@@ -376,7 +376,7 @@ impl Page {
             }
             ui.canvas.push_clip(x0, y, right - x0, rh);
             let col = if f.blocked { dim() } else { text_col() };
-            ui.canvas.text(x0 + 28, y + 5, 13.0, col, &f.name, true);
+            ui.canvas.text_raw(x0 + 28, y + 5, 13.0, col, &f.name, true);
             ui.canvas
                 .text(x0 + 28, y + 22, 11.0, detail.0, &detail.1, false);
             ui.canvas.pop_clip();

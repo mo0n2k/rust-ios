@@ -184,6 +184,16 @@ pub const EXTRAS: &[Extra] = &[
         default: 0,
         original: Some(0),
     },
+    Extra {
+        key: "translate_game",
+        group: "Language",
+        label: "Translate the game",
+        note: "Menus, towers and hints, in the launcher's language",
+        env: touchHLE::lang::GAME_ENV,
+        choices: &[],
+        default: 0,
+        original: Some(0),
+    },
 ];
 
 /// Uses the choices that change the launcher itself. SDL must be running.

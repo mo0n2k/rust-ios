@@ -410,7 +410,7 @@ impl App {
             let dot = if f.online { GOOD } else { dim() };
             ui.canvas
                 .circle((x + 20) as f32, fy as f32 + 21.0, 4.0, dot);
-            let name = elide(&ui.canvas, 14.0, &f.name, true, w - 56);
+            let name = elide(&ui.canvas, 14.0, &touchHLE::lang::raw(&f.name), true, w - 56);
             ui.canvas
                 .text(x + 34, fy + 6, 14.0, text_col(), &name, true);
             let sub = format!("Level {}, {}", f.level, ff::rank(f.level));
