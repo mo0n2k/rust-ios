@@ -15,10 +15,15 @@ performance overlay and watermark, optional cheats, and peer-to-peer multiplayer
 
 | Work | State | Next |
 | --- | --- | --- |
-| v1.0.0-beta.1 | Published 2026-12-21 | Collect reports, mainly from Mac and Linux |
-| Next features | Starting | Faster loading, customisable fake friends, Shift to keep placing, achievement tracker, Rich Presence, auto-updater, crash reporter, profile viewer, news feed, friends list |
-| Multiplayer | 2 to 4 players tested live, see `docs/MULTIPLAYER_COMPAT.md` | Spells with 3+ players, Internet play, different systems together, a more reliable walk to the lobby when joining from the launcher |
+| v1.0.0-beta.3 | Draft built from branch `next`: faster loading, updater, achievements and profiles, friends list, Shift placing, fake friends editor, news, crash window, Discord status (off until an app ID is set), fair Competition | Owner publishes; then fast-forward `main` to the tag |
+| Discord status | Built, unverified against real Discord | Owner creates the Discord application (dev-docs/discord-presence.md), then set `APP_ID` in `src/presence.rs` |
+| Multiplayer | 2 to 4 players tested live, see `docs/MULTIPLAYER_COMPAT.md` | Internet play, mixed systems, the walk to the lobby when joining from the launcher, both players "won" on a same-moment finish |
 | Mac and Linux | Automated tests pass and the launcher opens | A full play-through on real machines |
+| Friends list | Signed, not encrypted | Encrypt the messages |
+
+Workflow notes: every test uses `TOUCHHLE_LOCAL_ONLY=1`, so Windows Firewall never asks. A new file in a
+release must be added to `expected` in `src/launcher/updater.rs` one release earlier, or older
+launchers refuse the update. `docs/news.json` on `main` is the launcher's news feed; add each release.
 
 ## The game (facts checked from the IPA)
 
