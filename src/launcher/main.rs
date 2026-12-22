@@ -30,6 +30,7 @@ mod links;
 mod links_page;
 mod multiplayer;
 mod news;
+mod pad;
 mod picker;
 mod premade;
 mod profile;
@@ -238,6 +239,11 @@ impl Settings {
     fn load(base: &Path) -> Settings {
         let mut s = Settings::default();
         let Ok(text) = fs::read_to_string(Self::path(base)) else {
+            if touchHLE::gamepad::steam_deck() {
+                // Full screen already is the default.
+                s.resolution = "1280x800".into();
+                s.ui_scale = 110;
+            }
             return s;
         };
         for line in text.lines() {
@@ -834,7 +840,7 @@ const DEBUG_SCROLL_ID: u32 = 901;
 /// Most backups listed on the Debug page (the rest are in the folder).
 const BACKUPS_SHOWN: usize = 40;
 /// Game window sizes offered in Settings: (setting value, label).
-const RESOLUTIONS: [(&str, &str); 10] = [
+const RESOLUTIONS: [(&str, &str); 11] = [
     ("auto", "Automatic"),
     ("fit", "Fit the screen"),
     ("1024x768", "1024 x 768"),
@@ -842,6 +848,7 @@ const RESOLUTIONS: [(&str, &str); 10] = [
     ("1600x1200", "1600 x 1200"),
     ("2048x1536", "2048 x 1536"),
     ("1280x720", "1280 x 720"),
+    ("1280x800", "1280 x 800"),
     ("1920x1080", "1920 x 1080"),
     ("2560x1440", "2560 x 1440"),
     ("3840x2160", "3840 x 2160"),
@@ -3237,11 +3244,16 @@ fn main() {
     ui.canvas.see_through = see_through;
     video.text_input().start();
     let mut pump = sdl.event_pump().unwrap();
+    let mut pad = pad::Pad::default();
     // Window size in pixels can differ from W x H on scaled displays.
     let mut scale = (1.0 / ui_scale(), 1.0 / ui_scale());
     loop {
         ui.begin_frame();
         app.launcher_display = window.display_index().unwrap_or(0);
+        // The game has the controllers while it runs.
+        let extras = &app.settings.extras;
+        let (pad_on, pad_speed) = (extras.get("controller") == 1, extras.get("controller_speed"));
+        pad.listen(&sdl, pad_on && app.child.is_none(), pad_speed, &mut ui);
         if let Some(f) = &tap_file {
             if let Some(k) = fs::read_to_string(f)
                 .ok()
@@ -3304,11 +3316,12 @@ fn main() {
         }
         // ~60 fps while the UI animates, otherwise wake up for events (and
         // the game-exit check) every 250 ms. (ui.animating(): glass theme API.)
-        let first = pump.wait_event_timeout(if ui.animating() { 16 } else { 250 });
+        let first = pump.wait_event_timeout(if ui.animating() || (pad.moving() && window.has_input_focus()) { 16 } else { 250 });
         for ev in first
             .into_iter()
             .chain(pump.poll_iter().collect::<Vec<_>>())
         {
+            pad.event(&ev, &mut ui);
             match ev {
                 Event::Quit { .. } => {
                     app.settings.save(&app.base);
@@ -3393,6 +3406,10 @@ fn main() {
                 _ => (),
             }
         }
+        pad.tick(&sdl, window.has_input_focus(), &mut ui);
+        if pad.take_back() {
+            app.go_back(&mut ui);
+        }
         ui.route_input();
         if !app.status.is_empty()
             && app.child.is_none()
@@ -3402,6 +3419,7 @@ fn main() {
         }
         crash::test_hook();
         app.draw(&mut ui);
+        pad.draw(&mut ui);
         // A drop the page did not take (the setup guide takes its own).
         if let Some(f) = ui.dropped.take() {
             app.add_game(&f);

@@ -33,6 +33,7 @@ use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
 pub mod keep_placing;
+pub mod pad;
 
 /// Index into [ACTIONS].
 pub type Action = u8;
@@ -120,6 +121,11 @@ fn keys() -> &'static [String] {
     })
 }
 
+/// The action with this id.
+pub fn action(id: &str) -> Option<Action> {
+    ACTIONS.iter().position(|a| a.0 == id).map(|i| i as Action)
+}
+
 /// The key of one action ("" = none).
 fn key_of(id: &str) -> &'static str {
     let i = ACTIONS.iter().position(|a| a.0 == id).unwrap();
@@ -167,6 +173,7 @@ pub fn on_message(env: &mut Environment, receiver: id, selector: SEL) {
 /// Feeds due synthesized touches to the window. Called before each round
 /// of event handling.
 pub fn tick(env: &mut Environment) {
+    pad::tick(env);
     keep_placing::tick(env);
     play_waiting(env);
     let due: Vec<_> = {
@@ -217,6 +224,15 @@ fn queue_press(waiting: &mut VecDeque<(Instant, Action)>, action: Action, now: I
     waiting.push_back((now, action));
 }
 
+/// Whether something touches the screen or is about to.
+fn busy() -> bool {
+    let fingers = FINGERS.lock().unwrap();
+    fingers.tap.is_some()
+        || fingers.own.as_ref().is_some_and(|o| !o.is_empty())
+        || fingers.tap_ended.is_some_and(|t| t.elapsed() < TAP_GAP)
+        || !PENDING.lock().unwrap().is_empty()
+}
+
 /// Runs waiting keys while nothing is touching the screen. They look at the
 /// game only now, so each one sees what the key before it did.
 fn play_waiting(env: &mut Environment) {
@@ -224,15 +240,7 @@ fn play_waiting(env: &mut Environment) {
         {
             let mut waiting = WAITING.lock().unwrap();
             waiting.retain(|w| w.0.elapsed() < MAX_WAIT);
-            if waiting.is_empty() {
-                return;
-            }
-            let fingers = FINGERS.lock().unwrap();
-            if fingers.tap.is_some()
-                || fingers.own.as_ref().is_some_and(|o| !o.is_empty())
-                || fingers.tap_ended.is_some_and(|t| t.elapsed() < TAP_GAP)
-                || !PENDING.lock().unwrap().is_empty()
-            {
+            if waiting.is_empty() || busy() {
                 return;
             }
         }
@@ -251,6 +259,7 @@ fn play_waiting(env: &mut Environment) {
 /// always wins: touching the screen ends the hotkeys' taps, because the game
 /// takes two fingers for a pinch and ignores clicks during one.
 pub fn allow_touch(env: &mut Environment, event: &Event) -> bool {
+    pad::before_touch(env, event);
     let (Event::TouchesDown(map) | Event::TouchesMove(map) | Event::TouchesUp(map)) = event else {
         return true;
     };

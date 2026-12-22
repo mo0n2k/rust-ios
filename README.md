@@ -200,6 +200,24 @@ Shortcuts work while a level of Spice Bandits is being played (F1 and F2 work in
 
 While the pause menu is open, only `P` and `Esc` act. Shortcuts are ignored while you type in a text box.
 
+## Controller
+
+Xbox, PlayStation and Switch controllers work in Spice Bandits and in the launcher. Button names are the Xbox ones. How to add the launcher to Steam or a Steam Deck: [Steam Deck and Steam](docs/HELP.md#steam-deck-and-steam).
+
+| Control | In the game |
+| --- | --- |
+| Left stick | Move the cursor |
+| `A` | Tap; hold to drag |
+| `B` | Cancel, or put back the tower you are dragging |
+| `X` / `Y` | Upgrade / sell the selected tower |
+| `LB` / `RB` | Pick the previous / next tower to build |
+| D-pad | Select a built tower in that direction |
+| Right stick | Move a zoomed map, scroll lists |
+| `LT` / `RT` | Zoom out / in |
+| Press left stick / right stick | Second upgrade path / targeting |
+| Start | Pause menu |
+| Back | Game speed; hold for the next wave |
+
 ## FAQ and troubleshooting
 
 **Windows or macOS won't open it.** The apps aren't signed. Follow the [install steps](#install) for your system.

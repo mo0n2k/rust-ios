@@ -158,6 +158,51 @@ All of these are on the **Settings** page and apply the next time a game starts.
 
 **Sound**: **Game volume** opens master, music and sound effects sliders.
 
+## Playing with a controller
+
+Plug in an Xbox, PlayStation or Switch controller, before or while you play. The left stick moves a cursor over the game. Move the mouse and the cursor goes away.
+
+* **Left stick**: move the cursor. Push it all the way to go faster.
+* **A**: tap. Hold it to drag.
+* **B**: cancel. While you drag a tower, it puts the tower back.
+* **X**: upgrade the selected tower.
+* **Y**: sell the selected tower.
+* **Left and right bumper**: pick a tower to build. Towers you can't afford are skipped.
+* **D-pad**: select the next tower you built in that direction. In the menus it moves the cursor slowly.
+* **Right stick**: move the map when it is zoomed in, and scroll lists.
+* **Right and left trigger**: zoom in and out.
+* **Press the left stick**: take the second upgrade path.
+* **Press the right stick**: change what the tower targets.
+* **Start**: open or close the pause menu.
+* **Back**: change the game speed. Hold it to call the next wave.
+
+Buttons are named as on an Xbox controller. On others, use the button in the same place. The first press of A only shows the cursor.
+
+* **In the launcher**: move with the left stick, click with **A**, go back with **B** and scroll with the right stick.
+* **Extras > Controls** sets the cursor speed and the vibration when your base is hit, or turns controllers off. In Original mode this layout is off in the game.
+* **Two things happen at once**: Steam is also turning the controller into a mouse or keyboard. In Steam, pick the **Gamepad** layout for the launcher.
+
+## Steam Deck and Steam
+
+You can add the launcher to Steam on Linux and Windows. No special controller layout is needed.
+
+### Steam Deck and Linux
+
+1. Hold the power button and choose **Switch to Desktop**.
+2. Download the Linux version, unpack it into a folder of its own and add your IPA (see **Bring your own IPA**).
+3. Open Steam. Choose **Games > Add a Non-Steam Game to My Library**, then **Browse**, and pick the launcher (`touchHLE-launcher`).
+4. Go back to Gaming Mode. The launcher is in your library under **Non-Steam**.
+5. In its controller settings, choose the **Gamepad** layout.
+
+The first start on a Steam Deck sets 1280 x 800 and full screen. When you pick a text box with the controller, the keyboard should open. If it doesn't, press **Steam + X**.
+
+### Windows
+
+1. In Steam, choose **Games > Add a Non-Steam Game to My Library**, then **Browse**, and pick `touchHLE-launcher.exe`.
+2. Open its **Properties > Controller**. Leave Steam Input on with the **Gamepad** layout, or turn it off. Both work.
+
+If the game crashes at once, turn off the Steam overlay in **Properties > General**.
+
 ## Discord status
 
 **Settings > Discord > Show what I'm playing** shows on your Discord profile what you are doing: in the menus, or the level, its mode and the wave, how many play in multiplayer, and the time played.

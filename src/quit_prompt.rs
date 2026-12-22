@@ -119,7 +119,7 @@ fn font() -> &'static rusttype::Font<'static> {
 }
 
 /// The launcher's accent colour (TOUCHHLE_ACCENT), for the Quit button.
-fn accent() -> [f32; 3] {
+pub fn accent() -> [f32; 3] {
     let c = std::env::var("TOUCHHLE_ACCENT")
         .ok()
         .and_then(|v| u32::from_str_radix(v.trim(), 16).ok())

@@ -5,6 +5,8 @@
  */
 //! `UITouch`.
 
+pub mod pad;
+
 use super::ui_event;
 use crate::frameworks::core_graphics::{CGPoint, CGRect};
 use crate::frameworks::foundation::{NSInteger, NSTimeInterval, NSUInteger};

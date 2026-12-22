@@ -99,6 +99,11 @@ pub struct Page {
 }
 
 impl Page {
+    /// Whether a row waits for a key.
+    pub fn listening(&self) -> bool {
+        self.listening.is_some()
+    }
+
     /// Draws the page. `pressed` is the SDL name of a key pressed this
     /// frame. Returns true when a key changed (save the settings).
     pub fn draw(
