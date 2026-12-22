@@ -30,11 +30,15 @@ Last updated 2026-12-21.
 | --- | --- | --- | --- | --- |
 | 11 | 300 Desert Freighter | Cooperative | 2 | Pass |
 | 12 | 300 Desert Freighter | Camps | 2 | Pass (1 HP bases in beta 1) |
-| 9 | 300 Desert Freighter | Competition | 2 | Synced, but both bases share one tile, so the host wins |
+| 9 | 300 Desert Freighter | Competition | 2 | Pass both ways: the better defended player wins, host or guest (the host always won before the fix) |
+| 106 | 800 Highway | Competition | 2 | Pass both ways |
+| 85 | 717 Aircraft Boneyard | Competition | 2 | Pass both ways |
+| 89 | 609 Silver Mine | Competition | 2 | Pass both ways |
+| 89 | 609 Silver Mine | Competition | 3 | Pass: the bandits moved on when the host fell, and the best defended guest won |
 | 118 | 805 Parking | Cooperative | 2 | Pass (1 HP bases in beta 1) |
-| 76 | 805 Parking | Competition | 2 | Pass (1 HP bases in beta 1) |
+| 76 | 805 Parking | Competition | 2 | Pass (1 HP bases in beta 1). Not replayed since spare bases are left out |
 | 87 | 717 Aircraft Boneyard | Cooperative | 2 | Pass |
-| 56 | 500 Football (hard) | Competition | 3 | Pass |
+| 56 | 500 Football (hard) | Competition | 3 | Pass. Not replayed since spare bases are left out |
 | 91 | 609 | Cooperative | 3 | Pass, including a guest leaving |
 | 107 | 800 | Camps | 3 | Pass, one guest without the map's files |
 | 101 | 722 Buenos Aires Airport | Camps | 4 | Pass |

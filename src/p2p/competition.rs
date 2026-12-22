@@ -182,9 +182,8 @@ pub fn set_up(room: &mut Map<String, Value>, players: usize) {
             let place = |spread| place(grid, tile(&bases[0]), players, room, spread);
             // Well apart if the routes stay similar; small maps with short
             // routes don't have the space.
-            let apart = place(6).filter(|tiles| {
-                routes(grid, tiles, players, &spawns).is_some_and(|r| fair(&r))
-            });
+            let apart = place(6)
+                .filter(|tiles| routes(grid, tiles, players, &spawns).is_some_and(|r| fair(&r)));
             if let Some(tiles) = apart.or_else(|| place(0)) {
                 bases = tiles
                     .into_iter()
