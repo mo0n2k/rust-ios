@@ -1,5 +1,5 @@
 name: Share something in the Workshop
-description: A theme or a save for the launcher's Workshop page. The launcher's Share button fills in most of this for you.
+description: A theme, look, level or save for the launcher's Workshop page. The launcher's Share button fills in most of this for you.
 title: "Workshop: "
 labels: ["workshop"]
 body:
@@ -11,7 +11,7 @@ body:
     id: kind
     attributes:
       label: Kind
-      description: Theme or save.
+      description: Theme, look, level or save.
     validations:
       required: true
   - type: input
@@ -47,5 +47,5 @@ body:
       options:
         - label: I made this myself, and it may be shared in this project for everyone to use.
           required: true
-        - label: It has no game files, real names or other private details in it.
+        - label: It has no game files, no pictures from a game or from someone else, real names or other private details in it.
           required: true

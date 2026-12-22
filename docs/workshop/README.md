@@ -5,6 +5,8 @@
 | Kind | File | What it is |
 | --- | --- | --- |
 | `theme` | `.spicetheme` | The launcher's four colours, a name and a nickname. |
+| `look` | `.spicelook` | Colours, and pictures the player made, for the character. |
+| `level` | `.spicelevel` | A custom level. It names one of the game's maps by number and holds no map data. |
 | `save` | `.spicesave` | A player's progress, without their name or IDs. It always becomes a new save, marked as modified. |
 
 ## Accepting an item
@@ -19,8 +21,8 @@ Players share by opening an issue with the **Share something in the Workshop** f
    python dev-scripts/workshop-add.py path/to/file.zip --about "One line about it"
    ```
 
-   It refuses files that the launcher would refuse. The name and nickname come from the file. Change them with `--name` and `--author`, or pick another id with `--id`. The same id again replaces that item, and the launcher then offers an update.
-4. Try the item in the launcher: take it out of the `.zip` and drop it on the window.
+   It refuses files that the launcher would refuse. The name and nickname come from the file. Looks and levels hold no nickname, so add `--author "Nickname"` for them. Change the name with `--name` and the nickname with `--author`, or pick another id with `--id`. The same id again replaces that item, and the launcher then offers an update.
+4. Try the item in the launcher: take it out of the `.zip` and drop it on the window. For a look, check every picture: this repo is public and must never hold art from the game or anyone else. Play a level to its end.
 5. Commit `docs/workshop` and push it to `main`. Launchers see it within about an hour.
 6. Close the issue with a thank you.
 

@@ -107,7 +107,7 @@ Built for this fork by [mo0n2k](https://github.com/mo0n2k), on top of upstream t
 * Fake friends for the game's empty friends lists, with an editor for their names, levels, outfits, medals and stats.
 * A Help page with a searchable guide to every feature.
 * A News card with the latest updates, read from a public file in this repo. It can be turned off.
-* A Workshop page (under Extras) with launcher themes, and themes and saves shared by players. The catalogue is a [public folder in this repo](docs/workshop/README.md) and can be turned off.
+* A Workshop page (under Extras) with launcher themes, and themes, looks, levels and saves shared by players. The catalogue is a [public folder in this repo](docs/workshop/README.md) and can be turned off.
 * An updater: shows new versions with their release notes, and installs them when you say yes.
 * An optional Discord status (off by default) that shows the level, mode, wave and time played on your profile.
 
