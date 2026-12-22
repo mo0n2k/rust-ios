@@ -1218,7 +1218,7 @@ Enemy {n} == Priešas {1}
 Starting money == Pradiniai pinigai
 Seconds between waves == Sekundės tarp bangų
 Enemy health == Priešų sveikata
-Players use the towers they own. The game's levels have no list of allowed towers, so a level can't choose them. Items used in a custom level are used up, as in any level. == Žaidėjai naudoja savo turimus bokštus. Žaidimo lygiai neturi leidžiamų bokštų sąrašo, todėl lygis jų parinkti negali. Savame lygyje panaudoti daiktai sunaudojami kaip visur.
+Players use the towers they own. The game's levels have no list of allowed towers, so a level can't choose them. Items you use in a custom level stay yours. Nothing you do in one is saved. == Žaidėjai naudoja savo turimus bokštus. Žaidimo lygiai neturi leidžiamų bokštų sąrašo, todėl lygis jų parinkti negali. Savame lygyje panaudoti daiktai lieka tau. Niekas, ką jame darai, neišsaugoma.
 Original mode is on. Turn it off in Settings to play custom levels. == Įjungtas originalus režimas. Išjunk jį Nustatymuose, kad žaistum savus lygius.
 Turn on Offline fix on the Debug page to play custom levels. == Įjunk veikimą be interneto puslapyje Derinimas, kad žaistum savus lygius.
 Starting {s}. It opens by itself after loading. == Paleidžiama: {1}. Įkėlus atsidarys savaime.
@@ -1402,9 +1402,7 @@ Could not remove the theme: {s} == Nepavyko pašalinti temos: {1}
 This file is too big. == Šis failas per didelis.
 Theme == Tema
 Themes == Temos
-My colours == Mano spalvos
 This is someone else's progress. It becomes a new save of its own, marked as modified, so it can't join legit-only multiplayer rooms. Your own saves are not changed, and you keep playing on the one you are on. == Tai kito žmogaus pažanga. Ji taps atskiru nauju išsaugojimu, pažymėtu kaip pakeistas, todėl neįeis į kambarius tik sąžiningiems. Tavo išsaugojimai nesikeičia, ir toliau žaidi dabartinį.
-My save == Mano išsaugojimas
 The file is not the one in the catalogue, so it was not used. == Failas ne toks kaip kataloge, todėl nepanaudotas.
 Made the save "{s}". Switch to it at the bottom left. == Sukurtas išsaugojimas „{1}“. Persijunk į jį apačioje kairėje.
 Shared == Bendrinama
@@ -1574,6 +1572,17 @@ October {n} == {1} m. spalis
 November {n} == {1} m. lapkritis
 December {n} == {1} m. gruodis
 
+Added the look "{s}". You wear it now; change it on the Cosmetics page. == Išvaizda „{1}“ pridėta. Ją jau dėvi; pakeisti gali puslapyje Kosmetika.
+You already have the level "{s}". == Lygį „{1}“ jau turi.
+Added the level "{s}". Play it on the Custom levels page. == Lygis „{1}“ pridėtas. Žaisk jį puslapyje Savi lygiai.
+That look can't be read any more. == Šios išvaizdos nebegalima perskaityti.
+This look changes nothing yet. == Ši išvaizda dar nieko nekeičia.
+Finish the level first: it needs an entrance, a base and a wave. == Pirma užbaik lygį: reikia įėjimo, bazės ir bangos.
+The save you are playing on. == Išsaugojimas, su kuriuo žaidi.
+The launcher's colours now. == Dabartinės paleidyklės spalvos.
+Looks: only share pictures you made yourself, never pictures from a game. == Išvaizdos: dalinkis tik savo kurtais paveikslėliais, niekada ne iš žaidimo.
+There is nothing to share yet. == Kol kas nėra kuo dalintis.
+{n} damage   1 kill == Žala: {1}   Nukauta: 1
 [game]
 Play == Žaisti
 Career == Karjera

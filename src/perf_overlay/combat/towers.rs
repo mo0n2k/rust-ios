@@ -187,8 +187,11 @@ impl Tally {
     /// The player's own towers, best first.
     fn summary(&self) -> Vec<(String, String)> {
         let line = |s: &Score| {
-            let n = s.kills;
-            format!("{} damage   {n} {}", thousands(s.damage), if n == 1 { "kill" } else { "kills" })
+            let d = thousands(s.damage);
+            match s.kills {
+                1 => format!("{d} damage   1 kill"),
+                n => format!("{d} damage   {n} kills"),
+            }
         };
         let mut rows: Vec<&Row> = self.rows.iter().filter(|r| r.built.mine).collect();
         rows.sort_by(|a, b| b.score.damage.total_cmp(&a.score.damage));

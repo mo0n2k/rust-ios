@@ -1236,7 +1236,7 @@ dependencies = [
 
 [[package]]
 name = "touchHLE"
-version = "1.0.0-beta.4"
+version = "1.0.0-beta.5"
 dependencies = [
  "cargo-license",
  "cc",
@@ -1280,7 +1280,7 @@ dependencies = [
 
 [[package]]
 name = "touchHLE_dynarmic_wrapper"
-version = "1.0.0-beta.4"
+version = "1.0.0-beta.5"
 dependencies = [
  "cc",
  "cmake",
@@ -1288,35 +1288,35 @@ dependencies = [
 
 [[package]]
 name = "touchHLE_gl_bindings"
-version = "1.0.0-beta.4"
+version = "1.0.0-beta.5"
 dependencies = [
  "gl_generator",
 ]
 
 [[package]]
 name = "touchHLE_openal_soft_wrapper"
-version = "1.0.0-beta.4"
+version = "1.0.0-beta.5"
 dependencies = [
  "cmake",
 ]
 
 [[package]]
 name = "touchHLE_pvrt_decompress_wrapper"
-version = "1.0.0-beta.4"
+version = "1.0.0-beta.5"
 dependencies = [
  "cc",
 ]
 
 [[package]]
 name = "touchHLE_stb_image_wrapper"
-version = "1.0.0-beta.4"
+version = "1.0.0-beta.5"
 dependencies = [
  "cc",
 ]
 
 [[package]]
 name = "touchHLE_version"
-version = "1.0.0-beta.4"
+version = "1.0.0-beta.5"
 
 [[package]]
 name = "ttf-parser"

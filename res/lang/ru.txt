@@ -1122,7 +1122,7 @@ Off: nothing is downloaded for the Workshop page. == Выкл.: для стра�
 Controls == Управление
 Play with a controller == Играть с геймпадом
 Works here too. The buttons are on the Help page. == Работает и здесь. Кнопки описаны на странице Справка.
-Controller cursor speed == Скорость курсора геймпада
+Controller cursor speed == Скорость курсора
 Slow == Медленно
 Fast == Быстро
 Very fast == Очень быстро
@@ -1218,7 +1218,7 @@ Enemy {n} == Враг {1}
 Starting money == Деньги в начале
 Seconds between waves == Секунд между волнами
 Enemy health == Здоровье врагов
-Players use the towers they own. The game's levels have no list of allowed towers, so a level can't choose them. Items used in a custom level are used up, as in any level. == Игроки используют свои башни. В уровнях игры нет списка разрешённых башен, поэтому уровень не может их выбирать. Предметы на своих уровнях расходуются как обычно.
+Players use the towers they own. The game's levels have no list of allowed towers, so a level can't choose them. Items you use in a custom level stay yours. Nothing you do in one is saved. == Игроки используют свои башни. В уровнях игры нет списка разрешённых башен, поэтому уровень не может их выбирать. Предметы, использованные на своём уровне, остаются у вас. Ничего из сделанного там не сохраняется.
 Original mode is on. Turn it off in Settings to play custom levels. == Включён оригинальный режим. Выключите его в Настройках, чтобы играть свои уровни.
 Turn on Offline fix on the Debug page to play custom levels. == Включите офлайн-исправление на странице Отладка, чтобы играть свои уровни.
 Starting {s}. It opens by itself after loading. == Запуск: {1}. Откроется сам после загрузки.
@@ -1402,9 +1402,7 @@ Could not remove the theme: {s} == Не удалось убрать тему: {1
 This file is too big. == Этот файл слишком большой.
 Theme == Тема
 Themes == Темы
-My colours == Мои цвета
 This is someone else's progress. It becomes a new save of its own, marked as modified, so it can't join legit-only multiplayer rooms. Your own saves are not changed, and you keep playing on the one you are on. == Это прогресс другого человека. Он станет отдельным новым сохранением с пометкой «изменено», поэтому не войдёт в комнаты только для честных. Ваши сохранения не меняются, и вы играете дальше на текущем.
-My save == Моё сохранение
 The file is not the one in the catalogue, so it was not used. == Это не тот файл, что в каталоге, поэтому он не использован.
 Made the save "{s}". Switch to it at the bottom left. == Создано сохранение «{1}». Переключитесь на него слева внизу.
 Shared == Общее
@@ -1574,6 +1572,17 @@ October {n} == Октябрь {1}
 November {n} == Ноябрь {1}
 December {n} == Декабрь {1}
 
+Added the look "{s}". You wear it now; change it on the Cosmetics page. == Вид «{1}» добавлен и уже надет; изменить его можно на странице «Косметика».
+You already have the level "{s}". == Уровень «{1}» у вас уже есть.
+Added the level "{s}". Play it on the Custom levels page. == Уровень «{1}» добавлен. Играйте в него на странице «Свои уровни».
+That look can't be read any more. == Этот вид больше не читается.
+This look changes nothing yet. == Этот вид пока ничего не меняет.
+Finish the level first: it needs an entrance, a base and a wave. == Сначала закончите уровень: нужны вход, база и волна.
+The save you are playing on. == Сохранение, с которым вы играете.
+The launcher's colours now. == Нынешние цвета лаунчера.
+Looks: only share pictures you made yourself, never pictures from a game. == Виды: делитесь только своими картинками, никогда картинками из игры.
+There is nothing to share yet. == Пока нечем поделиться.
+{n} damage   1 kill == Урон: {1}   Убито: 1
 [game]
 Play == Играть
 Career == Карьера

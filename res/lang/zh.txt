@@ -1218,7 +1218,7 @@ Enemy {n} == 敌人 {1}
 Starting money == 初始金钱
 Seconds between waves == 波次间隔秒数
 Enemy health == 敌人生命值
-Players use the towers they own. The game's levels have no list of allowed towers, so a level can't choose them. Items used in a custom level are used up, as in any level. == 玩家使用自己拥有的塔。游戏的关卡没有允许的塔列表，因此关卡不能指定。自定义关卡中用掉的物品和平时一样会消耗。
+Players use the towers they own. The game's levels have no list of allowed towers, so a level can't choose them. Items you use in a custom level stay yours. Nothing you do in one is saved. == 玩家使用自己拥有的塔。游戏的关卡没有允许的塔列表，因此关卡不能指定。在自定义关卡中使用的物品不会减少。在其中做的事都不会保存。
 Original mode is on. Turn it off in Settings to play custom levels. == 原版模式已打开。要玩自定义关卡，请在设置中关闭它。
 Turn on Offline fix on the Debug page to play custom levels. == 要玩自定义关卡，请在调试页打开离线修复。
 Starting {s}. It opens by itself after loading. == 正在启动 {1}。加载后会自动打开。
@@ -1402,9 +1402,7 @@ Could not remove the theme: {s} == 无法移除主题：{1}
 This file is too big. == 文件太大。
 Theme == 主题
 Themes == 主题
-My colours == 我的颜色
 This is someone else's progress. It becomes a new save of its own, marked as modified, so it can't join legit-only multiplayer rooms. Your own saves are not changed, and you keep playing on the one you are on. == 这是别人的进度。它会成为单独的新存档，并标记为已修改，因此不能加入仅限正规玩家的房间。你自己的存档不变，继续使用当前存档。
-My save == 我的存档
 The file is not the one in the catalogue, so it was not used. == 该文件与目录中的不同，因此未使用。
 Made the save "{s}". Switch to it at the bottom left. == 已创建存档 "{1}"。可在左下角切换。
 Shared == 已分享
@@ -1573,3 +1571,14 @@ September {n} == {1}年9月
 October {n} == {1}年10月
 November {n} == {1}年11月
 December {n} == {1}年12月
+Added the look "{s}". You wear it now; change it on the Cosmetics page. == 已添加外观“{1}”。现在已穿上；可在“装扮”页更改。
+You already have the level "{s}". == 你已经有关卡“{1}”了。
+Added the level "{s}". Play it on the Custom levels page. == 已添加关卡“{1}”。可在“自定义关卡”页游玩。
+That look can't be read any more. == 这个外观已无法读取。
+This look changes nothing yet. == 这个外观还没有改变任何东西。
+Finish the level first: it needs an entrance, a base and a wave. == 请先完成关卡：需要入口、基地和一波敌人。
+The save you are playing on. == 你正在玩的存档。
+The launcher's colours now. == 启动器现在的颜色。
+Looks: only share pictures you made yourself, never pictures from a game. == 外观：只分享你自己制作的图片，切勿分享游戏中的图片。
+There is nothing to share yet. == 还没有可以分享的内容。
+{n} damage   1 kill == 伤害 {1}   击杀 1

@@ -71,6 +71,7 @@ The left side lists the pages. The box at the bottom left shows the selected gam
 * **Library**: your games, the selected game's version and settings, **Add a game** (or drop an `.ipa` on the window), **Refresh library** and **Open games folder**. For Spice Bandits 1.14 it also notes which levels the version includes. **News** shows the project's latest updates: a dot marks the ones you haven't opened, and the last ones stay readable offline. Turn it off with **Settings > News on the Library page**; then nothing is downloaded for it.
 * **Achievements**: profiles, your medals, best scores and friends' score cards. See **Achievements and score cards**.
 * **Settings**: how games run. Display, window, folders, launcher size, sound, the see-through glass and updates.
+* **Extras**: optional features, each with its own switch, and the pages for the Workshop, invite links, replays, save sync, custom levels, cosmetics and seasons. See **Extras**.
 * **Customise**: the launcher's colours.
 * **Debug**: game patches, save backups and quick save changes (level, spice, upgrade points, unlocks).
 * **Save editor**: every value in the save, with search, section tabs and quick actions.
@@ -99,6 +100,34 @@ The switches on the **Debug** page change the game in memory when it starts. The
 * **Offline levelling** (on by default): stands in for the dead server that turned XP into levels. After you earn XP, the level, rank and upgrade points are worked out and the level-up screen shows. Before each launch the launcher also brings the save's copies of your player data into step.
 * **Diagnostics logging**: writes much more detail to the log and saves the last frame as `last-screen.bmp` in the logs folder. Only turn it on to report a problem: it can slow the game down and makes much bigger logs.
 * **Fake online player counts** and **Fake friends**: see the next sections.
+
+## Extras
+
+Every extra on the **Extras** page can be turned off. Original mode turns off all of them that change the game. A change applies the next time you press Play.
+
+* **Show what is in the next waves** (on by default): a small list in the corner of a level with the enemies of the coming waves.
+* **Record replays**: records each single player level so you can watch it again under **Extras > Replays**, at 1x, 2x or 4x speed. Your save isn't touched while you watch.
+* **Show damage numbers over enemies** and **Show what each tower has done**: select a tower for its damage and kills, or pause to see all of them.
+* **Endless mode**: single player only. Your win is saved first, then waves keep coming and get harder until you lose. Your best wave is kept for each level.
+* **Accessibility**: colours for three kinds of colour blindness, larger overlay text and mouse cursor, a high contrast launcher, and less motion.
+* **Translate the game**: the game's menus, towers and hints in the launcher's language. Text that is part of a picture and the names of the levels stay English.
+
+The launcher's own language is under **Settings > Language**. This guide and the news are only in English.
+
+## Save sync
+
+**Extras > Sync saves between computers** keeps the same save on each of your computers, through a folder that OneDrive, iCloud Drive or Dropbox already syncs.
+
+* Turn it on and choose the same folder on each computer. Give the save the same name on each.
+* A newer save is taken from the folder before the game starts, and yours is put there after it closes. Let the folder finish syncing before you play on the other computer.
+* If both saves were played on, the launcher shows them side by side and asks which one to keep. The other one goes to your backups.
+* If the game is still open on another computer, it tells you before you start.
+
+## Cosmetics and seasons
+
+* **Extras > Cosmetics**: make looks for your character, with your own colours or pictures. Others in multiplayer see your colours, never your pictures. A look you change shows the next time the game starts.
+* **Extras > Season**: a monthly ladder with your friends, and a pass with free rewards for playing. Nothing costs money.
+* Levels played with cheats, custom levels and games you only watch don't count. Your friends' points come from their own computers, so only compare with people you trust.
 
 ## Fake online player counts
 
@@ -510,6 +539,10 @@ Add people you know, see who is around, and invite them to your game. Open the *
 **Over the Internet.** Two players who are both behind home routers can't reach each other unless one of them has forwarded a port, the same as for joining a game. That player should host. They forward two TCP ports to their PC, the friends port (8521) and the game's port (8518), and put their public IP in their code with **Other**.
 
 **Safety.** Your launcher knows a friend by the key in their code, so someone who only uses a friend's name or address can't pass as them. Click a friend to rename, **Block** or **Remove** them. Blocked people and strangers get no answer and can't show you anything. What friends' launchers send each other is signed and encrypted: someone on the same network can see that two PCs connect, but not who you are, who you talk to or what you host. Two things are not covered. The game itself isn't encrypted once you play, and a hosted game answers the search for games on your home network. Both launchers need a version with encryption; older ones show up as **Can't be reached right now**, and nobody has to add friends again after updating. Your private key is in `launcher_friends_key.txt` in the launcher's folder. Never share that file or a copy of the launcher folder that has it: whoever has it can pose as you. If you lose it you get a new code, and your friends have to add you again.
+
+### Watching a game
+
+Type the host's address on the Multiplayer page and press **Watch**. You see the host's view and can't build or move the camera. You can come in after the match has started. Hosts can turn this off with **Extras > Let friends watch**.
 
 ### Invite links
 

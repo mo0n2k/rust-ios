@@ -1122,7 +1122,7 @@ Off: nothing is downloaded for the Workshop page. == Desligado: nada é baixado 
 Controls == Controles
 Play with a controller == Jogar com controle
 Works here too. The buttons are on the Help page. == Também funciona aqui. Os botões estão na página Ajuda.
-Controller cursor speed == Velocidade do cursor do controle
+Controller cursor speed == Vel. do cursor
 Slow == Lenta
 Fast == Rápida
 Very fast == Muito rápida
@@ -1218,7 +1218,7 @@ Enemy {n} == Inimigo {1}
 Starting money == Dinheiro inicial
 Seconds between waves == Segundos entre ondas
 Enemy health == Vida dos inimigos
-Players use the towers they own. The game's levels have no list of allowed towers, so a level can't choose them. Items used in a custom level are used up, as in any level. == Os jogadores usam as torres que têm. As fases do jogo não têm lista de torres permitidas, então uma fase não pode escolhê-las. Itens usados numa fase própria são gastos, como em qualquer fase.
+Players use the towers they own. The game's levels have no list of allowed towers, so a level can't choose them. Items you use in a custom level stay yours. Nothing you do in one is saved. == Os jogadores usam as torres que têm. As fases do jogo não têm lista de torres permitidas, então uma fase não pode escolhê-las. Os itens usados numa fase própria continuam seus. Nada do que você faz nela é salvo.
 Original mode is on. Turn it off in Settings to play custom levels. == O modo original está ligado. Desligue-o em Configurações para jogar fases próprias.
 Turn on Offline fix on the Debug page to play custom levels. == Ligue a correção offline na página Depuração para jogar fases próprias.
 Starting {s}. It opens by itself after loading. == Iniciando {1}. Abre sozinho depois de carregar.
@@ -1402,9 +1402,7 @@ Could not remove the theme: {s} == Não foi possível remover o tema: {1}
 This file is too big. == Este arquivo é grande demais.
 Theme == Tema
 Themes == Temas
-My colours == Minhas cores
 This is someone else's progress. It becomes a new save of its own, marked as modified, so it can't join legit-only multiplayer rooms. Your own saves are not changed, and you keep playing on the one you are on. == Este é o progresso de outra pessoa. Vira um save novo à parte, marcado como modificado, então não entra em salas só para legítimos. Seus saves não mudam, e você continua no atual.
-My save == Meu save
 The file is not the one in the catalogue, so it was not used. == O arquivo não é o do catálogo, então não foi usado.
 Made the save "{s}". Switch to it at the bottom left. == Save "{1}" criado. Troque para ele embaixo à esquerda.
 Shared == Compartilhado
@@ -1574,6 +1572,17 @@ October {n} == Outubro de {1}
 November {n} == Novembro de {1}
 December {n} == Dezembro de {1}
 
+Added the look "{s}". You wear it now; change it on the Cosmetics page. == Aparência "{1}" adicionada. Você já está usando; mude na página Cosméticos.
+You already have the level "{s}". == Você já tem a fase "{1}".
+Added the level "{s}". Play it on the Custom levels page. == Fase "{1}" adicionada. Jogue na página Fases próprias.
+That look can't be read any more. == Essa aparência não pode mais ser lida.
+This look changes nothing yet. == Esta aparência ainda não muda nada.
+Finish the level first: it needs an entrance, a base and a wave. == Termine a fase primeiro: ela precisa de uma entrada, uma base e uma onda.
+The save you are playing on. == O save em que você joga.
+The launcher's colours now. == As cores atuais do launcher.
+Looks: only share pictures you made yourself, never pictures from a game. == Aparências: compartilhe só imagens feitas por você, nunca imagens de um jogo.
+There is nothing to share yet. == Ainda não há nada para compartilhar.
+{n} damage   1 kill == {1} de dano   1 morte
 [game]
 Play == Jogar
 Career == Carreira

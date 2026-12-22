@@ -1218,7 +1218,7 @@ Enemy {n} == Düşman {1}
 Starting money == Başlangıç parası
 Seconds between waves == Dalgalar arası saniye
 Enemy health == Düşman canı
-Players use the towers they own. The game's levels have no list of allowed towers, so a level can't choose them. Items used in a custom level are used up, as in any level. == Oyuncular sahip oldukları kuleleri kullanır. Oyunun seviyelerinde izinli kule listesi olmadığından bir seviye bunları seçemez. Özel seviyede kullanılan öğeler her seviyedeki gibi harcanır.
+Players use the towers they own. The game's levels have no list of allowed towers, so a level can't choose them. Items you use in a custom level stay yours. Nothing you do in one is saved. == Oyuncular sahip oldukları kuleleri kullanır. Oyunun seviyelerinde izinli kule listesi olmadığından bir seviye bunları seçemez. Özel seviyede kullandığın öğeler sende kalır. Orada yaptığın hiçbir şey kaydedilmez.
 Original mode is on. Turn it off in Settings to play custom levels. == Orijinal mod açık. Özel seviyeleri oynamak için Ayarlar'dan kapat.
 Turn on Offline fix on the Debug page to play custom levels. == Özel seviyeleri oynamak için Hata ayıklama sayfasında çevrimdışı düzeltmeyi aç.
 Starting {s}. It opens by itself after loading. == {1} başlatılıyor. Yüklenince kendiliğinden açılır.
@@ -1402,9 +1402,7 @@ Could not remove the theme: {s} == Tema kaldırılamadı: {1}
 This file is too big. == Bu dosya çok büyük.
 Theme == Tema
 Themes == Temalar
-My colours == Renklerim
 This is someone else's progress. It becomes a new save of its own, marked as modified, so it can't join legit-only multiplayer rooms. Your own saves are not changed, and you keep playing on the one you are on. == Bu başkasının ilerlemesi. Ayrı yeni bir kayıt olur ve değiştirilmiş diye işaretlenir, bu yüzden yalnızca dürüst oyuncular odalarına giremez. Kayıtların değişmez, şu ankiyle oynamaya devam edersin.
-My save == Kaydım
 The file is not the one in the catalogue, so it was not used. == Dosya katalogdaki dosya değil, bu yüzden kullanılmadı.
 Made the save "{s}". Switch to it at the bottom left. == "{1}" kaydı yapıldı. Sol alttan ona geç.
 Shared == Paylaşılan
@@ -1574,6 +1572,17 @@ October {n} == Ekim {1}
 November {n} == Kasım {1}
 December {n} == Aralık {1}
 
+Added the look "{s}". You wear it now; change it on the Cosmetics page. == "{1}" görünümü eklendi. Şu an üzerinde; Kozmetik sayfasından değiştirebilirsin.
+You already have the level "{s}". == "{1}" seviyesi zaten sende var.
+Added the level "{s}". Play it on the Custom levels page. == "{1}" seviyesi eklendi. Özel seviyeler sayfasından oyna.
+That look can't be read any more. == Bu görünüm artık okunamıyor.
+This look changes nothing yet. == Bu görünüm henüz bir şey değiştirmiyor.
+Finish the level first: it needs an entrance, a base and a wave. == Önce seviyeyi bitir: bir giriş, bir üs ve bir dalga gerekir.
+The save you are playing on. == Oynadığın kayıt.
+The launcher's colours now. == Başlatıcının şimdiki renkleri.
+Looks: only share pictures you made yourself, never pictures from a game. == Görünümler: yalnızca kendi yaptığın resimleri paylaş, asla bir oyunun resimlerini değil.
+There is nothing to share yet. == Henüz paylaşılacak bir şey yok.
+{n} damage   1 kill == {1} hasar   1 öldürme
 [game]
 Play == Oyna
 Career == Kariyer

@@ -2,6 +2,13 @@
   "version": 1,
   "posts": [
     {
+      "id": "v1.0.0-beta.5",
+      "date": "2026-12-22",
+      "title": "v1.0.0-beta.5: level editor, replays, seasons and more",
+      "body": "Beta 5 is out for **Windows, Mac and Linux**.\n\n- Make your own levels, and endless mode\n- Watch replays, or a friend's match while it's played\n- Your own looks, monthly seasons and a free season pass\n- A Workshop with themes, and files shared by players\n- Sync your save between computers\n- Controllers, accessibility options and 14 languages\n\nThe new things are on the **Extras** page, each with its own switch. Everyone who plays together needs this version.",
+      "link": "https://github.com/mo0n2k/rust-ios/releases/tag/v1.0.0-beta.5"
+    },
+    {
       "id": "v1.0.0-beta.4",
       "date": "2026-12-22",
       "title": "v1.0.0-beta.4: Original mode and an easier start",

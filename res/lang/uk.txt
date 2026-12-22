@@ -1122,7 +1122,7 @@ Off: nothing is downloaded for the Workshop page. == Вимк.: для стор�
 Controls == Керування
 Play with a controller == Грати з геймпадом
 Works here too. The buttons are on the Help page. == Працює і тут. Кнопки описано на сторінці Довідка.
-Controller cursor speed == Швидкість курсора геймпада
+Controller cursor speed == Швидкість курсора
 Slow == Повільно
 Fast == Швидко
 Very fast == Дуже швидко
@@ -1218,7 +1218,7 @@ Enemy {n} == Ворог {1}
 Starting money == Гроші на початку
 Seconds between waves == Секунд між хвилями
 Enemy health == Здоров'я ворогів
-Players use the towers they own. The game's levels have no list of allowed towers, so a level can't choose them. Items used in a custom level are used up, as in any level. == Гравці використовують свої вежі. У рівнях гри немає списку дозволених веж, тому рівень не може їх вибирати. Предмети на власних рівнях витрачаються як завжди.
+Players use the towers they own. The game's levels have no list of allowed towers, so a level can't choose them. Items you use in a custom level stay yours. Nothing you do in one is saved. == Гравці використовують свої вежі. У рівнях гри немає списку дозволених веж, тому рівень не може їх вибирати. Предмети, використані на власному рівні, лишаються у вас. Нічого зробленого там не зберігається.
 Original mode is on. Turn it off in Settings to play custom levels. == Увімкнено оригінальний режим. Вимкніть його в Налаштуваннях, щоб грати власні рівні.
 Turn on Offline fix on the Debug page to play custom levels. == Увімкніть офлайн-виправлення на сторінці Налагодження, щоб грати власні рівні.
 Starting {s}. It opens by itself after loading. == Запуск: {1}. Відкриється сам після завантаження.
@@ -1402,9 +1402,7 @@ Could not remove the theme: {s} == Не вдалося прибрати тему
 This file is too big. == Цей файл завеликий.
 Theme == Тема
 Themes == Теми
-My colours == Мої кольори
 This is someone else's progress. It becomes a new save of its own, marked as modified, so it can't join legit-only multiplayer rooms. Your own saves are not changed, and you keep playing on the one you are on. == Це поступ іншої людини. Він стане окремим новим збереженням з позначкою «змінено», тому не увійде до кімнат лише для чесних. Ваші збереження не змінюються, і ви граєте далі на поточному.
-My save == Моє збереження
 The file is not the one in the catalogue, so it was not used. == Це не той файл, що в каталозі, тому його не використано.
 Made the save "{s}". Switch to it at the bottom left. == Створено збереження «{1}». Перемкніться на нього ліворуч унизу.
 Shared == Спільне
@@ -1574,6 +1572,17 @@ October {n} == Жовтень {1}
 November {n} == Листопад {1}
 December {n} == Грудень {1}
 
+Added the look "{s}". You wear it now; change it on the Cosmetics page. == Вигляд «{1}» додано, він уже на вас; змінити його можна на сторінці «Косметика».
+You already have the level "{s}". == Рівень «{1}» у вас уже є.
+Added the level "{s}". Play it on the Custom levels page. == Рівень «{1}» додано. Грайте в нього на сторінці «Власні рівні».
+That look can't be read any more. == Цей вигляд більше не читається.
+This look changes nothing yet. == Цей вигляд поки нічого не змінює.
+Finish the level first: it needs an entrance, a base and a wave. == Спершу завершіть рівень: потрібні вхід, база та хвиля.
+The save you are playing on. == Збереження, з яким ви граєте.
+The launcher's colours now. == Теперішні кольори лаунчера.
+Looks: only share pictures you made yourself, never pictures from a game. == Вигляди: діліться лише власними картинками, ніколи картинками з гри.
+There is nothing to share yet. == Поки нічим поділитися.
+{n} damage   1 kill == Шкода: {1}   Убито: 1
 [game]
 Play == Грати
 Career == Кар'єра

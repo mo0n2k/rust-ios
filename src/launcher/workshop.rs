@@ -1093,8 +1093,8 @@ impl App {
             let (n, at) = (mine.len(), self.workshop.mine_at);
             key = mine.get(at).map(|m| m.0.clone());
             let text = match mine.get(at) {
-                Some((_, name)) => format!("{name} ({} of {n})", at + 1),
-                None => format!("You have no {} yet.", kind.many.to_lowercase()),
+                Some((_, name)) => format!("{name}   {}/{n}", at + 1),
+                None => "There is nothing to share yet.".to_string(),
             };
             let text = fit(
                 &ui.canvas,

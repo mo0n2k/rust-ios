@@ -1122,7 +1122,7 @@ Off: nothing is downloaded for the Workshop page. == Non : rien n'est téléchar
 Controls == Commandes
 Play with a controller == Jouer à la manette
 Works here too. The buttons are on the Help page. == Fonctionne ici aussi. Les boutons sont sur la page Aide.
-Controller cursor speed == Vitesse du curseur à la manette
+Controller cursor speed == Vitesse curseur
 Slow == Lente
 Fast == Rapide
 Very fast == Très rapide
@@ -1218,7 +1218,7 @@ Enemy {n} == Ennemi {1}
 Starting money == Argent de départ
 Seconds between waves == Secondes entre les vagues
 Enemy health == Santé des ennemis
-Players use the towers they own. The game's levels have no list of allowed towers, so a level can't choose them. Items used in a custom level are used up, as in any level. == Les joueurs utilisent leurs propres tours. Les niveaux du jeu n'ont pas de liste de tours permises, un niveau ne peut donc pas les choisir. Les objets utilisés dans un niveau personnel sont dépensés, comme partout.
+Players use the towers they own. The game's levels have no list of allowed towers, so a level can't choose them. Items you use in a custom level stay yours. Nothing you do in one is saved. == Les joueurs utilisent leurs propres tours. Les niveaux du jeu n'ont pas de liste de tours permises, un niveau ne peut donc pas les choisir. Les objets utilisés dans un niveau personnel ne sont pas dépensés. Rien de ce que vous y faites n'est enregistré.
 Original mode is on. Turn it off in Settings to play custom levels. == Le mode original est activé. Désactivez-le dans Réglages pour jouer aux niveaux personnels.
 Turn on Offline fix on the Debug page to play custom levels. == Activez le correctif hors ligne sur la page Débogage pour jouer aux niveaux personnels.
 Starting {s}. It opens by itself after loading. == Lancement de {1}. Il s'ouvre seul après le chargement.
@@ -1402,9 +1402,7 @@ Could not remove the theme: {s} == Impossible de supprimer le thème : {1}
 This file is too big. == Ce fichier est trop gros.
 Theme == Thème
 Themes == Thèmes
-My colours == Mes couleurs
 This is someone else's progress. It becomes a new save of its own, marked as modified, so it can't join legit-only multiplayer rooms. Your own saves are not changed, and you keep playing on the one you are on. == C'est la progression de quelqu'un d'autre. Elle devient une nouvelle sauvegarde à part, marquée comme modifiée, donc exclue des salons réservés aux joueurs légitimes. Vos sauvegardes ne changent pas et vous gardez l'actuelle.
-My save == Ma sauvegarde
 The file is not the one in the catalogue, so it was not used. == Ce fichier n'est pas celui du catalogue, il n'a donc pas été utilisé.
 Made the save "{s}". Switch to it at the bottom left. == Sauvegarde « {1} » créée. Passez-y en bas à gauche.
 Shared == Partagé
@@ -1574,6 +1572,17 @@ October {n} == Octobre {1}
 November {n} == Novembre {1}
 December {n} == Décembre {1}
 
+Added the look "{s}". You wear it now; change it on the Cosmetics page. == Apparence « {1} » ajoutée. Vous la portez maintenant ; changez-la sur la page Cosmétiques.
+You already have the level "{s}". == Vous avez déjà le niveau « {1} ».
+Added the level "{s}". Play it on the Custom levels page. == Niveau « {1} » ajouté. Jouez-y depuis la page Niveaux personnels.
+That look can't be read any more. == Cette apparence n'est plus lisible.
+This look changes nothing yet. == Cette apparence ne change encore rien.
+Finish the level first: it needs an entrance, a base and a wave. == Finissez d'abord le niveau : il faut une entrée, une base et une vague.
+The save you are playing on. == La sauvegarde avec laquelle vous jouez.
+The launcher's colours now. == Les couleurs actuelles du lanceur.
+Looks: only share pictures you made yourself, never pictures from a game. == Apparences : ne partagez que vos propres images, jamais celles d'un jeu.
+There is nothing to share yet. == Il n'y a encore rien à partager.
+{n} damage   1 kill == {1} dégâts   1 victime
 [game]
 Play == Jouer
 Career == Carrière

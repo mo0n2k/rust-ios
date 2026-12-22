@@ -1122,7 +1122,7 @@ Off: nothing is downloaded for the Workshop page. == Aus: Für die Seite Werksta
 Controls == Steuerung
 Play with a controller == Mit Controller spielen
 Works here too. The buttons are on the Help page. == Geht auch hier. Die Tasten stehen auf der Seite Hilfe.
-Controller cursor speed == Cursortempo am Controller
+Controller cursor speed == Cursortempo
 Slow == Langsam
 Fast == Schnell
 Very fast == Sehr schnell
@@ -1218,7 +1218,7 @@ Enemy {n} == Gegner {1}
 Starting money == Startgeld
 Seconds between waves == Sekunden zwischen Wellen
 Enemy health == Leben der Gegner
-Players use the towers they own. The game's levels have no list of allowed towers, so a level can't choose them. Items used in a custom level are used up, as in any level. == Spieler nutzen ihre eigenen Türme. Die Level des Spiels haben keine Liste erlaubter Türme, also kann ein Level sie nicht festlegen. Gegenstände werden in eigenen Leveln verbraucht wie sonst auch.
+Players use the towers they own. The game's levels have no list of allowed towers, so a level can't choose them. Items you use in a custom level stay yours. Nothing you do in one is saved. == Spieler nutzen ihre eigenen Türme. Die Level des Spiels haben keine Liste erlaubter Türme, also kann ein Level sie nicht festlegen. Gegenstände, die du in eigenen Leveln benutzt, bleiben dir erhalten. Dort wird nichts gespeichert.
 Original mode is on. Turn it off in Settings to play custom levels. == Der Originalmodus ist an. Schalte ihn in den Einstellungen aus, um eigene Level zu spielen.
 Turn on Offline fix on the Debug page to play custom levels. == Schalte den Offline-Fix auf der Seite Debug ein, um eigene Level zu spielen.
 Starting {s}. It opens by itself after loading. == {1} startet. Es öffnet sich nach dem Laden von selbst.
@@ -1402,9 +1402,7 @@ Could not remove the theme: {s} == Design nicht entfernt: {1}
 This file is too big. == Diese Datei ist zu groß.
 Theme == Design
 Themes == Designs
-My colours == Meine Farben
 This is someone else's progress. It becomes a new save of its own, marked as modified, so it can't join legit-only multiplayer rooms. Your own saves are not changed, and you keep playing on the one you are on. == Das ist der Fortschritt von jemand anderem. Er wird ein eigener neuer Spielstand, als verändert markiert, und kommt nicht in Räume nur für ehrliche Spieler. Deine Spielstände bleiben, und du spielst mit deinem weiter.
-My save == Mein Spielstand
 The file is not the one in the catalogue, so it was not used. == Die Datei ist nicht die aus dem Katalog und wurde nicht benutzt.
 Made the save "{s}". Switch to it at the bottom left. == Spielstand „{1}“ erstellt. Wechsle unten links zu ihm.
 Shared == Geteilt
@@ -1574,6 +1572,17 @@ October {n} == Oktober {1}
 November {n} == November {1}
 December {n} == Dezember {1}
 
+Added the look "{s}". You wear it now; change it on the Cosmetics page. == Look „{1}“ hinzugefügt. Du trägst ihn jetzt; ändern kannst du ihn unter Kosmetik.
+You already have the level "{s}". == Du hast das Level „{1}“ schon.
+Added the level "{s}". Play it on the Custom levels page. == Level „{1}“ hinzugefügt. Spiele es unter Eigene Level.
+That look can't be read any more. == Dieser Look ist nicht mehr lesbar.
+This look changes nothing yet. == Dieser Look ändert noch nichts.
+Finish the level first: it needs an entrance, a base and a wave. == Mach das Level erst fertig: Es braucht einen Eingang, eine Basis und eine Welle.
+The save you are playing on. == Der Spielstand, mit dem du spielst.
+The launcher's colours now. == Die jetzigen Farben des Launchers.
+Looks: only share pictures you made yourself, never pictures from a game. == Looks: Teile nur selbst gemachte Bilder, nie Bilder aus einem Spiel.
+There is nothing to share yet. == Es gibt noch nichts zu teilen.
+{n} damage   1 kill == {1} Schaden   1 Abschuss
 [game]
 Play == Spielen
 Career == Karriere

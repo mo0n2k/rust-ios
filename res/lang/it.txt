@@ -1122,7 +1122,7 @@ Off: nothing is downloaded for the Workshop page. == No: non si scarica nulla pe
 Controls == Comandi
 Play with a controller == Gioca con un controller
 Works here too. The buttons are on the Help page. == Funziona anche qui. I pulsanti sono nella pagina Guida.
-Controller cursor speed == Velocità del cursore del controller
+Controller cursor speed == Velocità cursore
 Slow == Lenta
 Fast == Veloce
 Very fast == Molto veloce
@@ -1218,7 +1218,7 @@ Enemy {n} == Nemico {1}
 Starting money == Denaro iniziale
 Seconds between waves == Secondi tra le ondate
 Enemy health == Salute dei nemici
-Players use the towers they own. The game's levels have no list of allowed towers, so a level can't choose them. Items used in a custom level are used up, as in any level. == I giocatori usano le torri che possiedono. I livelli del gioco non hanno una lista di torri permesse, quindi un livello non può sceglierle. Gli oggetti usati in un livello personale si consumano, come ovunque.
+Players use the towers they own. The game's levels have no list of allowed towers, so a level can't choose them. Items you use in a custom level stay yours. Nothing you do in one is saved. == I giocatori usano le torri che possiedono. I livelli del gioco non hanno una lista di torri permesse, quindi un livello non può sceglierle. Gli oggetti usati in un livello personale restano tuoi. Niente di ciò che fai lì viene salvato.
 Original mode is on. Turn it off in Settings to play custom levels. == La modalità originale è attiva. Disattivala nelle Impostazioni per giocare ai livelli personali.
 Turn on Offline fix on the Debug page to play custom levels. == Attiva la correzione offline nella pagina Debug per giocare ai livelli personali.
 Starting {s}. It opens by itself after loading. == Avvio di {1}. Si apre da solo dopo il caricamento.
@@ -1402,9 +1402,7 @@ Could not remove the theme: {s} == Impossibile rimuovere il tema: {1}
 This file is too big. == Questo file è troppo grande.
 Theme == Tema
 Themes == Temi
-My colours == I miei colori
 This is someone else's progress. It becomes a new save of its own, marked as modified, so it can't join legit-only multiplayer rooms. Your own saves are not changed, and you keep playing on the one you are on. == Sono i progressi di un'altra persona. Diventano un nuovo salvataggio a parte, segnato come modificato, quindi non entra nelle stanze per soli giocatori onesti. I tuoi salvataggi non cambiano e continui con quello attuale.
-My save == Il mio salvataggio
 The file is not the one in the catalogue, so it was not used. == Il file non è quello del catalogo, quindi non è stato usato.
 Made the save "{s}". Switch to it at the bottom left. == Creato il salvataggio "{1}". Passa a quello in basso a sinistra.
 Shared == Condiviso
@@ -1574,6 +1572,17 @@ October {n} == Ottobre {1}
 November {n} == Novembre {1}
 December {n} == Dicembre {1}
 
+Added the look "{s}". You wear it now; change it on the Cosmetics page. == Aspetto "{1}" aggiunto. Lo indossi già; cambialo nella pagina Cosmetici.
+You already have the level "{s}". == Hai già il livello "{1}".
+Added the level "{s}". Play it on the Custom levels page. == Livello "{1}" aggiunto. Giocalo dalla pagina Livelli personali.
+That look can't be read any more. == Questo aspetto non è più leggibile.
+This look changes nothing yet. == Questo aspetto non cambia ancora nulla.
+Finish the level first: it needs an entrance, a base and a wave. == Prima finisci il livello: servono un ingresso, una base e un'ondata.
+The save you are playing on. == Il salvataggio con cui giochi.
+The launcher's colours now. == I colori attuali del launcher.
+Looks: only share pictures you made yourself, never pictures from a game. == Aspetti: condividi solo immagini fatte da te, mai quelle di un gioco.
+There is nothing to share yet. == Non c'è ancora nulla da condividere.
+{n} damage   1 kill == {1} danni   1 uccisione
 [game]
 Play == Gioca
 Career == Carriera

@@ -78,6 +78,7 @@ Built for this fork by [mo0n2k](https://github.com/mo0n2k), on top of upstream t
 * The Spicery and the Tech shop work offline, and purchases cost nothing.
 * Multiplayer: host or join Coop, Competition and Camps online, peer to peer.
 * Keyboard shortcuts for the whole game, all rebindable, including holding Shift to keep placing the same tower.
+* Watch a friend's match, and invite people with a link.
 * Real friends in the launcher: add people by friend code, see who is around and invite them to your game. Off until you turn it on.
 * The career screen's Change name button opens a name box, and the name is kept.
 * Fitting room fixes: items stay inside their panel, the mouse wheel scrolls the list, and dragging the list doesn't put on an item.
@@ -107,6 +108,11 @@ Built for this fork by [mo0n2k](https://github.com/mo0n2k), on top of upstream t
 * Fake friends for the game's empty friends lists, with an editor for their names, levels, outfits, medals and stats.
 * A Help page with a searchable guide to every feature.
 * A News card with the latest updates, read from a public file in this repo. It can be turned off.
+* An Extras page where every optional feature has its own switch: a preview of the next waves, replays, damage numbers, tower stats, endless mode, and accessibility options for colours, text, cursor and motion.
+* A level editor for your own levels on the game's maps, and shareable level files.
+* Your own looks for your character, monthly seasons with friends and a free season pass.
+* Save sync between computers through OneDrive, iCloud Drive or Dropbox.
+* 14 languages, and a switch to translate the game's own menus.
 * A Workshop page (under Extras) with launcher themes, and themes, looks, levels and saves shared by players. The catalogue is a [public folder in this repo](docs/workshop/README.md) and can be turned off.
 * An updater: shows new versions with their release notes, and installs them when you say yes.
 * An optional Discord status (off by default) that shows the level, mode, wave and time played on your profile.
@@ -126,13 +132,13 @@ Pictures of the game itself aren't included, because its art belongs to its deve
 
 ## Downloads
 
-**v1.0.0-beta.4**, a beta. You also need [your own copy of the game](#bring-your-own-ipa).
+**v1.0.0-beta.5**, a beta. You also need [your own copy of the game](#bring-your-own-ipa).
 
 <p>
-<a href="https://github.com/mo0n2k/rust-ios/releases/download/v1.0.0-beta.4/SpiceLauncher-v1.0.0-beta.4-Windows-x64.zip"><img alt="Windows 10 and 11" src="https://img.shields.io/badge/Windows-10_and_11-179DFF?style=for-the-badge&logo=windows11&logoColor=white"></a>
-<a href="https://github.com/mo0n2k/rust-ios/releases/download/v1.0.0-beta.4/SpiceLauncher-v1.0.0-beta.4-macOS-arm64.zip"><img alt="Mac Apple Silicon" src="https://img.shields.io/badge/Mac-Apple_Silicon-179DFF?style=for-the-badge&logo=apple&logoColor=white"></a>
-<a href="https://github.com/mo0n2k/rust-ios/releases/download/v1.0.0-beta.4/SpiceLauncher-v1.0.0-beta.4-macOS-x64.zip"><img alt="Mac Intel" src="https://img.shields.io/badge/Mac-Intel-179DFF?style=for-the-badge&logo=apple&logoColor=white"></a>
-<a href="https://github.com/mo0n2k/rust-ios/releases/download/v1.0.0-beta.4/SpiceLauncher-v1.0.0-beta.4-Linux-x64.tar.gz"><img alt="Linux x64" src="https://img.shields.io/badge/Linux-x64-179DFF?style=for-the-badge&logo=linux&logoColor=white"></a>
+<a href="https://github.com/mo0n2k/rust-ios/releases/download/v1.0.0-beta.5/SpiceLauncher-v1.0.0-beta.5-Windows-x64.zip"><img alt="Windows 10 and 11" src="https://img.shields.io/badge/Windows-10_and_11-179DFF?style=for-the-badge&logo=windows11&logoColor=white"></a>
+<a href="https://github.com/mo0n2k/rust-ios/releases/download/v1.0.0-beta.5/SpiceLauncher-v1.0.0-beta.5-macOS-arm64.zip"><img alt="Mac Apple Silicon" src="https://img.shields.io/badge/Mac-Apple_Silicon-179DFF?style=for-the-badge&logo=apple&logoColor=white"></a>
+<a href="https://github.com/mo0n2k/rust-ios/releases/download/v1.0.0-beta.5/SpiceLauncher-v1.0.0-beta.5-macOS-x64.zip"><img alt="Mac Intel" src="https://img.shields.io/badge/Mac-Intel-179DFF?style=for-the-badge&logo=apple&logoColor=white"></a>
+<a href="https://github.com/mo0n2k/rust-ios/releases/download/v1.0.0-beta.5/SpiceLauncher-v1.0.0-beta.5-Linux-x64.tar.gz"><img alt="Linux x64" src="https://img.shields.io/badge/Linux-x64-179DFF?style=for-the-badge&logo=linux&logoColor=white"></a>
 </p>
 
 All versions and `SHA256SUMS.txt` are on the [Releases page](https://github.com/mo0n2k/rust-ios/releases).
@@ -151,7 +157,7 @@ The apps aren't signed with paid certificates, so Windows and macOS ask you to c
 3. Open **System Settings > Privacy & Security**, scroll down and choose **Open Anyway**. You only do this once.
 
 **Linux**
-1. `tar xzf SpiceLauncher-v1.0.0-beta.4-Linux-x64.tar.gz`
+1. `tar xzf SpiceLauncher-v1.0.0-beta.5-Linux-x64.tar.gz`
 2. Run `./touchHLE-launcher` in the new folder.
 
 Then follow the setup guide that opens (see [Getting started](#getting-started)).

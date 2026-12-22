@@ -1218,7 +1218,7 @@ Enemy {n} == 적 {1}
 Starting money == 시작 돈
 Seconds between waves == 웨이브 사이 시간(초)
 Enemy health == 적 체력
-Players use the towers they own. The game's levels have no list of allowed towers, so a level can't choose them. Items used in a custom level are used up, as in any level. == 플레이어는 가진 타워를 씁니다. 게임 레벨에는 허용 타워 목록이 없어 레벨에서 고를 수 없습니다. 사용자 레벨에서 쓴 아이템은 평소처럼 소모됩니다.
+Players use the towers they own. The game's levels have no list of allowed towers, so a level can't choose them. Items you use in a custom level stay yours. Nothing you do in one is saved. == 플레이어는 가진 타워를 씁니다. 게임 레벨에는 허용 타워 목록이 없어 레벨에서 고를 수 없습니다. 사용자 레벨에서 쓴 아이템은 줄지 않습니다. 그곳에서 한 일은 저장되지 않습니다.
 Original mode is on. Turn it off in Settings to play custom levels. == 오리지널 모드가 켜져 있습니다. 사용자 레벨을 하려면 설정에서 끄세요.
 Turn on Offline fix on the Debug page to play custom levels. == 사용자 레벨을 하려면 디버그 페이지에서 오프라인 수정을 켜세요.
 Starting {s}. It opens by itself after loading. == {1} 시작 중. 불러온 뒤 저절로 열립니다.
@@ -1402,9 +1402,7 @@ Could not remove the theme: {s} == 테마를 제거할 수 없습니다: {1}
 This file is too big. == 파일이 너무 큽니다.
 Theme == 테마
 Themes == 테마
-My colours == 내 색
 This is someone else's progress. It becomes a new save of its own, marked as modified, so it can't join legit-only multiplayer rooms. Your own saves are not changed, and you keep playing on the one you are on. == 다른 사람의 진행입니다. 수정됨으로 표시된 별도의 새 세이브가 되어 정식 전용 방에는 들어갈 수 없습니다. 내 세이브는 그대로이고 지금 세이브로 계속합니다.
-My save == 내 세이브
 The file is not the one in the catalogue, so it was not used. == 목록의 파일과 달라서 사용하지 않았습니다.
 Made the save "{s}". Switch to it at the bottom left. == "{1}" 세이브를 만들었습니다. 왼쪽 아래에서 바꾸세요.
 Shared == 공유됨
@@ -1573,3 +1571,14 @@ September {n} == {1}년 9월
 October {n} == {1}년 10월
 November {n} == {1}년 11월
 December {n} == {1}년 12월
+Added the look "{s}". You wear it now; change it on the Cosmetics page. == 모양 "{1}"을(를) 추가했습니다. 지금 적용되었으며 치장 페이지에서 바꿀 수 있습니다.
+You already have the level "{s}". == 레벨 "{1}"은(는) 이미 있습니다.
+Added the level "{s}". Play it on the Custom levels page. == 레벨 "{1}"을(를) 추가했습니다. 사용자 레벨 페이지에서 플레이하세요.
+That look can't be read any more. == 이 모양은 더 이상 읽을 수 없습니다.
+This look changes nothing yet. == 이 모양은 아직 바꾸는 것이 없습니다.
+Finish the level first: it needs an entrance, a base and a wave. == 먼저 레벨을 완성하세요. 입구, 기지, 웨이브가 필요합니다.
+The save you are playing on. == 지금 플레이하는 세이브입니다.
+The launcher's colours now. == 지금 런처의 색입니다.
+Looks: only share pictures you made yourself, never pictures from a game. == 모양: 직접 만든 그림만 공유하고 게임의 그림은 공유하지 마세요.
+There is nothing to share yet. == 아직 공유할 것이 없습니다.
+{n} damage   1 kill == 피해 {1}   처치 1

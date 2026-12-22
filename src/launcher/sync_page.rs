@@ -172,6 +172,7 @@ impl Page {
     }
 
     fn start_send(&mut self, why: Why, profile: &str, local: sync::Local, versions: Versions) {
+        self.seen = vec![(self.state.computer.clone(), local.summary.clone())];
         let (tx, rx) = channel();
         let (folder, me, name) = (self.folder(), self.me(), profile.to_string());
         spawn(move || {
