@@ -24,6 +24,8 @@ mod keybinds;
 mod multiplayer;
 mod news;
 mod profiles;
+mod real_friends;
+mod real_friends_page;
 mod save;
 mod scorecard;
 mod setup;
@@ -997,6 +999,7 @@ impl App {
         // Multiplayer: host or join (only for a launch from that page), and
         // the connection panel level for every launch.
         let mp_env = std::mem::take(&mut self.mp_env);
+        self.mp.friends.launched(&mp_env);
         let mp_stats = self.mp.stats_env();
         for (k, v) in mp_env.iter().chain(mp_stats.iter()) {
             cmd.env(k, v);
@@ -1159,6 +1162,7 @@ impl App {
 
     fn draw(&mut self, ui: &mut Ui) {
         let running = self.running();
+        self.mp.friends.tick(&self.base, running);
         let (w, h) = (W as i32, H as i32);
         let side = 200;
         // Margin around the floating panel, where the blurred backdrop shows.
@@ -1223,6 +1227,7 @@ impl App {
             return;
         }
 
+        self.mp.friends.hold_click(ui);
         // While the save switcher is open it takes the clicks.
         let pop = self.popover_rect(h, m);
         let held_click = ui.click;
@@ -1456,18 +1461,8 @@ impl App {
                 let game = self.games.iter().find(|g| g.bundle_id == SPICE).map(|g| g.path.clone());
                 let sandbox = self.sandbox(SPICE);
                 let base = self.base.clone();
-                if let Some(multiplayer::Action::Launch(env, msg)) =
-                    self.mp.draw(ui, area, &base, game.as_deref(), &sandbox, running)
-                {
-                    if let Some(g) = game {
-                        self.settings.selected = g.to_string_lossy().into_owned();
-                    }
-                    self.mp_env = env;
-                    self.launch();
-                    if self.child.is_some() {
-                        self.set_status(true, msg);
-                    }
-                }
+                let act = self.mp.draw(ui, area, &base, game.as_deref(), &sandbox, running);
+                self.play_online(act, game);
             }
             Tab::Keybinds => {
                 let pressed = ui.key.take();
@@ -1501,7 +1496,27 @@ impl App {
                 }
             }
         }
+        // A friend's invite, on top of whatever page is open.
+        let game = self.games.iter().find(|g| g.bundle_id == SPICE).map(|g| g.path.clone());
+        let (base, sandbox) = (self.base.clone(), self.sandbox(SPICE));
+        let act = self.mp.draw_invite(ui, &base, game.is_some(), &sandbox, running);
+        self.play_online(act, game);
         ui.end_frame();
+    }
+
+    /// Hosts or joins, when the player asked for it.
+    fn play_online(&mut self, act: Option<multiplayer::Action>, game: Option<PathBuf>) {
+        let Some(multiplayer::Action::Launch(env, msg)) = act else {
+            return;
+        };
+        if let Some(g) = game {
+            self.settings.selected = g.to_string_lossy().into_owned();
+        }
+        self.mp_env = env;
+        self.launch();
+        if self.child.is_some() {
+            self.set_status(true, msg);
+        }
     }
 
     /// Where the save switcher sits: above the bottom-left corner.
@@ -3060,6 +3075,20 @@ fn main() {
         app.draw(&mut ui);
         if std::mem::take(&mut app.crash.raise) && window.is_minimized() {
             window.restore();
+        }
+        if let Some(t) = ui.copy.take() {
+            // Tests write it to a file, so the player's clipboard is left alone.
+            match std::env::var_os("TOUCHHLE_LAUNCHER_COPY_LOG") {
+                Some(f) => {
+                    let _ = fs::write(f, &t);
+                }
+                None => {
+                    let _ = video.clipboard().set_clipboard_text(&t);
+                }
+            }
+        }
+        if app.mp.friends.take_alert() {
+            let _ = window.flash(sdl2::video::FlashOperation::UntilFocused);
         }
         if app.want_quit || app.updater.wants_restart() {
             app.settings.save(&app.base);

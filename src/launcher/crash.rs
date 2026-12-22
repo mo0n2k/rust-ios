@@ -343,6 +343,7 @@ impl App {
         words.extend(self.save_info.iter().map(|i| i.name.clone()));
         words.extend(self.prof_names.iter().cloned());
         words.extend(crate::multiplayer::private_words(&self.base));
+        words.extend(crate::real_friends::private_words(&self.base));
         Redactor::new(&self.base, &homes, &words)
     }
 

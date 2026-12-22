@@ -37,3 +37,4 @@ DUMP.txt
 *.ipa
 /run.out
 /run.err
+/launcher_friends*.txt

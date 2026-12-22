@@ -1060,6 +1060,8 @@ pub struct Ui {
     pub escape: bool,
     /// SDL name of a key pressed this frame (the Hotkeys page rebinds with it).
     pub key: Option<String>,
+    /// Text to put on the clipboard after this frame.
+    pub copy: Option<String>,
     focus: Option<u32>,
     buffer: String,
     combo: Option<OpenCombo>,
@@ -1098,6 +1100,7 @@ impl Ui {
             enter: false,
             escape: false,
             key: None,
+            copy: None,
             focus: None,
             buffer: String::new(),
             combo: None,
