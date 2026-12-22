@@ -57,7 +57,10 @@ pub const EXTRAS: &[Extra] = &[
 ];
 
 /// Features with a page of their own: (name, page).
-pub const PAGES: &[(&str, Tab)] = &[("Workshop: themes and shared files", Tab::Workshop)];
+pub const PAGES: &[(&str, Tab)] = &[
+    ("Workshop: themes and shared files", Tab::Workshop),
+    ("Invite links", Tab::Links),
+];
 
 /// The choice for every extra, in [EXTRAS] order.
 #[derive(Clone, PartialEq, Debug)]

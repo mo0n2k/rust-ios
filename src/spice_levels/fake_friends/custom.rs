@@ -7,7 +7,7 @@
 //! skipped, every number is brought into range, and ids are never read from
 //! it (a stand-in friend always gets a stand-in id).
 
-pub use super::{make, Friend, Style, Tables, SKILLS};
+pub use super::{make, medals, Friend, Style, Tables, SKILLS};
 use std::path::Path;
 
 /// The file's name, in the launcher's folder.
@@ -156,7 +156,11 @@ impl Custom {
         self.towers_owned = TOWERS.1;
         self.places = MAX_PLACES;
         (self.built, self.killed, self.spent) = (MAX_STAT, MAX_STAT, MAX_STAT);
-        let medals = if t.medals == 0 { MEDALS } else { t.medals };
+        let medals = if t.medals.is_empty() {
+            MEDALS
+        } else {
+            t.medals.len()
+        };
         self.medals = (0..medals).map(|i| (i, MAX_MEDAL)).collect();
         for k in SKILLS {
             self.set_skill(k, MAX_SKILL);
@@ -248,12 +252,13 @@ impl Custom {
                 .medals
                 .iter()
                 .copied()
-                .filter(|m| m.0 < t.medals)
+                .filter(|m| m.0 < t.medals.len())
                 .collect(),
             progress: 0.0,
             star_rate: 0.0,
             star_seed: 0,
             wins: 0,
+            career: vec![],
             towers: self.built,
             kills: self.killed,
             money: self.spent,
@@ -416,7 +421,7 @@ mod tests {
                 (2, (0..6).collect()),
                 (10, (0..24).collect()),
             ],
-            medals: MEDALS,
+            medals: super::super::medals::sample(),
             levels: (0..290)
                 .map(|i| (i.to_string(), format!("t{i}"), (i / 5).to_string()))
                 .collect(),
@@ -500,7 +505,7 @@ mod tests {
         assert!(f.id.starts_with(super::super::ID_PREFIX));
         // Body and eyes are always there; unknown pieces and medals are not.
         assert_eq!(f.dress, vec![(1, 0), (2, 0)]);
-        assert_eq!(f.medals.len(), MEDALS);
+        assert_eq!(f.medals.len(), t.medals.len());
         assert!(f.upgrades.iter().all(|u| u.1 == 30));
         // No tables at all (a save that never loaded).
         let f = c.to_friend(0, &Tables::default());

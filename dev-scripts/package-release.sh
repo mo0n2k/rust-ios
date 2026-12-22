@@ -96,6 +96,9 @@ case "$target" in
     set_key NSHighResolutionCapable -bool true
     set_key LSApplicationCategoryType -string public.app-category.games
     set_key NSLocalNetworkUsageDescription -string "Used to find and join multiplayer games on your network."
+    # Invite links (src/launcher/links.rs). The launcher ignores them until
+    # the player turns them on.
+    set_key CFBundleURLTypes -xml "<array><dict><key>CFBundleURLName</key><string>Rust iOS invite</string><key>CFBundleTypeRole</key><string>Viewer</string><key>CFBundleURLSchemes</key><array><string>rust-ios</string></array></dict></array>"
     # Ad-hoc signature: no certificate, but Apple Silicon needs one to run.
     codesign --force --sign - "$app/Contents/MacOS/touchHLE"
     codesign --force --sign - "$app"

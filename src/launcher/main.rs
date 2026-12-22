@@ -22,9 +22,12 @@ mod extras;
 mod editor;
 mod editor_page;
 mod first_save;
+mod friends_crypto;
 mod friends_page;
 mod help;
 mod keybinds;
+mod links;
+mod links_page;
 mod multiplayer;
 mod news;
 mod picker;
@@ -670,6 +673,8 @@ enum Tab {
     Extras,
     /// Themes and shared files, opened from the Extras page.
     Workshop,
+    /// Invite links, opened from the Extras page.
+    Links,
 }
 
 enum Modification {
@@ -783,6 +788,8 @@ struct App {
     /// next launch passes for it.
     mp: multiplayer::Page,
     mp_env: Vec<(&'static str, String)>,
+    /// Invite links: their page, and the question before joining.
+    links: links_page::Page,
     /// News card on the Library page.
     news: news::News,
     updater: updater_page::Updater,
@@ -1314,6 +1321,12 @@ impl App {
         let running = self.running();
         self.mp.friends.tick(&self.base, running);
         self.workshop_frame(ui);
+        if let Some(why) = self.links.tick(&self.base) {
+            self.set_status(false, why);
+        }
+        if self.tab != Tab::Links {
+            self.links.left();
+        }
         let (w, h) = (W as i32, H as i32);
         let side = 200;
         // Margin around the floating panel, where the blurred backdrop shows.
@@ -1383,6 +1396,7 @@ impl App {
         }
 
         self.mp.friends.hold_click(ui);
+        self.links.hold_click(ui);
         // While the save switcher is open it takes the clicks.
         let pop = self.popover_rect(h, m);
         let held_click = ui.click;
@@ -1523,6 +1537,7 @@ impl App {
             Tab::Assets => ("Server files", "Item and level downloads"),
             Tab::Help => ("Help", "Guides and how-tos"),
             Tab::Keybinds => ("Hotkeys", "Keyboard shortcuts in game"),
+            Tab::Links => ("Invite links", "Send a link to your game, or join with one"),
             Tab::Extras => ("Extras", "Optional features, each with its own switch"),
             Tab::Workshop => ("Workshop", "Themes and files made by players"),
             Tab::Multiplayer => ("Multiplayer", "Play online with friends, peer to peer"),
@@ -1631,6 +1646,11 @@ impl App {
             Tab::Help => help::draw(ui, area),
             Tab::Extras => self.draw_extras(ui, area),
             Tab::Workshop => self.draw_workshop(ui, area),
+            Tab::Links => {
+                let (lan_ip, port) = self.mp.host_at(&self.base);
+                let a = links_page::Around { base: &self.base, lan_ip: lan_ip.as_deref(), port };
+                self.links.draw(ui, area, &a);
+            }
             Tab::Multiplayer => {
                 let game = self.games.iter().find(|g| g.bundle_id == SPICE).map(|g| g.path.clone());
                 let sandbox = self.sandbox(SPICE);
@@ -1674,14 +1694,27 @@ impl App {
         let game = self.games.iter().find(|g| g.bundle_id == SPICE).map(|g| g.path.clone());
         let (base, sandbox) = (self.base.clone(), self.sandbox(SPICE));
         let act = self.mp.draw_invite(ui, &base, game.is_some(), &sandbox, running);
-        self.play_online(act, game);
+        self.play_online(act, game.clone());
+        // A game from an invite link.
+        if let Some(addr) = self.links.draw_ask(ui, game.is_some(), running) {
+            let act = self.mp.join_link(&base, &addr);
+            self.play_online(act, game);
+        }
         ui.end_frame();
     }
 
     /// Hosts or joins, when the player asked for it.
     fn play_online(&mut self, act: Option<multiplayer::Action>, game: Option<PathBuf>) {
-        let Some(multiplayer::Action::Launch(env, msg)) = act else {
-            return;
+        let (env, msg) = match act {
+            Some(multiplayer::Action::Launch(env, msg)) => (env, msg),
+            Some(multiplayer::Action::Links) => return self.tab = Tab::Links,
+            Some(multiplayer::Action::Ask(link)) => {
+                if let Err(why) = self.links.ask(&link) {
+                    self.set_status(false, why);
+                }
+                return;
+            }
+            None => return,
         };
         if let Some(g) = game {
             self.settings.selected = g.to_string_lossy().into_owned();
@@ -2966,7 +2999,7 @@ fn draw_icon(c: &mut Canvas, tab: Tab, cx: f32, cy: f32, col: u32) {
             c.ring(cx + 3.5, cy - 3.5, 3.8, 1.8, col);
             c.line(cx + 0.8, cy - 0.8, cx - 6.5, cy + 6.5, 3.0, col);
         }
-        Tab::Friends | Tab::Workshop => (), // Not in the sidebar.
+        Tab::Friends | Tab::Workshop | Tab::Links => (), // Not in the sidebar.
         Tab::Extras => {
             // A plus.
             c.line(cx - 6.5, cy, cx + 6.5, cy, 2.6, col);
@@ -3042,6 +3075,13 @@ fn main() {
         return;
     }
     let base = dirs::data_dir();
+    // Opened by an invite link: a launcher that is open already takes it.
+    let args: Vec<String> = std::env::args_os().map(|a| a.to_string_lossy().into_owned()).collect();
+    let link = links::from_args(&args);
+    let mut door = links::Door::new(&base);
+    if link.is_some_and(|l| door.hand_over(l)) {
+        return;
+    }
     let first_run = setup::first_run(&Settings::path(&base));
     let settings = Settings::load(&base);
     for (i, c) in settings.theme.iter().enumerate() {
@@ -3142,6 +3182,7 @@ fn main() {
         workshop: Default::default(),
         modification: None,
         mp_env: Vec::new(),
+        links: links_page::Page::new(door),
         child: None,
         stop_asked: None,
         crash: Default::default(),
@@ -3189,6 +3230,9 @@ fn main() {
     }
     app.refresh_save();
     app.check_launcher_crash();
+    if let Some(why) = link.and_then(|l| app.links.opened(&app.base, l)) {
+        app.set_status(false, why);
+    }
     let mut ui = Ui::new(W, H);
     ui.canvas.see_through = see_through;
     video.text_input().start();
@@ -3300,6 +3344,12 @@ fn main() {
                 } => ui.mouse_down = false,
                 Event::MouseWheel { y, .. } => ui.wheel += y,
                 // A file dropped on the window: an .ipa to add.
+                // On a Mac, invite links come this way too.
+                Event::DropFile { filename, .. } if links::is_link(&filename) => {
+                    if let Some(why) = app.links.opened(&app.base, &filename) {
+                        app.set_status(false, why);
+                    }
+                }
                 Event::DropFile { filename, .. } => ui.dropped = Some(filename),
                 Event::TextInput { text, .. } => {
                     ui.typed.push_str(&text);
@@ -3376,6 +3426,17 @@ fn main() {
         }
         if app.mp.friends.take_alert() {
             let _ = window.flash(sdl2::video::FlashOperation::UntilFocused);
+        }
+        if app.links.take_alert() {
+            // Not over a game that is being played.
+            if app.child.is_some() {
+                let _ = window.flash(sdl2::video::FlashOperation::UntilFocused);
+            } else {
+                if window.is_minimized() {
+                    window.restore();
+                }
+                window.raise();
+            }
         }
         if app.want_quit || app.updater.wants_restart() {
             app.settings.save(&app.base);

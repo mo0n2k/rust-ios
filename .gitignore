@@ -38,3 +38,5 @@ DUMP.txt
 /run.out
 /run.err
 /launcher_friends*.txt
+/launcher_link*.txt*
+/launcher_open.lock

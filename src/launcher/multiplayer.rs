@@ -24,6 +24,10 @@ const FORGET_AFTER: Duration = Duration::from_secs(10);
 pub enum Action {
     /// Start the game with these environment variables.
     Launch(Vec<(&'static str, String)>, String),
+    /// Open the invite links page.
+    Links,
+    /// Ask about the game in this invite link.
+    Ask(String),
 }
 
 /// Every variable the page may set, so a launch can clear them first.
@@ -216,6 +220,9 @@ impl Page {
     }
 
     fn join(&mut self, base: &Path, addr: &str) -> Option<Action> {
+        if crate::links::is_link(addr) {
+            return Some(Action::Ask(addr.to_string()));
+        }
         let Some((host, port)) = proto::parse_address(addr) else {
             self.note = Some((false, format!("\"{addr}\" is not an address. Use IP or IP:port.")));
             return None;
@@ -604,6 +611,9 @@ impl Page {
         if !running && game.is_some() && ui.pill(xr + colw - 18 - 120, r + 3 * ROW + 8, 120, 30, "Host", accent()) {
             act = self.host(base);
         }
+        if running && ui.pill(xr + colw - 18 - 120, r + 3 * ROW + 8, 120, 30, "Invite link", control()) {
+            act = Some(Action::Links);
+        }
         let port = self.port();
         let lan = self.lan_ip.clone().unwrap_or_else(|| "this PC's IP".into());
         let notes: Vec<(u32, String)> = if self.internet {
@@ -668,6 +678,23 @@ impl Page {
             ui.canvas.text(xr + 16, ny, 12.0, muted(), n, false);
         }
         act
+    }
+
+    /// Joins the game in a link, once the player said yes.
+    pub fn join_link(&mut self, base: &Path, addr: &str) -> Option<Action> {
+        // Joining saves this page's settings: read them first.
+        if !self.loaded {
+            self.load(base);
+        }
+        self.join(base, addr)
+    }
+
+    /// This PC's address at home and the port games are hosted on.
+    pub fn host_at(&mut self, base: &Path) -> (Option<String>, u16) {
+        if !self.loaded {
+            self.load(base);
+        }
+        (self.lan_ip.clone(), self.port())
     }
 
     /// A friend's invite, on top of any page.
