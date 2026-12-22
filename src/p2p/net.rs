@@ -41,6 +41,12 @@ pub fn now_ms() -> f64 {
     START.get_or_init(Instant::now).elapsed().as_secs_f64() * 1000.0
 }
 
+fn test_delay() -> Option<(f64, f64)> {
+    let v = std::env::var("TOUCHHLE_MP_TEST_DELAY").ok()?;
+    let (base, jitter) = v.split_once(',')?;
+    Some((base.parse().ok()?, jitter.parse().ok()?))
+}
+
 fn start_conn(
     id: u32,
     stream: TcpStream,
@@ -56,6 +62,12 @@ fn start_conn(
         .spawn(move || {
             use std::io::Write;
             while let Ok(buf) = wrx.recv() {
+                // Test aid: TOUCHHLE_MP_TEST_DELAY=60,40 holds each message
+                // back 60 ms plus up to 40 ms, like a slower network.
+                if let Some((base, jitter)) = test_delay() {
+                    let wait = base + jitter * now_ms().fract();
+                    std::thread::sleep(Duration::from_secs_f64(wait / 1000.0));
+                }
                 if writer.write_all(&buf).and_then(|_| writer.flush()).is_err() {
                     break;
                 }

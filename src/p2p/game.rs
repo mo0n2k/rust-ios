@@ -534,6 +534,21 @@ fn snapshot_posted(env: &mut Environment, get: id, post: id) {
     });
 }
 
+/// Off (TOUCHHLE_MP_SMOOTH=0) for the original game's enemy movement.
+pub(super) fn smooth() -> bool {
+    std::env::var("TOUCHHLE_MP_SMOOTH").map_or(true, |v| v != "0")
+}
+
+/// How old a snapshot is when the game gets it, in ms: half a round trip
+/// plus the average wait for the 50 ms event pump.
+fn snapshot_age() -> f64 {
+    let ping = match stats::LAST_PING.load(Ordering::Relaxed) {
+        u32::MAX => 0, // no reply yet
+        ms => ms.min(1000),
+    };
+    f64::from(ping) / 2.0 + 25.0
+}
+
 /// This game's towers in a stable, comparable form for desync checks.
 fn tower_summary(env: &mut Environment) -> Vec<Value> {
     let mut t: Vec<Value> = host_towers(env)
@@ -770,6 +785,8 @@ pub struct Session {
     ping_n: u64,
     last_ping: f64,
     last_snapshot_ask: f64,
+    /// Host: bases that have fallen, to send that on at once.
+    fallen_bases: usize,
     snapshot_n: u64,
     snapshots_unanswered: u32,
     last_sync: Option<f64>,
@@ -858,6 +875,7 @@ impl Session {
             ping_n: 0,
             last_ping: 0.0,
             last_snapshot_ask: 0.0,
+            fallen_bases: 0,
             snapshot_n: 0,
             snapshots_unanswered: 0,
             last_sync: None,
@@ -1409,7 +1427,15 @@ impl Session {
                         log!("Multiplayer: applied the host's correction");
                     }
                 }
-                self.local(Out::Evt(t, msg["data"].clone()));
+                let mut data = msg["data"].clone();
+                if t == "gameSync" && smooth() {
+                    // The snapshot is as old as its trip here. The game plays
+                    // forward from the snapshot's own time to this one.
+                    if let Some(time) = data["time"].as_f64() {
+                        data["time"] = json!((time + snapshot_age()) as i64);
+                    }
+                }
+                self.local(Out::Evt(t, data));
             }
             "desync" => {
                 if !self.repair_pending {
@@ -1619,12 +1645,25 @@ fn pump(env: &mut Environment) {
     let (is_host, playing, last_check, pending) = with(|s| {
         (
             s.is_host(),
-            s.watch == 2,
+            s.watch == 2 && (s.is_host() || s.link == Link::Connected),
             s.last_check,
             !s.checks.is_empty(),
         )
     })
     .unwrap_or((false, false, 0.0, false));
+    if smooth() {
+        super::enemies::host_decides_bases(env, playing && !is_host);
+        if playing && is_host {
+            // A base fell: tell the others now, not with the next snapshot.
+            let fallen = super::enemies::fallen_bases(env);
+            with(|s| {
+                if fallen > s.fallen_bases {
+                    s.last_snapshot_ask = 0.0;
+                }
+                s.fallen_bases = fallen;
+            });
+        }
+    }
     if playing && is_host && pending {
         let mine = tower_summary(env);
         with(|s| s.verify_checks(&mine));
@@ -1655,7 +1694,13 @@ fn pump(env: &mut Environment) {
                 if int(&body["roomData"]["numplayers"]) >= 2 {
                     ensure_map(env, int(&body["roomData"]["map"]));
                 }
-                inject(env, &body);
+                if body["type"] == "gameSync" && smooth() {
+                    let before = super::enemies::shown(env);
+                    inject(env, &body);
+                    super::enemies::glide_from(env, &before);
+                } else {
+                    inject(env, &body);
+                }
                 if (body["type"] == "buildingPlaced" || body["type"] == "gameSync")
                     && std::env::var_os("TOUCHHLE_MP_DEBUG").is_some()
                 {

@@ -11,8 +11,10 @@
 //! - `TOUCHHLE_MP_LEGIT_ONLY=1`: as host, refuse players with edited saves.
 //! - `TOUCHHLE_NET_STATS=0..3`: connection panel (off, simple, detailed, full).
 //! - `TOUCHHLE_MP_NAME=<name>`: name shown to others (else the game's name).
+//! - `TOUCHHLE_MP_SMOOTH=0`: the original game's enemy movement (see [enemies]).
 
 pub mod competition;
+pub mod enemies;
 pub mod game;
 pub mod legit;
 pub mod net;

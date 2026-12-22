@@ -580,6 +580,38 @@ impl Environment {
                 }
                 log!("Applied Spice Bandits patch: {}", name);
             };
+            // Smoother multiplayer (TOUCHHLE_MP_SMOOTH=0 for the original).
+            if std::env::var("TOUCHHLE_MP_SMOOTH").map_or(true, |v| v != "0") {
+                // CRoom::UpdateGame moves a multiplayer match in fixed steps
+                // of 31 ms, so enemies only move on every other frame. Step
+                // 16 ms instead, still catching up at most 0.93 s per frame.
+                patch(
+                    &mut mem,
+                    "smooth multiplayer steps",
+                    &[
+                        // the step's length: 31.5f -> 16.0f
+                        (0xd3554, &[0x0000, 0x41fc], &[0x0000, 0x4180]),
+                        // adds r0, #31 -> adds r0, #16
+                        (0xd346e, &[0x301f], &[0x3010]),
+                        // cmp r6, #30 -> cmp r6, #58
+                        (0xd3482, &[0x2e1e], &[0x2e3a]),
+                    ],
+                );
+                // After a snapshot, CCreepManager::CorrectSpeedAndPosition
+                // moves enemies back to where they were and changes their
+                // speed to catch up. It gets both wrong: enemies one tile off
+                // jump a whole tile, and on the same tile the ones ahead speed
+                // up and the ones behind almost stop. Leave them where the
+                // host has them; p2p::enemies hides the small step.
+                patch(
+                    &mut mem,
+                    "multiplayer enemy corrections",
+                    &[
+                        // push {r4, r5, r7, lr} -> bx lr
+                        (0xfc148, &[0xb5b0], &[0x4770]),
+                    ],
+                );
+            }
             // Unlimited money (TOUCHHLE_UNLIMITED_MONEY=1): the level's cash
             // (CRoom +0x4bc) starts at 50000 instead of the saved "money"
             // (CRoom::GameStart), and building a tower
