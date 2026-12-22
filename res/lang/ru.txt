@@ -631,7 +631,6 @@ Address == Адрес
 IP or IP:port, {s} pastes == IP или IP:порт, {1} вставляет
 Join == Войти
 Type the host's address first. == Сначала введи адрес хоста.
-Keep it in Saved servers == Держать в Сохранённых серверах
 Server {n} == Сервер {1}
 Saved. Click the name to rename it. == Сохранено. Щёлкни по имени, чтобы сменить его.
 That address is already saved or not valid. == Этот адрес уже сохранён или неверен.
@@ -711,7 +710,6 @@ Open {s} == Открыть {1}
 Choose the game (.ipa) == Выбери игру (.ipa)
 Choose a picture == Выбери картинку
 Choose the server files (.zip) == Выбери файлы сервера (.zip)
-Choose the server files folder == Выбери папку файлов сервера
 No file window is available here: type or paste the path. == Окна выбора файлов здесь нет: введи или вставь путь.
 Or right-click the file and choose Copy as path, then paste here (Windows 10: hold Shift while right-clicking). == Или щёлкни по файлу правой кнопкой, выбери Копировать как путь и вставь сюда (Windows 10: удерживай Shift).
 Or select the file in Finder, press Option + Command + C, then paste here with Command + V. == Или выбери файл в Finder, нажми Option + Command + C и вставь сюда через Command + V.
@@ -822,7 +820,6 @@ Before you turn it on: == Прежде чем включить:
 Your friends can see your IP address, because your PCs connect to each other. A friend code can contain your address too, if you choose to put it in; then everyone who gets the code can see it. == Друзья видят твой IP-адрес, потому что ПК соединяются друг с другом. В код друга тоже можно вложить адрес; тогда его увидят все, у кого есть код.
 While it is on, the launcher listens on port {n} (TCP, and UDP {n} to find friends at home), and your system's firewall may ask about it. The launcher never changes your firewall or router. == Пока это включено, лаунчер слушает порт {1} (TCP, и UDP {2}, чтобы находить друзей дома), и брандмауэр может спросить об этом. Лаунчер никогда не меняет брандмауэр и роутер.
 Only people you added are told anything about you. Strangers and people you block get no answer, though others on your network could tell that a launcher is running. == Данные о тебе получают только добавленные люди. Чужим и заблокированным ответа нет, хотя другие в сети могут заметить, что лаунчер запущен.
-Messages are signed, so nobody can pose as a friend, but not encrypted yet: someone on the same network could see who you talk to and which game you host. == Сообщения подписаны, так что никто не выдаст себя за друга, но пока не шифруются: кто-то в той же сети может увидеть, с кем ты общаешься и какую игру создаёшь.
 A friend can show you an invite and nothing else. Nothing starts unless you press Join. == Друг может только показать приглашение. Ничего не начнётся, пока ты не нажмёшь Войти.
 Turn on == Включить
 Pick a port from 1024 to 65535, but not 8518 or 8519. == Выбери порт от 1024 до 65535, кроме 8518 и 8519.
@@ -1076,6 +1073,506 @@ Spice is now {n}. == Пряностей теперь: {1}.
 Upgrade points is now {n}. == Очков улучшений теперь: {1}.
 Money is now {n}. == Денег теперь: {1}.
 Not the stock 1.14 IPA (this is {s}). It may still run. == Не оригинальный IPA 1.14 (это {1}). Всё равно может работать.
+{s}/ (open folder) == {1}/ (открыть папку)
+Could not read the file: {s} == Не удалось прочитать файл: {1}
+The file is too big. == Файл слишком большой.
+Custom looks are off. Turn them on in Extras. == Свои образы выключены. Включите их в Дополнениях.
+In Original mode they are always off. == В оригинальном режиме они всегда выключены.
+Colours == Цвета
+You wear the game's own outfit. Make a new look to change its colours or add your own pictures. The game's files and your save stay as they are. == На вас наряд из самой игры. Создайте образ, чтобы сменить цвета или добавить свои картинки. Файлы игры и сохранение не меняются.
+Looks == Образы
+The game's own == Из игры
+New look == Новый образ
+Look {n} == Образ {1}
+Import a look == Импортировать образ
+Now wearing "{s}" == Сейчас надет «{1}»
+Part == Часть
+Strength == Сила
+Brightness == Яркость
+Paint it in one colour == Закрасить одним цветом
+Back to the game's colours == Вернуть цвета игры
+Same as everything else == Как всё остальное
+Keep the game's colours == Оставить цвета игры
+Your own picture == Своя картинка
+Change PNG == Сменить PNG
+Choose a PNG == Выбрать PNG
+Left or right == Влево или вправо
+Up or down == Вверх или вниз
+Replaces the whole character. A 512 by 512 picture with a see-through background fits best. == Заменяет всего персонажа. Лучше всего подойдёт картинка 512 на 512 с прозрачным фоном.
+Worn instead of the game's. A 512 by 512 picture stays where it is, others are placed for you. == Надевается вместо вещи из игры. Картинка 512 на 512 остаётся на месте, другие мы расположим сами.
+Preview == Просмотр
+Add the game first to see your character here. == Сначала добавьте игру, чтобы увидеть здесь персонажа.
+Share == Поделиться
+Saved as {s} == Сохранено как {1}
+Really delete? == Точно удалить?
+In multiplayer others see your colours on the game's outfit. Your own pictures stay on this computer. Changes show the next time you start the game. == По сети другие видят ваши цвета на наряде из игры. Ваши картинки остаются на этом компьютере. Изменения появятся при следующем запуске игры.
+There are too many files with that name. == Слишком много файлов с таким именем.
+Could not delete it: {t} == Не удалось удалить: {1}
+Private id, {s}, read only. == Личный ID, {1}, только чтение.
+Stored as {s}. == Хранится как {1}.
+Record replays == Записывать повторы
+Watch your levels again on the Replays page. == Пересматривайте уровни на странице Повторы.
+Show damage numbers over enemies == Показывать урон над врагами
+Show what each tower has done == Показывать, что сделала каждая башня
+Select a tower for its damage and kills. Pause for all towers. == Выберите башню, чтобы увидеть урон и убийства. На паузе видны все.
+Endless mode == Бесконечный режим
+Single player. After you win, waves keep coming until you lose. == Одиночная игра. После победы волны идут, пока вы не проиграете.
+Online workshop catalogue == Онлайн-каталог мастерской
+Off: nothing is downloaded for the Workshop page. == Выкл.: для страницы Мастерская ничего не загружается.
+Controls == Управление
+Play with a controller == Играть с геймпадом
+Works here too. The buttons are on the Help page. == Работает и здесь. Кнопки описаны на странице Справка.
+Controller cursor speed == Скорость курсора геймпада
+Slow == Медленно
+Fast == Быстро
+Very fast == Очень быстро
+Vibrate when your base is hit == Вибрация при ударе по базе
+Let friends watch == Разрешить друзьям смотреть
+They can look at games you host, but not play. == Они видят игры, которые вы создаёте, но не играют.
+Accessibility == Доступность
+Game colours == Цвета игры
+Easier to tell apart if you are colour blind. == Легче различать при дальтонизме.
+Deuteranopia == Дейтеранопия
+Protanopia == Протанопия
+Tritanopia == Тританопия
+Overlay text == Текст поверх игры
+The text the launcher adds on top of the game. == Текст, который лаунчер добавляет поверх игры.
+Large == Крупный
+Extra large == Очень крупный
+Mouse cursor == Курсор мыши
+In the game and here. == В игре и здесь.
+High contrast launcher == Контрастный лаунчер
+Stronger text and lines. == Более чёткий текст и линии.
+Less motion == Меньше движения
+No launcher animations, and bases don't shake when hit. == Лаунчер без анимации, а базы не трясутся от ударов.
+Cosmetics and seasons == Косметика и сезоны
+Custom looks == Свои образы
+Yours, and the colours of others in multiplayer == Ваши и цвета других в игре по сети
+Ranked seasons == Рейтинговые сезоны
+A monthly ladder with your friends == Ежемесячная таблица с друзьями
+Season pass == Сезонный пропуск
+Free rewards for playing == Бесплатные награды за игру
+Workshop: themes and shared files == Мастерская: темы и общие файлы
+Invite links == Ссылки-приглашения
+Replays == Повторы
+Sync saves between computers == Синхронизация сохранений между компьютерами
+Custom levels == Свои уровни
+Cosmetics == Косметика
+Season == Сезон
+Custom levels never change your story progress, medals or XP. == Свои уровни никогда не меняют прогресс, медали и опыт.
+Open == Открыто
+No towers == Без башен
+Entrance == Вход
+Base == База
+Erase == Стереть
+Obstacles stop enemies and towers. New ones show as palm trees in the game. == Препятствия останавливают врагов и башни. Новые в игре выглядят как пальмы.
+Enemies walk here and towers can stand here. == Здесь ходят враги и могут стоять башни.
+Enemies walk here, but no towers. == Здесь ходят враги, но башни ставить нельзя.
+Where enemies come in. They take the shortest way to a base. == Отсюда приходят враги. Они идут к базе кратчайшим путём.
+What the player defends. Click a base to change it. == То, что защищает игрок. Нажмите на базу, чтобы изменить её.
+Click to take something away. A right click always does this. == Нажмите, чтобы убрать что-то. Правая кнопка всегда делает это.
+That is the most hexes a level can change. == Больше клеток уровень изменить не может.
+There is a base on this hex. == На этой клетке база.
+A level can have at most 8 entrances. == На уровне может быть не больше 8 входов.
+There is an entrance on this hex. == На этой клетке вход.
+A level can have at most 8 bases. == На уровне может быть не больше 8 баз.
+Added {s}. == Добавлено: {1}.
+Add Spice Bandits on the Library page first. == Сначала добавьте Spice Bandits на странице Библиотека.
+New level == Новый уровень
+Open folder == Открыть папку
+Unknown map == Неизвестная карта
+No levels yet. Make a new one, or drop a level file on this window. == Уровней пока нет. Создайте новый или перетащите файл уровня в это окно.
+New name, then Enter == Новое имя, затем Enter
+Delete this level? This can't be undone. == Удалить этот уровень? Это нельзя отменить.
+Deleted {s}. == Удалено: {1}.
+Edit == Изменить
+To share it, send the file {s} from the levels folder. == Чтобы поделиться, отправьте файл {1} из папки уровней.
+Your game has no maps to build on. == В вашей игре нет карт для строительства.
+Choose a map to build on == Выберите карту для строительства
+Use this map == Взять эту карту
+This map can't be read. == Эту карту не прочитать.
+Save your changes to this level? == Сохранить изменения уровня?
+Discard == Не сохранять
+Go back == Назад
+Redo == Вернуть
+Saved the level. == Уровень сохранён.
+Map == Карта
+Waves == Волны
+Ready to play == Можно играть
+And {s} more. == И ещё {1}.
+Base {n} == База {1}
+Health == Здоровье
+Look {n} of {n} == Вид {1} из {2}
+Wave {n} == Волна {1}
+Up == Вверх
+Down == Вниз
+Add a wave to start. == Добавьте волну для начала.
+{n} s apart == каждые {1} с
+Gap == Пауза
+All entrances == Все входы
+Entrance {n} == Вход {1}
+Click an enemy below to add it. == Нажмите на врага ниже, чтобы добавить его.
+{n} of {n} places used. Click an enemy to add it. == Занято мест: {1} из {2}. Нажмите на врага, чтобы добавить его.
+A gap: nobody comes for a moment. == Пауза: какое-то время никто не идёт.
+Enemy {n} == Враг {1}
+Starting money == Деньги в начале
+Seconds between waves == Секунд между волнами
+Enemy health == Здоровье врагов
+Players use the towers they own. The game's levels have no list of allowed towers, so a level can't choose them. Items used in a custom level are used up, as in any level. == Игроки используют свои башни. В уровнях игры нет списка разрешённых башен, поэтому уровень не может их выбирать. Предметы на своих уровнях расходуются как обычно.
+Original mode is on. Turn it off in Settings to play custom levels. == Включён оригинальный режим. Выключите его в Настройках, чтобы играть свои уровни.
+Turn on Offline fix on the Debug page to play custom levels. == Включите офлайн-исправление на странице Отладка, чтобы играть свои уровни.
+Starting {s}. It opens by itself after loading. == Запуск: {1}. Откроется сам после загрузки.
+The level file can't be opened. == Файл уровня не открывается.
+The level file can't be read. == Файл уровня не читается.
+Could not save the level: {s} == Не удалось сохранить уровень: {1}
+Could not make the levels folder: {s} == Не удалось создать папку уровней: {1}
+The game file can't be read. == Файл игры не читается.
+Map {n} == Карта {1}
+The files of this map are missing. Get them on the Server files page. == Нет файлов этой карты. Получите их на странице Файлы сервера.
+This is not a working invite link. Ask for it again. == Эта ссылка-приглашение не работает. Попросите новую.
+Use an IP or a name, like 203.0.113.7 or 203.0.113.7:8518 == Укажите IP или имя, например 203.0.113.7 или 203.0.113.7:8518
+This address is too long. == Этот адрес слишком длинный.
+Nobody can join at this address. == По этому адресу никто не сможет войти.
+Could not save this: {t}. == Не удалось сохранить: {1}.
+Could not find the launcher: {s}. == Не удалось найти лаунчер: {1}.
+Windows did not allow it (error {n}). == Windows не разрешила (ошибка {1}).
+Only the app from the download can open links. == Открывать ссылки может только скачанное приложение.
+Move the launcher to a folder with a simpler name first. == Сначала перенесите лаунчер в папку с более простым именем.
+There is no home folder. == Нет домашней папки.
+Could not write {s}: {s}. == Не удалось записать {1}: {2}.
+Could not remove {s}: {s}. == Не удалось убрать {1}: {2}.
+Your desktop did not accept it (xdg-mime is needed). == Рабочий стол это не принял (нужен xdg-mime).
+Invite with a link == Пригласить по ссылке
+Your address == Ваш адрес
+IP or name == IP или имя
+Type your address first == Сначала введите свой адрес
+Copied. Send it to the people you want to play with. == Скопировано. Отправьте тем, с кем хотите играть.
+This link works on your home network. To invite someone over the Internet, type your public IP or name. == Эта ссылка работает в домашней сети. Чтобы пригласить через интернет, введите свой внешний IP или имя.
+Over the Internet, your router must forward TCP port {n} to this PC, the same as for hosting without a link. == Для интернета роутер должен пробросить порт TCP {1} на этот ПК, как и при создании игры без ссылки.
+Host a game on the Multiplayer page first. The link works while your game is open. == Сначала создайте игру на странице Сетевая игра. Ссылка работает, пока игра открыта.
+Everyone who gets the link can see the address in it. == Все, кто получит ссылку, увидят в ней адрес.
+Join with a link == Войти по ссылке
+rust-ios://join/..., {s} pastes == rust-ios://join/..., {1} вставляет
+Click to join == Нажмите, чтобы войти
+Open invite links with this launcher == Открывать приглашения этим лаунчером
+With this on, clicking an invite link opens the launcher and asks if you want to join. With it off, links do nothing. == Если включено, нажатие на приглашение открывает лаунчер и спрашивает, хотите ли вы войти. Если выключено, ссылки ничего не делают.
+With this on, clicking an invite link opens the launcher and asks if you want to join. It is set for your account only, and turning it off removes it again. Turn it off before you delete the launcher. == Если включено, нажатие на приглашение открывает лаунчер и спрашивает, хотите ли вы войти. Действует только для вашей учётной записи, при выключении убирается. Выключите перед удалением лаунчера.
+You are always asked first. A link never starts a game by itself. == Вас всегда сначала спросят. Ссылка никогда не запускает игру сама.
+Join this game? == Войти в эту игру?
+Close your game first. == Сначала закройте свою игру.
+This comes from an invite link. Only join people you know: they will see your IP address. == Это из ссылки-приглашения. Входите только к знакомым: они увидят ваш IP-адрес.
+Colours and clothes for your character == Цвета и одежда вашего персонажа
+Ranked and rewards, new every month == Рейтинг и награды, каждый месяц новые
+Send a link to your game, or join with one == Отправьте ссылку на свою игру или войдите по ссылке
+Workshop == Мастерская
+Themes and files made by players == Темы и файлы от игроков
+Watch your levels again == Пересмотрите свои уровни
+Save sync == Синхронизация
+The same save on each of your computers == Одно сохранение на всех ваших компьютерах
+Build your own and play them == Создавайте свои и играйте
+Opening the game to watch... == Открываем игру для просмотра...
+Only watch, or keep it == Только посмотреть или оставить
+Watch == Смотреть
+Invite link == Ссылка-приглашение
+Choose a custom level == Выберите свой уровень
+Choose a workshop file == Выберите файл мастерской
+Choose the folder for your saves == Выберите папку для сохранений
+Choose a folder == Выберите папку
+Choose a look (.spicelook) == Выберите образ (.spicelook)
+Workshop files == Файлы мастерской
+Custom levels (*.spicelevel) == Свои уровни (*.spicelevel)
+Looks (*.spicelook) == Образы (*.spicelook)
+The list is full ({n} friends). == Список полон (друзей: {1}).
+{s} is damaged. Delete it to start with a new code. == Файл {1} повреждён. Удалите его, чтобы начать с новым кодом.
+Could not read {s}: {s}. == Не удалось прочитать {1}: {2}.
+wrong size == неверный размер
+What friends' launchers tell each other is encrypted. Others on your network can see that two PCs connect, but not who you talk to or what you host. The game itself isn't encrypted once you play. == Общение лаунчеров друзей зашифровано. В вашей сети видно, что два ПК соединены, но не с кем вы общаетесь и что создаёте. Сама игра не шифруется.
+Unknown level == Неизвестный уровень
+{n} players == Игроков: {1}
+Recording == Запись
+Record the levels I play == Записывать мои уровни
+Nothing yet. Levels you play from now on show up here. == Пока ничего. Здесь появятся уровни, которые вы сыграете.
+Nothing yet. Turn recording on, then play a level. == Пока ничего. Включите запись и сыграйте уровень.
+Can't be played == Нельзя воспроизвести
+Delete it? == Удалить?
+The oldest replays are deleted when they take more than 200 MB. == Старые повторы удаляются, когда занимают больше 200 МБ.
+Replay deleted. == Повтор удалён.
+Could not delete the replay: {s} == Не удалось удалить повтор: {1}
+Opening the replay... == Открываем повтор...
+Before taking a synced save == Перед загрузкой синхронизированного сохранения
+Not kept: from your other computer == Не оставлено: с другого компьютера
+Platinum == Платина
+Legend == Легенда
+{t}, level {n} == {1}, уровень {2}
+{t} last season == {1} в прошлом сезоне
+{t}, {s} of {n} last season == {1}, {2} из {3} в прошлом сезоне
+Seasons and the season pass are off. Turn them on in Extras. == Сезоны и пропуск выключены. Включите их в Дополнениях.
+Ranked == Рейтинг
+Last day == Последний день
+{n} days left == Осталось дней: {1}
+{n} points == Очков: {1}
+{n} points to {t} == Очков до «{2}»: {1}
+The highest tier == Высший ранг
+This save is marked as modified, so its games don't count. == Это сохранение помечено как изменённое, его игры не считаются.
+The season file was changed. It starts again with your next game. == Файл сезона был изменён. Он начнётся заново со следующей игры.
+{n} won, {n} lost == Побед: {1}, поражений: {2}
+Multiplayer only: {n} points for a win, {n} off for a loss. == Только сетевая игра: {1} очков за победу, минус {2} за поражение.
+You and your friends == Вы и друзья
+Nobody has played this month. Win a multiplayer game to get on the board. Friends show up once your launchers have been connected. == В этом месяце никто не играл. Победите в сетевой игре, чтобы попасть в таблицу. Друзья появятся, когда ваши лаунчеры соединятся.
+Earlier == Раньше
+Level {n} of {n} == Уровень {1} из {2}
+All done == Всё выполнено
+{n} XP to the next level == {1} XP до следующего уровня
+This season is over. You keep what you earned. == Этот сезон закончился. Заработанное остаётся у вас.
+Ring == Кольцо
+Badge == Значок
+Click something you earned to wear it. Rings and badges go on your profile, colours become a look on the Cosmetics page. == Нажмите на заработанное, чтобы надеть. Кольца и значки видны в профиле, а цвета становятся образом на странице Косметика.
+Free, always. {n} XP for a wave, {n} for a win, plus the XP the game gives you. == Всегда бесплатно. {1} XP за волну, {2} за победу и ещё опыт из игры.
+This is not a shared save file. == Это не файл общего сохранения.
+This file is too big for a save. == Файл слишком большой для сохранения.
+This save needs a newer launcher. Update first. == Этому сохранению нужен более новый лаунчер. Сначала обновите.
+This save has no name. == У этого сохранения нет имени.
+Something in this save file is out of place. == В этом файле сохранения что-то не на месте.
+This save can't be shared. == Этим сохранением нельзя поделиться.
+Could not read your save: {t} == Не удалось прочитать сохранение: {1}
+Your save is too large to sync. == Сохранение слишком большое для синхронизации.
+The save has a file name that is not allowed. == В сохранении недопустимое имя файла.
+The save from the folder was not written correctly. == Сохранение из папки записано неверно.
+A save in the folder has not arrived completely. Check that your sync app is running, then try again. == Сохранение в папке пришло не полностью. Проверьте, что программа синхронизации работает, и попробуйте ещё раз.
+The sync folder was not found. == Папка синхронизации не найдена.
+Could not read the sync folder: {s} == Не удалось прочитать папку синхронизации: {1}
+another computer == другой компьютер
+Could not write to the sync folder: {s} == Не удалось записать в папку синхронизации: {1}
+The sync folder did not keep the save correctly. == Папка синхронизации неверно сохранила файл.
+Could not save the sync settings. == Не удалось сохранить настройки синхронизации.
+This computer == Этот компьютер
+Sync == Синхронизация
+The game is already open. == Игра уже открыта.
+Could not read the sync folder. == Не удалось прочитать папку синхронизации.
+Your save is up to date in the folder. == Ваше сохранение в папке свежее.
+Your save is not in the sync folder yet. {t} == Вашего сохранения ещё нет в папке синхронизации. {1}
+The game seems to be open on {s}. Close it there first, and give the folder a moment to sync. == Похоже, игра открыта здесь: {1}. Сначала закройте её там и дайте папке время на синхронизацию.
+There is no save to sync yet. == Пока нечего синхронизировать.
+The saves could not be put in order. == Не удалось упорядочить сохранения.
+Took your save from {s}. == Сохранение взято отсюда: {1}.
+This takes long. Your sync app may still be downloading your save. == Это долго. Возможно, программа синхронизации ещё загружает сохранение.
+The game starts in a moment. == Игра сейчас начнётся.
+Looking for a newer save == Ищем более новое сохранение
+Your save was not synced == Сохранение не синхронизировано
+Sync my save == Синхронизировать моё сохранение
+Choose a folder first. == Сначала выберите папку.
+Choose a folder... == Выбрать папку...
+Found on this computer == Найдено на этом компьютере
+Choose the same synced folder on each computer, such as one in OneDrive, iCloud Drive or Dropbox. == Выберите одну и ту же синхронизируемую папку на каждом компьютере, например в OneDrive, iCloud Drive или Dropbox.
+A newer save is taken from the folder before the game starts, and yours is put there after it closes. == Перед запуском игры из папки берётся более новое сохранение, а после закрытия туда кладётся ваше.
+Only the save you are playing is synced. Give it the same name on each computer. == Синхронизируется только текущее сохранение. Назовите его одинаково на каждом компьютере.
+Folder, from {s} == Папка, от: {1}
+No save yet == Сохранения пока нет
+Level {n}, {n} XP == Уровень {1}, {2} XP
+Sync now == Синхронизировать
+Looking at the folder... == Смотрим папку...
+Your save is synced when the game closes. == Сохранение синхронизируется при закрытии игры.
+Play anyway == Всё равно играть
+Which save do you want to keep? == Какое сохранение оставить?
+They are not the same. The other one goes to your backups. == Они разные. Второе попадёт в резервные копии.
+From {s} == От: {1}
+{n} XP == {1} XP
+Played {s} == Сыграно {1}
+Keep this one == Оставить это
+Harbour == Гавань
+Lagoon == Лагуна
+Midnight == Полночь
+Slate == Сланец
+Copper == Медь
+Moss == Мох
+Plum == Слива
+Cherry == Вишня
+Mint == Мята
+Dusk == Сумерки
+Sandstone == Песчаник
+Arctic == Арктика
+Paper == Бумага
+This is not a launcher theme file. == Это не файл темы лаунчера.
+This file is too big for a theme. == Файл слишком большой для темы.
+This theme needs a newer launcher. Update first. == Этой теме нужен более новый лаунчер. Сначала обновите.
+This theme has no name. == У этой темы нет имени.
+The "{s}" colour in this theme is wrong. == Цвет «{1}» в этой теме неверный.
+Could not save the theme: {t} == Не удалось сохранить тему: {1}
+Could not remove the theme: {s} == Не удалось убрать тему: {1}
+This file is too big. == Этот файл слишком большой.
+Theme == Тема
+Themes == Темы
+My colours == Мои цвета
+This is someone else's progress. It becomes a new save of its own, marked as modified, so it can't join legit-only multiplayer rooms. Your own saves are not changed, and you keep playing on the one you are on. == Это прогресс другого человека. Он станет отдельным новым сохранением с пометкой «изменено», поэтому не войдёт в комнаты только для честных. Ваши сохранения не меняются, и вы играете дальше на текущем.
+My save == Моё сохранение
+The file is not the one in the catalogue, so it was not used. == Это не тот файл, что в каталоге, поэтому он не использован.
+Made the save "{s}". Switch to it at the bottom left. == Создано сохранение «{1}». Переключитесь на него слева внизу.
+Shared == Общее
+Text is hard to read with these colours. Change them a little first. == С этими цветами текст трудно читать. Сначала немного измените их.
+Workshop: {s} == Мастерская: {1}
+Using {t}. == Используется: {1}.
+Removed the theme. == Тема убрана.
+The Workshop can't use this kind of file. == Мастерская не работает с таким файлом.
+Could not download it. Check your connection and try again. == Не удалось загрузить. Проверьте соединение и попробуйте ещё раз.
+The download stopped. == Загрузка остановилась.
+Community == Сообщество
+Import file == Импортировать файл
+Trying {t}. It is not saved until you press Use. == Проба: {1}. Не сохранится, пока вы не нажмёте Использовать.
+Use == Использовать
+Add the {t} "{s}"? == Добавить: {1} «{2}»?
+Name for your colours == Имя для ваших цветов
+Save my colours == Сохранить мои цвета
+Back to last theme == Вернуть прошлую тему
+the theme from before == прошлая тема
+Type a name for your colours first. == Сначала введите имя для своих цветов.
+Saved "{s}". Open folder shows its file. == Сохранено «{1}». «Открыть папку» покажет файл.
+Your themes == Ваши темы
+Built in == Встроенные
+The online catalogue is off, so nothing is downloaded. == Онлайн-каталог выключен, поэтому ничего не загружается.
+Open Extras == Открыть Дополнения
+Search == Поиск
+The catalogue could not be loaded. This is the last copy. == Не удалось загрузить каталог. Это последняя копия.
+Loading the catalogue... == Загрузка каталога...
+Nothing to show yet. These themes are built in. == Пока показать нечего. Эти темы встроены.
+Nothing found. == Ничего не найдено.
+{t} by {s} == {1}, автор {2}
+Downloading... == Загрузка...
+Removed "{s}". == Убрано «{1}».
+What to share == Чем поделиться
+e.g. Deep sea == напр. Глубокое море
+Nickname to show == Показываемый ник
+Not your real name == Не настоящее имя
+Short description == Краткое описание
+One line about it == Одна строка об этом
+Only make the file == Только создать файл
+How it works == Как это работает
+1. Share makes a .zip with your file, shows it in its folder and opens a page on GitHub with the form filled in. You need a GitHub account. == 1. «Поделиться» создаёт .zip с вашим файлом, показывает его в папке и открывает страницу GitHub с заполненной формой. Нужен аккаунт GitHub.
+2. Drag the .zip into the File box on that page, then press Create. == 2. Перетащите .zip в поле File на той странице и нажмите Create.
+3. We look at it, and add it to the catalogue if it fits. == 3. Мы посмотрим и добавим в каталог, если подойдёт.
+Nothing is sent by itself. The page is public: everyone can see your GitHub name, the nickname and the file. == Ничего не отправляется само. Страница открыта всем: видны ваше имя GitHub, ник и файл.
+A shared save holds progress only. Your player name and IDs are left out. == В общем сохранении только прогресс. Имени игрока и ваших ID там нет.
+Type a name first. == Сначала введите имя.
+Type the nickname to show first. == Сначала введите ник.
+Could not write the file: {s} == Не удалось записать файл: {1}
+Made {s}. You can send it to a friend. == Создано: {1}. Можно отправить другу.
+Could not make the .zip. == Не удалось создать .zip.
+Made {s}. Drag it into the File box on GitHub. == Создано: {1}. Перетащите в поле File на GitHub.
+In use == Используется
+Trying it == Проба
+by {s} == автор {1}
+Level won and saved. More waves are coming == Уровень пройден и сохранён. Идут новые волны
+Endless: reached wave {n} == Бесконечный: достигнута волна {1}
+Endless wave {n} == Бесконечная волна {1}
+{n} damage   {n} kills == Урон: {1}   Убито: {2}
+{n} more == Ещё {1}
+Mines and magic == Мины и магия
+Tower == Башня
+Damage per second == Урон в секунду
+Total damage == Весь урон
+Kills == Убито
+Boss == Босс
+No type == Без типа
+This level file is too big. == Этот файл уровня слишком большой.
+This is not a level file. == Это не файл уровня.
+This level was made with a newer launcher. Update yours to open it. == Уровень сделан в более новом лаунчере. Обновите свой, чтобы открыть его.
+This level file has an unknown version. == Неизвестная версия файла уровня.
+The level's name can't be used. == Такое имя уровня нельзя использовать.
+A wave has more than {n} enemies. == В волне больше {1} врагов.
+This level file is damaged. == Этот файл уровня повреждён.
+Something is outside the map. == Что-то находится за пределами карты.
+Add an entrance for the enemies. == Добавьте вход для врагов.
+Add a base to defend. == Добавьте базу для защиты.
+Two entrances or bases are on the same hex. == Два входа или две базы на одной клетке.
+A base is too close to the edge of the map. == База слишком близко к краю карты.
+Entrance {n} is on a blocked hex. == Вход {1} на закрытой клетке.
+Enemies from entrance {n} can't reach a base. == Враги от входа {1} не могут дойти до базы.
+Add a wave. == Добавьте волну.
+There can be at most {n} waves. == Волн может быть не больше {1}.
+Wave {n} has no enemies. == В волне {1} нет врагов.
+Wave {n} is too long: {n} of at most {n}. == Волна {1} слишком длинная: {2}, а можно {3}.
+Wave {n} uses an entrance that is gone. == Волна {1} использует вход, которого больше нет.
+Watching a replay at {n}x. Click here to change the speed. == Повтор на скорости {1}x. Нажмите здесь, чтобы её сменить.
+Watching == Просмотр
+You will watch this game when it starts. == Вы увидите эту игру, когда она начнётся.
+Getting ready to watch. This takes about a minute. == Готовим просмотр. Это займёт около минуты.
+You don't have the files for this level. Get them on the launcher's Server files page. == У вас нет файлов этого уровня. Получите их на странице Файлы сервера в лаунчере.
+Can't host: port {n} is already in use. Close the other game or program using it, or pick another port in the launcher. == Не создать игру: порт {1} уже занят. Закройте другую игру или программу либо выберите другой порт в лаунчере.
+Can't host on port {n}: {s} == Не создать игру на порту {1}: {2}
+this level takes fewer players == на этом уровне меньше игроков
+The replay is over. == Повтор закончился.
+{s} could not join: {t} == {1} не может войти: {2}
+their save is edited and Only legit players is on. == сохранение изменено, а включено «Только честные игроки».
+Joined {s} == Вы вошли к: {1}
+the host == хост
+The host refused the connection. == Хост отклонил соединение.
+The game is over. == Игра закончилась.
+The host closed the game. == Хост закрыл игру.
+Could not reach the host at {s}:{s} ({s}). Check the address, that the host is hosting, and that their port is open. The launcher's "It's not working" button can help. == Не удалось связаться с хостом {1}:{2} ({3}). Проверьте адрес, открыта ли игра у хоста и открыт ли его порт. Может помочь кнопка «Не работает» в лаунчере.
+Lost the connection to the host. == Соединение с хостом потеряно.
+Lost the connection to the host. Reconnecting... == Соединение с хостом потеряно. Подключаемся снова...
+Connecting == Подключение
+Connected == Подключено
+Hosting ({n} players) == Игра создана (игроков: {1})
+Reconnecting ({n}) == Переподключение ({1})
+Disconnected == Отключено
+This level could not be opened. == Не удалось открыть этот уровень.
+Single player == Одиночная игра
+{s} joined. == {1} теперь в игре.
+{s} left the game. == {1} больше не в игре.
+The host's multiplayer version is {s} and yours is {s}. {s} needs to update: both players need the same touchHLE build. == Версия хоста {1}, а ваша {2}. Обновить нужно: {3}. Обоим игрокам нужна одна версия touchHLE.
+The host == Хост
+You and the host run different touchHLE builds (host {s}, you {s}). Both players need the same build: update with the launcher, or use the same release. == У вас и хоста разные версии touchHLE (хост {1}, вы {2}). Нужна одинаковая: обновите через лаунчер или возьмите один и тот же выпуск.
+You and the host use different copies of the game (host {s}, you {s}). Both players need the stock Spice Bandits HD 1.14 IPA. == У вас и хоста разные копии игры (хост {1}, вы {2}). Обоим нужен оригинальный IPA Spice Bandits HD 1.14.
+Sorry, this host only lets in players with unedited saves (Only legit players is on). Your save was changed by the save editor or a gameplay hack, so you can't join this game. Try another host. == Этот хост пускает только с неизменёнными сохранениями (включено «Только честные игроки»). Ваше изменено редактором или читом, поэтому войти нельзя. Попробуйте другого хоста.
+This game is full. == Эта игра заполнена.
+This game has already started. Wait for the next one. == Эта игра уже началась. Дождитесь следующей.
+This host does not let others watch. == Этот хост не разрешает смотреть.
+Too many people are watching this game already. == Эту игру уже смотрит слишком много людей.
+stock 1.14 == оригинал 1.14
+address not found == адрес не найден
+the other side closed the connection == другая сторона закрыла соединение
+This replay was made by another version and can't be played. == Этот повтор сделан другой версией, его нельзя воспроизвести.
+This replay file is damaged. == Этот файл повтора повреждён.
+Lost == Поражение
+Won == Победа
+Not finished == Не закончено
+This file is not a replay. == Этот файл не повтор.
+This replay can't be opened. == Этот повтор не открывается.
+This replay is too big. == Этот повтор слишком большой.
+Everything == Всё
+Tie or pipe == Галстук или трубка
+That is not a PNG picture. == Это не картинка PNG.
+The picture is too big. {n} by {n} pixels is the most. == Картинка слишком большая. Не больше {1} на {2} пикселей.
+The picture is damaged. == Картинка повреждена.
+The picture's file is too big. 8 MB is the most. == Файл картинки слишком большой. Не больше 8 МБ.
+The picture has too much detail. Try a simpler one. == В картинке слишком много деталей. Возьмите попроще.
+Give the look a name first. == Сначала дайте образу имя.
+This look is too big to share. Use fewer or simpler pictures. == Образ слишком большой, чтобы делиться. Возьмите меньше картинок или попроще.
+This look is incomplete or changed. == Этот образ неполный или изменён.
+This look is too big. == Этот образ слишком большой.
+That is not a look file. == Это не файл образа.
+This look is from a newer launcher. Update to use it. == Этот образ из более нового лаунчера. Обновите свой.
+Could not save it: {t}. == Не удалось сохранить: {1}.
+{t} · {t} == {1} · {2}
+{s}, {n} health == {1}, здоровье {2}
+{s}, {n} health, flies == {1}, здоровье {2}, летает
+Level {n}, {n} XP, {s} == Уровень {1}, {2} XP, {3}
+Added "{s}" to your themes. == «{1}» теперь среди ваших тем.
+Added "{s}" to your themes. Some text may be hard to read with it. == «{1}» теперь среди ваших тем. С ней часть текста может быть трудно читать.
+{t}   Best {n} == {1}   Рекорд {2}
+{s} (sold) == {1} (продана)
+January {n} == Январь {1}
+February {n} == Февраль {1}
+March {n} == Март {1}
+April {n} == Апрель {1}
+May {n} == Май {1}
+June {n} == Июнь {1}
+July {n} == Июль {1}
+August {n} == Август {1}
+September {n} == Сентябрь {1}
+October {n} == Октябрь {1}
+November {n} == Ноябрь {1}
+December {n} == Декабрь {1}
 
 [game]
 Play == Играть

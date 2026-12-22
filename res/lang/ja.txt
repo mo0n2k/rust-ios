@@ -631,7 +631,6 @@ Address == アドレス
 IP or IP:port, {s} pastes == IP か IP:ポート、{1} で貼り付け
 Join == 参加
 Type the host's address first. == 先にホストのアドレスを入力してください。
-Keep it in Saved servers == 保存済みサーバーに残す
 Server {n} == サーバー {1}
 Saved. Click the name to rename it. == 保存しました。名前をクリックすると変更できます。
 That address is already saved or not valid. == そのアドレスは保存済みか、正しくありません。
@@ -711,7 +710,6 @@ Open {s} == {1} を開く
 Choose the game (.ipa) == ゲーム (.ipa) を選択
 Choose a picture == 画像を選択
 Choose the server files (.zip) == サーバーファイル (.zip) を選択
-Choose the server files folder == サーバーファイルのフォルダーを選択
 No file window is available here: type or paste the path. == ファイル選択画面がありません。パスを入力するか貼り付けてください。
 Or right-click the file and choose Copy as path, then paste here (Windows 10: hold Shift while right-clicking). == または、ファイルを右クリックして「パスのコピー」を選び、ここに貼り付けます (Windows 10: Shift を押しながら右クリック)。
 Or select the file in Finder, press Option + Command + C, then paste here with Command + V. == または、Finder でファイルを選び Option + Command + C、ここで Command + V を押します。
@@ -822,7 +820,6 @@ Before you turn it on: == オンにする前に:
 Your friends can see your IP address, because your PCs connect to each other. A friend code can contain your address too, if you choose to put it in; then everyone who gets the code can see it. == PC 同士が直接つながるため、フレンドにはあなたの IP アドレスが見えます。フレンドコードにアドレスを入れることもでき、その場合はコードを持つ全員に見えます。
 While it is on, the launcher listens on port {n} (TCP, and UDP {n} to find friends at home), and your system's firewall may ask about it. The launcher never changes your firewall or router. == オンの間、ランチャーはポート {1} (TCP、家のフレンドを探す UDP {2}) で待ち受け、ファイアウォールが確認することがあります。ランチャーがファイアウォールやルーターを変えることはありません。
 Only people you added are told anything about you. Strangers and people you block get no answer, though others on your network could tell that a launcher is running. == 追加した人にだけ情報が伝わります。知らない人やブロックした人には応答しませんが、同じネットワークの人には起動中だとわかることがあります。
-Messages are signed, so nobody can pose as a friend, but not encrypted yet: someone on the same network could see who you talk to and which game you host. == メッセージは署名されるため、フレンドになりすますことはできません。ただしまだ暗号化されず、同じネットワークの人に相手やホスト中のゲームが見えることがあります。
 A friend can show you an invite and nothing else. Nothing starts unless you press Join. == フレンドができるのは招待の表示だけです。「参加」を押すまで何も始まりません。
 Turn on == オンにする
 Pick a port from 1024 to 65535, but not 8518 or 8519. == 1024～65535 のポートを選んでください (8518 と 8519 以外)。
@@ -1076,6 +1073,506 @@ Spice is now {n}. == スパイスが {1} になりました。
 Upgrade points is now {n}. == アップグレードポイントが {1} になりました。
 Money is now {n}. == お金が {1} になりました。
 Not the stock 1.14 IPA (this is {s}). It may still run. == 元の 1.14 IPA ではありません ({1})。それでも動くかもしれません。
+{s}/ (open folder) == {1}/ (フォルダーを開く)
+Could not read the file: {s} == ファイルを読めませんでした: {1}
+The file is too big. == ファイルが大きすぎます。
+Custom looks are off. Turn them on in Extras. == カスタムルックはオフです。追加機能でオンにしてください。
+In Original mode they are always off. == オリジナルモードでは常にオフです。
+Colours == 色
+You wear the game's own outfit. Make a new look to change its colours or add your own pictures. The game's files and your save stay as they are. == ゲーム本来の衣装を着ています。新しいルックを作ると色を変えたり自分の画像を足したりできます。ゲームのファイルとセーブは変わりません。
+Looks == ルック
+The game's own == ゲーム本来のもの
+New look == 新しいルック
+Look {n} == ルック {1}
+Import a look == ルックを取り込む
+Now wearing "{s}" == 「{1}」を着ています
+Part == 部分
+Strength == 強さ
+Brightness == 明るさ
+Paint it in one colour == 1色で塗る
+Back to the game's colours == ゲームの色に戻す
+Same as everything else == ほかと同じ
+Keep the game's colours == ゲームの色のまま
+Your own picture == 自分の画像
+Change PNG == PNG を変更
+Choose a PNG == PNG を選ぶ
+Left or right == 左右
+Up or down == 上下
+Replaces the whole character. A 512 by 512 picture with a see-through background fits best. == キャラクター全体を置き換えます。背景が透明な 512 x 512 の画像が最適です。
+Worn instead of the game's. A 512 by 512 picture stays where it is, others are placed for you. == ゲームのものの代わりに着ます。512 x 512 の画像はそのままの位置、ほかは自動で配置します。
+Preview == プレビュー
+Add the game first to see your character here. == キャラクターを見るには、先にゲームを追加してください。
+Share == 共有
+Saved as {s} == {1} として保存しました
+Really delete? == 本当に削除しますか?
+In multiplayer others see your colours on the game's outfit. Your own pictures stay on this computer. Changes show the next time you start the game. == マルチプレイでは、ゲームの衣装にあなたの色が付いて見えます。自分の画像はこのコンピューターに残ります。変更は次の起動で反映されます。
+There are too many files with that name. == その名前のファイルが多すぎます。
+Could not delete it: {t} == 削除できませんでした: {1}
+Private id, {s}, read only. == 非公開 ID、{1}、読み取り専用。
+Stored as {s}. == {1} として保存されています。
+Record replays == リプレイを記録
+Watch your levels again on the Replays page. == 「リプレイ」のページでプレイを見直せます。
+Show damage numbers over enemies == 敵の上にダメージを表示
+Show what each tower has done == 各タワーの成績を表示
+Select a tower for its damage and kills. Pause for all towers. == タワーを選ぶとダメージと撃破数が出ます。一時停止で全タワーを表示。
+Endless mode == エンドレスモード
+Single player. After you win, waves keep coming until you lose. == 1人用。勝った後も負けるまでウェーブが続きます。
+Online workshop catalogue == オンラインのワークショップ一覧
+Off: nothing is downloaded for the Workshop page. == オフ: ワークショップのページは何もダウンロードしません。
+Controls == 操作
+Play with a controller == コントローラーで遊ぶ
+Works here too. The buttons are on the Help page. == ここでも使えます。ボタンはヘルプのページにあります。
+Controller cursor speed == コントローラーのカーソル速度
+Slow == 遅い
+Fast == 速い
+Very fast == とても速い
+Vibrate when your base is hit == 基地が攻撃されたら振動
+Let friends watch == フレンドの観戦を許可
+They can look at games you host, but not play. == あなたがホストするゲームを見られますが、参加はできません。
+Accessibility == アクセシビリティ
+Game colours == ゲームの色
+Easier to tell apart if you are colour blind. == 色覚に特性があっても見分けやすくします。
+Deuteranopia == 2型色覚
+Protanopia == 1型色覚
+Tritanopia == 3型色覚
+Overlay text == オーバーレイの文字
+The text the launcher adds on top of the game. == ランチャーがゲームの上に出す文字です。
+Large == 大
+Extra large == 特大
+Mouse cursor == マウスカーソル
+In the game and here. == ゲーム内とここで。
+High contrast launcher == 高コントラストのランチャー
+Stronger text and lines. == 文字と線をはっきりさせます。
+Less motion == 動きを減らす
+No launcher animations, and bases don't shake when hit. == ランチャーのアニメーションなし。基地も攻撃で揺れません。
+Cosmetics and seasons == コスメとシーズン
+Custom looks == カスタムルック
+Yours, and the colours of others in multiplayer == 自分のルックと、マルチプレイでのほかの人の色
+Ranked seasons == ランクシーズン
+A monthly ladder with your friends == フレンドとの月間ランキング
+Season pass == シーズンパス
+Free rewards for playing == 遊ぶともらえる無料の報酬
+Workshop: themes and shared files == ワークショップ: テーマと共有ファイル
+Invite links == 招待リンク
+Replays == リプレイ
+Sync saves between computers == コンピューター間でセーブを同期
+Custom levels == カスタムレベル
+Cosmetics == コスメ
+Season == シーズン
+Custom levels never change your story progress, medals or XP. == カスタムレベルで進行、メダル、XP が変わることはありません。
+Open == 開放
+No towers == タワー不可
+Entrance == 入口
+Base == 基地
+Erase == 消す
+Obstacles stop enemies and towers. New ones show as palm trees in the game. == 障害物は敵とタワーを防ぎます。新しいものはゲームではヤシの木になります。
+Enemies walk here and towers can stand here. == 敵が通り、タワーも置けます。
+Enemies walk here, but no towers. == 敵は通りますが、タワーは置けません。
+Where enemies come in. They take the shortest way to a base. == 敵が入ってくる場所です。最短ルートで基地へ向かいます。
+What the player defends. Click a base to change it. == プレイヤーが守るものです。クリックすると変更できます。
+Click to take something away. A right click always does this. == クリックで取り除きます。右クリックでも同じです。
+That is the most hexes a level can change. == レベルで変えられるマスの上限です。
+There is a base on this hex. == このマスには基地があります。
+A level can have at most 8 entrances. == 入口は 8 個までです。
+There is an entrance on this hex. == このマスには入口があります。
+A level can have at most 8 bases. == 基地は 8 個までです。
+Added {s}. == {1} を追加しました。
+Add Spice Bandits on the Library page first. == 先にライブラリで Spice Bandits を追加してください。
+New level == 新しいレベル
+Open folder == フォルダーを開く
+Unknown map == 不明なマップ
+No levels yet. Make a new one, or drop a level file on this window. == まだレベルがありません。新しく作るか、このウィンドウにレベルファイルをドロップしてください。
+New name, then Enter == 新しい名前を入れて Enter
+Delete this level? This can't be undone. == このレベルを削除しますか? 元に戻せません。
+Deleted {s}. == {1} を削除しました。
+Edit == 編集
+To share it, send the file {s} from the levels folder. == 共有するには、レベルフォルダーのファイル {1} を送ってください。
+Your game has no maps to build on. == 土台にできるマップがゲームにありません。
+Choose a map to build on == 土台にするマップを選ぶ
+Use this map == このマップを使う
+This map can't be read. == このマップは読めません。
+Save your changes to this level? == このレベルの変更を保存しますか?
+Discard == 破棄
+Go back == 戻る
+Redo == やり直す
+Saved the level. == レベルを保存しました。
+Map == マップ
+Waves == ウェーブ
+Ready to play == 遊べます
+And {s} more. == ほか {1} 件。
+Base {n} == 基地 {1}
+Health == 体力
+Look {n} of {n} == 見た目 {1} / {2}
+Wave {n} == ウェーブ {1}
+Up == 上へ
+Down == 下へ
+Add a wave to start. == ウェーブを追加してください。
+{n} s apart == {1} 秒間隔
+Gap == 空き
+All entrances == すべての入口
+Entrance {n} == 入口 {1}
+Click an enemy below to add it. == 下の敵をクリックすると追加します。
+{n} of {n} places used. Click an enemy to add it. == {1} / {2} 枠を使用中。敵をクリックすると追加します。
+A gap: nobody comes for a moment. == 空き: しばらく誰も来ません。
+Enemy {n} == 敵 {1}
+Starting money == 最初のお金
+Seconds between waves == ウェーブ間の秒数
+Enemy health == 敵の体力
+Players use the towers they own. The game's levels have no list of allowed towers, so a level can't choose them. Items used in a custom level are used up, as in any level. == プレイヤーは持っているタワーを使います。ゲームのレベルには使えるタワーの一覧がないため、レベル側では選べません。カスタムレベルで使ったアイテムは普段どおり消費されます。
+Original mode is on. Turn it off in Settings to play custom levels. == オリジナルモードがオンです。カスタムレベルを遊ぶには設定でオフにしてください。
+Turn on Offline fix on the Debug page to play custom levels. == カスタムレベルを遊ぶには、デバッグのページでオフライン修正をオンにしてください。
+Starting {s}. It opens by itself after loading. == {1} を開始中。読み込み後に自動で開きます。
+The level file can't be opened. == レベルファイルを開けません。
+The level file can't be read. == レベルファイルを読めません。
+Could not save the level: {s} == レベルを保存できませんでした: {1}
+Could not make the levels folder: {s} == レベルフォルダーを作れませんでした: {1}
+The game file can't be read. == ゲームファイルを読めません。
+Map {n} == マップ {1}
+The files of this map are missing. Get them on the Server files page. == このマップのファイルがありません。「サーバーファイル」で入手してください。
+This is not a working invite link. Ask for it again. == この招待リンクは使えません。もう一度もらってください。
+Use an IP or a name, like 203.0.113.7 or 203.0.113.7:8518 == IP か名前を使ってください。例 203.0.113.7、203.0.113.7:8518
+This address is too long. == アドレスが長すぎます。
+Nobody can join at this address. == このアドレスには誰も参加できません。
+Could not save this: {t}. == 保存できませんでした: {1}。
+Could not find the launcher: {s}. == ランチャーが見つかりません: {1}。
+Windows did not allow it (error {n}). == Windows に拒否されました (エラー {1})。
+Only the app from the download can open links. == リンクを開けるのはダウンロード版のアプリだけです。
+Move the launcher to a folder with a simpler name first. == 先にランチャーをもっと単純な名前のフォルダーに移してください。
+There is no home folder. == ホームフォルダーがありません。
+Could not write {s}: {s}. == {1} を書き込めませんでした: {2}。
+Could not remove {s}: {s}. == {1} を取り除けませんでした: {2}。
+Your desktop did not accept it (xdg-mime is needed). == デスクトップが受け付けませんでした (xdg-mime が必要です)。
+Invite with a link == リンクで招待
+Your address == あなたのアドレス
+IP or name == IP か名前
+Type your address first == 先にアドレスを入力してください
+Copied. Send it to the people you want to play with. == コピーしました。一緒に遊びたい人に送ってください。
+This link works on your home network. To invite someone over the Internet, type your public IP or name. == このリンクはホームネットワークで使えます。インターネットで招待するには、公開 IP か名前を入力してください。
+Over the Internet, your router must forward TCP port {n} to this PC, the same as for hosting without a link. == インターネットでは、リンクなしのホストと同じく、ルーターで TCP ポート {1} をこの PC に転送する必要があります。
+Host a game on the Multiplayer page first. The link works while your game is open. == 先にマルチプレイのページでホストしてください。リンクはゲームが開いている間使えます。
+Everyone who gets the link can see the address in it. == リンクを受け取った全員に、中のアドレスが見えます。
+Join with a link == リンクで参加
+rust-ios://join/..., {s} pastes == rust-ios://join/...、{1} で貼り付け
+Click to join == クリックで参加
+Open invite links with this launcher == 招待リンクをこのランチャーで開く
+With this on, clicking an invite link opens the launcher and asks if you want to join. With it off, links do nothing. == オンにすると、招待リンクのクリックでランチャーが開き、参加するか確認します。オフではリンクは何もしません。
+With this on, clicking an invite link opens the launcher and asks if you want to join. It is set for your account only, and turning it off removes it again. Turn it off before you delete the launcher. == オンにすると、招待リンクのクリックでランチャーが開き、参加するか確認します。あなたのアカウントだけの設定で、オフにすると取り除かれます。ランチャーを消す前にオフにしてください。
+You are always asked first. A link never starts a game by itself. == 必ず先に確認します。リンクだけでゲームが始まることはありません。
+Join this game? == このゲームに参加しますか?
+Close your game first. == 先にゲームを閉じてください。
+This comes from an invite link. Only join people you know: they will see your IP address. == 招待リンクからです。IP アドレスが見えるので、知っている人のゲームにだけ参加してください。
+Colours and clothes for your character == キャラクターの色と服
+Ranked and rewards, new every month == ランキングと報酬、毎月更新
+Send a link to your game, or join with one == ゲームへのリンクを送る、またはリンクで参加
+Workshop == ワークショップ
+Themes and files made by players == プレイヤーが作ったテーマとファイル
+Watch your levels again == プレイを見直す
+Save sync == セーブ同期
+The same save on each of your computers == どのコンピューターでも同じセーブ
+Build your own and play them == 自分で作って遊ぶ
+Opening the game to watch... == 観戦するゲームを開いています...
+Only watch, or keep it == 見るだけか、保存するか
+Watch == 見る
+Invite link == 招待リンク
+Choose a custom level == カスタムレベルを選ぶ
+Choose a workshop file == ワークショップのファイルを選ぶ
+Choose the folder for your saves == セーブ用のフォルダーを選ぶ
+Choose a folder == フォルダーを選ぶ
+Choose a look (.spicelook) == ルックを選ぶ (.spicelook)
+Workshop files == ワークショップのファイル
+Custom levels (*.spicelevel) == カスタムレベル (*.spicelevel)
+Looks (*.spicelook) == ルック (*.spicelook)
+The list is full ({n} friends). == リストがいっぱいです (フレンド {1} 人)。
+{s} is damaged. Delete it to start with a new code. == {1} が破損しています。削除すると新しいコードで始められます。
+Could not read {s}: {s}. == {1} を読めませんでした: {2}。
+wrong size == サイズが違います
+What friends' launchers tell each other is encrypted. Others on your network can see that two PCs connect, but not who you talk to or what you host. The game itself isn't encrypted once you play. == フレンドのランチャー同士の通信は暗号化されています。同じネットワークの人には 2 台の PC の接続は見えますが、相手やホスト内容は見えません。ゲーム自体の通信は暗号化されません。
+Unknown level == 不明なレベル
+{n} players == {1} 人
+Recording == 記録
+Record the levels I play == プレイしたレベルを記録
+Nothing yet. Levels you play from now on show up here. == まだありません。これから遊んだレベルがここに出ます。
+Nothing yet. Turn recording on, then play a level. == まだありません。記録をオンにしてレベルを遊んでください。
+Can't be played == 再生できません
+Delete it? == 削除しますか?
+The oldest replays are deleted when they take more than 200 MB. == 200 MB を超えると古いリプレイから削除されます。
+Replay deleted. == リプレイを削除しました。
+Could not delete the replay: {s} == リプレイを削除できませんでした: {1}
+Opening the replay... == リプレイを開いています...
+Before taking a synced save == 同期セーブを取り込む前
+Not kept: from your other computer == 残さなかったセーブ: 別のコンピューターから
+Platinum == プラチナ
+Legend == レジェンド
+{t}, level {n} == {1}、レベル {2}
+{t} last season == 先シーズンは {1}
+{t}, {s} of {n} last season == 先シーズンは {1}、{2} / {3}
+Seasons and the season pass are off. Turn them on in Extras. == シーズンとシーズンパスはオフです。追加機能でオンにしてください。
+Ranked == ランク戦
+Last day == 最終日
+{n} days left == 残り {1} 日
+{n} points == {1} ポイント
+{n} points to {t} == {2} まで {1} ポイント
+The highest tier == 最高ランク
+This save is marked as modified, so its games don't count. == このセーブは改変済みなので、ゲームは数えられません。
+The season file was changed. It starts again with your next game. == シーズンのファイルが変更されました。次のゲームから新しく始まります。
+{n} won, {n} lost == {1} 勝 {2} 敗
+Multiplayer only: {n} points for a win, {n} off for a loss. == マルチプレイのみ: 勝つと {1} ポイント、負けると {2} 減ります。
+You and your friends == あなたとフレンド
+Nobody has played this month. Win a multiplayer game to get on the board. Friends show up once your launchers have been connected. == 今月はまだ誰も遊んでいません。マルチプレイで勝つと載ります。フレンドはランチャー同士がつながると表示されます。
+Earlier == 以前
+Level {n} of {n} == レベル {1} / {2}
+All done == すべて達成
+{n} XP to the next level == 次のレベルまで {1} XP
+This season is over. You keep what you earned. == このシーズンは終わりました。獲得したものは残ります。
+Ring == リング
+Badge == バッジ
+Click something you earned to wear it. Rings and badges go on your profile, colours become a look on the Cosmetics page. == 獲得したものをクリックすると付けられます。リングとバッジはプロフィールに、色はコスメのページのルックになります。
+Free, always. {n} XP for a wave, {n} for a win, plus the XP the game gives you. == ずっと無料。ウェーブごとに {1} XP、勝利で {2}、さらにゲームの XP も入ります。
+This is not a shared save file. == 共有セーブのファイルではありません。
+This file is too big for a save. == セーブにしてはファイルが大きすぎます。
+This save needs a newer launcher. Update first. == このセーブには新しいランチャーが必要です。先に更新してください。
+This save has no name. == このセーブには名前がありません。
+Something in this save file is out of place. == このセーブファイルにはおかしな所があります。
+This save can't be shared. == このセーブは共有できません。
+Could not read your save: {t} == セーブを読めませんでした: {1}
+Your save is too large to sync. == セーブが大きすぎて同期できません。
+The save has a file name that is not allowed. == セーブに使えないファイル名があります。
+The save from the folder was not written correctly. == フォルダーのセーブが正しく書き込まれませんでした。
+A save in the folder has not arrived completely. Check that your sync app is running, then try again. == フォルダーのセーブがまだそろっていません。同期アプリが動いているか確認して、もう一度試してください。
+The sync folder was not found. == 同期フォルダーが見つかりません。
+Could not read the sync folder: {s} == 同期フォルダーを読めませんでした: {1}
+another computer == 別のコンピューター
+Could not write to the sync folder: {s} == 同期フォルダーに書き込めませんでした: {1}
+The sync folder did not keep the save correctly. == 同期フォルダーにセーブが正しく残りませんでした。
+Could not save the sync settings. == 同期の設定を保存できませんでした。
+This computer == このコンピューター
+Sync == 同期
+The game is already open. == ゲームはすでに開いています。
+Could not read the sync folder. == 同期フォルダーを読めませんでした。
+Your save is up to date in the folder. == フォルダーのセーブは最新です。
+Your save is not in the sync folder yet. {t} == セーブはまだ同期フォルダーにありません。{1}
+The game seems to be open on {s}. Close it there first, and give the folder a moment to sync. == {1} でゲームが開いているようです。先にそちらで閉じ、フォルダーの同期を少し待ってください。
+There is no save to sync yet. == 同期するセーブがまだありません。
+The saves could not be put in order. == セーブの新旧を判断できませんでした。
+Took your save from {s}. == {1} のセーブを取り込みました。
+This takes long. Your sync app may still be downloading your save. == 時間がかかっています。同期アプリがまだダウンロード中かもしれません。
+The game starts in a moment. == まもなくゲームが始まります。
+Looking for a newer save == 新しいセーブを探しています
+Your save was not synced == セーブを同期できませんでした
+Sync my save == セーブを同期する
+Choose a folder first. == 先にフォルダーを選んでください。
+Choose a folder... == フォルダーを選ぶ...
+Found on this computer == このコンピューターで見つかったもの
+Choose the same synced folder on each computer, such as one in OneDrive, iCloud Drive or Dropbox. == どのコンピューターでも同じ同期フォルダーを選んでください。OneDrive、iCloud Drive、Dropbox の中などです。
+A newer save is taken from the folder before the game starts, and yours is put there after it closes. == ゲームの前にフォルダーから新しいセーブを取り込み、閉じた後にあなたのセーブを入れます。
+Only the save you are playing is synced. Give it the same name on each computer. == 同期するのは使用中のセーブだけです。どのコンピューターでも同じ名前にしてください。
+Folder, from {s} == フォルダー、{1} から
+No save yet == まだセーブがありません
+Level {n}, {n} XP == レベル {1}、{2} XP
+Sync now == 今すぐ同期
+Looking at the folder... == フォルダーを確認中...
+Your save is synced when the game closes. == ゲームを閉じるとセーブを同期します。
+Play anyway == このまま遊ぶ
+Which save do you want to keep? == どちらのセーブを残しますか?
+They are not the same. The other one goes to your backups. == 内容が違います。もう一方はバックアップに入ります。
+From {s} == {1} から
+{n} XP == {1} XP
+Played {s} == プレイ日時 {1}
+Keep this one == こちらを残す
+Harbour == ハーバー
+Lagoon == ラグーン
+Midnight == ミッドナイト
+Slate == スレート
+Copper == カッパー
+Moss == モス
+Plum == プラム
+Cherry == チェリー
+Mint == ミント
+Dusk == ダスク
+Sandstone == サンドストーン
+Arctic == アークティック
+Paper == ペーパー
+This is not a launcher theme file. == ランチャーのテーマファイルではありません。
+This file is too big for a theme. == テーマにしてはファイルが大きすぎます。
+This theme needs a newer launcher. Update first. == このテーマには新しいランチャーが必要です。先に更新してください。
+This theme has no name. == このテーマには名前がありません。
+The "{s}" colour in this theme is wrong. == このテーマの色「{1}」が正しくありません。
+Could not save the theme: {t} == テーマを保存できませんでした: {1}
+Could not remove the theme: {s} == テーマを削除できませんでした: {1}
+This file is too big. == ファイルが大きすぎます。
+Theme == テーマ
+Themes == テーマ
+My colours == 自分の色
+This is someone else's progress. It becomes a new save of its own, marked as modified, so it can't join legit-only multiplayer rooms. Your own saves are not changed, and you keep playing on the one you are on. == ほかの人の進行データです。改変済みの新しいセーブになるため、正規限定ルームには入れません。あなたのセーブは変わらず、今のセーブのまま遊べます。
+My save == 自分のセーブ
+The file is not the one in the catalogue, so it was not used. == 一覧のファイルと違うため、使いませんでした。
+Made the save "{s}". Switch to it at the bottom left. == セーブ「{1}」を作りました。左下で切り替えられます。
+Shared == 共有データ
+Text is hard to read with these colours. Change them a little first. == この色では文字が読みにくくなります。先に少し変えてください。
+Workshop: {s} == ワークショップ: {1}
+Using {t}. == {1} を使用中です。
+Removed the theme. == テーマを削除しました。
+The Workshop can't use this kind of file. == この種類のファイルはワークショップでは使えません。
+Could not download it. Check your connection and try again. == ダウンロードできませんでした。接続を確認してもう一度試してください。
+The download stopped. == ダウンロードが止まりました。
+Community == コミュニティ
+Import file == ファイルを取り込む
+Trying {t}. It is not saved until you press Use. == {1} を試しています。「使う」を押すまで保存されません。
+Use == 使う
+Add the {t} "{s}"? == {1}「{2}」を追加しますか?
+Name for your colours == 色の名前
+Save my colours == 自分の色を保存
+Back to last theme == 前のテーマに戻す
+the theme from before == 前のテーマ
+Type a name for your colours first. == 先に色の名前を入力してください。
+Saved "{s}". Open folder shows its file. == 「{1}」を保存しました。「フォルダーを開く」で見られます。
+Your themes == あなたのテーマ
+Built in == 内蔵
+The online catalogue is off, so nothing is downloaded. == オンライン一覧はオフなので、何もダウンロードしません。
+Open Extras == 追加機能を開く
+Search == 検索
+The catalogue could not be loaded. This is the last copy. == 一覧を読み込めませんでした。前回の内容です。
+Loading the catalogue... == 一覧を読み込み中...
+Nothing to show yet. These themes are built in. == まだ何もありません。これらは内蔵のテーマです。
+Nothing found. == 見つかりません。
+{t} by {s} == {1}、作者 {2}
+Downloading... == ダウンロード中...
+Removed "{s}". == 「{1}」を削除しました。
+What to share == 共有するもの
+e.g. Deep sea == 例: 深い海
+Nickname to show == 表示するニックネーム
+Not your real name == 本名以外で
+Short description == 短い説明
+One line about it == ひとことで
+Only make the file == ファイルだけ作る
+How it works == 使い方
+1. Share makes a .zip with your file, shows it in its folder and opens a page on GitHub with the form filled in. You need a GitHub account. == 1.「共有」でファイル入りの .zip を作り、フォルダーに表示し、記入済みの GitHub のページを開きます。GitHub のアカウントが必要です。
+2. Drag the .zip into the File box on that page, then press Create. == 2. そのページの File 欄に .zip をドラッグし、Create を押します。
+3. We look at it, and add it to the catalogue if it fits. == 3. 確認して、合えば一覧に加えます。
+Nothing is sent by itself. The page is public: everyone can see your GitHub name, the nickname and the file. == 自動では何も送信されません。ページは公開で、GitHub の名前、ニックネーム、ファイルが全員に見えます。
+A shared save holds progress only. Your player name and IDs are left out. == 共有セーブには進行だけが入ります。プレイヤー名と ID は含まれません。
+Type a name first. == 先に名前を入力してください。
+Type the nickname to show first. == 先にニックネームを入力してください。
+Could not write the file: {s} == ファイルを書き込めませんでした: {1}
+Made {s}. You can send it to a friend. == {1} を作りました。フレンドに送れます。
+Could not make the .zip. == .zip を作れませんでした。
+Made {s}. Drag it into the File box on GitHub. == {1} を作りました。GitHub の File 欄にドラッグしてください。
+In use == 使用中
+Trying it == 試用中
+by {s} == 作者 {1}
+Level won and saved. More waves are coming == 勝利して保存しました。まだウェーブが来ます
+Endless: reached wave {n} == エンドレス: ウェーブ {1} に到達
+Endless wave {n} == エンドレス ウェーブ {1}
+{n} damage   {n} kills == ダメージ {1}   撃破 {2}
+{n} more == ほか {1}
+Mines and magic == 地雷と魔法
+Tower == タワー
+Damage per second == 毎秒ダメージ
+Total damage == 合計ダメージ
+Kills == 撃破
+Boss == ボス
+No type == 種類なし
+This level file is too big. == レベルファイルが大きすぎます。
+This is not a level file. == レベルファイルではありません。
+This level was made with a newer launcher. Update yours to open it. == 新しいランチャーで作られたレベルです。更新すると開けます。
+This level file has an unknown version. == レベルファイルのバージョンが不明です。
+The level's name can't be used. == そのレベル名は使えません。
+A wave has more than {n} enemies. == 敵が {1} 体を超えるウェーブがあります。
+This level file is damaged. == レベルファイルが破損しています。
+Something is outside the map. == マップの外に何かがあります。
+Add an entrance for the enemies. == 敵の入口を追加してください。
+Add a base to defend. == 守る基地を追加してください。
+Two entrances or bases are on the same hex. == 同じマスに入口か基地が 2 つあります。
+A base is too close to the edge of the map. == 基地がマップの端に近すぎます。
+Entrance {n} is on a blocked hex. == 入口 {1} がふさがったマスにあります。
+Enemies from entrance {n} can't reach a base. == 入口 {1} の敵が基地に着けません。
+Add a wave. == ウェーブを追加してください。
+There can be at most {n} waves. == ウェーブは {1} 個までです。
+Wave {n} has no enemies. == ウェーブ {1} に敵がいません。
+Wave {n} is too long: {n} of at most {n}. == ウェーブ {1} が長すぎます: {2}、上限は {3}。
+Wave {n} uses an entrance that is gone. == ウェーブ {1} がなくなった入口を使っています。
+Watching a replay at {n}x. Click here to change the speed. == リプレイ再生中 {1}x。ここをクリックで速度変更。
+Watching == 観戦中
+You will watch this game when it starts. == 始まったら観戦できます。
+Getting ready to watch. This takes about a minute. == 観戦の準備中です。1分ほどかかります。
+You don't have the files for this level. Get them on the launcher's Server files page. == このレベルのファイルがありません。ランチャーの「サーバーファイル」で入手してください。
+Can't host: port {n} is already in use. Close the other game or program using it, or pick another port in the launcher. == ホストできません: ポート {1} は使用中です。使っているゲームやプログラムを閉じるか、ランチャーで別のポートを選んでください。
+Can't host on port {n}: {s} == ポート {1} でホストできません: {2}
+this level takes fewer players == このレベルの定員を超えています
+The replay is over. == リプレイが終わりました。
+{s} could not join: {t} == {1} は参加できませんでした: {2}
+their save is edited and Only legit players is on. == 改変済みのセーブで、「正規プレイヤーのみ」がオンです。
+Joined {s} == {1} に参加しました
+the host == ホスト
+The host refused the connection. == ホストに接続を断られました。
+The game is over. == ゲームが終わりました。
+The host closed the game. == ホストがゲームを閉じました。
+Could not reach the host at {s}:{s} ({s}). Check the address, that the host is hosting, and that their port is open. The launcher's "It's not working" button can help. == ホスト {1}:{2} に届きません ({3})。アドレス、ホスト中か、ポートが開いているかを確認してください。ランチャーの「うまくいかないとき」も役立ちます。
+Lost the connection to the host. == ホストとの接続が切れました。
+Lost the connection to the host. Reconnecting... == ホストとの接続が切れました。再接続中...
+Connecting == 接続中
+Connected == 接続済み
+Hosting ({n} players) == ホスト中 ({1} 人)
+Reconnecting ({n}) == 再接続中 ({1})
+Disconnected == 切断
+This level could not be opened. == このレベルを開けませんでした。
+Single player == シングルプレイ
+{s} joined. == {1} が参加しました。
+{s} left the game. == {1} が退出しました。
+The host's multiplayer version is {s} and yours is {s}. {s} needs to update: both players need the same touchHLE build. == ホストのバージョンは {1}、あなたは {2} です。更新が必要: {3}。両方に同じ版の touchHLE が必要です。
+The host == ホスト
+You and the host run different touchHLE builds (host {s}, you {s}). Both players need the same build: update with the launcher, or use the same release. == touchHLE の版が違います (ホスト {1}、あなた {2})。両方に同じ版が必要です。ランチャーで更新するか、同じリリースを使ってください。
+You and the host use different copies of the game (host {s}, you {s}). Both players need the stock Spice Bandits HD 1.14 IPA. == ゲームのコピーが違います (ホスト {1}、あなた {2})。両方に元の Spice Bandits HD 1.14 IPA が必要です。
+Sorry, this host only lets in players with unedited saves (Only legit players is on). Your save was changed by the save editor or a gameplay hack, so you can't join this game. Try another host. == このホストは未改変のセーブだけを受け入れます (「正規プレイヤーのみ」がオン)。あなたのセーブはエディターかチートで変更済みです。別のホストを試してください。
+This game is full. == このゲームは満員です。
+This game has already started. Wait for the next one. == このゲームはもう始まっています。次を待ってください。
+This host does not let others watch. == このホストは観戦を許可していません。
+Too many people are watching this game already. == 観戦者が多すぎます。
+stock 1.14 == 元の 1.14
+address not found == アドレスが見つかりません
+the other side closed the connection == 相手が接続を閉じました
+This replay was made by another version and can't be played. == 別のバージョンのリプレイなので再生できません。
+This replay file is damaged. == リプレイファイルが破損しています。
+Lost == 敗北
+Won == 勝利
+Not finished == 未完了
+This file is not a replay. == リプレイファイルではありません。
+This replay can't be opened. == このリプレイを開けません。
+This replay is too big. == リプレイが大きすぎます。
+Everything == すべて
+Tie or pipe == ネクタイかパイプ
+That is not a PNG picture. == PNG 画像ではありません。
+The picture is too big. {n} by {n} pixels is the most. == 画像が大きすぎます。上限は {1} x {2} ピクセルです。
+The picture is damaged. == 画像が破損しています。
+The picture's file is too big. 8 MB is the most. == 画像ファイルが大きすぎます。上限は 8 MB です。
+The picture has too much detail. Try a simpler one. == 画像が細かすぎます。もっと単純なものを使ってください。
+Give the look a name first. == 先にルックに名前を付けてください。
+This look is too big to share. Use fewer or simpler pictures. == 共有するには大きすぎます。画像を減らすか単純にしてください。
+This look is incomplete or changed. == ルックが欠けているか変更されています。
+This look is too big. == ルックが大きすぎます。
+That is not a look file. == ルックのファイルではありません。
+This look is from a newer launcher. Update to use it. == 新しいランチャーのルックです。更新すると使えます。
+Could not save it: {t}. == 保存できませんでした: {1}。
+{t} · {t} == {1} · {2}
+{s}, {n} health == {1}、体力 {2}
+{s}, {n} health, flies == {1}、体力 {2}、飛行
+Level {n}, {n} XP, {s} == レベル {1}、{2} XP、{3}
+Added "{s}" to your themes. == 「{1}」をテーマに追加しました。
+Added "{s}" to your themes. Some text may be hard to read with it. == 「{1}」をテーマに追加しました。一部の文字が読みにくいかもしれません。
+{t}   Best {n} == {1}   最高 {2}
+{s} (sold) == {1} (売却済み)
+January {n} == {1}年1月
+February {n} == {1}年2月
+March {n} == {1}年3月
+April {n} == {1}年4月
+May {n} == {1}年5月
+June {n} == {1}年6月
+July {n} == {1}年7月
+August {n} == {1}年8月
+September {n} == {1}年9月
+October {n} == {1}年10月
+November {n} == {1}年11月
+December {n} == {1}年12月
 
 [game]
 Play == プレイ

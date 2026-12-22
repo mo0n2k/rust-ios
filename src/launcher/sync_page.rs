@@ -18,6 +18,7 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc::{channel, Receiver, TryRecvError};
 use std::thread::{spawn, JoinHandle};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+use touchHLE::lang::raw;
 
 const ID_FOLDER: u32 = 2060;
 /// How long "Play" waits for the folder before it says so.
@@ -566,7 +567,7 @@ impl App {
         let label = if folder.is_empty() {
             "Choose a folder...".to_string()
         } else {
-            elide(&ui.canvas, FONT, &folder, false, colw - 60)
+            elide(&ui.canvas, FONT, &raw(&folder), false, colw - 60)
         };
         if ui.action_row(x, r + ROW, colw, &label, !running) {
             ui.open_picker(ID_FOLDER, picker::Kind::SaveFolder);
@@ -608,7 +609,7 @@ impl App {
                     self.sync_use_folder(path.to_string_lossy().into_owned());
                 }
                 let nw = ui.canvas.text_width(FONT, name, false);
-                let path = path.to_string_lossy();
+                let path = raw(&path.to_string_lossy());
                 let path = elide(&ui.canvas, 12.0, &path, false, colw - nw - 74);
                 let tx = x + 18 + nw + 14;
                 ui.canvas.text(tx, ry + 17, 12.0, muted(), &path, false);
@@ -763,7 +764,7 @@ fn pick_box(ui: &mut Ui, here: &Summary, computer: &str, there: &Summary) -> Opt
             format!("Played {}", when(s.played)),
         ];
         if !s.player.is_empty() {
-            lines.insert(0, s.player.clone());
+            lines.insert(0, raw(&s.player));
         }
         for (k, line) in lines.iter().enumerate() {
             let line = elide(&ui.canvas, 14.0, line, false, cw - 32);

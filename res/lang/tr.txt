@@ -631,7 +631,6 @@ Address == Adres
 IP or IP:port, {s} pastes == IP veya IP:port, {1} yapıştırır
 Join == Katıl
 Type the host's address first. == Önce kurucunun adresini yaz.
-Keep it in Saved servers == Kayıtlı sunucularda tut
 Server {n} == Sunucu {1}
 Saved. Click the name to rename it. == Kaydedildi. Adını değiştirmek için ada tıkla.
 That address is already saved or not valid. == Bu adres zaten kayıtlı veya geçersiz.
@@ -711,7 +710,6 @@ Open {s} == {1} aç
 Choose the game (.ipa) == Oyunu seç (.ipa)
 Choose a picture == Resim seç
 Choose the server files (.zip) == Sunucu dosyalarını seç (.zip)
-Choose the server files folder == Sunucu dosyaları klasörünü seç
 No file window is available here: type or paste the path. == Burada dosya penceresi yok: yolu yaz veya yapıştır.
 Or right-click the file and choose Copy as path, then paste here (Windows 10: hold Shift while right-clicking). == Ya da dosyaya sağ tıkla, Yol olarak kopyala'yı seç ve buraya yapıştır (Windows 10: sağ tıklarken Shift'i basılı tut).
 Or select the file in Finder, press Option + Command + C, then paste here with Command + V. == Ya da dosyayı Finder'da seç, Option + Command + C'ye bas ve buraya Command + V ile yapıştır.
@@ -822,7 +820,6 @@ Before you turn it on: == Açmadan önce:
 Your friends can see your IP address, because your PCs connect to each other. A friend code can contain your address too, if you choose to put it in; then everyone who gets the code can see it. == Arkadaşların IP adresini görebilir, çünkü bilgisayarlarınız birbirine bağlanır. Arkadaş koduna istersen adresin de eklenir; o zaman kodu alan herkes görür.
 While it is on, the launcher listens on port {n} (TCP, and UDP {n} to find friends at home), and your system's firewall may ask about it. The launcher never changes your firewall or router. == Açıkken launcher {1} portunu dinler (TCP, evdeki arkadaşları bulmak için UDP {2}) ve güvenlik duvarın sorabilir. Launcher güvenlik duvarını veya yönlendiriciyi asla değiştirmez.
 Only people you added are told anything about you. Strangers and people you block get no answer, though others on your network could tell that a launcher is running. == Yalnızca eklediğin kişilere hakkında bilgi verilir. Yabancılar ve engellediklerin yanıt almaz, ama ağındaki başkaları bir launcher'ın çalıştığını anlayabilir.
-Messages are signed, so nobody can pose as a friend, but not encrypted yet: someone on the same network could see who you talk to and which game you host. == İletiler imzalıdır, yani kimse arkadaşın gibi davranamaz, ama henüz şifreli değil: aynı ağdaki biri kiminle konuştuğunu ve hangi oyunu kurduğunu görebilir.
 A friend can show you an invite and nothing else. Nothing starts unless you press Join. == Bir arkadaş sana yalnızca davet gösterebilir. Katıl'a basmadıkça hiçbir şey başlamaz.
 Turn on == Aç
 Pick a port from 1024 to 65535, but not 8518 or 8519. == 1024 ile 65535 arasında bir port seç, 8518 ve 8519 hariç.
@@ -1076,6 +1073,506 @@ Spice is now {n}. == Baharat artık {1}.
 Upgrade points is now {n}. == Geliştirme puanları artık {1}.
 Money is now {n}. == Para artık {1}.
 Not the stock 1.14 IPA (this is {s}). It may still run. == Orijinal 1.14 IPA değil (bu {1}). Yine de çalışabilir.
+{s}/ (open folder) == {1}/ (klasörü aç)
+Could not read the file: {s} == Dosya okunamadı: {1}
+The file is too big. == Dosya çok büyük.
+Custom looks are off. Turn them on in Extras. == Özel görünümler kapalı. Ekstralar'dan aç.
+In Original mode they are always off. == Orijinal modda hep kapalıdırlar.
+Colours == Renkler
+You wear the game's own outfit. Make a new look to change its colours or add your own pictures. The game's files and your save stay as they are. == Oyunun kendi kıyafetini giyiyorsun. Renkleri değiştirmek veya kendi resimlerini eklemek için yeni bir görünüm yap. Oyun dosyaları ve kaydın değişmez.
+Looks == Görünümler
+The game's own == Oyununki
+New look == Yeni görünüm
+Look {n} == Görünüm {1}
+Import a look == Görünüm içe aktar
+Now wearing "{s}" == Şimdi giyilen: "{1}"
+Part == Parça
+Strength == Güç
+Brightness == Parlaklık
+Paint it in one colour == Tek renge boya
+Back to the game's colours == Oyunun renklerine dön
+Same as everything else == Diğerleriyle aynı
+Keep the game's colours == Oyunun renklerini koru
+Your own picture == Kendi resmin
+Change PNG == PNG değiştir
+Choose a PNG == PNG seç
+Left or right == Sola veya sağa
+Up or down == Yukarı veya aşağı
+Replaces the whole character. A 512 by 512 picture with a see-through background fits best. == Tüm karakterin yerine geçer. En iyisi saydam arka planlı 512 x 512 bir resimdir.
+Worn instead of the game's. A 512 by 512 picture stays where it is, others are placed for you. == Oyununkinin yerine giyilir. 512 x 512 resim yerinde kalır, diğerleri senin için yerleştirilir.
+Preview == Önizleme
+Add the game first to see your character here. == Karakterini burada görmek için önce oyunu ekle.
+Share == Paylaş
+Saved as {s} == {1} olarak kaydedildi
+Really delete? == Gerçekten silinsin mi?
+In multiplayer others see your colours on the game's outfit. Your own pictures stay on this computer. Changes show the next time you start the game. == Çok oyunculuda diğerleri renklerini oyunun kıyafetinde görür. Kendi resimlerin bu bilgisayarda kalır. Değişiklikler oyunu bir sonraki açışında görünür.
+There are too many files with that name. == Bu adla çok fazla dosya var.
+Could not delete it: {t} == Silinemedi: {1}
+Private id, {s}, read only. == Özel kimlik, {1}, salt okunur.
+Stored as {s}. == {1} olarak saklandı.
+Record replays == Tekrarları kaydet
+Watch your levels again on the Replays page. == Seviyelerini Tekrarlar sayfasında yeniden izle.
+Show damage numbers over enemies == Düşmanların üstünde hasarı göster
+Show what each tower has done == Her kulenin ne yaptığını göster
+Select a tower for its damage and kills. Pause for all towers. == Hasar ve öldürmeleri için bir kule seç. Tüm kuleler için duraklat.
+Endless mode == Sonsuz mod
+Single player. After you win, waves keep coming until you lose. == Tek oyunculu. Kazandıktan sonra kaybedene dek dalgalar gelir.
+Online workshop catalogue == Çevrimiçi atölye kataloğu
+Off: nothing is downloaded for the Workshop page. == Kapalı: Atölye sayfası için hiçbir şey indirilmez.
+Controls == Kontroller
+Play with a controller == Oyun koluyla oyna
+Works here too. The buttons are on the Help page. == Burada da çalışır. Düğmeler Yardım sayfasında.
+Controller cursor speed == Oyun kolu imleç hızı
+Slow == Yavaş
+Fast == Hızlı
+Very fast == Çok hızlı
+Vibrate when your base is hit == Üssün vurulunca titret
+Let friends watch == Arkadaşlar izleyebilsin
+They can look at games you host, but not play. == Kurduğun oyunlara bakabilirler ama oynayamazlar.
+Accessibility == Erişilebilirlik
+Game colours == Oyun renkleri
+Easier to tell apart if you are colour blind. == Renk körüysen ayırt etmesi daha kolay.
+Deuteranopia == Döteranopi
+Protanopia == Protanopi
+Tritanopia == Tritanopi
+Overlay text == Kaplama yazısı
+The text the launcher adds on top of the game. == Başlatıcının oyunun üstüne eklediği yazı.
+Large == Büyük
+Extra large == Çok büyük
+Mouse cursor == Fare imleci
+In the game and here. == Oyunda ve burada.
+High contrast launcher == Yüksek kontrastlı başlatıcı
+Stronger text and lines. == Daha belirgin yazı ve çizgiler.
+Less motion == Daha az hareket
+No launcher animations, and bases don't shake when hit. == Başlatıcı animasyonu yok, üsler vurulunca sallanmaz.
+Cosmetics and seasons == Kozmetik ve sezonlar
+Custom looks == Özel görünümler
+Yours, and the colours of others in multiplayer == Seninkiler ve çok oyunculuda diğerlerinin renkleri
+Ranked seasons == Dereceli sezonlar
+A monthly ladder with your friends == Arkadaşlarınla aylık sıralama
+Season pass == Sezon bileti
+Free rewards for playing == Oynadıkça ücretsiz ödüller
+Workshop: themes and shared files == Atölye: temalar ve paylaşılan dosyalar
+Invite links == Davet bağlantıları
+Replays == Tekrarlar
+Sync saves between computers == Kayıtları bilgisayarlar arasında eşitle
+Custom levels == Özel seviyeler
+Cosmetics == Kozmetik
+Season == Sezon
+Custom levels never change your story progress, medals or XP. == Özel seviyeler ilerlemeni, madalyalarını veya XP'ni asla değiştirmez.
+Open == Açık
+No towers == Kulesiz
+Entrance == Giriş
+Base == Üs
+Erase == Sil
+Obstacles stop enemies and towers. New ones show as palm trees in the game. == Engeller düşmanları ve kuleleri durdurur. Yeniler oyunda palmiye olarak görünür.
+Enemies walk here and towers can stand here. == Düşmanlar burada yürür, kuleler de durabilir.
+Enemies walk here, but no towers. == Düşmanlar burada yürür ama kule olmaz.
+Where enemies come in. They take the shortest way to a base. == Düşmanların geldiği yer. Bir üsse en kısa yoldan giderler.
+What the player defends. Click a base to change it. == Oyuncunun savunduğu şey. Değiştirmek için bir üsse tıkla.
+Click to take something away. A right click always does this. == Bir şeyi kaldırmak için tıkla. Sağ tık hep bunu yapar.
+That is the most hexes a level can change. == Bir seviye daha fazla altıgen değiştiremez.
+There is a base on this hex. == Bu altıgende bir üs var.
+A level can have at most 8 entrances. == Bir seviyede en çok 8 giriş olabilir.
+There is an entrance on this hex. == Bu altıgende bir giriş var.
+A level can have at most 8 bases. == Bir seviyede en çok 8 üs olabilir.
+Added {s}. == {1} eklendi.
+Add Spice Bandits on the Library page first. == Önce Kitaplık sayfasında Spice Bandits'i ekle.
+New level == Yeni seviye
+Open folder == Klasörü aç
+Unknown map == Bilinmeyen harita
+No levels yet. Make a new one, or drop a level file on this window. == Henüz seviye yok. Yeni bir tane yap veya bu pencereye bir seviye dosyası bırak.
+New name, then Enter == Yeni ad, sonra Enter
+Delete this level? This can't be undone. == Bu seviye silinsin mi? Geri alınamaz.
+Deleted {s}. == {1} silindi.
+Edit == Düzenle
+To share it, send the file {s} from the levels folder. == Paylaşmak için seviyeler klasöründen {1} dosyasını gönder.
+Your game has no maps to build on. == Oyununda üzerine kurulacak harita yok.
+Choose a map to build on == Üzerine kurulacak haritayı seç
+Use this map == Bu haritayı kullan
+This map can't be read. == Bu harita okunamıyor.
+Save your changes to this level? == Bu seviyedeki değişiklikler kaydedilsin mi?
+Discard == Vazgeç
+Go back == Geri dön
+Redo == Yinele
+Saved the level. == Seviye kaydedildi.
+Map == Harita
+Waves == Dalgalar
+Ready to play == Oynamaya hazır
+And {s} more. == Ve {1} tane daha.
+Base {n} == Üs {1}
+Health == Can
+Look {n} of {n} == Görünüm {1} / {2}
+Wave {n} == Dalga {1}
+Up == Yukarı
+Down == Aşağı
+Add a wave to start. == Başlamak için dalga ekle.
+{n} s apart == {1} sn arayla
+Gap == Boşluk
+All entrances == Tüm girişler
+Entrance {n} == Giriş {1}
+Click an enemy below to add it. == Eklemek için aşağıdan bir düşmana tıkla.
+{n} of {n} places used. Click an enemy to add it. == {1} / {2} yer dolu. Eklemek için bir düşmana tıkla.
+A gap: nobody comes for a moment. == Boşluk: bir süre kimse gelmez.
+Enemy {n} == Düşman {1}
+Starting money == Başlangıç parası
+Seconds between waves == Dalgalar arası saniye
+Enemy health == Düşman canı
+Players use the towers they own. The game's levels have no list of allowed towers, so a level can't choose them. Items used in a custom level are used up, as in any level. == Oyuncular sahip oldukları kuleleri kullanır. Oyunun seviyelerinde izinli kule listesi olmadığından bir seviye bunları seçemez. Özel seviyede kullanılan öğeler her seviyedeki gibi harcanır.
+Original mode is on. Turn it off in Settings to play custom levels. == Orijinal mod açık. Özel seviyeleri oynamak için Ayarlar'dan kapat.
+Turn on Offline fix on the Debug page to play custom levels. == Özel seviyeleri oynamak için Hata ayıklama sayfasında çevrimdışı düzeltmeyi aç.
+Starting {s}. It opens by itself after loading. == {1} başlatılıyor. Yüklenince kendiliğinden açılır.
+The level file can't be opened. == Seviye dosyası açılamıyor.
+The level file can't be read. == Seviye dosyası okunamıyor.
+Could not save the level: {s} == Seviye kaydedilemedi: {1}
+Could not make the levels folder: {s} == Seviyeler klasörü oluşturulamadı: {1}
+The game file can't be read. == Oyun dosyası okunamıyor.
+Map {n} == Harita {1}
+The files of this map are missing. Get them on the Server files page. == Bu haritanın dosyaları eksik. Sunucu dosyaları sayfasından al.
+This is not a working invite link. Ask for it again. == Bu davet bağlantısı çalışmıyor. Yenisini iste.
+Use an IP or a name, like 203.0.113.7 or 203.0.113.7:8518 == Bir IP veya ad kullan, örneğin 203.0.113.7 veya 203.0.113.7:8518
+This address is too long. == Bu adres çok uzun.
+Nobody can join at this address. == Bu adreste kimse katılamaz.
+Could not save this: {t}. == Bu kaydedilemedi: {1}.
+Could not find the launcher: {s}. == Başlatıcı bulunamadı: {1}.
+Windows did not allow it (error {n}). == Windows izin vermedi (hata {1}).
+Only the app from the download can open links. == Bağlantıları yalnızca indirilen uygulama açabilir.
+Move the launcher to a folder with a simpler name first. == Önce başlatıcıyı adı daha basit bir klasöre taşı.
+There is no home folder. == Ana klasör yok.
+Could not write {s}: {s}. == {1} yazılamadı: {2}.
+Could not remove {s}: {s}. == {1} kaldırılamadı: {2}.
+Your desktop did not accept it (xdg-mime is needed). == Masaüstün kabul etmedi (xdg-mime gerekli).
+Invite with a link == Bağlantıyla davet et
+Your address == Adresin
+IP or name == IP veya ad
+Type your address first == Önce adresini yaz
+Copied. Send it to the people you want to play with. == Kopyalandı. Birlikte oynamak istediklerine gönder.
+This link works on your home network. To invite someone over the Internet, type your public IP or name. == Bu bağlantı ev ağında çalışır. İnternetten birini davet etmek için genel IP'ni veya adını yaz.
+Over the Internet, your router must forward TCP port {n} to this PC, the same as for hosting without a link. == İnternet üzerinden yönlendiricin {1} TCP portunu bu PC'ye yönlendirmeli, bağlantısız oyun kurmadaki gibi.
+Host a game on the Multiplayer page first. The link works while your game is open. == Önce Çok oyunculu sayfasında bir oyun kur. Bağlantı oyunun açıkken çalışır.
+Everyone who gets the link can see the address in it. == Bağlantıyı alan herkes içindeki adresi görebilir.
+Join with a link == Bağlantıyla katıl
+rust-ios://join/..., {s} pastes == rust-ios://join/..., {1} yapıştırır
+Click to join == Katılmak için tıkla
+Open invite links with this launcher == Davet bağlantılarını bu başlatıcıyla aç
+With this on, clicking an invite link opens the launcher and asks if you want to join. With it off, links do nothing. == Açıkken davet bağlantısına tıklamak başlatıcıyı açar ve katılmak isteyip istemediğini sorar. Kapalıyken bağlantılar bir şey yapmaz.
+With this on, clicking an invite link opens the launcher and asks if you want to join. It is set for your account only, and turning it off removes it again. Turn it off before you delete the launcher. == Açıkken davet bağlantısına tıklamak başlatıcıyı açar ve katılmak isteyip istemediğini sorar. Yalnızca senin hesabın için ayarlanır, kapatınca kaldırılır. Başlatıcıyı silmeden önce kapat.
+You are always asked first. A link never starts a game by itself. == Her zaman önce sana sorulur. Bağlantı asla kendiliğinden oyun başlatmaz.
+Join this game? == Bu oyuna katılınsın mı?
+Close your game first. == Önce oyununu kapat.
+This comes from an invite link. Only join people you know: they will see your IP address. == Bu bir davet bağlantısından geliyor. Yalnızca tanıdıklarına katıl: IP adresini görecekler.
+Colours and clothes for your character == Karakterin için renkler ve kıyafetler
+Ranked and rewards, new every month == Sıralama ve ödüller, her ay yeni
+Send a link to your game, or join with one == Oyununa bağlantı gönder veya biriyle katıl
+Workshop == Atölye
+Themes and files made by players == Oyuncuların yaptığı temalar ve dosyalar
+Watch your levels again == Seviyelerini yeniden izle
+Save sync == Kayıt eşitleme
+The same save on each of your computers == Her bilgisayarında aynı kayıt
+Build your own and play them == Kendininkini yap ve oyna
+Opening the game to watch... == İzlenecek oyun açılıyor...
+Only watch, or keep it == Yalnızca izle veya sakla
+Watch == İzle
+Invite link == Davet bağlantısı
+Choose a custom level == Özel seviye seç
+Choose a workshop file == Atölye dosyası seç
+Choose the folder for your saves == Kayıtların için klasör seç
+Choose a folder == Klasör seç
+Choose a look (.spicelook) == Görünüm seç (.spicelook)
+Workshop files == Atölye dosyaları
+Custom levels (*.spicelevel) == Özel seviyeler (*.spicelevel)
+Looks (*.spicelook) == Görünümler (*.spicelook)
+The list is full ({n} friends). == Liste dolu ({1} arkadaş).
+{s} is damaged. Delete it to start with a new code. == {1} bozuk. Yeni bir kodla başlamak için sil.
+Could not read {s}: {s}. == {1} okunamadı: {2}.
+wrong size == yanlış boyut
+What friends' launchers tell each other is encrypted. Others on your network can see that two PCs connect, but not who you talk to or what you host. The game itself isn't encrypted once you play. == Arkadaşların başlatıcıları arasındaki iletişim şifrelidir. Ağındakiler iki PC'nin bağlandığını görebilir ama kiminle konuştuğunu veya ne kurduğunu göremez. Oyunun kendisi şifreli değildir.
+Unknown level == Bilinmeyen seviye
+{n} players == {1} oyuncu
+Recording == Kayıt
+Record the levels I play == Oynadığım seviyeleri kaydet
+Nothing yet. Levels you play from now on show up here. == Henüz bir şey yok. Bundan sonra oynadığın seviyeler burada görünür.
+Nothing yet. Turn recording on, then play a level. == Henüz bir şey yok. Kaydı aç, sonra bir seviye oyna.
+Can't be played == Oynatılamıyor
+Delete it? == Silinsin mi?
+The oldest replays are deleted when they take more than 200 MB. == 200 MB'ı aşınca en eski tekrarlar silinir.
+Replay deleted. == Tekrar silindi.
+Could not delete the replay: {s} == Tekrar silinemedi: {1}
+Opening the replay... == Tekrar açılıyor...
+Before taking a synced save == Eşitlenen kaydı almadan önce
+Not kept: from your other computer == Saklanmadı: diğer bilgisayarından
+Platinum == Platin
+Legend == Efsane
+{t}, level {n} == {1}, seviye {2}
+{t} last season == Geçen sezon {1}
+{t}, {s} of {n} last season == Geçen sezon {1}, {2} / {3}
+Seasons and the season pass are off. Turn them on in Extras. == Sezonlar ve sezon bileti kapalı. Ekstralar'dan aç.
+Ranked == Dereceli
+Last day == Son gün
+{n} days left == {1} gün kaldı
+{n} points == {1} puan
+{n} points to {t} == {2} için {1} puan
+The highest tier == En yüksek derece
+This save is marked as modified, so its games don't count. == Bu kayıt değiştirilmiş olarak işaretli, oyunları sayılmaz.
+The season file was changed. It starts again with your next game. == Sezon dosyası değiştirilmiş. Bir sonraki oyununla baştan başlar.
+{n} won, {n} lost == {1} galibiyet, {2} yenilgi
+Multiplayer only: {n} points for a win, {n} off for a loss. == Yalnızca çok oyunculu: galibiyete {1} puan, yenilgiye {2} eksi.
+You and your friends == Sen ve arkadaşların
+Nobody has played this month. Win a multiplayer game to get on the board. Friends show up once your launchers have been connected. == Bu ay kimse oynamadı. Listeye girmek için çok oyunculu bir oyun kazan. Arkadaşlar, başlatıcılarınız bağlanınca görünür.
+Earlier == Önceki
+Level {n} of {n} == Seviye {1} / {2}
+All done == Hepsi tamam
+{n} XP to the next level == Sonraki seviyeye {1} XP
+This season is over. You keep what you earned. == Bu sezon bitti. Kazandıkların sende kalır.
+Ring == Halka
+Badge == Rozet
+Click something you earned to wear it. Rings and badges go on your profile, colours become a look on the Cosmetics page. == Kazandığın bir şeyi takmak için tıkla. Halkalar ve rozetler profilinde görünür, renkler Kozmetik sayfasında bir görünüm olur.
+Free, always. {n} XP for a wave, {n} for a win, plus the XP the game gives you. == Hep ücretsiz. Dalga başına {1} XP, galibiyete {2}, artı oyunun verdiği XP.
+This is not a shared save file. == Bu, paylaşılan bir kayıt dosyası değil.
+This file is too big for a save. == Bu dosya bir kayıt için çok büyük.
+This save needs a newer launcher. Update first. == Bu kayıt daha yeni bir başlatıcı istiyor. Önce güncelle.
+This save has no name. == Bu kaydın adı yok.
+Something in this save file is out of place. == Bu kayıt dosyasında bir şey yerinde değil.
+This save can't be shared. == Bu kayıt paylaşılamaz.
+Could not read your save: {t} == Kaydın okunamadı: {1}
+Your save is too large to sync. == Kaydın eşitlemek için çok büyük.
+The save has a file name that is not allowed. == Kayıtta izin verilmeyen bir dosya adı var.
+The save from the folder was not written correctly. == Klasördeki kayıt doğru yazılmadı.
+A save in the folder has not arrived completely. Check that your sync app is running, then try again. == Klasördeki bir kayıt tam gelmemiş. Eşitleme uygulamanın çalıştığını kontrol et ve tekrar dene.
+The sync folder was not found. == Eşitleme klasörü bulunamadı.
+Could not read the sync folder: {s} == Eşitleme klasörü okunamadı: {1}
+another computer == başka bir bilgisayar
+Could not write to the sync folder: {s} == Eşitleme klasörüne yazılamadı: {1}
+The sync folder did not keep the save correctly. == Eşitleme klasörü kaydı doğru saklamadı.
+Could not save the sync settings. == Eşitleme ayarları kaydedilemedi.
+This computer == Bu bilgisayar
+Sync == Eşitleme
+The game is already open. == Oyun zaten açık.
+Could not read the sync folder. == Eşitleme klasörü okunamadı.
+Your save is up to date in the folder. == Kaydın klasörde güncel.
+Your save is not in the sync folder yet. {t} == Kaydın henüz eşitleme klasöründe değil. {1}
+The game seems to be open on {s}. Close it there first, and give the folder a moment to sync. == Oyun şurada açık görünüyor: {1}. Önce orada kapat ve klasöre eşitlenmesi için zaman ver.
+There is no save to sync yet. == Henüz eşitlenecek kayıt yok.
+The saves could not be put in order. == Kayıtlar sıraya konamadı.
+Took your save from {s}. == Kaydın alındığı yer: {1}.
+This takes long. Your sync app may still be downloading your save. == Uzun sürüyor. Eşitleme uygulaman kaydı hâlâ indiriyor olabilir.
+The game starts in a moment. == Oyun birazdan başlıyor.
+Looking for a newer save == Daha yeni kayıt aranıyor
+Your save was not synced == Kaydın eşitlenmedi
+Sync my save == Kaydımı eşitle
+Choose a folder first. == Önce bir klasör seç.
+Choose a folder... == Klasör seç...
+Found on this computer == Bu bilgisayarda bulunanlar
+Choose the same synced folder on each computer, such as one in OneDrive, iCloud Drive or Dropbox. == Her bilgisayarda aynı eşitlenen klasörü seç, örneğin OneDrive, iCloud Drive veya Dropbox içinde.
+A newer save is taken from the folder before the game starts, and yours is put there after it closes. == Oyun başlamadan klasörden daha yeni kayıt alınır, kapandıktan sonra seninki oraya konur.
+Only the save you are playing is synced. Give it the same name on each computer. == Yalnızca oynadığın kayıt eşitlenir. Her bilgisayarda aynı adı ver.
+Folder, from {s} == Klasör, {1}
+No save yet == Henüz kayıt yok
+Level {n}, {n} XP == Seviye {1}, {2} XP
+Sync now == Şimdi eşitle
+Looking at the folder... == Klasöre bakılıyor...
+Your save is synced when the game closes. == Kaydın oyun kapanınca eşitlenir.
+Play anyway == Yine de oyna
+Which save do you want to keep? == Hangi kaydı saklamak istersin?
+They are not the same. The other one goes to your backups. == Aynı değiller. Diğeri yedeklerine gider.
+From {s} == Kaynak: {1}
+{n} XP == {1} XP
+Played {s} == Oynanma: {1}
+Keep this one == Bunu sakla
+Harbour == Liman
+Lagoon == Lagün
+Midnight == Gece yarısı
+Slate == Arduvaz
+Copper == Bakır
+Moss == Yosun
+Plum == Erik
+Cherry == Kiraz
+Mint == Nane
+Dusk == Alacakaranlık
+Sandstone == Kumtaşı
+Arctic == Arktik
+Paper == Kâğıt
+This is not a launcher theme file. == Bu bir başlatıcı tema dosyası değil.
+This file is too big for a theme. == Bu dosya bir tema için çok büyük.
+This theme needs a newer launcher. Update first. == Bu tema daha yeni bir başlatıcı istiyor. Önce güncelle.
+This theme has no name. == Bu temanın adı yok.
+The "{s}" colour in this theme is wrong. == Bu temadaki "{1}" rengi yanlış.
+Could not save the theme: {t} == Tema kaydedilemedi: {1}
+Could not remove the theme: {s} == Tema kaldırılamadı: {1}
+This file is too big. == Bu dosya çok büyük.
+Theme == Tema
+Themes == Temalar
+My colours == Renklerim
+This is someone else's progress. It becomes a new save of its own, marked as modified, so it can't join legit-only multiplayer rooms. Your own saves are not changed, and you keep playing on the one you are on. == Bu başkasının ilerlemesi. Ayrı yeni bir kayıt olur ve değiştirilmiş diye işaretlenir, bu yüzden yalnızca dürüst oyuncular odalarına giremez. Kayıtların değişmez, şu ankiyle oynamaya devam edersin.
+My save == Kaydım
+The file is not the one in the catalogue, so it was not used. == Dosya katalogdaki dosya değil, bu yüzden kullanılmadı.
+Made the save "{s}". Switch to it at the bottom left. == "{1}" kaydı yapıldı. Sol alttan ona geç.
+Shared == Paylaşılan
+Text is hard to read with these colours. Change them a little first. == Bu renklerle yazı zor okunuyor. Önce biraz değiştir.
+Workshop: {s} == Atölye: {1}
+Using {t}. == Kullanılan: {1}.
+Removed the theme. == Tema kaldırıldı.
+The Workshop can't use this kind of file. == Atölye bu tür dosyayı kullanamaz.
+Could not download it. Check your connection and try again. == İndirilemedi. Bağlantını kontrol et ve tekrar dene.
+The download stopped. == İndirme durdu.
+Community == Topluluk
+Import file == Dosya içe aktar
+Trying {t}. It is not saved until you press Use. == Denenen: {1}. Kullan'a basana kadar kaydedilmez.
+Use == Kullan
+Add the {t} "{s}"? == {1} "{2}" eklensin mi?
+Name for your colours == Renklerinin adı
+Save my colours == Renklerimi kaydet
+Back to last theme == Son temaya dön
+the theme from before == önceki tema
+Type a name for your colours first. == Önce renklerine bir ad yaz.
+Saved "{s}". Open folder shows its file. == "{1}" kaydedildi. Klasörü aç dosyasını gösterir.
+Your themes == Temaların
+Built in == Yerleşik
+The online catalogue is off, so nothing is downloaded. == Çevrimiçi katalog kapalı, hiçbir şey indirilmez.
+Open Extras == Ekstralar'ı aç
+Search == Ara
+The catalogue could not be loaded. This is the last copy. == Katalog yüklenemedi. Bu son kopya.
+Loading the catalogue... == Katalog yükleniyor...
+Nothing to show yet. These themes are built in. == Henüz gösterilecek bir şey yok. Bu temalar yerleşik.
+Nothing found. == Bir şey bulunamadı.
+{t} by {s} == {1}, yapan: {2}
+Downloading... == İndiriliyor...
+Removed "{s}". == "{1}" kaldırıldı.
+What to share == Ne paylaşılsın
+e.g. Deep sea == örn. Derin deniz
+Nickname to show == Gösterilecek takma ad
+Not your real name == Gerçek adın değil
+Short description == Kısa açıklama
+One line about it == Hakkında bir satır
+Only make the file == Yalnızca dosyayı yap
+How it works == Nasıl çalışır
+1. Share makes a .zip with your file, shows it in its folder and opens a page on GitHub with the form filled in. You need a GitHub account. == 1. Paylaş, dosyanla bir .zip yapar, klasöründe gösterir ve formu doldurulmuş bir GitHub sayfası açar. GitHub hesabı gerekir.
+2. Drag the .zip into the File box on that page, then press Create. == 2. .zip dosyasını o sayfadaki File kutusuna sürükle, sonra Create'e bas.
+3. We look at it, and add it to the catalogue if it fits. == 3. Bakarız ve uygunsa kataloğa ekleriz.
+Nothing is sent by itself. The page is public: everyone can see your GitHub name, the nickname and the file. == Hiçbir şey kendiliğinden gönderilmez. Sayfa herkese açık: herkes GitHub adını, takma adı ve dosyayı görebilir.
+A shared save holds progress only. Your player name and IDs are left out. == Paylaşılan kayıtta yalnızca ilerleme vardır. Oyuncu adın ve kimliklerin çıkarılır.
+Type a name first. == Önce bir ad yaz.
+Type the nickname to show first. == Önce gösterilecek takma adı yaz.
+Could not write the file: {s} == Dosya yazılamadı: {1}
+Made {s}. You can send it to a friend. == {1} yapıldı. Bir arkadaşına gönderebilirsin.
+Could not make the .zip. == .zip yapılamadı.
+Made {s}. Drag it into the File box on GitHub. == {1} yapıldı. GitHub'daki File kutusuna sürükle.
+In use == Kullanımda
+Trying it == Deneniyor
+by {s} == yapan: {1}
+Level won and saved. More waves are coming == Seviye kazanıldı ve kaydedildi. Daha çok dalga geliyor
+Endless: reached wave {n} == Sonsuz: ulaşılan dalga {1}
+Endless wave {n} == Sonsuz dalga {1}
+{n} damage   {n} kills == {1} hasar   {2} öldürme
+{n} more == {1} tane daha
+Mines and magic == Mayınlar ve büyü
+Tower == Kule
+Damage per second == Saniyedeki hasar
+Total damage == Toplam hasar
+Kills == Öldürme
+Boss == Boss
+No type == Tür yok
+This level file is too big. == Bu seviye dosyası çok büyük.
+This is not a level file. == Bu bir seviye dosyası değil.
+This level was made with a newer launcher. Update yours to open it. == Bu seviye daha yeni bir başlatıcıyla yapılmış. Açmak için seninkini güncelle.
+This level file has an unknown version. == Bu seviye dosyasının sürümü bilinmiyor.
+The level's name can't be used. == Seviyenin adı kullanılamıyor.
+A wave has more than {n} enemies. == Bir dalgada {1} düşmandan fazlası var.
+This level file is damaged. == Bu seviye dosyası bozuk.
+Something is outside the map. == Haritanın dışında bir şey var.
+Add an entrance for the enemies. == Düşmanlar için bir giriş ekle.
+Add a base to defend. == Savunulacak bir üs ekle.
+Two entrances or bases are on the same hex. == İki giriş veya üs aynı altıgende.
+A base is too close to the edge of the map. == Bir üs haritanın kenarına çok yakın.
+Entrance {n} is on a blocked hex. == Giriş {1} kapalı bir altıgende.
+Enemies from entrance {n} can't reach a base. == Giriş {1} düşmanları bir üsse ulaşamıyor.
+Add a wave. == Bir dalga ekle.
+There can be at most {n} waves. == En çok {1} dalga olabilir.
+Wave {n} has no enemies. == Dalga {1} içinde düşman yok.
+Wave {n} is too long: {n} of at most {n}. == Dalga {1} çok uzun: {2}, en çok {3}.
+Wave {n} uses an entrance that is gone. == Dalga {1} artık olmayan bir giriş kullanıyor.
+Watching a replay at {n}x. Click here to change the speed. == Tekrar {1}x hızında. Hızı değiştirmek için buraya tıkla.
+Watching == İzleniyor
+You will watch this game when it starts. == Bu oyunu başlayınca izleyeceksin.
+Getting ready to watch. This takes about a minute. == İzlemeye hazırlanıyor. Yaklaşık bir dakika sürer.
+You don't have the files for this level. Get them on the launcher's Server files page. == Bu seviyenin dosyaları sende yok. Başlatıcının Sunucu dosyaları sayfasından al.
+Can't host: port {n} is already in use. Close the other game or program using it, or pick another port in the launcher. == Oyun kurulamıyor: {1} portu zaten kullanılıyor. Onu kullanan diğer oyunu veya programı kapat ya da başlatıcıda başka port seç.
+Can't host on port {n}: {s} == {1} portunda oyun kurulamıyor: {2}
+this level takes fewer players == bu seviye daha az oyuncu alır
+The replay is over. == Tekrar bitti.
+{s} could not join: {t} == {1} katılamadı: {2}
+their save is edited and Only legit players is on. == kaydı düzenlenmiş ve Yalnızca dürüst oyuncular açık.
+Joined {s} == Katılındı: {1}
+the host == kurucu
+The host refused the connection. == Kurucu bağlantıyı reddetti.
+The game is over. == Oyun bitti.
+The host closed the game. == Kurucu oyunu kapattı.
+Could not reach the host at {s}:{s} ({s}). Check the address, that the host is hosting, and that their port is open. The launcher's "It's not working" button can help. == Kurucuya ulaşılamadı: {1}:{2} ({3}). Adresi, kurucunun oyunu açık tuttuğunu ve portunun açık olduğunu kontrol et. Başlatıcıdaki "Çalışmıyor" düğmesi yardımcı olabilir.
+Lost the connection to the host. == Kurucuyla bağlantı koptu.
+Lost the connection to the host. Reconnecting... == Kurucuyla bağlantı koptu. Yeniden bağlanıyor...
+Connecting == Bağlanıyor
+Connected == Bağlandı
+Hosting ({n} players) == Oyun kuruldu ({1} oyuncu)
+Reconnecting ({n}) == Yeniden bağlanıyor ({1})
+Disconnected == Bağlantı kesildi
+This level could not be opened. == Bu seviye açılamadı.
+Single player == Tek oyunculu
+{s} joined. == {1} katıldı.
+{s} left the game. == {1} oyundan ayrıldı.
+The host's multiplayer version is {s} and yours is {s}. {s} needs to update: both players need the same touchHLE build. == Kurucunun sürümü {1}, seninki {2}. Güncellemesi gereken: {3}. İki oyuncuya da aynı touchHLE sürümü gerekir.
+The host == Kurucu
+You and the host run different touchHLE builds (host {s}, you {s}). Both players need the same build: update with the launcher, or use the same release. == Senin ve kurucunun touchHLE sürümleri farklı (kurucu {1}, sen {2}). Aynısı gerekir: başlatıcıyla güncelle veya aynı sürümü kullanın.
+You and the host use different copies of the game (host {s}, you {s}). Both players need the stock Spice Bandits HD 1.14 IPA. == Senin ve kurucunun oyun kopyaları farklı (kurucu {1}, sen {2}). İkinize de orijinal Spice Bandits HD 1.14 IPA gerekir.
+Sorry, this host only lets in players with unedited saves (Only legit players is on). Your save was changed by the save editor or a gameplay hack, so you can't join this game. Try another host. == Bu kurucu yalnızca düzenlenmemiş kayıtları alıyor (Yalnızca dürüst oyuncular açık). Kaydın düzenleyici veya hileyle değiştirilmiş, bu yüzden katılamazsın. Başka bir kurucu dene.
+This game is full. == Bu oyun dolu.
+This game has already started. Wait for the next one. == Bu oyun çoktan başladı. Sonrakini bekle.
+This host does not let others watch. == Bu kurucu izlemeye izin vermiyor.
+Too many people are watching this game already. == Bu oyunu zaten çok fazla kişi izliyor.
+stock 1.14 == orijinal 1.14
+address not found == adres bulunamadı
+the other side closed the connection == karşı taraf bağlantıyı kapattı
+This replay was made by another version and can't be played. == Bu tekrar başka bir sürümle yapılmış ve oynatılamaz.
+This replay file is damaged. == Bu tekrar dosyası bozuk.
+Lost == Yenilgi
+Won == Galibiyet
+Not finished == Bitmedi
+This file is not a replay. == Bu dosya bir tekrar değil.
+This replay can't be opened. == Bu tekrar açılamıyor.
+This replay is too big. == Bu tekrar çok büyük.
+Everything == Her şey
+Tie or pipe == Kravat veya pipo
+That is not a PNG picture. == Bu bir PNG resmi değil.
+The picture is too big. {n} by {n} pixels is the most. == Resim çok büyük. En çok {1} x {2} piksel.
+The picture is damaged. == Resim bozuk.
+The picture's file is too big. 8 MB is the most. == Resim dosyası çok büyük. En çok 8 MB.
+The picture has too much detail. Try a simpler one. == Resimde çok fazla ayrıntı var. Daha basitini dene.
+Give the look a name first. == Önce görünüme bir ad ver.
+This look is too big to share. Use fewer or simpler pictures. == Bu görünüm paylaşmak için çok büyük. Daha az veya daha basit resim kullan.
+This look is incomplete or changed. == Bu görünüm eksik veya değiştirilmiş.
+This look is too big. == Bu görünüm çok büyük.
+That is not a look file. == Bu bir görünüm dosyası değil.
+This look is from a newer launcher. Update to use it. == Bu görünüm daha yeni bir başlatıcıdan. Kullanmak için güncelle.
+Could not save it: {t}. == Kaydedilemedi: {1}.
+{t} · {t} == {1} · {2}
+{s}, {n} health == {1}, {2} can
+{s}, {n} health, flies == {1}, {2} can, uçar
+Level {n}, {n} XP, {s} == Seviye {1}, {2} XP, {3}
+Added "{s}" to your themes. == "{1}" temalarına eklendi.
+Added "{s}" to your themes. Some text may be hard to read with it. == "{1}" temalarına eklendi. Bununla bazı yazılar zor okunabilir.
+{t}   Best {n} == {1}   Rekor {2}
+{s} (sold) == {1} (satıldı)
+January {n} == Ocak {1}
+February {n} == Şubat {1}
+March {n} == Mart {1}
+April {n} == Nisan {1}
+May {n} == Mayıs {1}
+June {n} == Haziran {1}
+July {n} == Temmuz {1}
+August {n} == Ağustos {1}
+September {n} == Eylül {1}
+October {n} == Ekim {1}
+November {n} == Kasım {1}
+December {n} == Aralık {1}
 
 [game]
 Play == Oyna

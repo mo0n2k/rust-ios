@@ -230,8 +230,8 @@ impl App {
             let ry = y + 22 + i * ITEM - off;
             let look = (i > 0).then(|| &self.cosmetics.looks[i as usize - 1]);
             let on = look.map(|l| &l.0) == self.cosmetics.active.as_ref();
-            let name = look.map_or("The game's own", |l| l.1.name.as_str());
-            let name = crate::editor_page::elide(&ui.canvas, 13.5, name, on, w - 36);
+            let name = look.map_or("The game's own".into(), |l| touchHLE::lang::raw(&l.1.name));
+            let name = crate::editor_page::elide(&ui.canvas, 13.5, &name, on, w - 36);
             if ui.highlight(x + 6, ry + 2, w - 12, ITEM - 4, 8, on) && !on {
                 pick = Some(look.map(|l| l.0.clone()));
             }

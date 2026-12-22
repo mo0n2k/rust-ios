@@ -202,3 +202,106 @@ You have {}{}
 + Upgrade points is now {n}.
 + Money is now {n}.
 + Not the stock 1.14 IPA (this is {s}). It may still run.
+Rust iOS saves
+RUST-IOS-SAVE 1
+Library/Caches
+Thumbs.db
+{}-other-computer
+{}.tmp
+{}.save
+{}.playing
+{}.new
+{}.changed
+{}.app/
+look {}.{}
+USERPROFILE
+HOME
+LOCALAPPDATA
+APPDATA
+ComputerName
+OneDrive
+OneDriveConsumer
+OneDriveCommercial
+Dropbox
+iCloud Drive
+GoogleDrive
+Google Drive
+Box
+Google Drive/My Drive
+My Drive
+{}:\My Drive
+Nextcloud
+Syncthing
+Software\Classes\rust-ios
+Software\Classes\rust-ios\shell\open\command
+"{}" --link "%1"
+URL:Rust iOS invite
+URL Protocol
+TDPlayer
+AchTracker
+RCPTID
+Viewer
+hosting :{}
+MatchMakingViewController
+EAGLView
+TDEventProxy
+IgnoreChatUser
+, no level data!
+full resync
+sending a correction
+, full resync
+SHA-1 {}...
+, flies
+{}, {} health{}
++ {t} · {t}
+January
+February
+March
+April
+May
+June
+July
+August
+September
+October
+November
+December
+{} (expected {})
+no level
+no such level
+the player has no levels
+the game has no level on this map
+the map's files are missing
+the game has no such level
+the level file has no map
+can't make a folder
+can't write {}
+frame too large
+not an object
+weak key
+not sealed
+not for us, or changed
+bad length
+Some text may be hard to read with it.
+Added "{}" to your themes.{}
+Best {}
++ {s}, {n} health
++ {s}, {n} health, flies
++ Level {n}, {n} XP, {s}
++ Added "{s}" to your themes.
++ Added "{s}" to your themes. Some text may be hard to read with it.
++ {t}   Best {n}
+(sold)
++ {s} (sold)
++ January {n}
++ February {n}
++ March {n}
++ April {n}
++ May {n}
++ June {n}
++ July {n}
++ August {n}
++ September {n}
++ October {n}
++ November {n}
++ December {n}

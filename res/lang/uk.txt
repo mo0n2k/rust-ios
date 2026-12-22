@@ -631,7 +631,6 @@ Address == Адреса
 IP or IP:port, {s} pastes == IP або IP:порт, {1} вставляє
 Join == Увійти
 Type the host's address first. == Спершу введи адресу хоста.
-Keep it in Saved servers == Тримати в Збережених серверах
 Server {n} == Сервер {1}
 Saved. Click the name to rename it. == Збережено. Клацни назву, щоб змінити її.
 That address is already saved or not valid. == Цю адресу вже збережено або вона хибна.
@@ -711,7 +710,6 @@ Open {s} == Відкрити {1}
 Choose the game (.ipa) == Вибери гру (.ipa)
 Choose a picture == Вибери зображення
 Choose the server files (.zip) == Вибери файли сервера (.zip)
-Choose the server files folder == Вибери папку файлів сервера
 No file window is available here: type or paste the path. == Вікна вибору файлів тут немає: введи або встав шлях.
 Or right-click the file and choose Copy as path, then paste here (Windows 10: hold Shift while right-clicking). == Або клацни файл правою кнопкою, вибери Копіювати як шлях і встав сюди (Windows 10: утримуй Shift).
 Or select the file in Finder, press Option + Command + C, then paste here with Command + V. == Або вибери файл у Finder, натисни Option + Command + C і встав сюди через Command + V.
@@ -822,7 +820,6 @@ Before you turn it on: == Перш ніж увімкнути:
 Your friends can see your IP address, because your PCs connect to each other. A friend code can contain your address too, if you choose to put it in; then everyone who gets the code can see it. == Друзі бачать твою IP-адресу, бо ПК з'єднуються між собою. У код друга теж можна вкласти адресу; тоді її побачать усі, хто має код.
 While it is on, the launcher listens on port {n} (TCP, and UDP {n} to find friends at home), and your system's firewall may ask about it. The launcher never changes your firewall or router. == Поки це увімкнено, лаунчер слухає порт {1} (TCP, і UDP {2}, щоб знаходити друзів удома), і брандмауер може запитати про це. Лаунчер ніколи не змінює брандмауер чи роутер.
 Only people you added are told anything about you. Strangers and people you block get no answer, though others on your network could tell that a launcher is running. == Дані про тебе отримують лише додані люди. Чужі й заблоковані не отримують відповіді, хоча інші в мережі можуть помітити, що лаунчер працює.
-Messages are signed, so nobody can pose as a friend, but not encrypted yet: someone on the same network could see who you talk to and which game you host. == Повідомлення підписані, тож ніхто не видасть себе за друга, але ще не шифруються: хтось у тій самій мережі може побачити, з ким ти спілкуєшся і яку гру створюєш.
 A friend can show you an invite and nothing else. Nothing starts unless you press Join. == Друг може лише показати запрошення. Нічого не почнеться, доки ти не натиснеш Увійти.
 Turn on == Увімкнути
 Pick a port from 1024 to 65535, but not 8518 or 8519. == Вибери порт від 1024 до 65535, крім 8518 і 8519.
@@ -1076,6 +1073,506 @@ Spice is now {n}. == Прянощів тепер: {1}.
 Upgrade points is now {n}. == Очок покращень тепер: {1}.
 Money is now {n}. == Грошей тепер: {1}.
 Not the stock 1.14 IPA (this is {s}). It may still run. == Не оригінальний IPA 1.14 (це {1}). Усе одно може працювати.
+{s}/ (open folder) == {1}/ (відкрити папку)
+Could not read the file: {s} == Не вдалося прочитати файл: {1}
+The file is too big. == Файл завеликий.
+Custom looks are off. Turn them on in Extras. == Власні образи вимкнено. Увімкніть їх у Додатках.
+In Original mode they are always off. == В оригінальному режимі вони завжди вимкнені.
+Colours == Кольори
+You wear the game's own outfit. Make a new look to change its colours or add your own pictures. The game's files and your save stay as they are. == На вас вбрання із самої гри. Створіть образ, щоб змінити кольори або додати свої картинки. Файли гри та збереження не змінюються.
+Looks == Образи
+The game's own == З гри
+New look == Новий образ
+Look {n} == Образ {1}
+Import a look == Імпортувати образ
+Now wearing "{s}" == Зараз одягнено «{1}»
+Part == Частина
+Strength == Сила
+Brightness == Яскравість
+Paint it in one colour == Зафарбувати одним кольором
+Back to the game's colours == Повернути кольори гри
+Same as everything else == Як усе інше
+Keep the game's colours == Залишити кольори гри
+Your own picture == Своя картинка
+Change PNG == Змінити PNG
+Choose a PNG == Вибрати PNG
+Left or right == Ліворуч або праворуч
+Up or down == Вгору або вниз
+Replaces the whole character. A 512 by 512 picture with a see-through background fits best. == Замінює всього персонажа. Найкраще підійде картинка 512 на 512 з прозорим тлом.
+Worn instead of the game's. A 512 by 512 picture stays where it is, others are placed for you. == Одягається замість речі з гри. Картинка 512 на 512 лишається на місці, інші ми розмістимо самі.
+Preview == Перегляд
+Add the game first to see your character here. == Спершу додайте гру, щоб побачити тут персонажа.
+Share == Поділитися
+Saved as {s} == Збережено як {1}
+Really delete? == Справді видалити?
+In multiplayer others see your colours on the game's outfit. Your own pictures stay on this computer. Changes show the next time you start the game. == У мережі інші бачать ваші кольори на вбранні з гри. Ваші картинки лишаються на цьому комп'ютері. Зміни з'являться під час наступного запуску гри.
+There are too many files with that name. == Забагато файлів із такою назвою.
+Could not delete it: {t} == Не вдалося видалити: {1}
+Private id, {s}, read only. == Приватний ID, {1}, лише читання.
+Stored as {s}. == Зберігається як {1}.
+Record replays == Записувати повтори
+Watch your levels again on the Replays page. == Передивляйтеся рівні на сторінці Повтори.
+Show damage numbers over enemies == Показувати шкоду над ворогами
+Show what each tower has done == Показувати, що зробила кожна вежа
+Select a tower for its damage and kills. Pause for all towers. == Виберіть вежу, щоб побачити шкоду та вбитих. На паузі видно всі.
+Endless mode == Нескінченний режим
+Single player. After you win, waves keep coming until you lose. == Для одного гравця. Після перемоги хвилі йдуть, доки не програєте.
+Online workshop catalogue == Онлайн-каталог майстерні
+Off: nothing is downloaded for the Workshop page. == Вимк.: для сторінки Майстерня нічого не завантажується.
+Controls == Керування
+Play with a controller == Грати з геймпадом
+Works here too. The buttons are on the Help page. == Працює і тут. Кнопки описано на сторінці Довідка.
+Controller cursor speed == Швидкість курсора геймпада
+Slow == Повільно
+Fast == Швидко
+Very fast == Дуже швидко
+Vibrate when your base is hit == Вібрація від удару по базі
+Let friends watch == Дозволити друзям дивитися
+They can look at games you host, but not play. == Вони бачать ігри, які ви створюєте, але не грають.
+Accessibility == Доступність
+Game colours == Кольори гри
+Easier to tell apart if you are colour blind. == Легше розрізняти при дальтонізмі.
+Deuteranopia == Дейтеранопія
+Protanopia == Протанопія
+Tritanopia == Тританопія
+Overlay text == Текст поверх гри
+The text the launcher adds on top of the game. == Текст, який лаунчер додає поверх гри.
+Large == Великий
+Extra large == Дуже великий
+Mouse cursor == Курсор миші
+In the game and here. == У грі та тут.
+High contrast launcher == Контрастний лаунчер
+Stronger text and lines. == Чіткіший текст і лінії.
+Less motion == Менше руху
+No launcher animations, and bases don't shake when hit. == Лаунчер без анімації, а бази не трусяться від ударів.
+Cosmetics and seasons == Косметика й сезони
+Custom looks == Власні образи
+Yours, and the colours of others in multiplayer == Ваші та кольори інших у грі в мережі
+Ranked seasons == Рейтингові сезони
+A monthly ladder with your friends == Щомісячна таблиця з друзями
+Season pass == Сезонна перепустка
+Free rewards for playing == Безкоштовні нагороди за гру
+Workshop: themes and shared files == Майстерня: теми та спільні файли
+Invite links == Посилання-запрошення
+Replays == Повтори
+Sync saves between computers == Синхронізація збережень між комп'ютерами
+Custom levels == Власні рівні
+Cosmetics == Косметика
+Season == Сезон
+Custom levels never change your story progress, medals or XP. == Власні рівні ніколи не змінюють поступ, медалі чи досвід.
+Open == Відкрито
+No towers == Без веж
+Entrance == Вхід
+Base == База
+Erase == Стерти
+Obstacles stop enemies and towers. New ones show as palm trees in the game. == Перешкоди зупиняють ворогів і вежі. Нові в грі мають вигляд пальм.
+Enemies walk here and towers can stand here. == Тут ходять вороги й можуть стояти вежі.
+Enemies walk here, but no towers. == Тут ходять вороги, але веж ставити не можна.
+Where enemies come in. They take the shortest way to a base. == Звідси приходять вороги. Вони йдуть до бази найкоротшим шляхом.
+What the player defends. Click a base to change it. == Те, що захищає гравець. Натисніть на базу, щоб змінити її.
+Click to take something away. A right click always does this. == Натисніть, щоб прибрати щось. Права кнопка завжди робить це.
+That is the most hexes a level can change. == Більше клітинок рівень змінити не може.
+There is a base on this hex. == На цій клітинці база.
+A level can have at most 8 entrances. == На рівні може бути щонайбільше 8 входів.
+There is an entrance on this hex. == На цій клітинці вхід.
+A level can have at most 8 bases. == На рівні може бути щонайбільше 8 баз.
+Added {s}. == Додано: {1}.
+Add Spice Bandits on the Library page first. == Спершу додайте Spice Bandits на сторінці Бібліотека.
+New level == Новий рівень
+Open folder == Відкрити папку
+Unknown map == Невідома мапа
+No levels yet. Make a new one, or drop a level file on this window. == Рівнів ще немає. Створіть новий або перетягніть файл рівня в це вікно.
+New name, then Enter == Нова назва, потім Enter
+Delete this level? This can't be undone. == Видалити цей рівень? Це не можна скасувати.
+Deleted {s}. == Видалено: {1}.
+Edit == Змінити
+To share it, send the file {s} from the levels folder. == Щоб поділитися, надішліть файл {1} з папки рівнів.
+Your game has no maps to build on. == У вашій грі немає мап для будівництва.
+Choose a map to build on == Виберіть мапу для будівництва
+Use this map == Узяти цю мапу
+This map can't be read. == Цю мапу не прочитати.
+Save your changes to this level? == Зберегти зміни рівня?
+Discard == Не зберігати
+Go back == Назад
+Redo == Повернути
+Saved the level. == Рівень збережено.
+Map == Мапа
+Waves == Хвилі
+Ready to play == Можна грати
+And {s} more. == І ще {1}.
+Base {n} == База {1}
+Health == Здоров'я
+Look {n} of {n} == Вигляд {1} з {2}
+Wave {n} == Хвиля {1}
+Up == Вгору
+Down == Вниз
+Add a wave to start. == Додайте хвилю, щоб почати.
+{n} s apart == кожні {1} с
+Gap == Пауза
+All entrances == Усі входи
+Entrance {n} == Вхід {1}
+Click an enemy below to add it. == Натисніть на ворога нижче, щоб додати його.
+{n} of {n} places used. Click an enemy to add it. == Зайнято місць: {1} з {2}. Натисніть на ворога, щоб додати його.
+A gap: nobody comes for a moment. == Пауза: якийсь час ніхто не йде.
+Enemy {n} == Ворог {1}
+Starting money == Гроші на початку
+Seconds between waves == Секунд між хвилями
+Enemy health == Здоров'я ворогів
+Players use the towers they own. The game's levels have no list of allowed towers, so a level can't choose them. Items used in a custom level are used up, as in any level. == Гравці використовують свої вежі. У рівнях гри немає списку дозволених веж, тому рівень не може їх вибирати. Предмети на власних рівнях витрачаються як завжди.
+Original mode is on. Turn it off in Settings to play custom levels. == Увімкнено оригінальний режим. Вимкніть його в Налаштуваннях, щоб грати власні рівні.
+Turn on Offline fix on the Debug page to play custom levels. == Увімкніть офлайн-виправлення на сторінці Налагодження, щоб грати власні рівні.
+Starting {s}. It opens by itself after loading. == Запуск: {1}. Відкриється сам після завантаження.
+The level file can't be opened. == Файл рівня не відкривається.
+The level file can't be read. == Файл рівня не читається.
+Could not save the level: {s} == Не вдалося зберегти рівень: {1}
+Could not make the levels folder: {s} == Не вдалося створити папку рівнів: {1}
+The game file can't be read. == Файл гри не читається.
+Map {n} == Мапа {1}
+The files of this map are missing. Get them on the Server files page. == Немає файлів цієї мапи. Отримайте їх на сторінці Файли сервера.
+This is not a working invite link. Ask for it again. == Це посилання-запрошення не працює. Попросіть нове.
+Use an IP or a name, like 203.0.113.7 or 203.0.113.7:8518 == Вкажіть IP або ім'я, наприклад 203.0.113.7 або 203.0.113.7:8518
+This address is too long. == Ця адреса задовга.
+Nobody can join at this address. == За цією адресою ніхто не зможе увійти.
+Could not save this: {t}. == Не вдалося зберегти: {1}.
+Could not find the launcher: {s}. == Не вдалося знайти лаунчер: {1}.
+Windows did not allow it (error {n}). == Windows не дозволила (помилка {1}).
+Only the app from the download can open links. == Відкривати посилання може лише завантажена програма.
+Move the launcher to a folder with a simpler name first. == Спершу перенесіть лаунчер у папку з простішою назвою.
+There is no home folder. == Немає домашньої папки.
+Could not write {s}: {s}. == Не вдалося записати {1}: {2}.
+Could not remove {s}: {s}. == Не вдалося прибрати {1}: {2}.
+Your desktop did not accept it (xdg-mime is needed). == Стільниця цього не прийняла (потрібен xdg-mime).
+Invite with a link == Запросити за посиланням
+Your address == Ваша адреса
+IP or name == IP або ім'я
+Type your address first == Спершу введіть свою адресу
+Copied. Send it to the people you want to play with. == Скопійовано. Надішліть тим, із ким хочете грати.
+This link works on your home network. To invite someone over the Internet, type your public IP or name. == Це посилання працює в домашній мережі. Щоб запросити через інтернет, введіть свій зовнішній IP або ім'я.
+Over the Internet, your router must forward TCP port {n} to this PC, the same as for hosting without a link. == Для інтернету роутер має переспрямувати порт TCP {1} на цей ПК, як і під час створення гри без посилання.
+Host a game on the Multiplayer page first. The link works while your game is open. == Спершу створіть гру на сторінці Мережева гра. Посилання працює, доки гра відкрита.
+Everyone who gets the link can see the address in it. == Усі, хто отримає посилання, побачать у ньому адресу.
+Join with a link == Увійти за посиланням
+rust-ios://join/..., {s} pastes == rust-ios://join/..., {1} вставляє
+Click to join == Натисніть, щоб увійти
+Open invite links with this launcher == Відкривати запрошення цим лаунчером
+With this on, clicking an invite link opens the launcher and asks if you want to join. With it off, links do nothing. == Якщо увімкнено, натискання на запрошення відкриває лаунчер і питає, чи хочете ви увійти. Якщо вимкнено, посилання нічого не роблять.
+With this on, clicking an invite link opens the launcher and asks if you want to join. It is set for your account only, and turning it off removes it again. Turn it off before you delete the launcher. == Якщо увімкнено, натискання на запрошення відкриває лаунчер і питає, чи хочете ви увійти. Діє лише для вашого облікового запису, після вимкнення прибирається. Вимкніть перед видаленням лаунчера.
+You are always asked first. A link never starts a game by itself. == Вас завжди спершу спитають. Посилання ніколи не запускає гру саме.
+Join this game? == Увійти в цю гру?
+Close your game first. == Спершу закрийте свою гру.
+This comes from an invite link. Only join people you know: they will see your IP address. == Це з посилання-запрошення. Входьте лише до знайомих: вони побачать вашу IP-адресу.
+Colours and clothes for your character == Кольори та одяг вашого персонажа
+Ranked and rewards, new every month == Рейтинг і нагороди, щомісяця нові
+Send a link to your game, or join with one == Надішліть посилання на свою гру або увійдіть за ним
+Workshop == Майстерня
+Themes and files made by players == Теми та файли від гравців
+Watch your levels again == Передивіться свої рівні
+Save sync == Синхронізація
+The same save on each of your computers == Одне збереження на всіх ваших комп'ютерах
+Build your own and play them == Створюйте свої та грайте
+Opening the game to watch... == Відкриваємо гру для перегляду...
+Only watch, or keep it == Лише подивитися чи залишити
+Watch == Дивитися
+Invite link == Посилання-запрошення
+Choose a custom level == Виберіть власний рівень
+Choose a workshop file == Виберіть файл майстерні
+Choose the folder for your saves == Виберіть папку для збережень
+Choose a folder == Виберіть папку
+Choose a look (.spicelook) == Виберіть образ (.spicelook)
+Workshop files == Файли майстерні
+Custom levels (*.spicelevel) == Власні рівні (*.spicelevel)
+Looks (*.spicelook) == Образи (*.spicelook)
+The list is full ({n} friends). == Список повний (друзів: {1}).
+{s} is damaged. Delete it to start with a new code. == Файл {1} пошкоджено. Видаліть його, щоб почати з новим кодом.
+Could not read {s}: {s}. == Не вдалося прочитати {1}: {2}.
+wrong size == неправильний розмір
+What friends' launchers tell each other is encrypted. Others on your network can see that two PCs connect, but not who you talk to or what you host. The game itself isn't encrypted once you play. == Спілкування лаунчерів друзів зашифроване. У вашій мережі видно, що два ПК з'єднані, але не з ким ви спілкуєтеся і що створюєте. Сама гра не шифрується.
+Unknown level == Невідомий рівень
+{n} players == Гравців: {1}
+Recording == Запис
+Record the levels I play == Записувати мої рівні
+Nothing yet. Levels you play from now on show up here. == Поки нічого. Тут з'являться рівні, які ви зіграєте.
+Nothing yet. Turn recording on, then play a level. == Поки нічого. Увімкніть запис і зіграйте рівень.
+Can't be played == Не можна відтворити
+Delete it? == Видалити?
+The oldest replays are deleted when they take more than 200 MB. == Старі повтори видаляються, коли займають понад 200 МБ.
+Replay deleted. == Повтор видалено.
+Could not delete the replay: {s} == Не вдалося видалити повтор: {1}
+Opening the replay... == Відкриваємо повтор...
+Before taking a synced save == Перед узяттям синхронізованого збереження
+Not kept: from your other computer == Не залишено: з іншого комп'ютера
+Platinum == Платина
+Legend == Легенда
+{t}, level {n} == {1}, рівень {2}
+{t} last season == {1} минулого сезону
+{t}, {s} of {n} last season == {1}, {2} з {3} минулого сезону
+Seasons and the season pass are off. Turn them on in Extras. == Сезони та перепустку вимкнено. Увімкніть їх у Додатках.
+Ranked == Рейтинг
+Last day == Останній день
+{n} days left == Залишилося днів: {1}
+{n} points == Очок: {1}
+{n} points to {t} == Очок до «{2}»: {1}
+The highest tier == Найвищий ранг
+This save is marked as modified, so its games don't count. == Це збереження позначене як змінене, його ігри не рахуються.
+The season file was changed. It starts again with your next game. == Файл сезону було змінено. Він почнеться знову з наступної гри.
+{n} won, {n} lost == Перемог: {1}, поразок: {2}
+Multiplayer only: {n} points for a win, {n} off for a loss. == Лише мережева гра: {1} очок за перемогу, мінус {2} за поразку.
+You and your friends == Ви та друзі
+Nobody has played this month. Win a multiplayer game to get on the board. Friends show up once your launchers have been connected. == Цього місяця ніхто не грав. Переможіть у мережевій грі, щоб потрапити до таблиці. Друзі з'являться, коли ваші лаунчери з'єднаються.
+Earlier == Раніше
+Level {n} of {n} == Рівень {1} з {2}
+All done == Усе виконано
+{n} XP to the next level == {1} XP до наступного рівня
+This season is over. You keep what you earned. == Цей сезон закінчився. Зароблене лишається у вас.
+Ring == Перстень
+Badge == Значок
+Click something you earned to wear it. Rings and badges go on your profile, colours become a look on the Cosmetics page. == Натисніть на зароблене, щоб одягти. Персні та значки видно у профілі, а кольори стають образом на сторінці Косметика.
+Free, always. {n} XP for a wave, {n} for a win, plus the XP the game gives you. == Завжди безкоштовно. {1} XP за хвилю, {2} за перемогу та ще досвід із гри.
+This is not a shared save file. == Це не файл спільного збереження.
+This file is too big for a save. == Файл завеликий для збереження.
+This save needs a newer launcher. Update first. == Цьому збереженню потрібен новіший лаунчер. Спершу оновіть.
+This save has no name. == У цього збереження немає назви.
+Something in this save file is out of place. == У цьому файлі збереження щось не на місці.
+This save can't be shared. == Цим збереженням не можна поділитися.
+Could not read your save: {t} == Не вдалося прочитати збереження: {1}
+Your save is too large to sync. == Збереження завелике для синхронізації.
+The save has a file name that is not allowed. == У збереженні недозволена назва файлу.
+The save from the folder was not written correctly. == Збереження з папки записано неправильно.
+A save in the folder has not arrived completely. Check that your sync app is running, then try again. == Збереження в папці надійшло не повністю. Перевірте, що програма синхронізації працює, і спробуйте ще раз.
+The sync folder was not found. == Папку синхронізації не знайдено.
+Could not read the sync folder: {s} == Не вдалося прочитати папку синхронізації: {1}
+another computer == інший комп'ютер
+Could not write to the sync folder: {s} == Не вдалося записати в папку синхронізації: {1}
+The sync folder did not keep the save correctly. == Папка синхронізації неправильно зберегла файл.
+Could not save the sync settings. == Не вдалося зберегти налаштування синхронізації.
+This computer == Цей комп'ютер
+Sync == Синхронізація
+The game is already open. == Гру вже відкрито.
+Could not read the sync folder. == Не вдалося прочитати папку синхронізації.
+Your save is up to date in the folder. == Ваше збереження в папці найновіше.
+Your save is not in the sync folder yet. {t} == Вашого збереження ще немає в папці синхронізації. {1}
+The game seems to be open on {s}. Close it there first, and give the folder a moment to sync. == Схоже, гра відкрита тут: {1}. Спершу закрийте її там і дайте папці час на синхронізацію.
+There is no save to sync yet. == Поки нічого синхронізувати.
+The saves could not be put in order. == Не вдалося впорядкувати збереження.
+Took your save from {s}. == Збереження взято звідси: {1}.
+This takes long. Your sync app may still be downloading your save. == Це довго. Можливо, програма синхронізації ще завантажує збереження.
+The game starts in a moment. == Гра зараз почнеться.
+Looking for a newer save == Шукаємо новіше збереження
+Your save was not synced == Збереження не синхронізовано
+Sync my save == Синхронізувати моє збереження
+Choose a folder first. == Спершу виберіть папку.
+Choose a folder... == Вибрати папку...
+Found on this computer == Знайдено на цьому комп'ютері
+Choose the same synced folder on each computer, such as one in OneDrive, iCloud Drive or Dropbox. == Виберіть ту саму синхронізовану папку на кожному комп'ютері, наприклад в OneDrive, iCloud Drive або Dropbox.
+A newer save is taken from the folder before the game starts, and yours is put there after it closes. == Перед запуском гри з папки береться новіше збереження, а після закриття туди кладеться ваше.
+Only the save you are playing is synced. Give it the same name on each computer. == Синхронізується лише поточне збереження. Назвіть його однаково на кожному комп'ютері.
+Folder, from {s} == Папка, від: {1}
+No save yet == Збереження ще немає
+Level {n}, {n} XP == Рівень {1}, {2} XP
+Sync now == Синхронізувати
+Looking at the folder... == Дивимося папку...
+Your save is synced when the game closes. == Збереження синхронізується, коли гра закривається.
+Play anyway == Усе одно грати
+Which save do you want to keep? == Яке збереження залишити?
+They are not the same. The other one goes to your backups. == Вони різні. Друге потрапить до резервних копій.
+From {s} == Від: {1}
+{n} XP == {1} XP
+Played {s} == Зіграно {1}
+Keep this one == Залишити це
+Harbour == Гавань
+Lagoon == Лагуна
+Midnight == Північ
+Slate == Сланець
+Copper == Мідь
+Moss == Мох
+Plum == Слива
+Cherry == Вишня
+Mint == М'ята
+Dusk == Сутінки
+Sandstone == Пісковик
+Arctic == Арктика
+Paper == Папір
+This is not a launcher theme file. == Це не файл теми лаунчера.
+This file is too big for a theme. == Файл завеликий для теми.
+This theme needs a newer launcher. Update first. == Цій темі потрібен новіший лаунчер. Спершу оновіть.
+This theme has no name. == У цієї теми немає назви.
+The "{s}" colour in this theme is wrong. == Колір «{1}» у цій темі неправильний.
+Could not save the theme: {t} == Не вдалося зберегти тему: {1}
+Could not remove the theme: {s} == Не вдалося прибрати тему: {1}
+This file is too big. == Цей файл завеликий.
+Theme == Тема
+Themes == Теми
+My colours == Мої кольори
+This is someone else's progress. It becomes a new save of its own, marked as modified, so it can't join legit-only multiplayer rooms. Your own saves are not changed, and you keep playing on the one you are on. == Це поступ іншої людини. Він стане окремим новим збереженням з позначкою «змінено», тому не увійде до кімнат лише для чесних. Ваші збереження не змінюються, і ви граєте далі на поточному.
+My save == Моє збереження
+The file is not the one in the catalogue, so it was not used. == Це не той файл, що в каталозі, тому його не використано.
+Made the save "{s}". Switch to it at the bottom left. == Створено збереження «{1}». Перемкніться на нього ліворуч унизу.
+Shared == Спільне
+Text is hard to read with these colours. Change them a little first. == З цими кольорами текст важко читати. Спершу трохи змініть їх.
+Workshop: {s} == Майстерня: {1}
+Using {t}. == Використовується: {1}.
+Removed the theme. == Тему прибрано.
+The Workshop can't use this kind of file. == Майстерня не працює з таким файлом.
+Could not download it. Check your connection and try again. == Не вдалося завантажити. Перевірте з'єднання і спробуйте ще раз.
+The download stopped. == Завантаження зупинилося.
+Community == Спільнота
+Import file == Імпортувати файл
+Trying {t}. It is not saved until you press Use. == Проба: {1}. Не збережеться, доки не натиснете Використати.
+Use == Використати
+Add the {t} "{s}"? == Додати: {1} «{2}»?
+Name for your colours == Назва для ваших кольорів
+Save my colours == Зберегти мої кольори
+Back to last theme == Повернути попередню тему
+the theme from before == попередня тема
+Type a name for your colours first. == Спершу введіть назву для своїх кольорів.
+Saved "{s}". Open folder shows its file. == Збережено «{1}». «Відкрити папку» покаже файл.
+Your themes == Ваші теми
+Built in == Вбудовані
+The online catalogue is off, so nothing is downloaded. == Онлайн-каталог вимкнено, тому нічого не завантажується.
+Open Extras == Відкрити Додатки
+Search == Пошук
+The catalogue could not be loaded. This is the last copy. == Не вдалося завантажити каталог. Це остання копія.
+Loading the catalogue... == Завантаження каталогу...
+Nothing to show yet. These themes are built in. == Поки показати нічого. Ці теми вбудовані.
+Nothing found. == Нічого не знайдено.
+{t} by {s} == {1}, автор {2}
+Downloading... == Завантаження...
+Removed "{s}". == Прибрано «{1}».
+What to share == Чим поділитися
+e.g. Deep sea == напр. Глибоке море
+Nickname to show == Показуваний нік
+Not your real name == Не справжнє ім'я
+Short description == Короткий опис
+One line about it == Один рядок про це
+Only make the file == Лише створити файл
+How it works == Як це працює
+1. Share makes a .zip with your file, shows it in its folder and opens a page on GitHub with the form filled in. You need a GitHub account. == 1. «Поділитися» створює .zip з вашим файлом, показує його в папці та відкриває сторінку GitHub із заповненою формою. Потрібен акаунт GitHub.
+2. Drag the .zip into the File box on that page, then press Create. == 2. Перетягніть .zip у поле File на тій сторінці та натисніть Create.
+3. We look at it, and add it to the catalogue if it fits. == 3. Ми подивимося і додамо до каталогу, якщо підійде.
+Nothing is sent by itself. The page is public: everyone can see your GitHub name, the nickname and the file. == Нічого не надсилається саме. Сторінка відкрита всім: видно ваше ім'я GitHub, нік і файл.
+A shared save holds progress only. Your player name and IDs are left out. == У спільному збереженні лише поступ. Імені гравця та ваших ID там немає.
+Type a name first. == Спершу введіть назву.
+Type the nickname to show first. == Спершу введіть нік.
+Could not write the file: {s} == Не вдалося записати файл: {1}
+Made {s}. You can send it to a friend. == Створено: {1}. Можна надіслати другові.
+Could not make the .zip. == Не вдалося створити .zip.
+Made {s}. Drag it into the File box on GitHub. == Створено: {1}. Перетягніть у поле File на GitHub.
+In use == Використовується
+Trying it == Проба
+by {s} == автор {1}
+Level won and saved. More waves are coming == Рівень пройдено і збережено. Ідуть нові хвилі
+Endless: reached wave {n} == Нескінченний: досягнуто хвилі {1}
+Endless wave {n} == Нескінченна хвиля {1}
+{n} damage   {n} kills == Шкода: {1}   Убито: {2}
+{n} more == Ще {1}
+Mines and magic == Міни та магія
+Tower == Вежа
+Damage per second == Шкода за секунду
+Total damage == Уся шкода
+Kills == Убито
+Boss == Бос
+No type == Без типу
+This level file is too big. == Цей файл рівня завеликий.
+This is not a level file. == Це не файл рівня.
+This level was made with a newer launcher. Update yours to open it. == Рівень зроблено в новішому лаунчері. Оновіть свій, щоб відкрити його.
+This level file has an unknown version. == Невідома версія файлу рівня.
+The level's name can't be used. == Таку назву рівня не можна використати.
+A wave has more than {n} enemies. == У хвилі понад {1} ворогів.
+This level file is damaged. == Цей файл рівня пошкоджено.
+Something is outside the map. == Щось розташоване за межами мапи.
+Add an entrance for the enemies. == Додайте вхід для ворогів.
+Add a base to defend. == Додайте базу для захисту.
+Two entrances or bases are on the same hex. == Два входи або дві бази на одній клітинці.
+A base is too close to the edge of the map. == База заблизько до краю мапи.
+Entrance {n} is on a blocked hex. == Вхід {1} на закритій клітинці.
+Enemies from entrance {n} can't reach a base. == Вороги від входу {1} не можуть дійти до бази.
+Add a wave. == Додайте хвилю.
+There can be at most {n} waves. == Хвиль може бути щонайбільше {1}.
+Wave {n} has no enemies. == У хвилі {1} немає ворогів.
+Wave {n} is too long: {n} of at most {n}. == Хвиля {1} задовга: {2}, а можна {3}.
+Wave {n} uses an entrance that is gone. == Хвиля {1} використовує вхід, якого вже немає.
+Watching a replay at {n}x. Click here to change the speed. == Повтор на швидкості {1}x. Натисніть тут, щоб змінити її.
+Watching == Перегляд
+You will watch this game when it starts. == Ви побачите цю гру, коли вона почнеться.
+Getting ready to watch. This takes about a minute. == Готуємо перегляд. Це триватиме близько хвилини.
+You don't have the files for this level. Get them on the launcher's Server files page. == У вас немає файлів цього рівня. Отримайте їх на сторінці Файли сервера в лаунчері.
+Can't host: port {n} is already in use. Close the other game or program using it, or pick another port in the launcher. == Не створити гру: порт {1} уже зайнято. Закрийте іншу гру чи програму або виберіть інший порт у лаунчері.
+Can't host on port {n}: {s} == Не створити гру на порту {1}: {2}
+this level takes fewer players == на цьому рівні менше гравців
+The replay is over. == Повтор закінчився.
+{s} could not join: {t} == {1} не може увійти: {2}
+their save is edited and Only legit players is on. == збереження змінено, а ввімкнено «Лише чесні гравці».
+Joined {s} == Ви увійшли до: {1}
+the host == хост
+The host refused the connection. == Хост відхилив з'єднання.
+The game is over. == Гра закінчилася.
+The host closed the game. == Хост закрив гру.
+Could not reach the host at {s}:{s} ({s}). Check the address, that the host is hosting, and that their port is open. The launcher's "It's not working" button can help. == Не вдалося зв'язатися з хостом {1}:{2} ({3}). Перевірте адресу, чи відкрита гра в хоста і чи відкритий його порт. Може допомогти кнопка «Не працює» в лаунчері.
+Lost the connection to the host. == З'єднання з хостом втрачено.
+Lost the connection to the host. Reconnecting... == З'єднання з хостом втрачено. Підключаємося знову...
+Connecting == Підключення
+Connected == Підключено
+Hosting ({n} players) == Гру створено (гравців: {1})
+Reconnecting ({n}) == Перепідключення ({1})
+Disconnected == Відключено
+This level could not be opened. == Не вдалося відкрити цей рівень.
+Single player == Один гравець
+{s} joined. == {1} тепер у грі.
+{s} left the game. == {1} більше не в грі.
+The host's multiplayer version is {s} and yours is {s}. {s} needs to update: both players need the same touchHLE build. == Версія хоста {1}, а ваша {2}. Оновити потрібно: {3}. Обом гравцям потрібна одна версія touchHLE.
+The host == Хост
+You and the host run different touchHLE builds (host {s}, you {s}). Both players need the same build: update with the launcher, or use the same release. == У вас і хоста різні версії touchHLE (хост {1}, ви {2}). Потрібна однакова: оновіть через лаунчер або візьміть той самий випуск.
+You and the host use different copies of the game (host {s}, you {s}). Both players need the stock Spice Bandits HD 1.14 IPA. == У вас і хоста різні копії гри (хост {1}, ви {2}). Обом потрібен оригінальний IPA Spice Bandits HD 1.14.
+Sorry, this host only lets in players with unedited saves (Only legit players is on). Your save was changed by the save editor or a gameplay hack, so you can't join this game. Try another host. == Цей хост пускає лише з незміненими збереженнями (увімкнено «Лише чесні гравці»). Ваше змінено редактором або читом, тому увійти не можна. Спробуйте іншого хоста.
+This game is full. == Ця гра заповнена.
+This game has already started. Wait for the next one. == Ця гра вже почалася. Дочекайтеся наступної.
+This host does not let others watch. == Цей хост не дозволяє дивитися.
+Too many people are watching this game already. == Цю гру вже дивиться забагато людей.
+stock 1.14 == оригінал 1.14
+address not found == адресу не знайдено
+the other side closed the connection == інша сторона закрила з'єднання
+This replay was made by another version and can't be played. == Цей повтор зроблено іншою версією, його не можна відтворити.
+This replay file is damaged. == Цей файл повтору пошкоджено.
+Lost == Поразка
+Won == Перемога
+Not finished == Не закінчено
+This file is not a replay. == Цей файл не є повтором.
+This replay can't be opened. == Цей повтор не відкривається.
+This replay is too big. == Цей повтор завеликий.
+Everything == Усе
+Tie or pipe == Краватка або люлька
+That is not a PNG picture. == Це не картинка PNG.
+The picture is too big. {n} by {n} pixels is the most. == Картинка завелика. Щонайбільше {1} на {2} пікселів.
+The picture is damaged. == Картинку пошкоджено.
+The picture's file is too big. 8 MB is the most. == Файл картинки завеликий. Щонайбільше 8 МБ.
+The picture has too much detail. Try a simpler one. == У картинці забагато деталей. Візьміть простішу.
+Give the look a name first. == Спершу дайте образу назву.
+This look is too big to share. Use fewer or simpler pictures. == Образ завеликий, щоб ділитися. Візьміть менше картинок або простіші.
+This look is incomplete or changed. == Цей образ неповний або змінений.
+This look is too big. == Цей образ завеликий.
+That is not a look file. == Це не файл образу.
+This look is from a newer launcher. Update to use it. == Цей образ із новішого лаунчера. Оновіть свій.
+Could not save it: {t}. == Не вдалося зберегти: {1}.
+{t} · {t} == {1} · {2}
+{s}, {n} health == {1}, здоров'я {2}
+{s}, {n} health, flies == {1}, здоров'я {2}, літає
+Level {n}, {n} XP, {s} == Рівень {1}, {2} XP, {3}
+Added "{s}" to your themes. == «{1}» тепер серед ваших тем.
+Added "{s}" to your themes. Some text may be hard to read with it. == «{1}» тепер серед ваших тем. З нею частину тексту може бути важко читати.
+{t}   Best {n} == {1}   Рекорд {2}
+{s} (sold) == {1} (продано)
+January {n} == Січень {1}
+February {n} == Лютий {1}
+March {n} == Березень {1}
+April {n} == Квітень {1}
+May {n} == Травень {1}
+June {n} == Червень {1}
+July {n} == Липень {1}
+August {n} == Серпень {1}
+September {n} == Вересень {1}
+October {n} == Жовтень {1}
+November {n} == Листопад {1}
+December {n} == Грудень {1}
 
 [game]
 Play == Грати

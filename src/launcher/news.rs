@@ -426,14 +426,16 @@ pub(crate) fn drawable(c: &Canvas, s: &str) -> String {
 
 /// `s` cut with an ellipsis to fit `max_w`.
 pub(crate) fn fit(c: &Canvas, s: &str, size: f32, bold: bool, max_w: i32) -> String {
-    let mut s = s.to_string();
-    if c.text_width(size, &s, bold) <= max_w {
-        return s;
+    use touchHLE::lang::{raw, tr};
+    if c.text_width(size, s, bold) <= max_w {
+        return s.to_string();
     }
-    while !s.is_empty() && c.text_width(size, &format!("{s}\u{2026}"), bold) > max_w {
+    // Cut the translation, as the cut English has none.
+    let mut s = tr(s).into_owned();
+    while !s.is_empty() && c.text_width(size, &raw(&format!("{s}\u{2026}")), bold) > max_w {
         s.pop();
     }
-    format!("{}\u{2026}", s.trim_end())
+    raw(&format!("{}\u{2026}", s.trim_end()))
 }
 
 #[cfg(test)]

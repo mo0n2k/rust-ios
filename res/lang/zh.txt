@@ -631,7 +631,6 @@ Address == 地址
 IP or IP:port, {s} pastes == IP 或 IP:端口，{1} 粘贴
 Join == 加入
 Type the host's address first. == 请先输入房主的地址。
-Keep it in Saved servers == 保存到已存服务器
 Server {n} == 服务器 {1}
 Saved. Click the name to rename it. == 已保存。点击名字可改名。
 That address is already saved or not valid. == 该地址已保存或无效。
@@ -711,7 +710,6 @@ Open {s} == 打开 {1}
 Choose the game (.ipa) == 选择游戏 (.ipa)
 Choose a picture == 选择图片
 Choose the server files (.zip) == 选择服务器文件 (.zip)
-Choose the server files folder == 选择服务器文件夹
 No file window is available here: type or paste the path. == 这里没有文件窗口：请输入或粘贴路径。
 Or right-click the file and choose Copy as path, then paste here (Windows 10: hold Shift while right-clicking). == 或右键点击文件，选择“复制为路径”，再粘贴到这里（Windows 10：按住 Shift 再右键）。
 Or select the file in Finder, press Option + Command + C, then paste here with Command + V. == 或在 Finder 中选中文件，按 Option + Command + C，再在这里按 Command + V。
@@ -822,7 +820,6 @@ Before you turn it on: == 打开之前：
 Your friends can see your IP address, because your PCs connect to each other. A friend code can contain your address too, if you choose to put it in; then everyone who gets the code can see it. == 好友能看到你的 IP 地址，因为电脑之间直接连接。你也可以选择把地址放进好友代码；那样得到代码的人都能看到。
 While it is on, the launcher listens on port {n} (TCP, and UDP {n} to find friends at home), and your system's firewall may ask about it. The launcher never changes your firewall or router. == 打开时，启动器监听端口 {1}（TCP，以及用于寻找家中好友的 UDP {2}），防火墙可能会询问。启动器从不更改防火墙或路由器。
 Only people you added are told anything about you. Strangers and people you block get no answer, though others on your network could tell that a launcher is running. == 只有你添加的人能得到你的信息。陌生人和被屏蔽的人得不到回应，但同一网络的其他人可能看出启动器在运行。
-Messages are signed, so nobody can pose as a friend, but not encrypted yet: someone on the same network could see who you talk to and which game you host. == 消息有签名，没人能冒充好友，但还没有加密：同一网络的人可能看到你和谁通信、开了什么游戏。
 A friend can show you an invite and nothing else. Nothing starts unless you press Join. == 好友只能向你显示邀请。除非你点“加入”，否则什么都不会开始。
 Turn on == 打开
 Pick a port from 1024 to 65535, but not 8518 or 8519. == 请选择 1024 到 65535 之间的端口，8518 和 8519 除外。
@@ -1076,3 +1073,503 @@ Spice is now {n}. == 香料现在是 {1}。
 Upgrade points is now {n}. == 升级点现在是 {1}。
 Money is now {n}. == 金钱现在是 {1}。
 Not the stock 1.14 IPA (this is {s}). It may still run. == 不是原版 1.14 IPA（这是 {1}）。可能仍能运行。
+{s}/ (open folder) == {1}/（打开文件夹）
+Could not read the file: {s} == 无法读取文件：{1}
+The file is too big. == 文件太大。
+Custom looks are off. Turn them on in Extras. == 自定义外观已关闭。请在附加功能中打开。
+In Original mode they are always off. == 在原版模式中始终关闭。
+Colours == 颜色
+You wear the game's own outfit. Make a new look to change its colours or add your own pictures. The game's files and your save stay as they are. == 你穿着游戏自带的服装。新建外观可以改变颜色或加入自己的图片。游戏文件和存档不变。
+Looks == 外观
+The game's own == 游戏自带
+New look == 新建外观
+Look {n} == 外观 {1}
+Import a look == 导入外观
+Now wearing "{s}" == 现在穿着 "{1}"
+Part == 部位
+Strength == 强度
+Brightness == 亮度
+Paint it in one colour == 涂成单色
+Back to the game's colours == 恢复游戏的颜色
+Same as everything else == 与其他部位相同
+Keep the game's colours == 保留游戏的颜色
+Your own picture == 自己的图片
+Change PNG == 更换 PNG
+Choose a PNG == 选择 PNG
+Left or right == 左右
+Up or down == 上下
+Replaces the whole character. A 512 by 512 picture with a see-through background fits best. == 替换整个角色。最好用背景透明的 512 x 512 图片。
+Worn instead of the game's. A 512 by 512 picture stays where it is, others are placed for you. == 代替游戏自带的部件。512 x 512 的图片保持原位，其他图片会自动摆放。
+Preview == 预览
+Add the game first to see your character here. == 请先添加游戏，才能在这里看到角色。
+Share == 分享
+Saved as {s} == 已保存为 {1}
+Really delete? == 确定删除？
+In multiplayer others see your colours on the game's outfit. Your own pictures stay on this computer. Changes show the next time you start the game. == 在多人游戏中，别人会看到游戏服装上的你的颜色。你的图片只留在这台电脑上。更改在下次启动游戏时显示。
+There are too many files with that name. == 该名字的文件太多。
+Could not delete it: {t} == 无法删除：{1}
+Private id, {s}, read only. == 私密 ID，{1}，只读。
+Stored as {s}. == 存为 {1}。
+Record replays == 录制回放
+Watch your levels again on the Replays page. == 在“回放”页重看你的关卡。
+Show damage numbers over enemies == 在敌人上方显示伤害
+Show what each tower has done == 显示每座塔的战绩
+Select a tower for its damage and kills. Pause for all towers. == 选中一座塔可看伤害和击杀。暂停可看全部。
+Endless mode == 无尽模式
+Single player. After you win, waves keep coming until you lose. == 单人。获胜后波次继续，直到你输掉。
+Online workshop catalogue == 在线创意工坊目录
+Off: nothing is downloaded for the Workshop page. == 关：创意工坊页不下载任何内容。
+Controls == 操作
+Play with a controller == 用手柄玩
+Works here too. The buttons are on the Help page. == 在这里也能用。按键说明在帮助页。
+Controller cursor speed == 手柄光标速度
+Slow == 慢
+Fast == 快
+Very fast == 很快
+Vibrate when your base is hit == 基地被击中时震动
+Let friends watch == 允许好友观战
+They can look at games you host, but not play. == 他们可以看你开的游戏，但不能玩。
+Accessibility == 辅助功能
+Game colours == 游戏颜色
+Easier to tell apart if you are colour blind. == 色盲时更容易分辨。
+Deuteranopia == 绿色盲
+Protanopia == 红色盲
+Tritanopia == 蓝色盲
+Overlay text == 覆盖层文字
+The text the launcher adds on top of the game. == 启动器显示在游戏上的文字。
+Large == 大
+Extra large == 特大
+Mouse cursor == 鼠标光标
+In the game and here. == 在游戏中和这里。
+High contrast launcher == 高对比度启动器
+Stronger text and lines. == 文字和线条更醒目。
+Less motion == 减少动态效果
+No launcher animations, and bases don't shake when hit. == 启动器没有动画，基地被击中时不晃动。
+Cosmetics and seasons == 装扮和赛季
+Custom looks == 自定义外观
+Yours, and the colours of others in multiplayer == 你的外观，以及多人游戏中其他人的颜色
+Ranked seasons == 排位赛季
+A monthly ladder with your friends == 与好友的每月排行
+Season pass == 赛季通行证
+Free rewards for playing == 玩游戏即得免费奖励
+Workshop: themes and shared files == 创意工坊：主题和分享的文件
+Invite links == 邀请链接
+Replays == 回放
+Sync saves between computers == 在电脑之间同步存档
+Custom levels == 自定义关卡
+Cosmetics == 装扮
+Season == 赛季
+Custom levels never change your story progress, medals or XP. == 自定义关卡不会改变你的进度、奖章或经验。
+Open == 开放
+No towers == 不可建塔
+Entrance == 入口
+Base == 基地
+Erase == 擦除
+Obstacles stop enemies and towers. New ones show as palm trees in the game. == 障碍物阻挡敌人和塔。新的障碍物在游戏中显示为棕榈树。
+Enemies walk here and towers can stand here. == 敌人会经过，也可以建塔。
+Enemies walk here, but no towers. == 敌人会经过，但不能建塔。
+Where enemies come in. They take the shortest way to a base. == 敌人从这里进入，走最短的路去基地。
+What the player defends. Click a base to change it. == 玩家要保护的地方。点击基地可更改。
+Click to take something away. A right click always does this. == 点击可移除。右键始终是这个功能。
+That is the most hexes a level can change. == 一个关卡最多只能更改这么多格。
+There is a base on this hex. == 这一格有基地。
+A level can have at most 8 entrances. == 一个关卡最多 8 个入口。
+There is an entrance on this hex. == 这一格有入口。
+A level can have at most 8 bases. == 一个关卡最多 8 个基地。
+Added {s}. == 已添加 {1}。
+Add Spice Bandits on the Library page first. == 请先在游戏库页添加 Spice Bandits。
+New level == 新关卡
+Open folder == 打开文件夹
+Unknown map == 未知地图
+No levels yet. Make a new one, or drop a level file on this window. == 还没有关卡。新建一个，或把关卡文件拖到此窗口。
+New name, then Enter == 输入新名字，再按 Enter
+Delete this level? This can't be undone. == 删除此关卡？无法撤销。
+Deleted {s}. == 已删除 {1}。
+Edit == 编辑
+To share it, send the file {s} from the levels folder. == 要分享它，请发送关卡文件夹中的 {1}。
+Your game has no maps to build on. == 你的游戏没有可用来搭建的地图。
+Choose a map to build on == 选择用来搭建的地图
+Use this map == 使用此地图
+This map can't be read. == 无法读取此地图。
+Save your changes to this level? == 保存对此关卡的更改吗？
+Discard == 放弃
+Go back == 返回
+Redo == 重做
+Saved the level. == 关卡已保存。
+Map == 地图
+Waves == 波次
+Ready to play == 可以玩了
+And {s} more. == 还有 {1} 项。
+Base {n} == 基地 {1}
+Health == 生命值
+Look {n} of {n} == 样式 {1} / {2}
+Wave {n} == 第 {1} 波
+Up == 上移
+Down == 下移
+Add a wave to start. == 添加一波即可开始。
+{n} s apart == 间隔 {1} 秒
+Gap == 空档
+All entrances == 所有入口
+Entrance {n} == 入口 {1}
+Click an enemy below to add it. == 点击下方的敌人来添加。
+{n} of {n} places used. Click an enemy to add it. == 已用 {1} / {2} 个位置。点击敌人来添加。
+A gap: nobody comes for a moment. == 空档：暂时没有敌人来。
+Enemy {n} == 敌人 {1}
+Starting money == 初始金钱
+Seconds between waves == 波次间隔秒数
+Enemy health == 敌人生命值
+Players use the towers they own. The game's levels have no list of allowed towers, so a level can't choose them. Items used in a custom level are used up, as in any level. == 玩家使用自己拥有的塔。游戏的关卡没有允许的塔列表，因此关卡不能指定。自定义关卡中用掉的物品和平时一样会消耗。
+Original mode is on. Turn it off in Settings to play custom levels. == 原版模式已打开。要玩自定义关卡，请在设置中关闭它。
+Turn on Offline fix on the Debug page to play custom levels. == 要玩自定义关卡，请在调试页打开离线修复。
+Starting {s}. It opens by itself after loading. == 正在启动 {1}。加载后会自动打开。
+The level file can't be opened. == 无法打开关卡文件。
+The level file can't be read. == 无法读取关卡文件。
+Could not save the level: {s} == 无法保存关卡：{1}
+Could not make the levels folder: {s} == 无法创建关卡文件夹：{1}
+The game file can't be read. == 无法读取游戏文件。
+Map {n} == 地图 {1}
+The files of this map are missing. Get them on the Server files page. == 缺少此地图的文件。请在服务器文件页获取。
+This is not a working invite link. Ask for it again. == 此邀请链接无效。请重新索取。
+Use an IP or a name, like 203.0.113.7 or 203.0.113.7:8518 == 请用 IP 或名字，如 203.0.113.7 或 203.0.113.7:8518
+This address is too long. == 地址太长。
+Nobody can join at this address. == 没有人能加入此地址。
+Could not save this: {t}. == 无法保存：{1}。
+Could not find the launcher: {s}. == 找不到启动器：{1}。
+Windows did not allow it (error {n}). == Windows 不允许（错误 {1}）。
+Only the app from the download can open links. == 只有下载版的应用才能打开链接。
+Move the launcher to a folder with a simpler name first. == 请先把启动器移到名字更简单的文件夹。
+There is no home folder. == 没有主文件夹。
+Could not write {s}: {s}. == 无法写入 {1}：{2}。
+Could not remove {s}: {s}. == 无法移除 {1}：{2}。
+Your desktop did not accept it (xdg-mime is needed). == 你的桌面未接受（需要 xdg-mime）。
+Invite with a link == 用链接邀请
+Your address == 你的地址
+IP or name == IP 或名字
+Type your address first == 请先输入你的地址
+Copied. Send it to the people you want to play with. == 已复制。发给你想一起玩的人。
+This link works on your home network. To invite someone over the Internet, type your public IP or name. == 此链接在家庭网络中有效。要通过互联网邀请，请输入你的公网 IP 或名字。
+Over the Internet, your router must forward TCP port {n} to this PC, the same as for hosting without a link. == 通过互联网时，路由器必须把 TCP 端口 {1} 转发到这台电脑，与不用链接开房时相同。
+Host a game on the Multiplayer page first. The link works while your game is open. == 请先在多人页开房。游戏开着时链接才有效。
+Everyone who gets the link can see the address in it. == 得到链接的人都能看到其中的地址。
+Join with a link == 用链接加入
+rust-ios://join/..., {s} pastes == rust-ios://join/...，{1} 粘贴
+Click to join == 点击加入
+Open invite links with this launcher == 用此启动器打开邀请链接
+With this on, clicking an invite link opens the launcher and asks if you want to join. With it off, links do nothing. == 打开后，点击邀请链接会打开启动器并询问是否加入。关闭时，链接不起作用。
+With this on, clicking an invite link opens the launcher and asks if you want to join. It is set for your account only, and turning it off removes it again. Turn it off before you delete the launcher. == 打开后，点击邀请链接会打开启动器并询问是否加入。只对你的账户生效，关闭即移除。删除启动器前请先关闭它。
+You are always asked first. A link never starts a game by itself. == 总会先问你。链接绝不会自行启动游戏。
+Join this game? == 加入这个游戏吗？
+Close your game first. == 请先关闭你的游戏。
+This comes from an invite link. Only join people you know: they will see your IP address. == 这来自邀请链接。请只加入你认识的人：对方会看到你的 IP 地址。
+Colours and clothes for your character == 角色的颜色和服装
+Ranked and rewards, new every month == 排位和奖励，每月更新
+Send a link to your game, or join with one == 发送你的游戏链接，或用链接加入
+Workshop == 创意工坊
+Themes and files made by players == 玩家制作的主题和文件
+Watch your levels again == 重看你的关卡
+Save sync == 存档同步
+The same save on each of your computers == 每台电脑上使用同一个存档
+Build your own and play them == 自己搭建并游玩
+Opening the game to watch... == 正在打开要观看的游戏...
+Only watch, or keep it == 只观看，或保留它
+Watch == 观看
+Invite link == 邀请链接
+Choose a custom level == 选择自定义关卡
+Choose a workshop file == 选择创意工坊文件
+Choose the folder for your saves == 选择存放存档的文件夹
+Choose a folder == 选择文件夹
+Choose a look (.spicelook) == 选择外观 (.spicelook)
+Workshop files == 创意工坊文件
+Custom levels (*.spicelevel) == 自定义关卡 (*.spicelevel)
+Looks (*.spicelook) == 外观 (*.spicelook)
+The list is full ({n} friends). == 列表已满（{1} 个好友）。
+{s} is damaged. Delete it to start with a new code. == {1} 已损坏。删除它即可用新代码重新开始。
+Could not read {s}: {s}. == 无法读取 {1}：{2}。
+wrong size == 大小不对
+What friends' launchers tell each other is encrypted. Others on your network can see that two PCs connect, but not who you talk to or what you host. The game itself isn't encrypted once you play. == 好友启动器之间的通信已加密。你网络中的其他人能看到两台电脑相连，但看不到你和谁通信、开了什么。游戏本身没有加密。
+Unknown level == 未知关卡
+{n} players == {1} 名玩家
+Recording == 录制
+Record the levels I play == 录制我玩的关卡
+Nothing yet. Levels you play from now on show up here. == 还没有内容。今后玩的关卡会显示在这里。
+Nothing yet. Turn recording on, then play a level. == 还没有内容。请打开录制，再玩一关。
+Can't be played == 无法播放
+Delete it? == 删除它吗？
+The oldest replays are deleted when they take more than 200 MB. == 超过 200 MB 时会删除最旧的回放。
+Replay deleted. == 回放已删除。
+Could not delete the replay: {s} == 无法删除回放：{1}
+Opening the replay... == 正在打开回放...
+Before taking a synced save == 取用同步存档之前
+Not kept: from your other computer == 未保留：来自你的另一台电脑
+Platinum == 白金
+Legend == 传奇
+{t}, level {n} == {1}，{2} 级
+{t} last season == 上赛季 {1}
+{t}, {s} of {n} last season == 上赛季 {1}，{2} / {3}
+Seasons and the season pass are off. Turn them on in Extras. == 赛季和通行证已关闭。请在附加功能中打开。
+Ranked == 排位
+Last day == 最后一天
+{n} days left == 还剩 {1} 天
+{n} points == {1} 分
+{n} points to {t} == 距 {2} 还差 {1} 分
+The highest tier == 最高段位
+This save is marked as modified, so its games don't count. == 此存档标记为已修改，其对局不计入。
+The season file was changed. It starts again with your next game. == 赛季文件被改动过。它会从你的下一局重新开始。
+{n} won, {n} lost == {1} 胜 {2} 负
+Multiplayer only: {n} points for a win, {n} off for a loss. == 仅限多人：胜一局得 {1} 分，负一局扣 {2} 分。
+You and your friends == 你和好友
+Nobody has played this month. Win a multiplayer game to get on the board. Friends show up once your launchers have been connected. == 本月还没有人玩。赢一局多人游戏即可上榜。双方启动器连接过后，好友就会出现。
+Earlier == 更早
+Level {n} of {n} == {1} / {2} 级
+All done == 全部完成
+{n} XP to the next level == 距下一级 {1} XP
+This season is over. You keep what you earned. == 本赛季已结束。你获得的奖励会保留。
+Ring == 光环
+Badge == 徽章
+Click something you earned to wear it. Rings and badges go on your profile, colours become a look on the Cosmetics page. == 点击已获得的奖励即可佩戴。光环和徽章显示在资料上，颜色会成为装扮页中的外观。
+Free, always. {n} XP for a wave, {n} for a win, plus the XP the game gives you. == 永久免费。每波 {1} XP，每胜 {2}，外加游戏给的经验。
+This is not a shared save file. == 这不是分享的存档文件。
+This file is too big for a save. == 文件太大，不像存档。
+This save needs a newer launcher. Update first. == 此存档需要更新的启动器。请先更新。
+This save has no name. == 此存档没有名字。
+Something in this save file is out of place. == 此存档文件中有内容不对。
+This save can't be shared. == 无法分享此存档。
+Could not read your save: {t} == 无法读取你的存档：{1}
+Your save is too large to sync. == 存档太大，无法同步。
+The save has a file name that is not allowed. == 存档中有不允许的文件名。
+The save from the folder was not written correctly. == 文件夹中的存档没有正确写入。
+A save in the folder has not arrived completely. Check that your sync app is running, then try again. == 文件夹中的存档还不完整。请确认同步应用正在运行，然后重试。
+The sync folder was not found. == 找不到同步文件夹。
+Could not read the sync folder: {s} == 无法读取同步文件夹：{1}
+another computer == 另一台电脑
+Could not write to the sync folder: {s} == 无法写入同步文件夹：{1}
+The sync folder did not keep the save correctly. == 同步文件夹没有正确保存存档。
+Could not save the sync settings. == 无法保存同步设置。
+This computer == 这台电脑
+Sync == 同步
+The game is already open. == 游戏已经打开。
+Could not read the sync folder. == 无法读取同步文件夹。
+Your save is up to date in the folder. == 文件夹中的存档是最新的。
+Your save is not in the sync folder yet. {t} == 你的存档还不在同步文件夹中。{1}
+The game seems to be open on {s}. Close it there first, and give the folder a moment to sync. == 游戏似乎在 {1} 上开着。请先在那里关闭，并等文件夹同步一会儿。
+There is no save to sync yet. == 还没有可同步的存档。
+The saves could not be put in order. == 无法判断存档的先后。
+Took your save from {s}. == 已取用来自 {1} 的存档。
+This takes long. Your sync app may still be downloading your save. == 耗时较长。同步应用可能还在下载你的存档。
+The game starts in a moment. == 游戏马上开始。
+Looking for a newer save == 正在查找更新的存档
+Your save was not synced == 你的存档未同步
+Sync my save == 同步我的存档
+Choose a folder first. == 请先选择文件夹。
+Choose a folder... == 选择文件夹...
+Found on this computer == 在这台电脑上找到
+Choose the same synced folder on each computer, such as one in OneDrive, iCloud Drive or Dropbox. == 在每台电脑上选择同一个同步文件夹，例如 OneDrive、iCloud Drive 或 Dropbox 中的文件夹。
+A newer save is taken from the folder before the game starts, and yours is put there after it closes. == 游戏启动前从文件夹取用更新的存档，关闭后把你的存档放进去。
+Only the save you are playing is synced. Give it the same name on each computer. == 只同步正在使用的存档。请在每台电脑上使用相同的名字。
+Folder, from {s} == 文件夹，来自 {1}
+No save yet == 还没有存档
+Level {n}, {n} XP == 等级 {1}，{2} XP
+Sync now == 立即同步
+Looking at the folder... == 正在查看文件夹...
+Your save is synced when the game closes. == 关闭游戏时同步存档。
+Play anyway == 仍然开始
+Which save do you want to keep? == 要保留哪个存档？
+They are not the same. The other one goes to your backups. == 两个存档不同。另一个会放入备份。
+From {s} == 来自 {1}
+{n} XP == {1} XP
+Played {s} == 游玩于 {1}
+Keep this one == 保留这个
+Harbour == 海港
+Lagoon == 潟湖
+Midnight == 午夜
+Slate == 石板
+Copper == 铜色
+Moss == 苔藓
+Plum == 李子
+Cherry == 樱桃
+Mint == 薄荷
+Dusk == 黄昏
+Sandstone == 砂岩
+Arctic == 极地
+Paper == 纸张
+This is not a launcher theme file. == 这不是启动器主题文件。
+This file is too big for a theme. == 文件太大，不像主题。
+This theme needs a newer launcher. Update first. == 此主题需要更新的启动器。请先更新。
+This theme has no name. == 此主题没有名字。
+The "{s}" colour in this theme is wrong. == 此主题中的颜色 "{1}" 有误。
+Could not save the theme: {t} == 无法保存主题：{1}
+Could not remove the theme: {s} == 无法移除主题：{1}
+This file is too big. == 文件太大。
+Theme == 主题
+Themes == 主题
+My colours == 我的颜色
+This is someone else's progress. It becomes a new save of its own, marked as modified, so it can't join legit-only multiplayer rooms. Your own saves are not changed, and you keep playing on the one you are on. == 这是别人的进度。它会成为单独的新存档，并标记为已修改，因此不能加入仅限正规玩家的房间。你自己的存档不变，继续使用当前存档。
+My save == 我的存档
+The file is not the one in the catalogue, so it was not used. == 该文件与目录中的不同，因此未使用。
+Made the save "{s}". Switch to it at the bottom left. == 已创建存档 "{1}"。可在左下角切换。
+Shared == 已分享
+Text is hard to read with these colours. Change them a little first. == 这些颜色下文字很难看清。请先稍作调整。
+Workshop: {s} == 创意工坊：{1}
+Using {t}. == 正在使用 {1}。
+Removed the theme. == 主题已移除。
+The Workshop can't use this kind of file. == 创意工坊不能使用这种文件。
+Could not download it. Check your connection and try again. == 无法下载。请检查连接后重试。
+The download stopped. == 下载停止了。
+Community == 社区
+Import file == 导入文件
+Trying {t}. It is not saved until you press Use. == 正在试用 {1}。点“使用”后才会保存。
+Use == 使用
+Add the {t} "{s}"? == 添加{1} "{2}" 吗？
+Name for your colours == 给你的颜色起名
+Save my colours == 保存我的颜色
+Back to last theme == 恢复上一个主题
+the theme from before == 之前的主题
+Type a name for your colours first. == 请先给你的颜色起名。
+Saved "{s}". Open folder shows its file. == 已保存 "{1}"。点“打开文件夹”可查看文件。
+Your themes == 你的主题
+Built in == 内置
+The online catalogue is off, so nothing is downloaded. == 在线目录已关闭，因此不下载任何内容。
+Open Extras == 打开附加功能
+Search == 搜索
+The catalogue could not be loaded. This is the last copy. == 无法加载目录。这是上次的副本。
+Loading the catalogue... == 正在加载目录...
+Nothing to show yet. These themes are built in. == 还没有可显示的内容。这些是内置主题。
+Nothing found. == 没有找到。
+{t} by {s} == {1}，作者 {2}
+Downloading... == 正在下载...
+Removed "{s}". == 已移除 "{1}"。
+What to share == 分享什么
+e.g. Deep sea == 例如：深海
+Nickname to show == 显示的昵称
+Not your real name == 不要用真名
+Short description == 简短描述
+One line about it == 用一句话介绍
+Only make the file == 只生成文件
+How it works == 使用方法
+1. Share makes a .zip with your file, shows it in its folder and opens a page on GitHub with the form filled in. You need a GitHub account. == 1. “分享”会把你的文件做成 .zip，在文件夹中显示，并打开已填好表单的 GitHub 页面。需要 GitHub 账号。
+2. Drag the .zip into the File box on that page, then press Create. == 2. 把 .zip 拖到该页面的 File 框，再点 Create。
+3. We look at it, and add it to the catalogue if it fits. == 3. 我们查看后，合适就加入目录。
+Nothing is sent by itself. The page is public: everyone can see your GitHub name, the nickname and the file. == 不会自动发送任何内容。页面是公开的：所有人都能看到你的 GitHub 名字、昵称和文件。
+A shared save holds progress only. Your player name and IDs are left out. == 分享的存档只含进度，不含你的玩家名字和 ID。
+Type a name first. == 请先输入名字。
+Type the nickname to show first. == 请先输入要显示的昵称。
+Could not write the file: {s} == 无法写入文件：{1}
+Made {s}. You can send it to a friend. == 已生成 {1}。可以发给好友。
+Could not make the .zip. == 无法生成 .zip。
+Made {s}. Drag it into the File box on GitHub. == 已生成 {1}。请拖到 GitHub 的 File 框。
+In use == 使用中
+Trying it == 试用中
+by {s} == 作者 {1}
+Level won and saved. More waves are coming == 本关获胜并已保存。更多波次即将到来
+Endless: reached wave {n} == 无尽：到达第 {1} 波
+Endless wave {n} == 无尽第 {1} 波
+{n} damage   {n} kills == 伤害 {1}   击杀 {2}
+{n} more == 另外 {1} 座
+Mines and magic == 地雷和魔法
+Tower == 塔
+Damage per second == 每秒伤害
+Total damage == 总伤害
+Kills == 击杀
+Boss == 首领
+No type == 无类型
+This level file is too big. == 关卡文件太大。
+This is not a level file. == 这不是关卡文件。
+This level was made with a newer launcher. Update yours to open it. == 此关卡由更新的启动器制作。请更新后再打开。
+This level file has an unknown version. == 关卡文件的版本未知。
+The level's name can't be used. == 不能使用这个关卡名字。
+A wave has more than {n} enemies. == 有一波的敌人超过 {1} 个。
+This level file is damaged. == 关卡文件已损坏。
+Something is outside the map. == 有内容在地图之外。
+Add an entrance for the enemies. == 请为敌人添加入口。
+Add a base to defend. == 请添加要保护的基地。
+Two entrances or bases are on the same hex. == 同一格上有两个入口或基地。
+A base is too close to the edge of the map. == 有基地离地图边缘太近。
+Entrance {n} is on a blocked hex. == 入口 {1} 在被挡住的格子上。
+Enemies from entrance {n} can't reach a base. == 入口 {1} 的敌人无法到达基地。
+Add a wave. == 请添加一波。
+There can be at most {n} waves. == 最多 {1} 波。
+Wave {n} has no enemies. == 第 {1} 波没有敌人。
+Wave {n} is too long: {n} of at most {n}. == 第 {1} 波太长：{2}，最多 {3}。
+Wave {n} uses an entrance that is gone. == 第 {1} 波使用了已不存在的入口。
+Watching a replay at {n}x. Click here to change the speed. == 正以 {1}x 观看回放。点击这里更改速度。
+Watching == 观战中
+You will watch this game when it starts. == 游戏开始后你就能观看。
+Getting ready to watch. This takes about a minute. == 正在准备观战。大约需要一分钟。
+You don't have the files for this level. Get them on the launcher's Server files page. == 你没有此关卡的文件。请在启动器的服务器文件页获取。
+Can't host: port {n} is already in use. Close the other game or program using it, or pick another port in the launcher. == 无法开房：端口 {1} 已被占用。请关闭占用它的游戏或程序，或在启动器中换一个端口。
+Can't host on port {n}: {s} == 无法在端口 {1} 开房：{2}
+this level takes fewer players == 此关卡的人数更少
+The replay is over. == 回放结束了。
+{s} could not join: {t} == {1} 无法加入：{2}
+their save is edited and Only legit players is on. == 其存档被编辑过，而“仅限正规玩家”已打开。
+Joined {s} == 已加入 {1}
+the host == 房主
+The host refused the connection. == 房主拒绝了连接。
+The game is over. == 游戏结束了。
+The host closed the game. == 房主关闭了游戏。
+Could not reach the host at {s}:{s} ({s}). Check the address, that the host is hosting, and that their port is open. The launcher's "It's not working" button can help. == 无法连接到房主 {1}:{2}（{3}）。请检查地址、房主是否已开房，以及其端口是否开放。启动器的“无法使用”按钮可以帮忙。
+Lost the connection to the host. == 与房主的连接已断开。
+Lost the connection to the host. Reconnecting... == 与房主的连接已断开。正在重新连接...
+Connecting == 正在连接
+Connected == 已连接
+Hosting ({n} players) == 正在开房（{1} 名玩家）
+Reconnecting ({n}) == 正在重新连接（{1}）
+Disconnected == 已断开
+This level could not be opened. == 无法打开此关卡。
+Single player == 单人
+{s} joined. == {1} 加入了。
+{s} left the game. == {1} 离开了游戏。
+The host's multiplayer version is {s} and yours is {s}. {s} needs to update: both players need the same touchHLE build. == 房主的版本是 {1}，你的是 {2}。需要更新的是：{3}。双方必须使用相同版本的 touchHLE。
+The host == 房主
+You and the host run different touchHLE builds (host {s}, you {s}). Both players need the same build: update with the launcher, or use the same release. == 你和房主的 touchHLE 版本不同（房主 {1}，你 {2}）。双方需要相同版本：请用启动器更新，或使用同一发行版。
+You and the host use different copies of the game (host {s}, you {s}). Both players need the stock Spice Bandits HD 1.14 IPA. == 你和房主的游戏文件不同（房主 {1}，你 {2}）。双方都需要原版 Spice Bandits HD 1.14 IPA。
+Sorry, this host only lets in players with unedited saves (Only legit players is on). Your save was changed by the save editor or a gameplay hack, so you can't join this game. Try another host. == 此房主只允许未编辑的存档（“仅限正规玩家”已打开）。你的存档被编辑器或作弊改动过，因此无法加入。请试试其他房主。
+This game is full. == 此游戏已满。
+This game has already started. Wait for the next one. == 此游戏已经开始。请等下一局。
+This host does not let others watch. == 此房主不允许观战。
+Too many people are watching this game already. == 观看此游戏的人已经太多。
+stock 1.14 == 原版 1.14
+address not found == 找不到地址
+the other side closed the connection == 对方关闭了连接
+This replay was made by another version and can't be played. == 此回放由其他版本制作，无法播放。
+This replay file is damaged. == 回放文件已损坏。
+Lost == 失败
+Won == 胜利
+Not finished == 未完成
+This file is not a replay. == 这不是回放文件。
+This replay can't be opened. == 无法打开此回放。
+This replay is too big. == 回放太大。
+Everything == 全部
+Tie or pipe == 领带或烟斗
+That is not a PNG picture. == 这不是 PNG 图片。
+The picture is too big. {n} by {n} pixels is the most. == 图片太大。最大为 {1} x {2} 像素。
+The picture is damaged. == 图片已损坏。
+The picture's file is too big. 8 MB is the most. == 图片文件太大。最大为 8 MB。
+The picture has too much detail. Try a simpler one. == 图片细节太多。请换一张简单些的。
+Give the look a name first. == 请先给外观起名。
+This look is too big to share. Use fewer or simpler pictures. == 此外观太大，无法分享。请减少图片或用更简单的图片。
+This look is incomplete or changed. == 此外观不完整或被改动过。
+This look is too big. == 此外观太大。
+That is not a look file. == 这不是外观文件。
+This look is from a newer launcher. Update to use it. == 此外观来自更新的启动器。请更新后使用。
+Could not save it: {t}. == 无法保存：{1}。
+{t} · {t} == {1} · {2}
+{s}, {n} health == {1}，生命值 {2}
+{s}, {n} health, flies == {1}，生命值 {2}，飞行
+Level {n}, {n} XP, {s} == 等级 {1}，{2} XP，{3}
+Added "{s}" to your themes. == 已把 "{1}" 加入你的主题。
+Added "{s}" to your themes. Some text may be hard to read with it. == 已把 "{1}" 加入你的主题。部分文字可能不易看清。
+{t}   Best {n} == {1}   最佳 {2}
+{s} (sold) == {1}（已出售）
+January {n} == {1}年1月
+February {n} == {1}年2月
+March {n} == {1}年3月
+April {n} == {1}年4月
+May {n} == {1}年5月
+June {n} == {1}年6月
+July {n} == {1}年7月
+August {n} == {1}年8月
+September {n} == {1}年9月
+October {n} == {1}年10月
+November {n} == {1}年11月
+December {n} == {1}年12月

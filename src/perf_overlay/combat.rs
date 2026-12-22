@@ -79,6 +79,11 @@ fn text_size(view: (f32, f32)) -> f32 {
 
 /// A panel with a title and rows of (name, value).
 fn panel(px: f32, title: &str, rows: &[(String, String)]) -> Picture {
+    use crate::lang::{game, tr};
+    let title = &*tr(title);
+    // Tower names are the game's own words.
+    let shown = |s: &String| game(s).map_or_else(|| tr(s).into_owned(), |t| t.to_string());
+    let rows: Vec<_> = rows.iter().map(|(a, b)| (shown(a), shown(b))).collect();
     let (row, pad, gap) = ((px * 1.45).round(), (px * 0.7).round(), px * 1.4);
     let widest = |f: fn(&(String, String)) -> &str| {
         rows.iter()

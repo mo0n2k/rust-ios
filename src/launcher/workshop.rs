@@ -39,6 +39,7 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{channel, Receiver, TryRecvError};
 use std::time::{Duration, Instant};
+use touchHLE::lang::raw;
 
 /// One kind of file the Workshop handles.
 pub struct Kind {
@@ -878,7 +879,7 @@ impl App {
             }
             let k = &KINDS[i.kind];
             let c = &mut ui.canvas;
-            let name = fit(c, &drawable(c, &i.name), 14.0, true, w - 330);
+            let name = fit(c, &raw(&drawable(c, &i.name)), 14.0, true, w - 330);
             c.text(x + 18, ry + 12, 14.0, text_col(), &name, true);
             let nw = c.text_width(14.0, &name, true);
             let by = if i.author.is_empty() {
@@ -887,7 +888,7 @@ impl App {
                 format!("{} by {}", k.one, drawable(c, &i.author))
             };
             c.text(x + 18 + nw + 10, ry + 14, 12.0, section_col(), &by, false);
-            let about = fit(c, &drawable(c, &i.about), 12.0, false, w - 260);
+            let about = fit(c, &raw(&drawable(c, &i.about)), 12.0, false, w - 260);
             c.text(x + 18, ry + 36, 12.0, muted(), &about, false);
 
             let (bx, by) = (x + w - 118, ry + 17);
@@ -1069,7 +1070,10 @@ fn draw_tile(
         let a = if trying || used { 1.0 } else { 0.5 * hov };
         c.border_impl(x, y, w, h, CARD_R, a, |_| accent());
     }
-    let name = fit(c, &drawable(c, name), 13.0, true, w - 20);
+    let name = drawable(c, name);
+    // Only the built-in themes have names to translate.
+    let name = if author.is_empty() { name } else { raw(&name) };
+    let name = fit(c, &name, 13.0, true, w - 20);
     c.text(x + 10, y + 84, 13.0, text_col(), &name, true);
     let sub = if used {
         "In use".to_string()

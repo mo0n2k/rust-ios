@@ -117,12 +117,7 @@ fn render(lines: &[String], graph: Option<&[f32]>, px: f32) -> (u32, u32, Vec<u8
     let scale = Scale::uniform(px);
     let vm = font.v_metrics(scale);
     let line_h = (vm.ascent - vm.descent + px * 0.25).ceil();
-    let width_of = |t: &str| {
-        font.layout(t, scale, point(0.0, 0.0))
-            .last()
-            .map(|g| g.position().x + g.unpositioned().h_metrics().advance_width)
-            .unwrap_or(0.0)
-    };
+    let width_of = |t: &str| crate::lang::width(font, t, scale);
     let text_w = lines.iter().map(|t| width_of(t)).fold(0.0f32, f32::max);
     let graph_h = if graph.is_some() { (px * 3.0).round() } else { 0.0 };
     let pad = (px * 0.6).round();
@@ -157,7 +152,7 @@ fn render(lines: &[String], graph: Option<&[f32]>, px: f32) -> (u32, u32, Vec<u8
     };
     for (i, t) in lines.iter().enumerate() {
         let base_y = pad + vm.ascent + line_h * i as f32;
-        for g in font.layout(t, scale, point(pad, base_y)) {
+        for g in crate::lang::layout(font, t, scale, point(pad, base_y)) {
             let Some(bb) = g.pixel_bounding_box() else { continue };
             g.draw(|gx, gy, v| blend(bb.min.x + gx as i32, bb.min.y + gy as i32, [1.0, 1.0, 1.0], v));
         }
@@ -247,7 +242,7 @@ unsafe fn draw_label(gles: &mut dyn GLES, viewport: (u32, u32, u32, u32)) {
     let mut label = LABEL.lock().unwrap();
     let key = format!("{px}{text}");
     if label.as_ref().is_none_or(|p| p.key != key) {
-        let (w, h, rgba) = render(&[text], None, px);
+        let (w, h, rgba) = render(&[crate::lang::tr(&text).into_owned()], None, px);
         *label = Some(Picture { key, w, h, rgba, made: Instant::now() });
     }
     let Some(pic) = label.as_ref() else { return };
