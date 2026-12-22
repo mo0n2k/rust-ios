@@ -182,6 +182,8 @@ Colours are saved in `launcher_settings.txt` and kept across launches.
 * Every change made by the launcher (Debug page, Save editor) backs up the whole save first.
 * **Debug > Back up save now** makes a backup by hand.
 * **Debug > Restore newest backup** puts the most recent backup back. This is how to undo an unlock.
+
+**Before your first game**: the Debug page already works on a save that has never been played. It shows the new player the game would start with. Your first change there makes that save, the same one the game makes on its first start. The tutorial still plays.
 * **Settings > Open save backups** opens the folder. Each backup is a folder named by date and time.
 
 ## Save editor

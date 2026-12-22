@@ -19,6 +19,7 @@ mod dirs;
 mod discord;
 mod editor;
 mod editor_page;
+mod first_save;
 mod friends_page;
 mod help;
 mod keybinds;
@@ -645,6 +646,9 @@ struct App {
     status_at: Instant,
     displays: Vec<String>,
     save_info: Option<save::Info>,
+    /// Before the game's first save: the new player it would make (read
+    /// from this game file), shown on the Debug page.
+    new_player: Option<(PathBuf, Option<save::Info>)>,
     /// Backups card (Debug page): this profile's backups, newest first,
     /// and the one waiting for a second click (true: restore, false: delete).
     backups: Vec<save::BackupEntry>,
@@ -868,6 +872,19 @@ impl App {
         self.editor.drop_pending();
         self.refresh_profiles();
         self.refresh_save();
+    }
+
+    /// Reads the new player of the selected game once (see first_save.rs).
+    fn load_new_player(&mut self) {
+        let Some(game) = self.selected().filter(|g| g.bundle_id == SPICE) else {
+            return;
+        };
+        if self.new_player.as_ref().is_some_and(|(p, _)| *p == game.path) {
+            return;
+        }
+        let path = game.path.clone();
+        let info = first_save::new_player(&path).ok().map(|u| save::Info::of(&u));
+        self.new_player = Some((path, info));
     }
 
     fn refresh_save(&mut self) {
@@ -1109,6 +1126,19 @@ impl App {
             return;
         }
         use save::Action::*;
+        if !matches!(action, None | OpenFolder | OpenLogs(_) | Backup | RestoreNewest) {
+            // No save yet: make the new player's save the game would make on
+            // its first start, then change that.
+            let sandbox = self.sandbox(SPICE);
+            let game = self.selected().filter(|g| g.bundle_id == SPICE).map(|g| g.path.clone());
+            if let Some(game) = game.filter(|_| self.save_info.is_none()) {
+                if let Err(e) = first_save::create(&sandbox, &game) {
+                    self.set_status(false, e);
+                    return;
+                }
+                self.refresh_save();
+            }
+        }
         if !matches!(action, None | OpenFolder | OpenLogs(_) | Backup | RestoreNewest | SetName(_))
             && self.needs_confirmation()
         {
@@ -2565,17 +2595,21 @@ impl App {
         }
         let y0 = top;
 
-        // Player.
+        // Player. Before the game's first save this shows the new player it
+        // would make; the first change here makes that save.
         let rx = x0 + colw + 12;
-        let enabled = !running && self.save_info.is_some();
-        ui.section(rx, y0, "Player");
-        let r = ui.card(rx, y0 + 18, colw, 5);
-        let name = self
+        if self.save_info.is_none() {
+            self.load_new_player();
+        }
+        let info = self
             .save_info
             .as_ref()
-            .map(|i| i.name.clone())
-            .unwrap_or_else(|| "-".into());
-        let (rank, level, xp, spice, points) = match &self.save_info {
+            .or_else(|| self.new_player.as_ref().and_then(|(_, i)| i.as_ref()));
+        let enabled = !running && info.is_some();
+        ui.section(rx, y0, "Player");
+        let r = ui.card(rx, y0 + 18, colw, 5);
+        let name = info.map(|i| i.name.clone()).unwrap_or_else(|| "-".into());
+        let (rank, level, xp, spice, points) = match info {
             Some(i) => (
                 title_case(&i.rank),
                 i.level.to_string(),
@@ -2622,10 +2656,15 @@ impl App {
         let uy = y0 + 18 + 5 * ROW + 12 + 26;
         ui.section(rx, uy, "Unlocks");
         let r = ui.card(rx, uy + 18, colw, 5);
-        let (lv, all, up, fr, st) = self
-            .save_info
-            .as_ref()
-            .map_or((false, false, false, false, false), |i| {
+        let note = match (&self.save_info, info) {
+            (Some(i), _) => format!(
+                "{} of {} map locations open. A backup is made first.",
+                i.levels_unlocked, i.levels_total
+            ),
+            (None, Some(_)) => "No save yet: a change here makes the first save.".into(),
+            (None, None) => "No save yet: play the game once first.".into(),
+        };
+        let (lv, all, up, fr, st) = info.map_or((false, false, false, false, false), |i| {
                 (
                     i.all_levels,
                     i.all_unlocked,
@@ -2666,13 +2705,6 @@ impl App {
                 false,
             );
         } else {
-            let note = match &self.save_info {
-                Some(i) => format!(
-                    "{} of {} map locations open. A backup is made first.",
-                    i.levels_unlocked, i.levels_total
-                ),
-                None => "No save yet: play the game once first.".into(),
-            };
             ui.canvas.text(rx + 2, note_y, 12.0, section_col(), &note, false);
         }
         if let Some(a) = act {
@@ -2925,6 +2957,7 @@ fn main() {
         status_at: Instant::now(),
         displays,
         save_info: None,
+        new_player: None,
         backups: Vec::new(),
         backup_ask: None,
         log_scroll: 0,

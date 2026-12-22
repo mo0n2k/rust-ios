@@ -182,9 +182,14 @@ pub struct Info {
 }
 
 impl Info {
+    /// The player data the game will use at its next start. The game's
+    /// first save holds only a "userData-backup-*" copy, so any copy counts.
     pub fn read(sandbox: &Path) -> Option<Info> {
         let d = load(sandbox).ok()?;
-        let u = d.get("AnonymousUserData")?.as_dictionary()?;
+        Some(Info::of(newest(&d)?))
+    }
+
+    pub fn of(u: &Dictionary) -> Info {
         // Count map locations: one is open when any of its setups needs
         // nothing or needs a tag the player has.
         let have = unlocks(u);
@@ -207,7 +212,7 @@ impl Info {
                 open.insert(loc);
             }
         }
-        Some(Info {
+        Info {
             name: u
                 .get("screenname")
                 .and_then(|v| v.as_string())
@@ -247,7 +252,7 @@ impl Info {
                 let beaten = beaten_configs(u);
                 !beaten.is_empty() && beaten.iter().all(|id| has_star(u, id))
             },
-        })
+        }
     }
 }
 
