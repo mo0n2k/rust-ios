@@ -1,0 +1,51 @@
+name: Share something in the Workshop
+description: A theme or a save for the launcher's Workshop page. The launcher's Share button fills in most of this for you.
+title: "Workshop: "
+labels: ["workshop"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Everything here is public, with your GitHub name next to it. Your item shows up in the launcher once it has been looked at and added.
+  - type: input
+    id: kind
+    attributes:
+      label: Kind
+      description: Theme or save.
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: Name
+    validations:
+      required: true
+  - type: input
+    id: author
+    attributes:
+      label: Nickname to show
+      description: Shown in the launcher. It does not have to be your GitHub name.
+    validations:
+      required: true
+  - type: input
+    id: about
+    attributes:
+      label: Short description
+      description: One line, up to 160 characters.
+    validations:
+      required: true
+  - type: textarea
+    id: file
+    attributes:
+      label: File
+      description: Drag the .zip that the launcher made into this box. It is in the workshop/shared folder.
+    validations:
+      required: true
+  - type: checkboxes
+    attributes:
+      label: Before you submit
+      options:
+        - label: I made this myself, and it may be shared in this project for everyone to use.
+          required: true
+        - label: It has no game files, real names or other private details in it.
+          required: true

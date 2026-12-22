@@ -179,6 +179,30 @@ The **Customise** page sets the launcher's colours.
 
 Colours are saved in `launcher_settings.txt` and kept across launches.
 
+## Workshop
+
+Open it with **Extras > Workshop**. It has themes for the launcher, and files made by other players.
+
+**Themes**
+
+* Click a theme to try it. **Use** keeps it, **Cancel** goes back. Leaving the page also goes back.
+* **Back to last theme** returns to the colours you had before.
+* Type a name and press **Save my colours** to keep your own colours as a theme. **Open folder** shows the `.spicetheme` files, which you can send to a friend.
+* To add a file, press **Import file** or drop it on the launcher's window. To remove one of your themes, click its **x**, then **Remove**.
+
+**Community**
+
+* A list of items that were looked at before they were added. Search it, or show one kind, and press **Add**.
+* The launcher only downloads from this project's own folder on GitHub, and checks every file before using it.
+* A **save** is someone else's progress. It becomes a new save, marked as modified, so it can't join legit-only multiplayer rooms. Your own saves are never changed.
+* The list is checked at most once an hour, and only while you are on the page. **Extras > Online workshop catalogue** turns it off; then nothing is downloaded.
+
+**Share**
+
+* Share your colours or your progress. Type a name, a nickname and a short description, then press **Share**. The launcher makes a `.zip` and opens a page on GitHub with the form filled in. Drag the `.zip` into the **File** box and press **Create**. You need a GitHub account.
+* Nothing is sent by itself, and the page is public. A shared save leaves out your player name and IDs.
+* **Only make the file** makes it without opening GitHub.
+
 ## Save profiles and backups
 
 **Save profiles** let you keep several saves side by side, for example a story save and a maxed-out save.
@@ -476,6 +500,7 @@ The launcher looks for a new version when it starts, at most once a day. **Setti
 
 All paths are next to the launcher.
 
+* `workshop/themes`: your launcher themes. `workshop/shared`: files you made on the Workshop's Share page.
 * `touchHLE_apps`: your games (IPA files).
 * `touchHLE_sandbox/com.chillingo.spicepirateshd`: the save being played. The save file is in `Library/Preferences`. **Debug > Open save folder** opens it.
 * `profiles/com.chillingo.spicepirateshd`: your other save profiles, one folder each.
@@ -485,6 +510,7 @@ All paths are next to the launcher.
 * `touchHLE_art_2017`: the optional 2017 menu art (you provide it).
 * `launcher_settings.txt`: the launcher's settings and colours.
 * `launcher_news.json`: the last news and which posts you have opened.
+* `launcher_workshop.json`: the last Workshop catalogue, what you added from it and your last theme.
 * `fake_friends.txt`: the fake friends you edited.
 * `launcher_update.txt`: the update options and when it last looked.
 * `launcher-update`: only there during an update and until the second start after it.

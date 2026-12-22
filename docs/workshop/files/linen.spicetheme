@@ -1,0 +1,10 @@
+{
+  "format": "spicetheme",
+  "version": 1,
+  "name": "Linen",
+  "author": "Rust iOS",
+  "accent": "#3f7d6b",
+  "panel": "#f7f4ee",
+  "sidebar": "#ebe5da",
+  "cards": "#fffdf8"
+}

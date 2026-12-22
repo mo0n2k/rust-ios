@@ -36,11 +36,14 @@ mod real_friends_page;
 mod save;
 mod scorecard;
 mod setup;
+mod shared_save;
 mod stats;
 mod textedit;
+mod themes;
 mod ui;
 mod updater;
 mod updater_page;
+mod workshop;
 
 use sdl2::event::{Event, WindowEvent};
 use sdl2::keyboard::Keycode;
@@ -665,6 +668,8 @@ enum Tab {
     Keybinds,
     Multiplayer,
     Extras,
+    /// Themes and shared files, opened from the Extras page.
+    Workshop,
 }
 
 enum Modification {
@@ -781,6 +786,7 @@ struct App {
     /// News card on the Library page.
     news: news::News,
     updater: updater_page::Updater,
+    workshop: workshop::Page,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -1307,6 +1313,7 @@ impl App {
     fn draw(&mut self, ui: &mut Ui) {
         let running = self.running();
         self.mp.friends.tick(&self.base, running);
+        self.workshop_frame(ui);
         let (w, h) = (W as i32, H as i32);
         let side = 200;
         // Margin around the floating panel, where the blurred backdrop shows.
@@ -1517,6 +1524,7 @@ impl App {
             Tab::Help => ("Help", "Guides and how-tos"),
             Tab::Keybinds => ("Hotkeys", "Keyboard shortcuts in game"),
             Tab::Extras => ("Extras", "Optional features, each with its own switch"),
+            Tab::Workshop => ("Workshop", "Themes and files made by players"),
             Tab::Multiplayer => ("Multiplayer", "Play online with friends, peer to peer"),
         };
         ui.canvas.text(x0, 28, 17.0, text_col(), title, true);
@@ -1622,6 +1630,7 @@ impl App {
             }
             Tab::Help => help::draw(ui, area),
             Tab::Extras => self.draw_extras(ui, area),
+            Tab::Workshop => self.draw_workshop(ui, area),
             Tab::Multiplayer => {
                 let game = self.games.iter().find(|g| g.bundle_id == SPICE).map(|g| g.path.clone());
                 let sandbox = self.sandbox(SPICE);
@@ -2957,7 +2966,7 @@ fn draw_icon(c: &mut Canvas, tab: Tab, cx: f32, cy: f32, col: u32) {
             c.ring(cx + 3.5, cy - 3.5, 3.8, 1.8, col);
             c.line(cx + 0.8, cy - 0.8, cx - 6.5, cy + 6.5, 3.0, col);
         }
-        Tab::Friends => (), // Not in the sidebar.
+        Tab::Friends | Tab::Workshop => (), // Not in the sidebar.
         Tab::Extras => {
             // A plus.
             c.line(cx - 6.5, cy, cx + 6.5, cy, 2.6, col);
@@ -3130,6 +3139,7 @@ fn main() {
         keybinds: keybinds::Page::default(),
         mp: multiplayer::Page::default(),
         news: Default::default(),
+        workshop: Default::default(),
         modification: None,
         mp_env: Vec::new(),
         child: None,

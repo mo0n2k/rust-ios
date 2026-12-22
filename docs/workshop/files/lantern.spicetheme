@@ -1,0 +1,10 @@
+{
+  "format": "spicetheme",
+  "version": 1,
+  "name": "Lantern",
+  "author": "Rust iOS",
+  "accent": "#f2b84b",
+  "panel": "#0d111b",
+  "sidebar": "#070a12",
+  "cards": "#161c2a"
+}

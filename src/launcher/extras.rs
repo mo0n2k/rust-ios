@@ -33,19 +33,31 @@ pub struct Extra {
     pub original: Option<u8>,
 }
 
-pub const EXTRAS: &[Extra] = &[Extra {
-    key: "wave_preview",
-    group: "In a level",
-    label: "Show what is in the next waves",
-    note: "",
-    env: "TOUCHHLE_WAVE_PREVIEW",
-    choices: &[],
-    default: 1,
-    original: Some(0),
-}];
+pub const EXTRAS: &[Extra] = &[
+    Extra {
+        key: "wave_preview",
+        group: "In a level",
+        label: "Show what is in the next waves",
+        note: "",
+        env: "TOUCHHLE_WAVE_PREVIEW",
+        choices: &[],
+        default: 1,
+        original: Some(0),
+    },
+    Extra {
+        key: "workshop_online",
+        group: "Launcher",
+        label: "Online workshop catalogue",
+        note: "Off: nothing is downloaded for the Workshop page.",
+        env: "",
+        choices: &[],
+        default: 1,
+        original: None,
+    },
+];
 
 /// Features with a page of their own: (name, page).
-pub const PAGES: &[(&str, Tab)] = &[];
+pub const PAGES: &[(&str, Tab)] = &[("Workshop: themes and shared files", Tab::Workshop)];
 
 /// The choice for every extra, in [EXTRAS] order.
 #[derive(Clone, PartialEq, Debug)]

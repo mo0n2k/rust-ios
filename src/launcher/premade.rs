@@ -90,8 +90,12 @@ fn maxed_out(dir: &Path) -> Result<(), String> {
     ] {
         editor::set(dir, none, field, editor::Kind::Number(n))?;
     }
-    // Every location counts as seen on the map, so it doesn't play the
-    // "new location" animation for each one.
+    locations_seen(dir)
+}
+
+/// Every location counts as seen on the map, so it doesn't play the
+/// "new location" animation for each one.
+pub(crate) fn locations_seen(dir: &Path) -> Result<(), String> {
     edit(dir, |d| {
         let ids: Vec<Value> = d
             .iter()
@@ -116,7 +120,7 @@ fn plist_path(dir: &Path) -> PathBuf {
         .join(format!("{ID}.plist"))
 }
 
-fn num(v: &Value) -> Option<f64> {
+pub(crate) fn num(v: &Value) -> Option<f64> {
     match v {
         Value::Real(r) => Some(*r),
         Value::Integer(i) => i.as_signed().map(|i| i as f64),
@@ -129,13 +133,16 @@ fn is_user_key(k: &str) -> bool {
     k == "AnonymousUserData" || k.starts_with("userData-backup-")
 }
 
-fn users(d: &mut Dictionary) -> impl Iterator<Item = &mut Dictionary> {
+pub(crate) fn users(d: &mut Dictionary) -> impl Iterator<Item = &mut Dictionary> {
     d.iter_mut()
         .filter(|(k, _)| is_user_key(k))
         .filter_map(|(_, v)| v.as_dictionary_mut())
 }
 
-fn edit(dir: &Path, f: impl FnOnce(&mut Dictionary) -> Result<(), String>) -> Result<(), String> {
+pub(crate) fn edit(
+    dir: &Path,
+    f: impl FnOnce(&mut Dictionary) -> Result<(), String>,
+) -> Result<(), String> {
     let mut d = Value::from_file(plist_path(dir))
         .ok()
         .and_then(|v| v.into_dictionary())
@@ -161,18 +168,30 @@ pub fn create(
     name: &str,
     which: Option<&Premade>,
 ) -> Result<String, String> {
+    let Some(which) = which else {
+        p.create(name, false)?;
+        return Ok(format!("Made \"{}\": a fresh start.", clean_name(name)));
+    };
+    let name = create_from(game, p, name, which.modified, |dir| build(game, dir, which))?;
+    Ok(format!("Made \"{name}\" from the {} save.", which.name))
+}
+
+/// Makes a new save profile that `build` fills, and gives its name. Never
+/// touches an existing save.
+pub fn create_from(
+    game: &Path,
+    p: &Profiles,
+    name: &str,
+    modified: bool,
+    build: impl FnOnce(&Path) -> Result<(), String>,
+) -> Result<String, String> {
     // Read the game's data first, so a missing game makes no empty profile.
-    if which.is_some() {
-        crate::first_save::new_player(game)?;
-    }
+    crate::first_save::new_player(game)?;
     p.create(name, false)?;
     let name = clean_name(name);
-    let Some(which) = which else {
-        return Ok(format!("Made \"{name}\": a fresh start."));
-    };
     let dir = p.save_folder(&name);
-    let built = build(game, &dir, which).and_then(|_| {
-        if which.modified {
+    let built = build(&dir).and_then(|_| {
+        if modified {
             touchHLE::p2p::legit::mark(&dir).map_err(|e| format!("Could not mark the save: {e}"))
         } else {
             Ok(())
@@ -183,7 +202,7 @@ pub fn create(
         let _ = fs::remove_dir_all(&dir);
         return Err(e);
     }
-    Ok(format!("Made \"{name}\" from the {} save.", which.name))
+    Ok(name)
 }
 
 // ---------- the menu ----------
@@ -218,7 +237,7 @@ impl Menu {
 }
 
 impl App {
-    fn spice_game(&self) -> Option<PathBuf> {
+    pub(crate) fn spice_game(&self) -> Option<PathBuf> {
         self.selected()
             .filter(|g| g.bundle_id == SPICE)
             .or_else(|| self.games.iter().find(|g| g.bundle_id == SPICE))
@@ -441,6 +460,31 @@ mod tests {
             tags.contains(&"tut") && tags.contains(&"mo1_sp"),
             "{tags:?}"
         );
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    /// A shared save on the game's new player, as add_save in workshop.rs.
+    #[test]
+    fn shared_progress_becomes_a_working_save() {
+        let (d, game) = folder("shared");
+        let dir = d.join("save");
+        crate::first_save::create(&dir, &game).unwrap();
+        let text = br#"{"format":"spicesave","version":1,"name":"Story","player":{
+            "xppoints":1e6,"spice":12,"up_other":4,"unlocks":["tut"],"stats":{"GamesWon":9}}}"#;
+        let shared = crate::shared_save::Shared::parse(text).unwrap();
+        shared.apply(&dir).unwrap();
+        locations_seen(&dir).unwrap();
+        let u = user(&dir);
+        assert_eq!(u.get("spice"), Some(&Value::Real(12.0)));
+        assert!(num(u.get("level").unwrap()).unwrap() > 1.0);
+        assert!(!u.contains_key("up_other"), "not in this game");
+        assert!(u.contains_key("tower_locations"), "the game's own data stays");
+        // Shared again, it is the same progress.
+        let again = crate::shared_save::Shared::from_sandbox(&dir, "Story", "").unwrap();
+        for part in ["\"spice\":12.0", "\"GamesWon\":9.0", "[\"tut\"]"] {
+            let text = String::from_utf8(again.to_bytes()).unwrap();
+            assert!(text.contains(part), "{part} in {text}");
+        }
         let _ = fs::remove_dir_all(&d);
     }
 

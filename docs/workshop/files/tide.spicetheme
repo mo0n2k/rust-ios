@@ -1,0 +1,10 @@
+{
+  "format": "spicetheme",
+  "version": 1,
+  "name": "Tide",
+  "author": "Rust iOS",
+  "accent": "#5fd6c4",
+  "panel": "#08161a",
+  "sidebar": "#040d10",
+  "cards": "#0f2328"
+}

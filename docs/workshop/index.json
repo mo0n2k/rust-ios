@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "canyon",
+      "kind": "theme",
+      "name": "Canyon",
+      "author": "Rust iOS",
+      "about": "Red rock in the last sun.",
+      "file": "files/canyon.spicetheme",
+      "size": 180,
+      "sha256": "e4610e3d0ec87fef4a2cde386af472be9e238fff34ee1c0343f5d63d2bccd628"
+    },
+    {
+      "id": "lantern",
+      "kind": "theme",
+      "name": "Lantern",
+      "author": "Rust iOS",
+      "about": "Warm lamp light on a dark blue night.",
+      "file": "files/lantern.spicetheme",
+      "size": 181,
+      "sha256": "71e33892bac1b022583133343a0283aa57699c43076e3d49b9d83a3982846e38"
+    },
+    {
+      "id": "linen",
+      "kind": "theme",
+      "name": "Linen",
+      "author": "Rust iOS",
+      "about": "A light, warm theme for bright rooms.",
+      "file": "files/linen.spicetheme",
+      "size": 179,
+      "sha256": "66864e30d58a6308309752919bf37f2fbc8d4d61eb10a9b028a56e405573ca11"
+    },
+    {
+      "id": "orchid",
+      "kind": "theme",
+      "name": "Orchid",
+      "author": "Rust iOS",
+      "about": "Soft pink on dark purple grey.",
+      "file": "files/orchid.spicetheme",
+      "size": 180,
+      "sha256": "137f6af5aea15a40e87e318aed95ad4a7cfb673978f72605bc282018ba32813c"
+    },
+    {
+      "id": "tide",
+      "kind": "theme",
+      "name": "Tide",
+      "author": "Rust iOS",
+      "about": "Deep sea green with a bright foam accent.",
+      "file": "files/tide.spicetheme",
+      "size": 178,
+      "sha256": "800f819be9dd1ab0f52bacc8e924bc50e19fade9abeb11999b920040ab6a68b9"
+    }
+  ]
+}

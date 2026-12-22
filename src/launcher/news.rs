@@ -59,7 +59,7 @@ struct Post {
 
 /// Drops control and invisible formatting characters (line breaks stay if
 /// `lines`) and cuts the text at `max` characters.
-fn clean(s: &str, max: usize, lines: bool) -> String {
+pub(crate) fn clean(s: &str, max: usize, lines: bool) -> String {
     let mut chars = s
         .chars()
         .map(|c| if c == '\t' { ' ' } else { c })
@@ -150,7 +150,7 @@ fn posts(v: &Value) -> Option<Vec<Post>> {
 
 // ---------- fetching ----------
 
-/// Test hook: TOUCHHLE_NEWS_BASE=http://127.0.0.1:<port> reads news.json from
+/// Test hook: TOUCHHLE_NEWS_BASE=http://127.0.0.1:<port> reads these files from
 /// a server on this computer. Any other address is ignored.
 fn base_url(hook: Option<String>) -> String {
     hook.filter(|u| {
@@ -161,6 +161,12 @@ fn base_url(hook: Option<String>) -> String {
 }
 
 fn fetch() -> Option<Vec<Post>> {
+    posts(&serde_json::from_slice(&download("news.json", MAX_BYTES, &[])?).ok()?)
+}
+
+/// Downloads a file from the repo's `docs` folder, at most `max` bytes.
+/// `extra` options of curl come last, so they win over the usual ones.
+pub(crate) fn download(file: &str, max: u64, extra: &[&str]) -> Option<Vec<u8>> {
     let base = base_url(std::env::var("TOUCHHLE_NEWS_BASE").ok());
     let proto = if base.starts_with("https:") {
         "=https"
@@ -169,8 +175,9 @@ fn fetch() -> Option<Vec<Post>> {
     };
     let mut child = assets::curl()
         .args(["-f", "--max-time", "20", "--proto", proto])
-        .args(["--max-filesize", &MAX_BYTES.to_string()])
-        .arg(format!("{base}/news.json"))
+        .args(["--max-filesize", &max.to_string()])
+        .args(extra)
+        .arg(format!("{base}/{file}"))
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
         .spawn()
@@ -180,17 +187,14 @@ fn fetch() -> Option<Vec<Post>> {
     let read = child
         .stdout
         .take()?
-        .take(MAX_BYTES + 1)
+        .take(max + 1)
         .read_to_end(&mut data);
-    if read.is_err() || data.len() as u64 > MAX_BYTES {
+    if read.is_err() || data.len() as u64 > max {
         let _ = child.kill();
         let _ = child.wait();
         return None;
     }
-    if !child.wait().ok()?.success() {
-        return None;
-    }
-    posts(&serde_json::from_slice(&data).ok()?)
+    child.wait().ok()?.success().then_some(data)
 }
 
 // ---------- cache ----------
@@ -254,14 +258,14 @@ impl Cache {
     }
 }
 
-fn unix_now() -> u64 {
+pub(crate) fn unix_now() -> u64 {
     SystemTime::now()
         .duration_since(SystemTime::UNIX_EPOCH)
         .map_or(0, |d| d.as_secs())
 }
 
 /// How long until the next check. A clock that was set back checks now.
-fn wait_left(checked: u64, now: u64) -> Duration {
+pub(crate) fn wait_left(checked: u64, now: u64) -> Duration {
     match now.checked_sub(checked) {
         Some(ago) => EVERY.saturating_sub(Duration::from_secs(ago)),
         None => Duration::ZERO,
@@ -412,7 +416,7 @@ impl News {
 
 /// Text without the symbols the launcher's font lacks (mostly emoji), which
 /// would show as boxes. Letters stay, so a missing alphabet is noticeable.
-fn drawable(c: &Canvas, s: &str) -> String {
+pub(crate) fn drawable(c: &Canvas, s: &str) -> String {
     let s: String = s
         .chars()
         .filter(|&ch| ch == '\n' || ch.is_alphanumeric() || c.has_glyph(ch))
@@ -421,7 +425,7 @@ fn drawable(c: &Canvas, s: &str) -> String {
 }
 
 /// `s` cut with an ellipsis to fit `max_w`.
-fn fit(c: &Canvas, s: &str, size: f32, bold: bool, max_w: i32) -> String {
+pub(crate) fn fit(c: &Canvas, s: &str, size: f32, bold: bool, max_w: i32) -> String {
     let mut s = s.to_string();
     if c.text_width(size, &s, bold) <= max_w {
         return s;

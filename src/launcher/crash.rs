@@ -23,6 +23,7 @@ use std::io::{Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
 use std::process::ExitStatus;
 
+pub use report::encode;
 pub use watch::test_hook;
 
 /// A launcher crash is written here and read at the next start.

@@ -18,6 +18,8 @@ pub enum Kind {
     Image,
     Zip,
     Folder,
+    /// A theme, save or other file for the Workshop page.
+    Workshop,
 }
 
 impl Kind {
@@ -27,6 +29,7 @@ impl Kind {
             Kind::Image => "Choose a picture",
             Kind::Zip => "Choose the server files (.zip)",
             Kind::Folder => "Choose the server files folder",
+            Kind::Workshop => "Choose a workshop file",
         }
     }
     /// (description, extensions) for the filter.
@@ -36,6 +39,7 @@ impl Kind {
             Kind::Image => ("Pictures (*.png, *.jpg)", &["png", "jpg", "jpeg"]),
             Kind::Zip => ("Zip files (*.zip)", &["zip"]),
             Kind::Folder => ("Folders", &[]),
+            Kind::Workshop => ("Workshop files", crate::workshop::EXTS),
         }
     }
 }

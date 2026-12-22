@@ -456,7 +456,7 @@ fn sha256_block(h: &mut [u32; 8], block: &[u8]) {
 }
 
 /// The SHA-256 of a stream, in lowercase hex.
-fn sha256(mut r: impl Read) -> io::Result<String> {
+pub(crate) fn sha256(mut r: impl Read) -> io::Result<String> {
     let mut h = [
         0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab,
         0x5be0cd19,

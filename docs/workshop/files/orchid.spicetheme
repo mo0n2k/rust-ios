@@ -1,0 +1,10 @@
+{
+  "format": "spicetheme",
+  "version": 1,
+  "name": "Orchid",
+  "author": "Rust iOS",
+  "accent": "#f08cc8",
+  "panel": "#15111a",
+  "sidebar": "#0c0910",
+  "cards": "#201a28"
+}

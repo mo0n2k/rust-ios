@@ -1,0 +1,10 @@
+{
+  "format": "spicetheme",
+  "version": 1,
+  "name": "Canyon",
+  "author": "Rust iOS",
+  "accent": "#e8734a",
+  "panel": "#1a100c",
+  "sidebar": "#100906",
+  "cards": "#281a14"
+}
