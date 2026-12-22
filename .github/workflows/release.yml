@@ -82,7 +82,13 @@ jobs:
         run: |
           git fetch --tags --force origin
           git submodule update --init
-          git describe --always
+          version=$(git describe --always --tags)
+          echo "$version"
+          # A release must call itself by its tag.
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::This build would call itself $version instead of $GITHUB_REF_NAME"
+            exit 1
+          fi
 
       - name: Install Linux packages
         if: runner.os == 'Linux'
