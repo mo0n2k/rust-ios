@@ -215,6 +215,186 @@ pub fn context(kind: &'static str) {
     }
 }
 
+/// Textures at least this wide are followed from upload to draw on macOS, or
+/// anywhere with `TOUCHHLE_GL_DIAG=2`. Reading them back takes a moment, once.
+const BIG: GLsizei = 2048;
+/// Different draws to log per big texture: another part of the picture, or
+/// the same part going from invisible to faded to solid.
+const BIG_DRAWS: usize = 16;
+/// A big texture that still has draws to log.
+struct Big {
+    tex: GLint,
+    /// The different draws logged so far.
+    draws: Vec<String>,
+    /// The picture, kept until the first draw in case the driver lost it.
+    pixels: Vec<u8>,
+}
+static BIG_TEXTURES: Mutex<Vec<Big>> = Mutex::new(Vec::new());
+static BIG_LEFT: AtomicUsize = AtomicUsize::new(0);
+
+fn follow_big() -> bool {
+    static ON: OnceLock<bool> = OnceLock::new();
+    *ON.get_or_init(|| {
+        enabled() && (cfg!(target_os = "macos") || std::env::var("TOUCHHLE_GL_DIAG").is_ok_and(|v| v == "2"))
+    })
+}
+
+fn visible_percent(rgba: &[u8]) -> f32 {
+    let seen = rgba.chunks_exact(4).filter(|p| p[3] != 0).count();
+    seen as f32 * 400.0 / rgba.len().max(1) as f32
+}
+
+/// After a big RGBA picture was uploaded: log how much of it is visible.
+pub unsafe fn big_upload(width: GLsizei, height: GLsizei, pixels: *const GLvoid) {
+    if !follow_big() || width < BIG || height < BIG || pixels.is_null() {
+        return;
+    }
+    let data = std::slice::from_raw_parts(pixels.cast::<u8>(), width as usize * height as usize * 4);
+    let tex = get_i(gl21::TEXTURE_BINDING_2D);
+    let mut list = BIG_TEXTURES.lock().unwrap();
+    list.retain(|t| t.tex != tex);
+    list.push(Big {
+        tex,
+        draws: Vec::new(),
+        pixels: data.to_vec(),
+    });
+    BIG_LEFT.store(list.len(), Ordering::Relaxed);
+    log!(
+        "GL big texture {} uploaded: {}x{}, {:.1}% visible",
+        tex,
+        width,
+        height,
+        visible_percent(data)
+    );
+}
+
+/// Before a draw: for the first draws with a big texture, log what the driver
+/// really holds and where the corners end up on the screen (-1 to 1). If the
+/// driver lost the picture on its way from the other context, send it again.
+pub unsafe fn big_draw(first: GLint, count: GLsizei) {
+    if BIG_LEFT.load(Ordering::Relaxed) == 0 || gl21::IsEnabled(gl21::TEXTURE_2D) != gl21::TRUE {
+        return;
+    }
+    let tex = get_i(gl21::TEXTURE_BINDING_2D);
+    let mut list = BIG_TEXTURES.lock().unwrap();
+    let Some(i) = list.iter().position(|t| t.tex == tex) else {
+        return;
+    };
+    let (mut mv, mut pr, mut color) = ([0f32; 16], [0f32; 16], [0f32; 4]);
+    gl21::GetFloatv(gl21::MODELVIEW_MATRIX, mv.as_mut_ptr());
+    gl21::GetFloatv(gl21::PROJECTION_MATRIX, pr.as_mut_ptr());
+    gl21::GetFloatv(gl21::CURRENT_COLOR, color.as_mut_ptr());
+    let mul = |m: &[f32; 16], v: [f32; 4]| -> [f32; 4] {
+        std::array::from_fn(|r| (0..4).map(|c| m[c * 4 + r] * v[c]).sum())
+    };
+    // Only plain float arrays in the app's memory, which is what games use.
+    let read = |ty, size, stride, ptr, buf, i: usize| -> Option<[f32; 4]> {
+        let n = get_i(size) as usize;
+        if get_i(ty) as GLenum != gl21::FLOAT || get_i(buf) != 0 || !(2..=4).contains(&n) {
+            return None;
+        }
+        let step = match get_i(stride) {
+            0 => n * 4,
+            s => s as usize,
+        };
+        let mut p: *mut GLvoid = std::ptr::null_mut();
+        #[allow(clippy::unnecessary_mut_passed)]
+        gl21::GetPointerv(ptr, &mut p);
+        if p.is_null() {
+            return None;
+        }
+        let mut out = [0.0, 0.0, 0.0, 1.0];
+        let at = p.cast::<u8>().add(i * step).cast::<f32>();
+        for (k, o) in out.iter_mut().enumerate().take(n) {
+            *o = at.add(k).read_unaligned();
+        }
+        Some(out)
+    };
+    let mut corners = String::new();
+    let mut part = format!("{}", (color[3] * 1.99).ceil());
+    for i in first as usize..first as usize + count.clamp(0, 4) as usize {
+        let v = read(
+            gl21::VERTEX_ARRAY_TYPE,
+            gl21::VERTEX_ARRAY_SIZE,
+            gl21::VERTEX_ARRAY_STRIDE,
+            gl21::VERTEX_ARRAY_POINTER,
+            gl21::VERTEX_ARRAY_BUFFER_BINDING,
+            i,
+        );
+        let t = read(
+            gl21::TEXTURE_COORD_ARRAY_TYPE,
+            gl21::TEXTURE_COORD_ARRAY_SIZE,
+            gl21::TEXTURE_COORD_ARRAY_STRIDE,
+            gl21::TEXTURE_COORD_ARRAY_POINTER,
+            gl21::TEXTURE_COORD_ARRAY_BUFFER_BINDING,
+            i,
+        );
+        if let Some(v) = v {
+            let p = mul(&pr, mul(&mv, v));
+            corners += &format!(" ({:.3}, {:.3}, {:.3})", p[0] / p[3], p[1] / p[3], p[2] / p[3]);
+            part += &format!(" {:.1} {:.1}", p[0] / p[3], p[1] / p[3]);
+        }
+        if let Some(t) = t {
+            corners += &format!("=tex ({:.4}, {:.4})", t[0], t[1]);
+            part += &format!(" {:.3} {:.3}", t[0], t[1]);
+        }
+    }
+    if list[i].draws.contains(&part) {
+        return;
+    }
+    list[i].draws.push(part);
+    let nth = list[i].draws.len();
+    let sent = std::mem::take(&mut list[i].pixels);
+    if nth == BIG_DRAWS {
+        list.remove(i);
+        BIG_LEFT.store(list.len(), Ordering::Relaxed);
+    }
+    drop(list);
+    let mut holds = String::new();
+    if nth == 1 {
+        let (mut w, mut h) = (0, 0);
+        gl21::GetTexLevelParameteriv(gl21::TEXTURE_2D, 0, gl21::TEXTURE_WIDTH, &mut w);
+        gl21::GetTexLevelParameteriv(gl21::TEXTURE_2D, 0, gl21::TEXTURE_HEIGHT, &mut h);
+        let mut px = vec![0u8; w as usize * h as usize * 4];
+        let (align, row) = (get_i(gl21::PACK_ALIGNMENT), get_i(gl21::PACK_ROW_LENGTH));
+        gl21::PixelStorei(gl21::PACK_ALIGNMENT, 1);
+        gl21::PixelStorei(gl21::PACK_ROW_LENGTH, 0);
+        gl21::GetTexImage(
+            gl21::TEXTURE_2D,
+            0,
+            gl21::RGBA,
+            gl21::UNSIGNED_BYTE,
+            px.as_mut_ptr().cast(),
+        );
+        gl21::PixelStorei(gl21::PACK_ALIGNMENT, align);
+        gl21::PixelStorei(gl21::PACK_ROW_LENGTH, row);
+        check("glGetTexImage", || format!("{w}x{h}"));
+        let (want, got) = (visible_percent(&sent), visible_percent(&px));
+        holds = format!(", the driver holds {w}x{h}, {got:.1}% visible");
+        if got < want / 2.0 && sent.len() == px.len() {
+            let (align, row) = (get_i(gl21::UNPACK_ALIGNMENT), get_i(gl21::UNPACK_ROW_LENGTH));
+            gl21::PixelStorei(gl21::UNPACK_ALIGNMENT, 1);
+            gl21::PixelStorei(gl21::UNPACK_ROW_LENGTH, 0);
+            gl21::TexSubImage2D(
+                gl21::TEXTURE_2D,
+                0,
+                0,
+                0,
+                w,
+                h,
+                gl21::RGBA,
+                gl21::UNSIGNED_BYTE,
+                sent.as_ptr().cast(),
+            );
+            gl21::PixelStorei(gl21::UNPACK_ALIGNMENT, align);
+            gl21::PixelStorei(gl21::UNPACK_ROW_LENGTH, row);
+            check("glTexSubImage2D (sent again)", || format!("{w}x{h}"));
+            holds += &format!(" instead of {want:.1}%, SENT AGAIN");
+        }
+    }
+    log!("GL big texture {tex} draw {nth}{holds}: colour {color:?}, corners{corners}");
+}
+
 /// Before a draw call: log its state the first time this state is seen.
 pub unsafe fn draw(call: &str, mode: GLenum, count: GLsizei, index_type: GLenum, indices: usize) {
     if !enabled() || DRAWS_FULL.load(Ordering::Relaxed) {

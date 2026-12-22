@@ -1373,6 +1373,7 @@ impl GLES for GLES1OnGL2<'_> {
 
         diag::context("draws");
         diag::draw("glDrawArrays", mode, count, 0, first as usize);
+        diag::big_draw(first, count);
         gl21::DrawArrays(mode, first, count);
         diag::check("glDrawArrays", || format!("mode {mode:#x} count {count}"));
 
@@ -1661,6 +1662,15 @@ impl GLES for GLES1OnGL2<'_> {
         diag::check("glTexImage2D", || {
             format!("level {level} internal {internalformat:#x} {width}x{height} format {format:#x} type {type_:#x}")
         });
+        if level == 0 && format == gl21::RGBA && type_ == gl21::UNSIGNED_BYTE {
+            diag::big_upload(width, height, pixels);
+        }
+        // Apple's driver copies big pictures later. Another context may draw
+        // this one next, so wait until it's really there.
+        #[cfg(target_os = "macos")]
+        if width >= 2048 && height >= 2048 {
+            gl21::Finish();
+        }
     }
     unsafe fn TexSubImage2D(
         &mut self,
