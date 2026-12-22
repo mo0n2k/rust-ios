@@ -828,6 +828,12 @@ pub fn prepare(
             install.root.display()
         ))
     };
+    // The release files are swapped in this folder, so a file must be
+    // creatable here. The work folder may be left from an earlier try, so
+    // making it alone proves nothing.
+    let probe = install.root.join(format!(".update-probe-{}", std::process::id()));
+    fs::write(&probe, b"").map_err(cant)?;
+    let _ = fs::remove_file(&probe);
     fs::create_dir_all(&install.work).map_err(cant)?;
     let lock = install
         .lock()
