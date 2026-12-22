@@ -187,6 +187,14 @@ fn current_room(env: &mut Environment) -> Room {
     }
 }
 
+/// The name of the level being played, or "".
+pub fn level_name(env: &mut Environment) -> String {
+    let room = current_room(env);
+    let configs = p2p::game::user_data_value(env, "configs");
+    let places = p2p::game::user_data_value(env, "tower_locations");
+    level(room, false, &configs, &places).name
+}
+
 /// Looks a room up in the game's tables of levels and places.
 fn level(room: Room, lobby: bool, configs: &Value, places: &Value) -> Level {
     let find = |list: &Value, matches: &dyn Fn(&Value) -> bool| -> Value {

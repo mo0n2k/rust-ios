@@ -194,6 +194,8 @@ fn objc_msgSend_inner(
     crate::hotkeys::on_message(env, receiver, selector);
     let selector = if crate::p2p::active() {
         crate::p2p::game::on_message(env, receiver, selector)
+    } else if crate::p2p::record::on() {
+        crate::p2p::game::on_message_alone(env, receiver, selector)
     } else {
         selector
     };

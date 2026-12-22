@@ -98,7 +98,9 @@ pub fn should_ask(env: &Environment) -> bool {
         return false;
     }
     let won = WON.load(Ordering::Relaxed);
-    let kind = if !won && (crate::hotkeys::waves(env).is_some() || crate::p2p::game::in_game()) {
+    let kind = if crate::p2p::watch::watching() {
+        return false;
+    } else if !won && (crate::hotkeys::waves(env).is_some() || crate::p2p::game::in_game()) {
         Kind::Level
     } else if save_failed() {
         Kind::SaveFailed

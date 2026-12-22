@@ -11,6 +11,10 @@
 //! - `TOUCHHLE_MP_LEGIT_ONLY=1`: as host, refuse players with edited saves.
 //! - `TOUCHHLE_NET_STATS=0..3`: connection panel (off, simple, detailed, full).
 //! - `TOUCHHLE_MP_NAME=<name>`: name shown to others (else the game's name).
+//! - `TOUCHHLE_SPECTATORS=1`: as host, let others watch.
+//! - `TOUCHHLE_MP_WATCH=1`: only watch the game being joined (see [watch]).
+//! - `TOUCHHLE_REPLAY=<file>`: watch a replay.
+//! - `TOUCHHLE_REPLAYS=1`: record levels as replays (see [record]).
 //! - `TOUCHHLE_MP_SMOOTH=0`: the original game's enemy movement (see [enemies]).
 
 pub mod competition;
@@ -20,8 +24,11 @@ pub mod legit;
 pub mod net;
 pub mod overlay;
 pub mod proto;
+pub mod record;
+pub mod replay;
 pub mod room;
 pub mod stats;
+pub mod watch;
 
 use serde_json::Value;
 use std::path::{Path, PathBuf};
@@ -38,6 +45,8 @@ pub fn active() -> bool {
 pub enum Role {
     Host { port: u16 },
     Client { host: String, port: u16 },
+    /// Nobody else: a replay plays (see [watch]).
+    Replay,
 }
 
 /// Connection panel detail level (cycled in game with F2).
@@ -163,7 +172,18 @@ pub(crate) fn write_status(state: &str, code: &str, msg: &str) {
 /// Reads the environment and starts hosting or joining. Called once at
 /// startup, before the app runs, with the app's IPA or .app path.
 pub fn start(bundle_path: &Path) {
-    let role = if let Ok(port) = std::env::var("TOUCHHLE_MP_HOST") {
+    let mut replay = None;
+    let role = if let Some(file) = std::env::var_os("TOUCHHLE_REPLAY") {
+        match replay::read(Path::new(&file)) {
+            Ok(r) => replay = Some(r),
+            Err(e) => {
+                log!("Replays: {}", e);
+                game::show_later(&e);
+                return;
+            }
+        }
+        Role::Replay
+    } else if let Ok(port) = std::env::var("TOUCHHLE_MP_HOST") {
         Role::Host {
             port: port.trim().parse().unwrap_or(proto::DEFAULT_PORT),
         }
@@ -201,8 +221,17 @@ pub fn start(bundle_path: &Path) {
         if ipa == proto::STOCK_IPA_SHA1 { " (stock 1.14)" } else { "" },
         if legit { "unedited" } else { "edited" }
     );
+    let watch = std::env::var("TOUCHHLE_MP_WATCH").is_ok_and(|v| v == "1");
+    match role {
+        Role::Client { .. } if watch => watch::begin(false),
+        Role::Replay => watch::begin(true),
+        _ => {}
+    }
     match game::Session::start(role, ipa, legit, legit_only, name) {
         Ok(()) => {
+            if let Some(replay) = replay {
+                game::play_replay(replay);
+            }
             ACTIVE.store(true, Ordering::Relaxed);
             // The frame-rate watermark shows our ping and the host's address.
             crate::perf_overlay::set_ping_source(current_ping_ms);

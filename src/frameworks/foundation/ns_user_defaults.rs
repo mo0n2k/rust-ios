@@ -310,6 +310,9 @@ pub const CLASSES: ClassExports = objc_classes! {
 
 - (bool)synchronize {
     let changed = State::get(env).dirty_since.take().is_some();
+    if crate::p2p::watch::watching() {
+        return true; // Watching never changes the save.
+    }
     // Note: only app domain dict gets synchronized!
     let plist_file_path_dir = env.fs.home_directory()
         .join("Library")

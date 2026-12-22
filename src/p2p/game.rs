@@ -10,7 +10,7 @@
 
 use super::net::{now_ms, Net, NetEvent};
 use super::room::{self, Out, Phase, Room, To};
-use super::{int, proto, stats, write_status, NetStats, Role};
+use super::{int, proto, record, stats, watch, write_status, NetStats, Role};
 use crate::frameworks::foundation::ns_string::{self, get_static_str};
 use crate::frameworks::foundation::NSInteger;
 use crate::objc::{id, msg, msg_class, nil, SEL};
@@ -37,6 +37,7 @@ pub fn address() -> Option<String> {
     with(|s| match &s.role {
         Role::Host { port } => format!("hosting :{port}"),
         Role::Client { host, port } => format!("{host}:{port}"),
+        Role::Replay => "replay".into(),
     })
 }
 
@@ -73,6 +74,9 @@ struct Sels {
     enter_room: u32,
     draw: u32,
     sync_failed: u32,
+    save: u32,
+    do_save: u32,
+    do_save_dict: u32,
 }
 static SELS: std::sync::OnceLock<Sels> = std::sync::OnceLock::new();
 
@@ -105,6 +109,9 @@ pub fn install(objc: &crate::objc::ObjC) {
         enter_room: get("enterRoom:"),
         draw: get("drawView:"),
         sync_failed: get("handleSyncFailed"),
+        save: get("saveUserData"),
+        do_save: get("doSaveUserData"),
+        do_save_dict: get("doSaveUserDataDictionary:"),
     });
 }
 
@@ -173,6 +180,9 @@ pub fn on_message(env: &mut Environment, receiver: id, selector: SEL) -> SEL {
         *env.cpu.regs_mut() = regs;
         return selector;
     }
+    if (bits == s.save || bits == s.do_save || bits == s.do_save_dict) && watch::watching() {
+        return sel_from(s.noop);
+    }
     if bits == s.room_async && class_is(env, receiver, "TDPlayer") {
         let regs = *env.cpu.regs();
         let roomid = regs[2] as i32;
@@ -203,6 +213,9 @@ pub fn on_message(env: &mut Environment, receiver: id, selector: SEL) -> SEL {
     if bits == s.back && class_is(env, receiver, "MatchMakingViewController") {
         LOBBY_OPEN.store(false, Ordering::Relaxed);
         with(|s| s.lobby_closed());
+        if watch::watching() {
+            watch::leave_in(0.0);
+        }
         return selector;
     }
     if bits == s.enter_room && class_is(env, receiver, "EAGLView") {
@@ -220,6 +233,61 @@ pub fn on_message(env: &mut Environment, receiver: id, selector: SEL) -> SEL {
         return selector;
     }
     selector
+}
+
+/// The same while a level played alone is recorded: only listens.
+pub fn on_message_alone(env: &mut Environment, receiver: id, selector: SEL) -> SEL {
+    let Some(s) = SELS.get() else {
+        return selector;
+    };
+    let bits = sel_bits(selector);
+    if bits == 0
+        || (bits != s.offline_req && bits != s.get_post)
+        || !class_is(env, receiver, "TDPlayer")
+    {
+        return selector;
+    }
+    let regs = *env.cpu.regs();
+    let module: id = id_from(regs[2]);
+    let mut send = selector;
+    if module != nil {
+        let module = ns_string::to_rust_string(env, module).to_string();
+        if bits == s.offline_req && module == "broadcast" {
+            let params = to_json(env, id_from(regs[3]));
+            if let Some((kind, data)) = room::broadcast_event(&params) {
+                record::event(&kind, &data);
+            }
+        } else if bits == s.get_post && module == "snapshot" {
+            let post: id = env
+                .mem
+                .read(crate::mem::Ptr::<id, false>::from_bits(regs[13]));
+            if let Some(snapshot) = read_snapshot(env, post) {
+                record::event("gameSync", &room::sync_data(snapshot, 1));
+            }
+            // Only made for the recording: there is no server to send it to.
+            send = sel_from(s.noop);
+        }
+    }
+    *env.cpu.regs_mut() = regs;
+    send
+}
+
+/// Alone: has the game make a snapshot, which [on_message_alone] picks up.
+pub(super) fn ask_for_snapshot(env: &mut Environment) {
+    inject(
+        env,
+        &json!({"type": "doSendSnapshot", "data": {"requestid": 1}, "R": "RCPTID"}),
+    );
+}
+
+/// The game's data about the open room.
+pub(super) fn room_data(env: &mut Environment) -> Option<Value> {
+    let p = player(env);
+    if p == nil || msg![env; p demo] {
+        return None;
+    }
+    let room: id = msg![env; p roomData];
+    (room != nil).then(|| to_json(env, room))
 }
 
 fn with<R>(f: impl FnOnce(&mut Session) -> R) -> Option<R> {
@@ -350,7 +418,7 @@ pub(crate) fn user_data_value(env: &mut Environment, key: &'static str) -> Value
     to_json(env, v)
 }
 
-fn inject(env: &mut Environment, body: &Value) {
+pub(super) fn inject(env: &mut Environment, body: &Value) {
     let p = player(env);
     if p == nil {
         return;
@@ -378,7 +446,7 @@ fn alert(env: &mut Environment, text: &str) {
 }
 
 /// What the lobby shows for this player.
-fn my_profile(env: &mut Environment) -> Value {
+pub(super) fn my_profile(env: &mut Environment) -> Value {
     let p = player(env);
     let ud: id = if p == nil { nil } else { msg![env; p userData] };
     let mut m = serde_json::Map::new();
@@ -444,7 +512,7 @@ fn request(env: &mut Environment, module: id, params: id) -> bool {
         _ => false,
     };
     if !take {
-        return false;
+        return watch::watching() && watch::changes_save(&module);
     }
     let params = to_json(env, params);
     if std::env::var_os("TOUCHHLE_MP_DEBUG").is_some() && module != "lagometer" {
@@ -500,6 +568,22 @@ fn snapshot_posted(env: &mut Environment, get: id, post: id) {
         return;
     }
     let get = to_json(env, get);
+    let Some(data) = read_snapshot(env, post) else {
+        return;
+    };
+    if std::env::var_os("TOUCHHLE_MP_DEBUG").is_some() {
+        log!("Multiplayer: snapshot body {}", data);
+    }
+    with(|s| {
+        s.request(
+            "snapshot",
+            json!({"requestid": get["requestid"], "data": data}),
+        )
+    });
+}
+
+/// The snapshot the game made, with what the others need added to it.
+fn read_snapshot(env: &mut Environment, post: id) -> Option<Value> {
     let post = to_json(env, post);
     let data = if post["data"].is_null() {
         post.clone()
@@ -513,8 +597,8 @@ fn snapshot_posted(env: &mut Environment, get: id, post: id) {
         v => v,
     };
     if !data.is_object() {
-        log!("Multiplayer: unreadable snapshot {}", get["requestid"]);
-        return;
+        log!("Multiplayer: unreadable snapshot");
+        return None;
     }
     // The game leaves towers out (the server kept its own list); without
     // them every gameSync would remove all towers, so read the host's.
@@ -523,15 +607,11 @@ fn snapshot_posted(env: &mut Environment, get: id, post: id) {
     if let Some(n) = data.as_object_mut().and_then(|m| m.remove("tower_nukes")) {
         data["nukes"] = n;
     }
-    if std::env::var_os("TOUCHHLE_MP_DEBUG").is_some() {
-        log!("Multiplayer: snapshot body {}", data);
+    // Not the game's: for those who watch, who earn nothing themselves.
+    if let Some(level) = record::Level::open(env) {
+        data["viewMoney"] = json!(level.money);
     }
-    with(|s| {
-        s.request(
-            "snapshot",
-            json!({"requestid": get["requestid"], "data": data}),
-        )
-    });
+    Some(data)
 }
 
 /// Off (TOUCHHLE_MP_SMOOTH=0) for the original game's enemy movement.
@@ -550,20 +630,22 @@ fn snapshot_age() -> f64 {
 }
 
 /// This game's towers in a stable, comparable form for desync checks.
-fn tower_summary(env: &mut Environment) -> Vec<Value> {
-    let mut t: Vec<Value> = host_towers(env)
-        .into_iter()
-        .map(|t| json!([t["x"], t["y"], t["type"], t["player"], t["level"]]))
-        .collect();
+pub(super) fn tower_summary(env: &mut Environment) -> Vec<Value> {
+    let mut t: Vec<Value> = host_towers(env).iter().map(tower_key).collect();
     t.sort_by_key(|v| v.to_string());
     t
+}
+
+/// A snapshot's tower as it is in a [tower_summary].
+pub(super) fn tower_key(t: &Value) -> Value {
+    json!([t["x"], t["y"], t["type"], t["player"], t["level"]])
 }
 
 /// Events that give a player whose towers are `theirs` the host's towers
 /// (`mine`, both as [tower_summary] lists): towers the host doesn't have go,
 /// ones it has come back. A tower that only differs in level is left to the
 /// snapshot, which carries levels.
-fn tower_fixes(mine: &[Value], theirs: &[Value]) -> Vec<Value> {
+pub(super) fn tower_fixes(mine: &[Value], theirs: &[Value]) -> Vec<Value> {
     // Everything but the level: tile, type and owner.
     let same = |a: &Value, b: &Value| (0..4).all(|i| a[i] == b[i]);
     let remove = theirs
@@ -687,6 +769,7 @@ fn unzip_map(
 }
 
 fn lobby_opened(env: &mut Environment, config: i32) {
+    watch::lobby_opened();
     LOBBY_OPEN.store(true, Ordering::Relaxed);
     let host = with(|s| matches!(s.role, Role::Host { .. })).unwrap_or(false);
     if host {
@@ -745,6 +828,23 @@ enum Link {
     Hosting,
     Reconnecting(u32),
     Closed(String),
+}
+
+/// Someone watching this host's game. Not a player: the room knows nothing of
+/// them.
+struct Spectator {
+    conn: u32,
+    /// Their lobby is open, so they are told about it and taken into the game.
+    lobby: bool,
+    /// Their level is open: they get everything that happens.
+    live: bool,
+}
+
+/// More than enough, and it keeps the host's upload small.
+const MAX_SPECTATORS: usize = 8;
+
+fn spectators_allowed() -> bool {
+    std::env::var("TOUCHHLE_SPECTATORS").is_ok_and(|v| v == "1")
 }
 
 enum Action {
@@ -806,6 +906,11 @@ pub struct Session {
     rates: stats::Rates,
     last_rates: f64,
     last_peers: f64,
+    spectators: Vec<Spectator>,
+    /// Host: what opened the running match here, for those who come to watch.
+    opened: Option<Value>,
+    /// The replay being watched.
+    feed: Option<watch::Feed>,
 }
 
 const SNAPSHOT_EVERY_MS: f64 = 5000.0;
@@ -848,15 +953,30 @@ impl Session {
                 }
             },
             Role::Client { host, port } => (Net::join(host.clone(), *port), Link::Connecting),
+            Role::Replay => (Net::empty(), Link::Connected),
         };
         let host = matches!(role, Role::Host { .. });
-        let session = Session {
+        let mut session = Session::new(role, net, link);
+        session.ipa = ipa;
+        session.legit = legit;
+        session.legit_only = legit_only;
+        session.name = name;
+        if session.role != Role::Replay {
+            write_status(if host { "hosting" } else { "connecting" }, "", "");
+        }
+        *SESSION.lock().unwrap() = Some(session);
+        Ok(())
+    }
+
+    fn new(role: Role, net: Net, link: Link) -> Session {
+        let host = matches!(role, Role::Host { .. });
+        Session {
             role,
             net,
-            ipa,
-            legit,
-            legit_only,
-            name,
+            ipa: String::new(),
+            legit: false,
+            legit_only: false,
+            name: None,
             profile: None,
             link,
             my_slot: if host { 1 } else { 0 },
@@ -891,10 +1011,10 @@ impl Session {
             rates: stats::Rates::new(),
             last_rates: 0.0,
             last_peers: 0.0,
-        };
-        write_status(if host { "hosting" } else { "connecting" }, "", "");
-        *SESSION.lock().unwrap() = Some(session);
-        Ok(())
+            spectators: Vec::new(),
+            opened: None,
+            feed: None,
+        }
     }
 
     fn is_host(&self) -> bool {
@@ -949,6 +1069,7 @@ impl Session {
             "legit_only": self.legit_only,
             "ipa": self.ipa,
             "playing": self.room.phase != Phase::Lobby,
+            "watch": spectators_allowed(),
         });
     }
 
@@ -981,6 +1102,12 @@ impl Session {
 
     /// A request from this player's own game.
     fn request(&mut self, module: &str, params: Value) {
+        if self.feed.is_some() {
+            return self.replay_request(module);
+        }
+        if watch::watching() && !watch::may_ask(module) {
+            return;
+        }
         if module == "broadcast" && params["type"] == "playerIsReady" && self.watch == 2 {
             self.local_ready.get_or_insert(now_ms());
         }
@@ -990,6 +1117,12 @@ impl Session {
                 self.last_sync = Some(now_ms());
             }
             if module == "gameOver" {
+                self.opened = None;
+                for s in &mut self.spectators {
+                    if std::mem::take(&mut s.live) {
+                        self.net.send(s.conn, &json!({"t": "over"}));
+                    }
+                }
                 self.room.game_over(1);
                 self.update_beacon();
                 return;
@@ -998,6 +1131,11 @@ impl Session {
             self.deliver(out);
             self.update_beacon();
         } else if self.link == Link::Connected {
+            if module == "broadcast" {
+                if let Some((kind, data)) = room::broadcast_event(&params) {
+                    record::event(&kind, &data);
+                }
+            }
             self.net
                 .send(0, &json!({"t": "req", "module": module, "params": params}));
         }
@@ -1005,6 +1143,9 @@ impl Session {
 
     fn deliver(&mut self, out: Vec<(To, Out)>) {
         for (to, o) in out {
+            if let (Out::Evt(t, d), To::All | To::Others(_)) = (&o, to) {
+                self.shown(t, d);
+            }
             let slots: Vec<u8> = match to {
                 To::Slot(s) => vec![s],
                 To::All => self.room.players.iter().map(|p| p.slot).collect(),
@@ -1031,8 +1172,117 @@ impl Session {
         }
     }
 
+    /// Host: something happened in the match, whoever did it. Those who
+    /// watch and the recording get all of it.
+    fn shown(&self, kind: &str, data: &Value) {
+        record::event(kind, data);
+        for s in self.spectators.iter().filter(|s| s.live) {
+            self.net
+                .send(s.conn, &json!({"t": "evt", "type": kind, "data": data}));
+        }
+    }
+
+    /// Host: what the host's own lobby and game were just told, for those who
+    /// watch. They see the match from the host's side.
+    fn show_room(&mut self, body: &Value) {
+        let starts = body["roomData"]["numplayers"].as_i64().unwrap_or(0) >= 2;
+        if starts {
+            self.opened = Some(body.clone());
+        }
+        for s in self.spectators.iter().filter(|s| s.lobby) {
+            self.net.send(s.conn, &json!({"t": "resp", "body": body}));
+            if starts {
+                self.net
+                    .send(s.conn, &json!({"t": "evt", "type": "gameStarted", "data": {}}));
+            }
+        }
+    }
+
+    /// Host: a request of someone who watches. Nothing here reaches the room.
+    fn spectator_msg(&mut self, conn: u32, msg: &Value) {
+        let Some(i) = self.spectators.iter().position(|s| s.conn == conn) else {
+            return;
+        };
+        match (msg["t"].as_str(), msg["module"].as_str()) {
+            (Some("bye"), _) => self.closed(conn, "left".into()),
+            (Some("req"), Some("joinGame" | "quickmatch" | "matchMaking" | "room")) => {
+                if std::mem::replace(&mut self.spectators[i].lobby, true) {
+                    return;
+                }
+                if let Some(room) = self.room.lobby_room_data() {
+                    self.net
+                        .send(conn, &json!({"t": "resp", "body": {"roomData": room}}));
+                }
+                // None once the others have left: then the next match is shown.
+                let opened = self.opened.as_ref();
+                if let Some(body) = opened.filter(|_| self.room.phase != Phase::Lobby) {
+                    self.net.send(conn, &json!({"t": "resp", "body": body}));
+                    self.net
+                        .send(conn, &json!({"t": "evt", "type": "gameStarted", "data": {}}));
+                }
+            }
+            (Some("req"), Some("roomReady")) => {
+                self.spectators[i].live = true;
+                if self.room.phase == Phase::Playing {
+                    for (kind, data) in self.room.begin_events() {
+                        self.net
+                            .send(conn, &json!({"t": "evt", "type": kind, "data": data}));
+                    }
+                    // Everything so far is in the next snapshot.
+                    self.last_snapshot_ask = 0.0;
+                }
+            }
+            _ => {}
+        }
+    }
+
+    /// Replay: answers the game in place of a host.
+    fn replay_request(&mut self, module: &str) {
+        let Some(feed) = &self.feed else { return };
+        let out = match module {
+            "joinGame" if self.watch == 0 => vec![
+                Out::Resp(feed.start()),
+                Out::Evt("gameStarted".into(), json!({})),
+            ],
+            "roomReady" => {
+                let slots = 1..=room::MAX_PLAYERS as u8;
+                room::begin_events(slots)
+                    .into_iter()
+                    .map(|(kind, data)| Out::Evt(kind, data))
+                    .collect()
+            }
+            _ => return,
+        };
+        for o in out {
+            self.local(o);
+        }
+    }
+
+    /// Replay: plays what is due by the level's own clock.
+    fn play(&mut self, level: record::Level) {
+        let Some(feed) = &mut self.feed else { return };
+        if !level.running || self.watch != 2 {
+            return;
+        }
+        let due = feed.due(level.clock);
+        if feed.over(level.clock) && level.result == 0 {
+            watch::say("The replay is over.");
+            watch::leave_in(5000.0);
+        }
+        for (kind, data) in due {
+            self.local(Out::Evt(kind, data));
+        }
+    }
+
     /// Something for this player's own game.
     fn local(&mut self, o: Out) {
+        if self.is_host() {
+            if let Out::Resp(body) = &o {
+                self.show_room(body);
+            }
+        } else if let Out::Evt(kind, data) = &o {
+            record::event(kind, data);
+        }
         match o {
             Out::Evt(t, d) => {
                 if t == "gameSync" {
@@ -1136,6 +1386,7 @@ impl Session {
                 "name": self.my_name(),
                 "legit": self.legit,
                 "profile": self.profile,
+                "watch": watch::watching(),
             });
             self.net.send(0, &hello);
         }
@@ -1144,7 +1395,7 @@ impl Session {
             self.ping_n += 1;
             let ids: Vec<u32> = if self.is_host() {
                 self.slots.keys().copied().collect()
-            } else if self.link == Link::Connected {
+            } else if self.link == Link::Connected && self.feed.is_none() {
                 vec![0]
             } else {
                 Vec::new()
@@ -1166,7 +1417,8 @@ impl Session {
                 .into_iter()
                 .map(|(n, s, p, l)| json!([n, s, p, l]))
                 .collect();
-            for &conn in self.slots.keys() {
+            let watchers = self.spectators.iter().map(|s| &s.conn);
+            for &conn in self.slots.keys().chain(watchers) {
                 self.net.send(conn, &json!({"t": "peers", "list": list}));
             }
         }
@@ -1175,7 +1427,7 @@ impl Session {
         // missed sync (once per gap), same as on the host.
         // Counted from this game's own start, not from the room being built.
         let clock = clock_start(self.local_ready, self.watch_since, now);
-        let client_start = if !self.is_host() && self.watch == 2 {
+        let client_start = if !self.is_host() && self.watch == 2 && self.feed.is_none() {
             clock
         } else {
             None
@@ -1256,6 +1508,9 @@ impl Session {
                 .chars()
                 .take(24)
                 .collect::<String>();
+            if msg["watch"] == json!(true) {
+                return self.spectator_hello(conn, &name, &msg);
+            }
             let check = proto::check_hello(&msg, &self.ipa, self.legit_only).and_then(|_| {
                 if self.room.phase != Phase::Lobby {
                     Err(proto::Refusal::Started)
@@ -1308,7 +1563,7 @@ impl Session {
             return;
         }
         let Some(&slot) = self.slots.get(&conn) else {
-            return;
+            return self.spectator_msg(conn, &msg);
         };
         match kind {
             "req" => {
@@ -1325,6 +1580,39 @@ impl Session {
             "bye" => self.closed(conn, "left".into()),
             _ => {}
         }
+    }
+
+    /// Host: someone wants to watch. The players are not told, and an edited
+    /// save doesn't matter.
+    fn spectator_hello(&mut self, conn: u32, name: &str, msg: &Value) {
+        let check = proto::check_hello(msg, &self.ipa, false).and_then(|_| {
+            if !spectators_allowed() {
+                Err(proto::Refusal::NoWatching)
+            } else if self.spectators.len() >= MAX_SPECTATORS {
+                Err(proto::Refusal::WatchersFull)
+            } else {
+                Ok(())
+            }
+        });
+        if let Err(r) = check {
+            log!("Multiplayer: {} may not watch: {}", name, r.code());
+            self.net.send_and_close(conn, &r.to_msg());
+            return;
+        }
+        log!("Multiplayer: {} is watching", name);
+        self.spectators.retain(|s| s.conn != conn);
+        self.spectators.push(Spectator {
+            conn,
+            lobby: false,
+            live: false,
+        });
+        self.net.send(
+            conn,
+            &json!({
+                "t": "welcome", "slot": 1, "host": self.my_name(), "build": proto::build_id(),
+                "mode": self.room.template.as_ref().map(|t| room::mode_name(int(&t["gametype"]))),
+            }),
+        );
     }
 
     /// Host: compare each player's reported towers with the host game's
@@ -1394,18 +1682,16 @@ impl Session {
                     "",
                     &format!("Joined {}", msg["host"].as_str().unwrap_or("the host")),
                 );
-                if LOBBY_OPEN.load(Ordering::Relaxed) {
+                watch::say("");
+                if watch::watching() && IN_GAME.load(Ordering::Relaxed) {
+                    // Back after losing the connection: catch up.
+                    self.request("roomReady", json!({}));
+                } else if LOBBY_OPEN.load(Ordering::Relaxed) {
                     // The lobby was opened before the connection was up.
                     self.request("joinGame", json!({}));
                 } else if std::env::var("TOUCHHLE_MP_AUTO_LOBBY").is_ok_and(|v| v == "1") {
                     // Rows of the three modes on the multiplayer screen.
-                    let row = match msg["mode"].as_str() {
-                        Some("Competition") => 0.78,
-                        Some("Camps") => 0.59,
-                        _ => 0.68,
-                    };
-                    // The menus need time to load after a cold start.
-                    self.auto_lobby = Some((self.started + 25000.0, 0, 0, row));
+                    self.go_to_lobby(msg["mode"].as_str());
                 }
             }
             "refuse" => {
@@ -1456,6 +1742,8 @@ impl Session {
                     }
                 }
             }
+            // Only sent to those who watch.
+            "over" => watch::say("The game is over."),
             "resp" => self.local(Out::Resp(msg["body"].clone())),
             "info" => self.local(Out::Info(msg["msg"].as_str().unwrap_or("").to_string())),
             "peers" => {
@@ -1487,9 +1775,22 @@ impl Session {
         }
     }
 
+    /// Has the menus walked to the lobby of a mode.
+    fn go_to_lobby(&mut self, mode: Option<&str>) {
+        let row = match mode {
+            Some("Competition") => 0.78,
+            Some("Camps") => 0.59,
+            _ => 0.68,
+        };
+        // The menus need time to load after a cold start.
+        self.auto_lobby = Some((self.started + 25000.0, 0, 0, row));
+    }
+
     fn closed(&mut self, conn: u32, why: String) {
         stats::forget(conn);
         if self.is_host() {
+            // Nobody needs to know that a spectator left.
+            self.spectators.retain(|s| s.conn != conn);
             if let Some(slot) = self.slots.remove(&conn) {
                 log!("Multiplayer: player {} disconnected: {}", slot, why);
                 let out = self.room.remove_player(slot);
@@ -1596,6 +1897,15 @@ impl Session {
     }
 }
 
+/// Plays `replay` in the session just started.
+pub(super) fn play_replay(replay: super::replay::Replay) {
+    with(|s| {
+        let feed = watch::Feed::new(replay);
+        s.go_to_lobby(Some(room::mode_name(feed.gametype())));
+        s.feed = Some(feed);
+    });
+}
+
 pub fn stats_snapshot() -> Option<NetStats> {
     SESSION.lock().unwrap().as_ref().map(|s| s.stats())
 }
@@ -1628,6 +1938,9 @@ fn pump(env: &mut Environment) {
             });
         } else if watch.0 == 2 && room == 0 {
             log!("Multiplayer: game over, back in the menus");
+            if watch::watching() {
+                watch::leave_in(0.0);
+            }
             IN_GAME.store(false, Ordering::Relaxed);
             with(|s| {
                 s.watch = 0;
@@ -1635,6 +1948,10 @@ fn pump(env: &mut Environment) {
             });
         } else if watch.0 == 1 && now_ms() - watch.1 > 60_000.0 {
             log!("Multiplayer: the room was never built");
+            if watch::watching() {
+                watch::say("This level could not be opened.");
+                watch::leave_in(5000.0);
+            }
             IN_GAME.store(false, Ordering::Relaxed);
             with(|s| s.watch = 0);
         }
@@ -1652,6 +1969,7 @@ fn pump(env: &mut Environment) {
     })
     .unwrap_or((false, false, 0.0, false));
     if smooth() {
+        // A replay's recorded snapshots decide, as a host's do.
         super::enemies::host_decides_bases(env, playing && !is_host);
         if playing && is_host {
             // A base fell: tell the others now, not with the next snapshot.
@@ -1667,7 +1985,7 @@ fn pump(env: &mut Environment) {
     if playing && is_host && pending {
         let mine = tower_summary(env);
         with(|s| s.verify_checks(&mine));
-    } else if playing && !is_host && now_ms() - last_check >= CHECK_EVERY_MS {
+    } else if playing && !is_host && !watch::watching() && now_ms() - last_check >= CHECK_EVERY_MS {
         let mine = tower_summary(env);
         with(|s| {
             s.last_check = now_ms();
@@ -1676,13 +1994,24 @@ fn pump(env: &mut Environment) {
             }
         });
     }
-    let actions: Vec<Action> = with(|s| {
+    let level = watch::replaying()
+        .then(|| record::Level::open(env))
+        .flatten();
+    let mut actions: Vec<Action> = with(|s| {
         s.tick();
+        if let Some(level) = level {
+            s.play(level);
+        }
         s.inbox.drain(..).collect()
     })
     .unwrap_or_default();
+    if watch::watching() {
+        let held = watch::release(env).into_iter().map(Action::Inject);
+        actions.splice(0..0, held);
+    }
     for a in actions {
         match a {
+            Action::Inject(body) if watch::watching() && watch::hold(env, &body) => {}
             Action::Inject(body) => {
                 log_dbg!("Multiplayer: event {}", body);
                 if std::env::var_os("TOUCHHLE_MP_DEBUG").is_some() && body["type"] != "gameSync" {
@@ -1701,12 +2030,17 @@ fn pump(env: &mut Environment) {
                 } else {
                     inject(env, &body);
                 }
+                if body["type"] == "gameSync" && watch::watching() {
+                    watch::after_sync(env, &body);
+                }
                 if (body["type"] == "buildingPlaced" || body["type"] == "gameSync")
                     && std::env::var_os("TOUCHHLE_MP_DEBUG").is_some()
                 {
                     probe_tables(env);
                 }
             }
+            // Its button could not be pressed while watching a level.
+            Action::Alert(m) if watch::watching() => watch::say(&m),
             Action::Alert(m) => alert(env, &m),
         }
     }
@@ -1766,6 +2100,34 @@ mod tests {
         assert_eq!(fixes[1]["type"], "buildingPlaced");
         assert_eq!(fixes[1]["data"]["building"]["x"], 3);
         assert!(tower_fixes(&host, &host).is_empty());
+    }
+
+    #[test]
+    fn spectators_take_no_part() {
+        let mut s = Session::new(Role::Host { port: 0 }, Net::empty(), Link::Hosting);
+        s.legit_only = true;
+        let hello = json!({"t": "hello", "proto": proto::PROTOCOL, "build": proto::build_id(),
+            "ipa": "", "name": "Eve", "watch": true});
+        std::env::set_var("TOUCHHLE_SPECTATORS", "0");
+        s.host_msg(9, hello.clone());
+        assert!(s.spectators.is_empty(), "switched off");
+        std::env::set_var("TOUCHHLE_SPECTATORS", "1");
+        for conn in 0..12 {
+            s.host_msg(conn, hello.clone());
+        }
+        assert_eq!(s.spectators.len(), MAX_SPECTATORS);
+        for module in ["joinGame", "roomReady", "gameOver", "placeBuilding", "broadcast", "chat"] {
+            s.host_msg(3, json!({"t": "req", "module": module,
+                "params": {"type": "waveLaunched", "data": {}}}));
+        }
+        assert!(s.spectators[3].lobby && s.spectators[3].live);
+        s.host_msg(3, json!({"t": "bye"}));
+        s.closed(4, "gone".into());
+        assert_eq!(s.spectators.len(), MAX_SPECTATORS - 2);
+        // Nobody joined, nobody left, and the host's game heard nothing.
+        assert!(s.slots.is_empty() && s.inbox.is_empty());
+        assert!(!s.room.players.iter().any(|p| p.slot != 1));
+        assert!(s.room.phase == Phase::Lobby);
     }
 
     #[test]

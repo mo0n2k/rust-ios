@@ -31,13 +31,15 @@ pub enum Action {
 }
 
 /// Every variable the page may set, so a launch can clear them first.
-pub const ENV_VARS: [&str; 6] = [
+pub const ENV_VARS: [&str; 8] = [
     "TOUCHHLE_MP_AUTO_LOBBY",
     "TOUCHHLE_MP_HOST",
     "TOUCHHLE_MP_JOIN",
     "TOUCHHLE_MP_LEGIT_ONLY",
     "TOUCHHLE_NET_STATS",
     "TOUCHHLE_MP_NAME",
+    "TOUCHHLE_MP_WATCH",
+    "TOUCHHLE_REPLAY",
 ];
 
 #[derive(Clone)]
@@ -57,6 +59,8 @@ struct Found {
     rtt: f64,
     /// Why it can't be joined, if it can't.
     blocked: Option<String>,
+    /// Its host lets others watch, also while it is being played.
+    watch: bool,
     legit_only: bool,
     seen: Instant,
 }
@@ -237,6 +241,17 @@ impl Page {
         Some(Action::Launch(env, format!("Joining {shown}...")))
     }
 
+    /// The same, only to look.
+    fn watch(&mut self, base: &Path, addr: &str) -> Option<Action> {
+        let mut env = match self.join(base, addr)? {
+            Action::Launch(env, _) => env,
+            // An invite link: its own question comes first.
+            other => return Some(other),
+        };
+        env.push(("TOUCHHLE_MP_WATCH", "1".into()));
+        Some(Action::Launch(env, "Opening the game to watch...".into()))
+    }
+
     fn host(&mut self, base: &Path) -> Option<Action> {
         let port = self.port();
         self.save(base);
@@ -261,6 +276,9 @@ impl Page {
                     let players = info["players"].as_u64().unwrap_or(0);
                     let max = info["max"].as_u64().unwrap_or(0);
                     let legit_only = info["legit_only"].as_bool().unwrap_or(false);
+                    let same_ipa = self.ipa.as_deref().is_none_or(|m| ipa.is_empty() || m == ipa);
+                    let same = proto_v == proto::PROTOCOL as u64 && build == proto::build_id();
+                    let watch = info["watch"].as_bool() == Some(true) && same && same_ipa;
                     let blocked = if proto_v != proto::PROTOCOL as u64 || build != proto::build_id() {
                         Some(format!("Different version ({build}); update both to the same build"))
                     } else if self.ipa.as_deref().is_some_and(|m| !ipa.is_empty() && m != ipa) {
@@ -282,6 +300,7 @@ impl Page {
                         max,
                         rtt: info["rtt"].as_f64().unwrap_or(0.0),
                         blocked,
+                        watch,
                         legit_only,
                         seen: now,
                     };
@@ -404,9 +423,18 @@ impl Page {
             }
         }
         // Second row: save the address under a name.
-        ui.canvas.row_text(x0 + 18, r + ROW, ROW, muted(), "Keep it in Saved servers", false);
+        ui.canvas.row_text(x0 + 18, r + ROW, ROW, muted(), "Only watch, or keep it", false);
         let sx = x0 + colw - 18 - 66;
         let sy = r + ROW + (ROW - 30) / 2;
+        if ui.pill(sx - 74, sy, 66, 30, "Watch", control()) && can_join {
+            let addr = if ui.typing() { ui.typed_text() } else { &self.direct };
+            let addr = addr.trim().to_string();
+            if addr.is_empty() {
+                self.note = Some((false, "Type the host's address first.".into()));
+            } else {
+                act = self.watch(base, &addr);
+            }
+        }
         if ui.pill(sx, sy, 66, 30, "Save", control()) {
             let addr = self.direct.trim().to_string();
             if proto::parse_address(&addr).is_some() && !self.saved.iter().any(|s| s.addr == addr) {
@@ -490,11 +518,17 @@ impl Page {
                         tx -= tw + 8;
                         ui.small_tag(tx, y + 9, "LEGIT ONLY", accent());
                     }
+                    let watch = f.watch;
                     if (hov || sel) && ok && can_join {
                         tx -= 70;
                         if ui.pill(tx, y + 5, 60, 26, "Join", accent()) {
-                            let a = f.addr.to_string();
-                            act = self.join(base, &a);
+                            act = self.join(base, &key);
+                        }
+                    }
+                    if (hov || sel) && watch && can_join {
+                        tx -= 70;
+                        if ui.pill(tx, y + 5, 62, 26, "Watch", control()) {
+                            act = self.watch(base, &key);
                         }
                     }
                     if ui.clicked(x0, y, colw, LR - 4) {
@@ -532,6 +566,10 @@ impl Page {
                             if ui.pill(tx, y + 5, 60, 26, "Join", accent()) {
                                 act = self.join(base, &s.addr);
                             }
+                            tx -= 70;
+                            if ui.pill(tx, y + 5, 62, 26, "Watch", control()) {
+                                act = self.watch(base, &s.addr);
+                            }
                         }
                     }
                     if !star_hit && ui.clicked(x0 + 26, y, colw - 26, LR - 4) {
@@ -552,7 +590,10 @@ impl Page {
                     if (hov || sel) && can_join && ui.pill(x0 + colw - 14 - 60, y + 5, 60, 26, "Join", accent()) {
                         act = self.join(base, &a);
                     }
-                    if ui.clicked(x0, y, colw - 80, LR - 4) {
+                    if (hov || sel) && can_join && ui.pill(x0 + colw - 14 - 130, y + 5, 62, 26, "Watch", control()) {
+                        act = self.watch(base, &a);
+                    }
+                    if ui.clicked(x0, y, colw - 150, LR - 4) {
                         self.selected = Some(a.clone());
                         self.direct = a.clone();
                         if ui.double && can_join {
