@@ -13,7 +13,7 @@ It needs an **application ID** from Discord. The ID is public. Until one is set 
 5. In `src/presence.rs`, put the number between the quotes of `APP_ID`:
 
    ```rust
-   pub const APP_ID: &str = "123456789012345678";
+   pub const APP_ID: &str = "<the number>";
    ```
 
 6. Build, turn the switch on in the launcher, and start a game with the Discord app open.
