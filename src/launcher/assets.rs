@@ -968,6 +968,83 @@ pub struct Page {
     /// Height of the page's content last frame (for scrolling).
     content_h: i32,
     inited: bool,
+    /// Whole-file check of the listed files that are here: the folder count
+    /// and size it ran for, and the damaged files it found (None: running).
+    whole: Option<((usize, u64), Arc<Mutex<Option<usize>>>)>,
+}
+
+/// How complete the server files are, against the game's own list.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Have {
+    /// No game in the library to read the list from.
+    NoList,
+    /// A download or import is running, or the files are being checked.
+    Busy,
+    /// Files the game lists, how many are missing, and how many damaged.
+    Counted {
+        listed: usize,
+        missing: usize,
+        damaged: usize,
+    },
+}
+
+impl Have {
+    pub fn all(self) -> bool {
+        matches!(self, Have::Counted { listed, missing: 0, damaged: 0 } if listed > 0)
+    }
+
+    /// A short line saying it, and its colour.
+    pub fn line(self) -> (String, u32) {
+        match self {
+            Have::NoList => ("Add the game first: its data lists the files.".into(), muted()),
+            Have::Busy => ("Checking the server files...".into(), muted()),
+            Have::Counted { listed, .. } if self.all() => {
+                (format!("You have all the server files ({listed})"), GOOD)
+            }
+            Have::Counted { listed, missing, .. } if missing == listed => {
+                ("No server files yet".into(), BAD)
+            }
+            Have::Counted { listed, missing, damaged } => {
+                let t = if missing == 0 {
+                    format!("{damaged} of {listed} server files are damaged")
+                } else if damaged > 0 {
+                    format!("{missing} of {listed} server files are missing, {damaged} damaged")
+                } else {
+                    format!("{missing} of {listed} server files are missing")
+                };
+                (t, BAD)
+            }
+        }
+    }
+}
+
+/// The round mark before a [Have] line: a check when everything is here, a
+/// "!" when files are missing, a ring otherwise.
+pub fn have_mark(ui: &mut Ui, cx: f32, cy: f32, r: f32, have: Have) {
+    let c = &mut ui.canvas;
+    match have {
+        _ if have.all() => {
+            c.circle(cx, cy, r, GOOD);
+            let k = on_color(GOOD);
+            let s = r / 8.0;
+            let t = 1.8 * s.max(1.0);
+            c.line(cx - 3.5 * s, cy, cx - 1.0 * s, cy + 3.0 * s, t, k);
+            c.line(cx - 1.0 * s, cy + 3.0 * s, cx + 4.0 * s, cy - 3.0 * s, t, k);
+        }
+        Have::Counted { .. } => {
+            c.circle(cx, cy, r, BAD);
+            let size = (r * 1.3).max(11.0);
+            c.text_centered(
+                cx as i32,
+                (cy - size / 2.0 - 1.0) as i32,
+                size,
+                on_color(BAD),
+                "!",
+                true,
+            );
+        }
+        _ => c.ring(cx, cy, r - 1.0, 1.6, muted()),
+    }
 }
 
 impl Page {
@@ -1013,6 +1090,49 @@ impl Page {
             self.present = Some((files.len(), bytes));
         }
         self.present.unwrap_or_default()
+    }
+
+    /// How complete the folder is. Listed files that are here are checked
+    /// whole (zips entry by entry) in the background, once per change.
+    pub fn have(&mut self, base: &Path, game: Option<&Path>) -> Have {
+        let key = self.present(base);
+        if self.list(game).is_none() {
+            return Have::NoList;
+        }
+        if self.busy() {
+            return Have::Busy;
+        }
+        let list = self.list.as_ref().and_then(|(_, l)| l.as_ref()).unwrap();
+        let here: Vec<String> = list
+            .iter()
+            .filter(|a| self.installed.contains(&a.rel))
+            .map(|a| a.rel.clone())
+            .collect();
+        let (listed, missing) = (list.len(), list.len() - here.len());
+        if self.whole.as_ref().is_none_or(|(k, _)| *k != key) {
+            let root = base.join(DIR);
+            let slot = Arc::new(Mutex::new(None));
+            let s2 = slot.clone();
+            std::thread::spawn(move || {
+                let bad = here.iter().filter(|r| verify(&root.join(r), r).is_err()).count();
+                *s2.lock().unwrap() = Some(bad);
+            });
+            self.whole = Some((key, slot));
+        }
+        match *self.whole.as_ref().unwrap().1.lock().unwrap() {
+            None => Have::Busy,
+            Some(damaged) => Have::Counted {
+                listed,
+                missing,
+                damaged,
+            },
+        }
+    }
+
+    /// How far the running job is (0 to 1).
+    pub fn job_fraction(&self) -> Option<f32> {
+        let p = self.job.as_ref()?.progress.lock().unwrap();
+        (!p.finished && p.total > 0).then(|| p.done as f32 / p.total as f32)
     }
 
     /// Starts downloading the files `game` lists. Returns a status line.
@@ -1199,23 +1319,42 @@ impl Page {
         // ---- left: the files ----
         ui.section(x0, y0, "Game server files");
         let r = ui.card(x0, y0 + 18, colw, 3);
-        let have = if count == 0 {
-            "None yet".to_string()
-        } else {
-            format!("{count} files, {}", mb(bytes))
-        };
-        ui.row(x0, r, colw, "In this folder", true);
-        let tw = ui.canvas.text_width(13.0, &have, false);
+        // What is here: a check when every listed file is, else a warning.
+        let state = self.have(base, game);
+        let size = if count == 0 { String::new() } else { mb(bytes) };
+        let tw = ui.canvas.text_width(13.0, &size, false);
         ui.canvas.text(
             x0 + colw - 18 - tw,
             r + (ROW - 13) / 2,
             13.0,
             muted(),
-            &have,
+            &size,
             false,
         );
+        have_mark(ui, (x0 + 28) as f32, (r + ROW / 2) as f32, 9.0, state);
+        let (line, col) = state.line();
+        ui.canvas.push_clip(x0 + 14, r, colw - 28 - tw - 10, ROW);
+        ui.canvas
+            .row_text(x0 + 46, r, ROW, col, &line, state != Have::Busy);
+        ui.canvas.pop_clip();
         let busy = self.busy();
-        if ui.action_row(x0, r + ROW, colw, "Download game assets", !busy) {
+        let label = match self.job_fraction() {
+            Some(f) => format!("Downloading... {}%", (f * 100.0) as u32),
+            None if count == 0 => "Download game assets (about 120 MB)".to_string(),
+            None => "Download game assets".to_string(),
+        };
+        ui.row(x0, r + ROW, colw, &label, true);
+        let (bw, bh) = (104, 30);
+        let bcol = if busy || state.all() { control() } else { accent() };
+        if ui.pill(
+            x0 + colw - 14 - bw,
+            r + ROW + (ROW - bh) / 2,
+            bw,
+            bh,
+            if state.all() { "Check" } else { "Download" },
+            bcol,
+        ) && !busy
+        {
             status = Some(self.download(base, game));
         }
         if ui.action_row(x0, r + 2 * ROW, colw, "Open server files folder", true) {
