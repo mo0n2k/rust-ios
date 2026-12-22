@@ -45,6 +45,23 @@ pub fn in_game() -> bool {
     IN_GAME.load(Ordering::Relaxed)
 }
 
+/// True while the lobby of an online game is open.
+pub fn lobby_open() -> bool {
+    super::active() && LOBBY_OPEN.load(Ordering::Relaxed)
+}
+
+/// How many players are connected, this one included.
+pub fn player_count() -> usize {
+    with(|s| {
+        if s.is_host() {
+            s.room.players.len()
+        } else {
+            s.peers.len()
+        }
+    })
+    .unwrap_or(0)
+}
+
 #[derive(Default)]
 struct Sels {
     noop: u32,
@@ -222,7 +239,7 @@ fn make_pump(env: &mut Environment) {
 
 /// A game object (dictionaries, arrays, strings, numbers) as JSON, walked
 /// on the host side (the game's own JSON writer is slow in the emulator).
-fn to_json(env: &mut Environment, obj: id) -> Value {
+pub(crate) fn to_json(env: &mut Environment, obj: id) -> Value {
     to_json_depth(env, obj, 0)
 }
 
@@ -316,7 +333,7 @@ fn player(env: &mut Environment) -> id {
     msg_class![env; TDSession player]
 }
 
-fn user_data_value(env: &mut Environment, key: &'static str) -> Value {
+pub(crate) fn user_data_value(env: &mut Environment, key: &'static str) -> Value {
     let p = player(env);
     if p == nil {
         return Value::Null;
@@ -667,11 +684,19 @@ fn lobby_opened(env: &mut Environment, config: i32) {
             .unwrap_or(Value::Null);
         let offline = user_data_value(env, "offlineConfigs");
         let mut template = room::template_for(&entry, &offline);
-        // The map grid lets Camps put spawns and extra camps on walkable tiles.
-        if let (Some(t), Some(grid)) = (
-            template.as_mut(),
-            room::Grid::load(&room::assets_root(), int(&entry["map"])),
-        ) {
+        // The map grid lets extra bases and Camps spawns go on walkable tiles.
+        let map = int(&entry["map"]);
+        let mut grid = room::Grid::load(&room::assets_root(), map);
+        if grid.is_none() && int(&entry["gametype"]) == room::COMPETITION {
+            // Without the server files, the game's own copy of the map.
+            let xml = format!("maps/map_{map}.xml");
+            let downloads = env.fs.home_directory().join("Library/Caches/downloads");
+            grid = [downloads.join(&xml), env.bundle.bundle_path().join(&xml)]
+                .iter()
+                .filter_map(|path| env.fs.read(path).ok())
+                .find_map(|bytes| room::Grid::parse(&String::from_utf8_lossy(&bytes)));
+        }
+        if let (Some(t), Some(grid)) = (template.as_mut(), grid) {
             t[room::GRID_KEY] = grid.to_value();
         }
         let max = room::max_players(&entry);

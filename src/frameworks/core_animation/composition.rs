@@ -85,6 +85,7 @@ pub fn recomposite_if_necessary(env: &mut Environment, force: bool) -> Option<In
             .count_frame(format_args!("Core Animation compositor"));
     }
 
+    let label = crate::profile::switch("composition");
     let now = Instant::now();
     let interval = 1.0 / 60.0; // 60Hz
     let new_recomposite_next = if let Some(recomposite_next) = env
@@ -95,6 +96,7 @@ pub fn recomposite_if_necessary(env: &mut Environment, force: bool) -> Option<In
     {
         if !force && recomposite_next > now {
             log_dbg!("Not recompositing yet, wait {:?}", recomposite_next - now);
+            crate::profile::switch(label);
             return Some(recomposite_next);
         }
 
@@ -346,6 +348,7 @@ pub fn recomposite_if_necessary(env: &mut Environment, force: bool) -> Option<In
     }
 
     // Re-borrow
+    let other_thread_is_ready = env.other_thread_is_ready();
     let window = env.window.as_mut().unwrap();
     let mut gles = window.make_internal_gl_ctx_current();
 
@@ -403,10 +406,16 @@ pub fn recomposite_if_necessary(env: &mut Environment, force: bool) -> Option<In
         );
     }
     std::mem::drop(gles);
+    // Waiting for the display stops every guest thread, as they share one host
+    // thread. When another one has work, e.g. loading a level behind a loading
+    // screen, don't: the run loop's timers still pace the frames, and the other
+    // thread runs in the meantime.
+    window.set_swap_immediately(other_thread_is_ready);
     window.swap_window();
     crate::perf_overlay::add_present(present_start.elapsed());
 
     animation_state.update_started_and_finished_animations(env);
+    crate::profile::switch(label);
 
     new_recomposite_next
 }

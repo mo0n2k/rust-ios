@@ -48,6 +48,10 @@ impl EditorState {
         self.section = self.section.min(self.sections.len().saturating_sub(1));
     }
 
+    pub fn has_pending(&self) -> bool {
+        !self.pending.is_empty()
+    }
+
     pub fn drop_pending(&mut self) {
         self.pending.clear();
     }
@@ -125,7 +129,7 @@ fn fmt_num(v: f64) -> String {
 }
 
 /// Shortens text to fit `max` pixels, ending it with "...".
-fn elide(c: &Canvas, size: f32, s: &str, bold: bool, max: i32) -> String {
+pub(crate) fn elide(c: &Canvas, size: f32, s: &str, bold: bool, max: i32) -> String {
     if c.text_width(size, s, bold) <= max {
         return s.to_string();
     }

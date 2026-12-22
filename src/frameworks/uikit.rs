@@ -100,6 +100,17 @@ pub struct State {
     ui_responder: ui_responder::State,
 }
 
+/// Whether a text field has the keyboard: keys typed there are text.
+pub fn typing(env: &mut Environment) -> bool {
+    let responder = env.framework_state.uikit.ui_responder.first_responder;
+    if responder.is_null() {
+        return false;
+    }
+    let class = msg![env; responder class];
+    let field = env.objc.get_known_class("UITextField", &mut env.mem);
+    env.objc.class_is_subclass_of(class, field)
+}
+
 /// For use by `NSRunLoop`: handles any events that have queued up.
 ///
 /// Returns the next time this function must be called, if any, e.g. the next
@@ -109,18 +120,14 @@ pub fn handle_events(env: &mut Environment) -> Option<Instant> {
     use crate::window::TextInputEvent;
 
     // NSRunLoop will never call this function in headless mode.
+    crate::crash_test::tick();
     crate::hotkeys::tick(env);
+    crate::presence::tick(env);
     while let Some(event) = env.window_mut().pop_event() {
         match event {
             Event::Hotkey(action) => {
-                let responder = env.framework_state.uikit.ui_responder.first_responder;
                 // Keys typed into a text field are text, not shortcuts.
-                let typing = !responder.is_null() && {
-                    let class = msg![env; responder class];
-                    let field = env.objc.get_known_class("UITextField", &mut env.mem);
-                    env.objc.class_is_subclass_of(class, field)
-                };
-                if !typing {
+                if !typing(env) {
                     crate::hotkeys::run(env, action);
                 }
             }

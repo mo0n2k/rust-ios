@@ -867,6 +867,14 @@ impl App {
             "Run this guide again from Settings > Launcher > Run setup again.",
             false,
         );
+        ui.canvas.text(
+            x0 + 2,
+            y0 + 30 + tour.len() as i32 * ROW + 4 + 40,
+            12.0,
+            section_col(),
+            "The first time you host a multiplayer game, your firewall may ask about it: allow it, or friends can't join.",
+            false,
+        );
     }
 }
 

@@ -193,6 +193,13 @@ impl StringHostObject {
         };
         (utf16, converted)
     }
+    /// Whether both have the same characters. Doesn't copy anything.
+    fn same_as(&self, other: &StringHostObject) -> bool {
+        match (self, other) {
+            (Self::Utf8(a), Self::Utf8(b)) => a == b,
+            _ => self.iter_code_units().eq(other.iter_code_units()),
+        }
+    }
     /// Iterate over the string as UTF-16 code units.
     fn iter_code_units(&self) -> CodeUnitIterator<'_> {
         match self {
@@ -622,8 +629,7 @@ pub const CLASSES: ClassExports = objc_classes! {
     if !msg![env; other isKindOfClass:class] {
         return false;
     }
-    // TODO: avoid copying
-    to_rust_string(env, this) == to_rust_string(env, other)
+    same_strings(env, this, other)
 }
 - (bool)isEqualToString:(id)other { // NSString*
     if this == other {
@@ -632,8 +638,7 @@ pub const CLASSES: ClassExports = objc_classes! {
     if other == nil {
         return false;
     }
-    // TODO: avoid copying
-    to_rust_string(env, this) == to_rust_string(env, other)
+    same_strings(env, this, other)
 }
 
 - (bool)hasPrefix:(id)str { // NSString*
@@ -1926,6 +1931,39 @@ pub fn to_rust_string(env: &mut Environment, string: id) -> Cow<'static, str> {
         .borrow_mut::<StringHostObject>(string)
         .to_utf8()
         .unwrap()
+}
+
+/// Whether two `NSString*`s have the same characters.
+fn same_strings(env: &Environment, a: id, b: id) -> bool {
+    // TODO: handle foreign subclasses of NSString
+    let a = env.objc.borrow::<StringHostObject>(a);
+    a.same_as(env.objc.borrow::<StringHostObject>(b))
+}
+
+/// Fast version of `-[NSArray indexOfObject:]` for looking up one of our own
+/// strings among `objects`. [None]: not possible, use `isEqual:`.
+pub(super) fn index_of_string(env: &Environment, objects: &[id], string: id) -> Option<Option<usize>> {
+    let class = ObjC::read_isa(string, &env.mem);
+    if !env.objc.try_get_class_name(class)?.starts_with("_touchHLE_NS") {
+        return None;
+    }
+    let host = |object| env.objc.get_host_object(object)?.as_any().downcast_ref();
+    let string_host: &StringHostObject = host(string)?;
+    for (index, &object) in objects.iter().enumerate() {
+        if object == string {
+            return Some(Some(index));
+        }
+        match host(object) {
+            Some(other) if string_host.same_as(other) => return Some(Some(index)),
+            Some(_) => (),
+            // An instance of the app's own subclass of one of our classes,
+            // which might be a string.
+            None if env.objc.get_host_object(object)?.as_superclass().is_some() => return None,
+            // Only strings can be equal to a string.
+            None => (),
+        }
+    }
+    Some(None)
 }
 
 /// Shortcut for host code, calls a callback once for each UTF-16 code-unit in a

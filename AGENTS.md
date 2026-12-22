@@ -45,9 +45,14 @@ built exe, and a **copy** of a sandbox folder. Never test on a real save.
 | --- | --- |
 | `TOUCHHLE_MUTE=1`, `TOUCHHLE_NO_ACTIVATE=1` | No sound, and the window doesn't take focus |
 | `TOUCHHLE_WINDOW_DISPLAY`, `_POS=bottom`, `_SLOT`, `_SLOTS` | Tile test windows side by side |
-| `TOUCHHLE_TAP_FILE` | Read taps: `x,y,down`, then `x,y,up` about 300 ms later (fractions of the screen), or `key:<name>` |
+| `TOUCHHLE_LOCAL_ONLY=1` | **Always set it in tests.** Hosting, discovery and the asset mirror stay on 127.0.0.1, so Windows Firewall never asks |
+| `TOUCHHLE_TAP_FILE` | Read taps: `x,y,down`, then `x,y,up` about 300 ms later (fractions of the screen), `key:<name>`, or `keydown:<name>` and `keyup:<name>` to hold the Keep placing key |
+| `TOUCHHLE_FRIENDS_LAN` | With the line above: `127.0.0.1:port,...` of the other launchers the friends list should find, one port each |
+| `TOUCHHLE_PROFILE=<file>` | One line per frame with where the time went, for loading and stutter (see `src/profile.rs`) |
 | `TOUCHHLE_WINDOW_DUMP` | Write the current frame to a BMP |
 | `TOUCHHLE_MP_HOST`, `_JOIN`, `_NAME`, `_DEBUG` | Host or join a multiplayer game, with detailed logs |
+| `TOUCHHLE_TEST_CRASH` | Crash on purpose after a few seconds: `panic`, `abort`, `segv` or `exit` in the game, `launcher-panic` or `launcher-segv` in the launcher |
+| `TOUCHHLE_LAUNCHER_COPY_LOG` | Write what the launcher copies to this file, not the clipboard |
 | `TOUCHHLE_LAUNCHER_DUMP`, `TOUCHHLE_LAUNCHER_OPEN_LOG` | Capture the launcher; log links instead of opening them |
 
 ## Where things are
@@ -69,4 +74,5 @@ built exe, and a **copy** of a sandbox folder. Never test on a real save.
 5. The workflow builds, tests and packs all four systems and makes a **draft** release. The owner
    checks it and presses Publish.
 
-What goes in the downloads is listed file by file in `dev-scripts/package-release.sh`.
+What goes in the downloads is listed file by file in `dev-scripts/package-release.sh`. The launcher's
+updater depends on the file names, `SHA256SUMS.txt` and that list, so read its comment before changing them.

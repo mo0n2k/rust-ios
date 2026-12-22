@@ -31,6 +31,7 @@ mod abi;
 mod audio;
 mod bundle;
 mod cpu;
+mod crash_test;
 mod debug;
 mod dyld;
 mod environment;
@@ -54,6 +55,10 @@ mod options;
 pub mod p2p;
 mod perf_overlay;
 mod paths;
+#[doc(hidden)]
+pub mod records; // Also used by the launcher (Achievements page).
+pub mod presence; // Also used by the launcher (is it available?).
+mod profile;
 mod spice_levels;
 mod stack;
 mod window;
@@ -68,6 +73,8 @@ use environment::{Environment, MutexId, MutexType, ThreadId, PTHREAD_MUTEX_DEFAU
 use std::path::PathBuf;
 
 pub use touchHLE_version::*;
+#[doc(hidden)]
+pub use spice_levels::fake_friends::custom as fake_friends; // Also used by the launcher.
 
 /// This is the true entry point on Android (SDLActivity calls it after
 /// initialization). On other platforms the true entry point is in src/bin.rs.
@@ -122,6 +129,7 @@ Special options:
 ";
 
 pub fn main<T: Iterator<Item = String>>(mut args: T) -> Result<(), String> {
+    profile::enabled(); // starts its clock
     echo!(
         "touchHLE {}{}{} — https://touchhle.org/",
         branding(),
@@ -143,6 +151,7 @@ pub fn main<T: Iterator<Item = String>>(mut args: T) -> Result<(), String> {
     {
         let base_path = paths::user_data_base_path();
         log!("Base path for touchHLE files: {}", base_path.display());
+        echo!("Code address: {}", code_address());
         paths::prepopulate_user_data_dir();
     }
 
@@ -376,6 +385,14 @@ pub fn main<T: Iterator<Item = String>>(mut args: T) -> Result<(), String> {
     };
     env.run();
     Ok(())
+}
+
+/// Where this function is in memory. A crash report from a build without
+/// symbols only has addresses: with this one and the build's symbol file they
+/// can be turned back into function names.
+#[inline(never)]
+pub fn code_address() -> String {
+    format!("{:p} = touchHLE::code_address", code_address as fn() -> String)
 }
 
 /// With `TOUCHHLE_STRICT=1`, calls to things touchHLE doesn't implement

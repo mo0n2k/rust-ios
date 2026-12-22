@@ -926,6 +926,11 @@ impl Canvas {
         }
     }
 
+    /// Whether the font can draw this character.
+    pub fn has_glyph(&self, ch: char) -> bool {
+        self.regular.glyph(ch).id().0 != 0
+    }
+
     pub fn text_width(&self, size: f32, s: &str, bold: bool) -> i32 {
         let font = if bold { &self.bold } else { &self.regular };
         let scale = Scale::uniform(size);
@@ -1055,6 +1060,8 @@ pub struct Ui {
     pub escape: bool,
     /// SDL name of a key pressed this frame (the Hotkeys page rebinds with it).
     pub key: Option<String>,
+    /// Text to put on the clipboard after this frame.
+    pub copy: Option<String>,
     focus: Option<u32>,
     buffer: String,
     combo: Option<OpenCombo>,
@@ -1093,6 +1100,7 @@ impl Ui {
             enter: false,
             escape: false,
             key: None,
+            copy: None,
             focus: None,
             buffer: String::new(),
             combo: None,

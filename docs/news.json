@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "posts": [
+    {
+      "id": "v1.0.0-beta.3",
+      "date": "2026-12-22",
+      "title": "v1.0.0-beta.3: faster, with updates and achievements",
+      "body": "Beta 3 is out for **Windows, Mac and Linux**.\n\n- Starts and loads levels about 3 times faster\n- Updates itself from now on, when you say yes\n- Achievements, profiles and a friends list\n- Hold Shift to keep placing a tower\n- Fair Competition on maps with one base",
+      "link": "https://github.com/mo0n2k/rust-ios/releases/tag/v1.0.0-beta.3"
+    },
+    {
+      "id": "v1.0.0-beta.2",
+      "date": "2026-12-21",
+      "title": "v1.0.0-beta.2: multiplayer fix",
+      "body": "Fixes bases with 1 HP on Desert Freighter and Parking in multiplayer. Everyone who plays together needs the same version.",
+      "link": "https://github.com/mo0n2k/rust-ios/releases/tag/v1.0.0-beta.2"
+    },
+    {
+      "id": "v1.0.0-beta.1",
+      "date": "2026-12-21",
+      "title": "v1.0.0-beta.1: the first playable beta",
+      "body": "Spice Launcher is out as a beta for **Windows, Mac and Linux**.\n\n- The whole game, offline\n- HD rendering, save profiles, a save editor and themes\n- Peer-to-peer multiplayer\n\nYou need your own copy of Spice Bandits 1.14. Mac and Linux have had less testing, so please report what you find.",
+      "link": "https://github.com/mo0n2k/rust-ios/releases/tag/v1.0.0-beta.1"
+    }
+  ]
+}

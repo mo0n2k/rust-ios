@@ -30,7 +30,7 @@ pub fn emulator() -> PathBuf {
     })
 }
 
-fn in_app_bundle(dir: &Path) -> bool {
+pub fn in_app_bundle(dir: &Path) -> bool {
     dir.ends_with("Contents/MacOS")
 }
 

@@ -290,6 +290,8 @@ pub struct Window {
     stretch: bool,
     scale_hack: NonZeroU32,
     window_scale: Option<WindowScale>,
+    /// The interval to go back to, while [Self::set_swap_immediately] is on.
+    normal_swap_interval: Option<i32>,
     internal_gl_ins: Option<Box<dyn GLESContext>>,
     splash_image: Option<Image>,
     device_family: DeviceFamily,
@@ -522,6 +524,7 @@ impl Window {
             scale_hack,
             window_scale: options.window_scale,
             internal_gl_ins: None,
+            normal_swap_interval: None,
             splash_image: launch_image,
             device_family,
             device_orientation,
@@ -585,11 +588,22 @@ impl Window {
                     let _ = std::fs::write(&path, "");
                     let (vx, vy, vw, vh) = self.viewport();
                     for line in text.lines() {
+                        crate::profile::event(|| format!("tap {line}"));
                         // "key:<SDL key name>" presses a key (for hotkeys).
                         if let Some(k) = line.strip_prefix("key:") {
                             if let Some(a) = crate::hotkeys::action_for_key(k.trim()) {
                                 self.event_queue.push_back(Event::Hotkey(a));
                             }
+                            continue;
+                        }
+                        // "keydown:<name>" and "keyup:<name>" hold a key;
+                        // "blur" is the window losing the keyboard.
+                        if let Some((phase @ ("keydown" | "keyup"), k)) = line.split_once(':') {
+                            crate::hotkeys::keep_placing::key(k.trim(), phase == "keydown");
+                            continue;
+                        }
+                        if line.trim() == "blur" {
+                            crate::hotkeys::keep_placing::release_keys();
                             continue;
                         }
                         // "type:abc" types text, a key at a time; "type:\n"
@@ -782,6 +796,19 @@ impl Window {
                 _ => {}
             }
 
+            match &event {
+                E::KeyDown {
+                    keycode: Some(k), ..
+                } => crate::hotkeys::keep_placing::key(&k.name(), true),
+                E::KeyUp {
+                    keycode: Some(k), ..
+                } => crate::hotkeys::keep_placing::key(&k.name(), false),
+                E::Window {
+                    win_event: sdl2::event::WindowEvent::FocusLost,
+                    ..
+                } => crate::hotkeys::keep_placing::release_keys(),
+                _ => (),
+            }
             if let E::KeyDown {
                 keycode: Some(k),
                 keymod,
@@ -790,7 +817,15 @@ impl Window {
             } = &event
             {
                 use sdl2::keyboard::Mod;
-                let held = Mod::LCTRLMOD | Mod::RCTRLMOD | Mod::LALTMOD | Mod::RALTMOD;
+                // A key pressed with Ctrl or Alt is no shortcut, unless Ctrl
+                // or Alt is one itself.
+                let mut held = Mod::empty();
+                if !crate::hotkeys::is_bound("Ctrl") {
+                    held |= Mod::LCTRLMOD | Mod::RCTRLMOD;
+                }
+                if !crate::hotkeys::is_bound("Alt") {
+                    held |= Mod::LALTMOD | Mod::RALTMOD;
+                }
                 if !keymod.intersects(held) {
                     if let Some(a) = crate::hotkeys::action_for_key(&k.name()) {
                         self.event_queue.push_back(Event::Hotkey(a));
@@ -1573,11 +1608,33 @@ impl Window {
         // onto image so we can rotate later if necessary
     }
 
+    /// Whether the next [Self::swap_window] should return at once rather than
+    /// wait for the display (if it does that, see v-sync). The context that is
+    /// used for presenting must be current.
+    pub fn set_swap_immediately(&mut self, immediately: bool) {
+        if immediately == self.normal_swap_interval.is_some() {
+            return;
+        }
+        // SAFETY: a context is current. (rust-sdl2's wrapper panics for
+        // intervals it doesn't know.)
+        unsafe {
+            if immediately {
+                let normal = sdl2_sys::SDL_GL_GetSwapInterval();
+                if sdl2_sys::SDL_GL_SetSwapInterval(0) == 0 {
+                    self.normal_swap_interval = Some(normal);
+                }
+            } else if let Some(normal) = self.normal_swap_interval.take() {
+                sdl2_sys::SDL_GL_SetSwapInterval(normal);
+            }
+        }
+    }
+
     /// Swap front-buffer and back-buffer so the result of OpenGL rendering is
     /// presented.
     pub fn swap_window(&self) {
         self.debug_dump_frame_if_enabled();
-        self.window.gl_swap_window();
+        crate::profile::scope("swap", || self.window.gl_swap_window());
+        crate::profile::frame();
     }
 
     /// Debug aid: with `TOUCHHLE_FRAME_DUMP` set to a file path, write the

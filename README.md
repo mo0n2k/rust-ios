@@ -77,12 +77,17 @@ Built for this fork by [mo0n2k](https://github.com/mo0n2k), on top of upstream t
 * Stars on perfectly won levels, as in later versions of the game.
 * The Spicery and the Tech shop work offline, and purchases cost nothing.
 * Multiplayer: host or join Coop, Competition and Camps online, peer to peer.
+* Keyboard shortcuts for the whole game, all rebindable, including holding Shift to keep placing the same tower.
+* Real friends in the launcher: add people by friend code, see who is around and invite them to your game. Off until you turn it on.
 * The career screen's Change name button opens a name box, and the name is kept.
 * Fitting room fixes: items stay inside their panel, the mouse wheel scrolls the list, and dragging the list doesn't put on an item.
 * Many crash fixes, including putting on full suits, the second level, the leaderboard, medals and the lobby.
 
 **Optional patches** (switches in the launcher)
 * No ads, Skip intro movies, Unlimited money, Unlimited spells, Infinite tower range, 2017 menu art, Offline fix, Offline levelling and Diagnostics logging.
+
+**Speed**
+* No waiting for the dead servers at startup, faster level loading and fewer stutters.
 
 **HD**
 * Render scale for sharp 3D and text, a resizable letterboxed window, DPI awareness, and optional texture upscaling with bicubic or xBR filters.
@@ -91,10 +96,16 @@ Built for this fork by [mo0n2k](https://github.com/mo0n2k), on top of upstream t
 * A dark, frosted-glass menu with rounded panels, swappable colour themes, a Customise tab with a colour picker, a resolution picker, a DPI scaler, an FPS counter and volume controls.
 * Several save profiles, with backups before any change.
 * A Server files page that downloads or imports the level and costume files, and can share them with friends as a mirror.
+* A crash window that says what went wrong and makes a report you can post, with private details taken out. Nothing is sent by itself.
 * A first-time setup guide: add and check the IPA, get the server files, basic settings and the first save.
 * A save editor: player name, level, XP and rank (kept in step), spice, every medal tier with typed counts, levels, upgrades, towers, outfits and stats, with search, quick actions, and Apply and Revert.
+* An Achievements page: profiles for every save and friend's card (level, rank badge, play stats, medals, best scores, outfit), medals with their progress, best scores per level, and score cards to compare with friends. Only legit saves can record scores and export cards.
 * A Debug page with typed level, max friend power and Upgrades yard, unlock-everything switches, and more.
+* Fake friends for the game's empty friends lists, with an editor for their names, levels, outfits, medals and stats.
 * A Help page with a searchable guide to every feature.
+* A News card with the latest updates, read from a public file in this repo. It can be turned off.
+* An updater: shows new versions with their release notes, and installs them when you say yes.
+* An optional Discord status (off by default) that shows the level, mode, wave and time played on your profile.
 
 ## Help and how-tos
 
@@ -111,13 +122,13 @@ Pictures of the game itself aren't included, because its art belongs to its deve
 
 ## Downloads
 
-**v1.0.0-beta.2**, a beta. You also need [your own copy of the game](#bring-your-own-ipa).
+**v1.0.0-beta.3**, a beta. You also need [your own copy of the game](#bring-your-own-ipa).
 
 <p>
-<a href="https://github.com/mo0n2k/rust-ios/releases/download/v1.0.0-beta.2/SpiceLauncher-v1.0.0-beta.2-Windows-x64.zip"><img alt="Windows 10 and 11" src="https://img.shields.io/badge/Windows-10_and_11-179DFF?style=for-the-badge&logo=windows11&logoColor=white"></a>
-<a href="https://github.com/mo0n2k/rust-ios/releases/download/v1.0.0-beta.2/SpiceLauncher-v1.0.0-beta.2-macOS-arm64.zip"><img alt="Mac Apple Silicon" src="https://img.shields.io/badge/Mac-Apple_Silicon-179DFF?style=for-the-badge&logo=apple&logoColor=white"></a>
-<a href="https://github.com/mo0n2k/rust-ios/releases/download/v1.0.0-beta.2/SpiceLauncher-v1.0.0-beta.2-macOS-x64.zip"><img alt="Mac Intel" src="https://img.shields.io/badge/Mac-Intel-179DFF?style=for-the-badge&logo=apple&logoColor=white"></a>
-<a href="https://github.com/mo0n2k/rust-ios/releases/download/v1.0.0-beta.2/SpiceLauncher-v1.0.0-beta.2-Linux-x64.tar.gz"><img alt="Linux x64" src="https://img.shields.io/badge/Linux-x64-179DFF?style=for-the-badge&logo=linux&logoColor=white"></a>
+<a href="https://github.com/mo0n2k/rust-ios/releases/download/v1.0.0-beta.3/SpiceLauncher-v1.0.0-beta.3-Windows-x64.zip"><img alt="Windows 10 and 11" src="https://img.shields.io/badge/Windows-10_and_11-179DFF?style=for-the-badge&logo=windows11&logoColor=white"></a>
+<a href="https://github.com/mo0n2k/rust-ios/releases/download/v1.0.0-beta.3/SpiceLauncher-v1.0.0-beta.3-macOS-arm64.zip"><img alt="Mac Apple Silicon" src="https://img.shields.io/badge/Mac-Apple_Silicon-179DFF?style=for-the-badge&logo=apple&logoColor=white"></a>
+<a href="https://github.com/mo0n2k/rust-ios/releases/download/v1.0.0-beta.3/SpiceLauncher-v1.0.0-beta.3-macOS-x64.zip"><img alt="Mac Intel" src="https://img.shields.io/badge/Mac-Intel-179DFF?style=for-the-badge&logo=apple&logoColor=white"></a>
+<a href="https://github.com/mo0n2k/rust-ios/releases/download/v1.0.0-beta.3/SpiceLauncher-v1.0.0-beta.3-Linux-x64.tar.gz"><img alt="Linux x64" src="https://img.shields.io/badge/Linux-x64-179DFF?style=for-the-badge&logo=linux&logoColor=white"></a>
 </p>
 
 All versions and `SHA256SUMS.txt` are on the [Releases page](https://github.com/mo0n2k/rust-ios/releases).
@@ -136,12 +147,12 @@ The apps aren't signed with paid certificates, so Windows and macOS ask you to c
 3. Open **System Settings > Privacy & Security**, scroll down and choose **Open Anyway**. You only do this once.
 
 **Linux**
-1. `tar xzf SpiceLauncher-v1.0.0-beta.2-Linux-x64.tar.gz`
+1. `tar xzf SpiceLauncher-v1.0.0-beta.3-Linux-x64.tar.gz`
 2. Run `./touchHLE-launcher` in the new folder.
 
 Then follow the setup guide that opens (see [Getting started](#getting-started)).
 
-**Where your saves are:** next to the launcher on Windows and Linux, and in `~/Library/Application Support/Spice Launcher` on a Mac. To update on Windows or Linux, copy the new files over the old folder. On a Mac, replace the app. Your saves stay.
+**Where your saves are:** next to the launcher on Windows and Linux, and in `~/Library/Application Support/Spice Launcher` on a Mac. **Updates:** the launcher tells you when there is a new version and installs it if you say yes. By hand: on Windows or Linux, copy the new files over the old folder; on a Mac, replace the app. Your saves stay either way.
 
 ### System requirements
 
@@ -167,6 +178,7 @@ Shortcuts work while a level of Spice Bandits is being played (F1 and F2 work in
 | Key | Action | What it does |
 | --- | --- | --- |
 | `1` to `9` | Tower 1 to 9 | Pick that tower in the build bar; another number switches straight to that tower, the same number again puts it back |
+| Hold `Shift` | Keep placing | While held, a tower you place stays picked, so you can place more of the same one. Stops when you let go or can't afford the next one |
 | `,` / `.` | Previous / next tower | Select the previous or next tower you built |
 | `U` | Upgrade (first path) | Upgrade the selected tower; when it can branch, take the first path (lower button) |
 | `I` | Upgrade (second path) | Upgrade the selected tower; when it can branch, take the second path (upper button). With one choice left, U and I both take it |
@@ -191,7 +203,7 @@ While the pause menu is open, only `P` and `Esc` act. Shortcuts are ignored whil
 
 **Levels or outfits are missing.** Open **Server files** and click **Download game assets**. If downloads fail, import a folder or zip from a friend.
 
-**The game closes or crashes.** Open **Settings > Open logs folder** and read the end of the newest log. Turn off overlays such as Steam, Discord or RivaTuner if it closes right away.
+**The game closes or crashes.** The launcher shows what happened, a likely fix, and a report you can copy or take to GitHub. Turn off overlays such as Steam, Discord or RivaTuner if it closes right away.
 
 **A friend can't join.** Everyone needs the same version. Click **It's not working** on the **Multiplayer** page: it checks the port, the firewall and the address, and says what to do. For games over the Internet, the host must forward the port shown there.
 

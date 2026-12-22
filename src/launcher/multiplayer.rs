@@ -5,6 +5,7 @@
 //! Peer to peer: the host's own game is the server. Nothing here touches the
 //! router or the firewall; the page only explains what to change.
 
+use crate::real_friends_page;
 use crate::ui::*;
 use std::fs;
 use std::net::{SocketAddr, TcpListener, UdpSocket};
@@ -65,6 +66,9 @@ struct Finding {
 
 pub struct Page {
     loaded: bool,
+    /// The real friends list, and whether it is the side being shown.
+    pub friends: real_friends_page::Page,
+    show_friends: bool,
     port: String,
     internet: bool,
     legit_only: bool,
@@ -92,6 +96,8 @@ impl Default for Page {
     fn default() -> Self {
         Page {
             loaded: false,
+            friends: Default::default(),
+            show_friends: false,
             port: proto::DEFAULT_PORT.to_string(),
             internet: false,
             legit_only: false,
@@ -133,6 +139,19 @@ fn is_private(host: &str) -> bool {
 
 fn probe(host: &str, port: u16, timeout: Duration) -> bool {
     proto::connect(host, port, timeout).is_ok()
+}
+
+/// Names and addresses of the player's saved and recent servers, for the
+/// crash reporter to take out of its reports.
+pub fn private_words(base: &Path) -> Vec<String> {
+    let mut page = Page::default();
+    page.load(base);
+    let saved = page.saved.into_iter().flat_map(|s| [s.name, s.addr]);
+    saved
+        .chain(page.recent)
+        .chain([page.direct])
+        .chain(page.lan_ip)
+        .collect()
 }
 
 impl Page {
@@ -320,6 +339,27 @@ impl Page {
         let mut act = None;
         let colw = (w - 12) / 2;
         let xr = x0 + colw + 12;
+
+        // Games or friends.
+        let around = self.friends.around();
+        let label = if around > 0 { format!("Friends ({around})") } else { "Friends".into() };
+        let opts = ["Games", label.as_str()];
+        let sw = ui.segmented_width(&opts);
+        if let Some(v) = ui.segmented(907, x0 + colw - sw, y0 - 13, &opts, self.show_friends as usize) {
+            self.show_friends = v == 1;
+        }
+        if self.show_friends {
+            let a = real_friends_page::Around {
+                base,
+                running,
+                has_game: game.is_some(),
+                my_legit,
+                lan_ip: self.lan_ip.as_deref(),
+                game_port: self.port(),
+            };
+            let addr = self.friends.draw(ui, (x0, y0, w, h), &a)?;
+            return self.join(base, &addr);
+        }
 
         // ---- left: find and join ----
         ui.section(x0, y0, "Join a game");
@@ -627,6 +667,34 @@ impl Page {
         act
     }
 
+    /// A friend's invite, on top of any page.
+    pub fn draw_invite(
+        &mut self,
+        ui: &mut Ui,
+        base: &Path,
+        has_game: bool,
+        sandbox: &Path,
+        running: bool,
+    ) -> Option<Action> {
+        if !self.friends.has_invite() {
+            return None;
+        }
+        let a = real_friends_page::Around {
+            base,
+            running,
+            has_game,
+            my_legit: !legit::is_marked(sandbox),
+            lan_ip: None,
+            game_port: self.port(),
+        };
+        let addr = self.friends.draw_invite(ui, &a)?;
+        // Joining saves this page's settings: read them first.
+        if !self.loaded {
+            self.load(base);
+        }
+        self.join(base, &addr)
+    }
+
     fn run_checks(&mut self, base: &Path) {
         self.findings.clear();
         let (tx, rx) = channel();
@@ -760,7 +828,7 @@ fn checks(
     }
     // Is this PC hosting, and is the port usable?
     let local = probe("127.0.0.1", port, t);
-    match TcpListener::bind(("0.0.0.0", port)) {
+    match TcpListener::bind((touchHLE::p2p::net::listen_ip(), port)) {
         Ok(_) if !local => f.push(Finding {
             ok: true,
             title: format!("Port {port} is free on this PC"),

@@ -223,7 +223,7 @@ enum Mark {
 }
 
 #[derive(Clone, Debug)]
-struct Line {
+pub struct Line {
     y: i32,
     size: f32,
     runs: Vec<Run>,
@@ -245,26 +245,35 @@ fn wrap(
     let mut lx = 0;
     let mut space = false;
     for sp in spans {
-        for (i, word) in sp.text.split(' ').enumerate() {
-            if i > 0 {
-                space = true;
-            }
+        let style = if force_bold && sp.style == Style::Normal {
+            Style::Bold
+        } else {
+            sp.style
+        };
+        let bold = bold_of(style);
+        let words = sp.text.split(' ').enumerate().flat_map(|(i, word)| {
+            let parts = split_word(c, size, word, bold, max_w).into_iter();
+            parts
+                .enumerate()
+                .map(move |(j, part)| (i > 0 && j == 0, j > 0, part))
+        });
+        for (after_space, cut, word) in words {
+            space |= after_space;
             if word.is_empty() {
                 continue;
             }
-            let style = if force_bold && sp.style == Style::Normal {
-                Style::Bold
-            } else {
-                sp.style
-            };
-            let bold = bold_of(style);
             let ww = c.text_width(size, word, bold);
             let mut sw = if space && lx > 0 {
                 (c.text_width(size, "a a", bold) - c.text_width(size, "aa", bold)).max(3)
             } else {
                 0
             };
-            if lx > 0 && lx + sw + ww > max_w {
+            // The full stop after a bold or code word stays on its line.
+            let tail = !space
+                && !cut
+                && word.len() <= 2
+                && word.chars().all(|ch| ch.is_ascii_punctuation());
+            if lx > 0 && lx + sw + ww > max_w && !tail {
                 lines.push(vec![]);
                 lx = 0;
                 sw = 0;
@@ -295,6 +304,42 @@ fn wrap(
         }
     }
     lines
+}
+
+/// Cuts a word that is wider than a whole line into parts that fit.
+fn split_word<'a>(c: &Canvas, size: f32, word: &'a str, bold: bool, max_w: i32) -> Vec<&'a str> {
+    if c.text_width(size, word, bold) <= max_w {
+        return vec![word];
+    }
+    let mut parts = vec![];
+    let (mut start, mut w) = (0, 0);
+    for (i, ch) in word.char_indices() {
+        let cw = c.text_width(size, ch.encode_utf8(&mut [0; 4]), bold);
+        if i > start && w + cw > max_w {
+            parts.push(&word[start..i]);
+            (start, w) = (i, 0);
+        }
+        w += cw;
+    }
+    parts.push(&word[start..]);
+    parts
+}
+
+/// Lays out a news post (news.rs): the same Markdown, in one piece, with
+/// every heading drawn small. Returns the lines and the total height.
+pub fn post(c: &Canvas, md: &str, w: i32) -> (Vec<Line>, i32) {
+    // parse() leaves out "# " lines, the guide's own title.
+    let md: String = md
+        .lines()
+        .map(|l| format!("{}{l}\n", if l.starts_with("# ") { "#" } else { "" }))
+        .collect();
+    let doc = parse(&md);
+    let mut blocks = doc.intro;
+    for s in doc.sections {
+        blocks.push(Block::Heading(s.title));
+        blocks.extend(s.blocks);
+    }
+    layout(c, &blocks, w, false)
 }
 
 /// Lays out blocks in a column `w` wide. Returns the lines (y from 0) and
@@ -384,7 +429,7 @@ fn layout(c: &Canvas, blocks: &[Block], w: i32, muted: bool) -> (Vec<Line>, i32)
     (out, y)
 }
 
-fn draw_lines(c: &mut Canvas, lines: &[Line], x: i32, y: i32, clip: (i32, i32)) {
+pub fn draw_lines(c: &mut Canvas, lines: &[Line], x: i32, y: i32, clip: (i32, i32)) {
     let body = mix(muted(), text_col(), 0.78);
     for l in lines {
         let ly = y + l.y;
@@ -416,6 +461,36 @@ fn draw_lines(c: &mut Canvas, lines: &[Line], x: i32, y: i32, clip: (i32, i32)) 
                 }
             }
         }
+    }
+}
+
+/// Release notes, laid out with the same Markdown subset (without tables).
+pub struct Notes {
+    lines: Vec<Line>,
+    height: i32,
+}
+
+impl Notes {
+    pub fn new(c: &Canvas, md: &str, w: i32) -> Notes {
+        // Every heading becomes a small one, so it is all one block of text.
+        let md: Vec<String> = md
+            .lines()
+            .filter(|l| !l.trim_start().starts_with(['|', '<']))
+            .map(|l| l.chars().filter(|c| !c.is_control()).collect::<String>())
+            .map(|l| match l.trim_start_matches('#') {
+                t if t.len() < l.len() && t.starts_with(' ') => format!("###{t}"),
+                _ => l,
+            })
+            .collect();
+        let (lines, height) = layout(c, &parse(&md.join("\n")).intro, w, false);
+        Notes { lines, height }
+    }
+    pub fn height(&self) -> i32 {
+        self.height
+    }
+    /// Draws them at `(x, y)`, leaving out lines outside `clip` (top, bottom).
+    pub fn draw(&self, c: &mut Canvas, x: i32, y: i32, clip: (i32, i32)) {
+        draw_lines(c, &self.lines, x, y, clip);
     }
 }
 
@@ -591,6 +666,15 @@ fn draw_page(ui: &mut Ui, st: &mut State, (x0, top, w, h): (i32, i32, i32, i32))
         y += card_h + GAP;
     }
     ui.end_scroll_area();
+}
+
+#[cfg(test)]
+impl Line {
+    /// Where the line's text ends.
+    pub fn right(&self, c: &Canvas) -> i32 {
+        let end = |r: &Run| r.x + c.text_width(self.size, &r.text, r.style == Style::Bold);
+        self.runs.iter().map(end).max().unwrap_or(0)
+    }
 }
 
 #[cfg(test)]

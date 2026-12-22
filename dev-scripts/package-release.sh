@@ -5,6 +5,10 @@
 #
 # Only the files named here go in. Never replace the lists with a wildcard over
 # the repo or a play folder: those hold games, saves and settings.
+#
+# The updater in the launcher only accepts these files. Add a new one to `expected`
+# in src/launcher/updater.rs one release before you ship it: launchers without it
+# refuse the download, and their players have to update by hand.
 set -euo pipefail
 
 target=$1 version=$2 bins=$3 out=$4

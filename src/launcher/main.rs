@@ -11,18 +11,30 @@
 #![allow(non_snake_case)]
 #![windows_subsystem = "windows"]
 
+mod achievements;
 mod assets;
 mod avatar;
+mod crash;
 mod dirs;
+mod discord;
 mod editor;
 mod editor_page;
+mod friends_page;
 mod help;
 mod keybinds;
 mod multiplayer;
+mod news;
+mod profile;
 mod profiles;
+mod real_friends;
+mod real_friends_page;
 mod save;
+mod scorecard;
 mod setup;
+mod stats;
 mod ui;
+mod updater;
+mod updater_page;
 
 use sdl2::event::{Event, WindowEvent};
 use sdl2::keyboard::Keycode;
@@ -86,6 +98,8 @@ struct Settings {
     fake_friends_seed: u64,
     /// Kind of names: one of FRIEND_STYLES' ids.
     fake_friends_style: String,
+    /// Show the friends from the editor (fake_friends.txt) instead.
+    fake_friends_custom: bool,
     unlimited_spells: bool,
     /// Timed levels (Madagascar) end when all waves are cleared, not
     /// when the survival clock runs out.
@@ -101,6 +115,10 @@ struct Settings {
     /// Profile picture: "" none, "p0".."p35" a preset, "custom" an upload.
     /// Either way the picture is avatar::FILE in the launcher folder.
     avatar: String,
+    /// The News card on the Library page (off: nothing is fetched).
+    news: bool,
+    /// Show what is being played on the Discord profile.
+    discord: bool,
 }
 
 /// Shown when someone turns on "Play every wave on timed levels".
@@ -146,6 +164,7 @@ impl Default for Settings {
             fake_friends_count: 8,
             fake_friends_seed: 0,
             fake_friends_style: "mixed".into(),
+            fake_friends_custom: false,
             unlimited_spells: false,
             all_waves: false,
             infinite_range: false,
@@ -156,6 +175,8 @@ impl Default for Settings {
             selected: String::new(),
             keys: keybinds::Keys::default(),
             avatar: String::new(),
+            news: true,
+            discord: false,
         }
     }
 }
@@ -219,6 +240,7 @@ impl Settings {
                 "fake_friends_count" => s.fake_friends_count = v.parse().unwrap_or(8).clamp(3, 20),
                 "fake_friends_seed" => s.fake_friends_seed = v.parse().unwrap_or(0),
                 "fake_friends_style" => s.fake_friends_style = v,
+                "fake_friends_custom" => s.fake_friends_custom = b,
                 "unlimited_spells" => s.unlimited_spells = b,
                 "all_waves" => s.all_waves = b,
                 "infinite_range" => s.infinite_range = b,
@@ -228,6 +250,8 @@ impl Settings {
                 "diagnostics" => s.diagnostics = b,
                 "selected" => s.selected = v,
                 "avatar" => s.avatar = v,
+                "news" => s.news = b,
+                "discord" => s.discord = b,
                 k if s.keys.load_line(k, &v) => (),
                 _ => (),
             }
@@ -264,7 +288,7 @@ impl Settings {
             self.selected,
         );
         let text = format!(
-            "{text}all_waves={}\nfake_online={}\nfake_online_count={}\nfake_online_random={}\nfake_friends={}\nfake_friends_count={}\nfake_friends_seed={}\nfake_friends_style={}\nfps_level={}\nfps_corner={}\nfps_size={}\nfps_color={:06x}\nfps_bg={}\ntheme={}\nui_scale={}\nvolume={},{},{}\navatar={}\n",
+            "{text}all_waves={}\nfake_online={}\nfake_online_count={}\nfake_online_random={}\nfake_friends={}\nfake_friends_count={}\nfake_friends_seed={}\nfake_friends_style={}\nfake_friends_custom={}\nfps_level={}\nfps_corner={}\nfps_size={}\nfps_color={:06x}\nfps_bg={}\ntheme={}\nui_scale={}\nvolume={},{},{}\navatar={}\n",
             b(self.all_waves),
             b(self.fake_online),
             self.fake_online_count,
@@ -273,6 +297,7 @@ impl Settings {
             self.fake_friends_count,
             self.fake_friends_seed,
             self.fake_friends_style,
+            b(self.fake_friends_custom),
             self.fps_level,
             self.fps_corner,
             self.fps_size,
@@ -290,6 +315,8 @@ impl Settings {
             self.avatar,
         );
         let text = format!("{text}{}", self.keys.save_lines());
+        let text = format!("{text}news={}\n", b(self.news));
+        let text = format!("{text}discord={}\n", b(self.discord));
         let _ = fs::write(Self::path(base), text);
     }
 }
@@ -576,9 +603,12 @@ fn scan_games(base: &Path, apps_dir: &str) -> Vec<Game> {
 #[derive(PartialEq, Clone, Copy)]
 enum Tab {
     Library,
+    Achievements,
     Settings,
     Customise,
     Debug,
+    /// The fake friends editor, opened from the Debug page.
+    Friends,
     Editor,
     Assets,
     Help,
@@ -608,6 +638,7 @@ struct App {
     games: Vec<Game>,
     tab: Tab,
     child: Option<(Child, String)>,
+    crash: crash::State,
     status: String,
     status_ok: bool,
     status_at: Instant,
@@ -642,16 +673,23 @@ struct App {
     avatar_msg: Option<(bool, String)>,
     /// Save editor page: loaded fields and changes not applied yet.
     editor: editor_page::EditorState,
+    /// Fake friends editor.
+    friends: friends_page::Page,
     /// Server files page (download, import, mirror).
     assets: assets::Page,
     /// First-time setup guide, while it is open.
     setup: Option<setup::Setup>,
+    /// Achievements page (medals, records, friends' score cards).
+    achievements: achievements::Page,
     /// Hotkeys page (in-game keyboard shortcuts).
     keybinds: keybinds::Page,
     /// Multiplayer page (server browser, hosting), and the variables the
     /// next launch passes for it.
     mp: multiplayer::Page,
     mp_env: Vec<(&'static str, String)>,
+    /// News card on the Library page.
+    news: news::News,
+    updater: updater_page::Updater,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -757,15 +795,14 @@ impl App {
             match child.try_wait() {
                 Ok(None) => return true,
                 Ok(Some(code)) => {
-                    let msg = if code.success() {
-                        format!("{name} closed.")
-                    } else {
-                        format!("{name} stopped with an error. Its log is in the logs folder.")
-                    };
-                    let ok = code.success();
+                    let name = name.clone();
                     self.child = None;
-                    self.set_status(ok, msg);
                     self.refresh_save();
+                    if self.game_ended(code, &name) {
+                        self.set_status(false, format!("{name} crashed. Its log is in the logs folder."));
+                    } else {
+                        self.set_status(true, format!("{name} closed."));
+                    }
                 }
                 Err(_) => self.child = None,
             }
@@ -834,6 +871,7 @@ impl App {
         let sandbox = self.sandbox(SPICE);
         self.save_info = save::Info::read(&sandbox);
         self.editor.reload(&sandbox);
+        self.achievements.refresh();
         let profile = profiles::Profiles::new(&self.base, SPICE, sandbox).active();
         self.backups = save::list_backups(&self.base.join("save-backups"), &profile);
         self.backup_ask = None;
@@ -898,7 +936,9 @@ impl App {
             .arg(format!("--render-scale={}", s.render_scale))
             .arg(format!("--texture-upscale={}", s.texture_upscale))
             .stdout(Stdio::from(log.try_clone().unwrap()))
-            .stderr(Stdio::from(log));
+            .stderr(Stdio::from(log))
+            // The launcher shows crashes itself.
+            .arg("--no-error-popup");
         if s.stretch {
             cmd.arg("--stretch");
         }
@@ -945,6 +985,7 @@ impl App {
             "TOUCHHLE_FAKE_FRIENDS",
             "TOUCHHLE_FAKE_FRIENDS_SEED",
             "TOUCHHLE_FAKE_FRIENDS_STYLE",
+            "TOUCHHLE_FAKE_FRIENDS_FILE",
             "TOUCHHLE_UNLIMITED_SPELLS",
             "TOUCHHLE_ALL_WAVES",
             "TOUCHHLE_INFINITE_RANGE",
@@ -956,6 +997,7 @@ impl App {
             "TOUCHHLE_ACCENT",
             "TOUCHHLE_PLAYER_NAME",
             "TOUCHHLE_AVATAR",
+            discord::ENV,
         ]
         .into_iter()
         .chain(multiplayer::ENV_VARS)
@@ -965,11 +1007,12 @@ impl App {
         // Multiplayer: host or join (only for a launch from that page), and
         // the connection panel level for every launch.
         let mp_env = std::mem::take(&mut self.mp_env);
+        self.mp.friends.launched(&mp_env);
         let mp_stats = self.mp.stats_env();
         for (k, v) in mp_env.iter().chain(mp_stats.iter()) {
             cmd.env(k, v);
         }
-        cmd.env("RUST_BACKTRACE", "1")
+        cmd.env("RUST_BACKTRACE", "full")
             .env("TOUCHHLE_WINDOW_DISPLAY", s.display.to_string())
             .env("TOUCHHLE_PERF_LEVEL", s.fps_level.to_string())
             .env("TOUCHHLE_ACCENT", format!("{:06x}", s.theme[0]));
@@ -981,6 +1024,9 @@ impl App {
         let avatar = self.base.join(avatar::FILE);
         if !s.avatar.is_empty() && avatar.is_file() {
             cmd.env("TOUCHHLE_AVATAR", avatar);
+        }
+        if s.discord {
+            cmd.env(discord::ENV, "1");
         }
         if s.window_pos == "bottom" {
             cmd.env("TOUCHHLE_WINDOW_POS", "bottom");
@@ -1009,6 +1055,9 @@ impl App {
                 friends_seed(&self.prof_active, s.fake_friends_seed).to_string(),
             )
             .env("TOUCHHLE_FAKE_FRIENDS_STYLE", &s.fake_friends_style);
+            if s.fake_friends_custom {
+                cmd.env("TOUCHHLE_FAKE_FRIENDS_FILE", self.friends_file());
+            }
         }
         if s.unlimited_spells {
             cmd.env("TOUCHHLE_UNLIMITED_SPELLS", "1");
@@ -1040,6 +1089,7 @@ impl App {
         }
         match cmd.spawn() {
             Ok(child) => {
+                self.crash.game_started(&log_path, &s, &mp_env);
                 self.set_status(true, format!("{name} is running."));
                 self.child = Some((child, name));
             }
@@ -1123,6 +1173,7 @@ impl App {
 
     fn draw(&mut self, ui: &mut Ui) {
         let running = self.running();
+        self.mp.friends.tick(&self.base, running);
         let (w, h) = (W as i32, H as i32);
         let side = 200;
         // Margin around the floating panel, where the blurred backdrop shows.
@@ -1138,8 +1189,29 @@ impl App {
         }
         // The window background is just the (blurred) backdrop.
         ui.canvas.draw_backdrop();
+        if self.crash.open() {
+            self.draw_crash(ui);
+            ui.end_frame();
+            return;
+        }
         if self.modification.is_some() {
             return self.draw_modification(ui);
+        }
+        if let Some((ok, msg)) = self.updater.poll() {
+            self.set_status(ok, msg);
+        }
+        if self.setup.is_none() && self.updater.open(running) {
+            let busy = if running {
+                Some("Close the game first.")
+            } else if self.assets.busy() {
+                Some("Wait for the server files to finish first.")
+            } else if self.editor.has_pending() {
+                Some("Apply or undo your changes in the save editor first.")
+            } else {
+                None
+            };
+            self.updater.draw(ui, (w, h), PANEL_R, busy);
+            return ui.end_frame();
         }
         // ---- end backdrop wiring ----
 
@@ -1166,6 +1238,7 @@ impl App {
             return;
         }
 
+        self.mp.friends.hold_click(ui);
         // While the save switcher is open it takes the clicks.
         let pop = self.popover_rect(h, m);
         let held_click = ui.click;
@@ -1180,7 +1253,7 @@ impl App {
                 Popup::Fps => 5 * ROW + 60 + 22,
                 Popup::Volume => 3 * ROW + 60,
                 Popup::Online => 2 * ROW + 60 + 34,
-                Popup::Friends => 3 * ROW + 60 + 34,
+                Popup::Friends => 5 * ROW + 60 + 34,
             };
             let px = (rx + rw + 10).min(w - pw - 10).max(10);
             let py = (ry - 20).min(h - ph - 10).max(10);
@@ -1202,6 +1275,7 @@ impl App {
         let nav = [
             (Some("Games"), Tab::Library, "Library"),
             (None, Tab::Multiplayer, "Multiplayer"),
+            (None, Tab::Achievements, "Achievements"),
             (Some("Emulator"), Tab::Settings, "Settings"),
             (None, Tab::Keybinds, "Hotkeys"),
             (Some("Look"), Tab::Customise, "Customise"),
@@ -1219,7 +1293,7 @@ impl App {
                 // Same group as the item above: no heading, closer.
                 y -= 6;
             }
-            let active = self.tab == tab;
+            let active = self.tab == tab || (tab == Tab::Debug && self.tab == Tab::Friends);
             let clicked = ui.nav_item(m + 12, y, side - m - 24, 38, label, active);
             draw_icon(
                 &mut ui.canvas,
@@ -1230,7 +1304,7 @@ impl App {
             );
             if clicked {
                 self.tab = tab;
-                if matches!(tab, Tab::Debug | Tab::Editor) {
+                if matches!(tab, Tab::Debug | Tab::Editor | Tab::Achievements) {
                     self.refresh_save();
                 }
             }
@@ -1293,9 +1367,11 @@ impl App {
         let cw = w - m - x0 - 14;
         let (title, sub) = match self.tab {
             Tab::Library => ("Library", "Your games"),
+            Tab::Achievements => ("Achievements", "Profiles, medals, records and friends"),
             Tab::Settings => ("Settings", "How games run"),
             Tab::Customise => ("Customise", "Colours and profile picture"),
             Tab::Debug => ("Debug", "Patches and quick save changes"),
+            Tab::Friends => ("Fake friends", "Display only, never in multiplayer"),
             Tab::Editor => ("Save editor", "Every value in the save"),
             Tab::Assets => ("Server files", "Item and level downloads"),
             Tab::Help => ("Help", "Guides and how-tos"),
@@ -1346,6 +1422,7 @@ impl App {
             if ui.pill(px, 22, 110, 32, "Stop game", 0xb4403a) {
                 if let Some((child, _)) = &mut self.child {
                     let _ = child.kill();
+                    self.crash.stop_pressed();
                 }
             }
         } else if self.selected().is_some() && ui.pill(px, 22, 110, 32, "Play", accent()) {
@@ -1368,6 +1445,7 @@ impl App {
             Tab::Settings => self.draw_settings(ui, area),
             Tab::Customise => self.draw_customise(ui, area),
             Tab::Debug => self.draw_debug(ui, area, running),
+            Tab::Friends => self.draw_friends(ui, area),
             Tab::Editor => self.draw_editor(ui, area, running),
             Tab::Assets => {
                 // The selected game if it is Spice Bandits, else the first copy.
@@ -1383,23 +1461,21 @@ impl App {
                     self.set_status(ok, msg);
                 }
             }
+            Tab::Achievements => {
+                let (base, sandbox) = (self.base.clone(), self.sandbox(SPICE));
+                let game = self.games.iter().find(|g| g.bundle_id == SPICE).map(|g| g.path.clone());
+                let said = self.achievements.draw(ui, area, &base, &sandbox, game.as_deref());
+                if let Some((ok, msg)) = said {
+                    self.set_status(ok, msg);
+                }
+            }
             Tab::Help => help::draw(ui, area),
             Tab::Multiplayer => {
                 let game = self.games.iter().find(|g| g.bundle_id == SPICE).map(|g| g.path.clone());
                 let sandbox = self.sandbox(SPICE);
                 let base = self.base.clone();
-                if let Some(multiplayer::Action::Launch(env, msg)) =
-                    self.mp.draw(ui, area, &base, game.as_deref(), &sandbox, running)
-                {
-                    if let Some(g) = game {
-                        self.settings.selected = g.to_string_lossy().into_owned();
-                    }
-                    self.mp_env = env;
-                    self.launch();
-                    if self.child.is_some() {
-                        self.set_status(true, msg);
-                    }
-                }
+                let act = self.mp.draw(ui, area, &base, game.as_deref(), &sandbox, running);
+                self.play_online(act, game);
             }
             Tab::Keybinds => {
                 let pressed = ui.key.take();
@@ -1433,7 +1509,27 @@ impl App {
                 }
             }
         }
+        // A friend's invite, on top of whatever page is open.
+        let game = self.games.iter().find(|g| g.bundle_id == SPICE).map(|g| g.path.clone());
+        let (base, sandbox) = (self.base.clone(), self.sandbox(SPICE));
+        let act = self.mp.draw_invite(ui, &base, game.is_some(), &sandbox, running);
+        self.play_online(act, game);
         ui.end_frame();
+    }
+
+    /// Hosts or joins, when the player asked for it.
+    fn play_online(&mut self, act: Option<multiplayer::Action>, game: Option<PathBuf>) {
+        let Some(multiplayer::Action::Launch(env, msg)) = act else {
+            return;
+        };
+        if let Some(g) = game {
+            self.settings.selected = g.to_string_lossy().into_owned();
+        }
+        self.mp_env = env;
+        self.launch();
+        if self.child.is_some() {
+            self.set_status(true, msg);
+        }
     }
 
     /// Where the save switcher sits: above the bottom-left corner.
@@ -1556,7 +1652,7 @@ impl App {
         }
     }
 
-    fn draw_library(&mut self, ui: &mut Ui, (x0, y0, w, _h): (i32, i32, i32, i32)) {
+    fn draw_library(&mut self, ui: &mut Ui, (x0, y0, w, h): (i32, i32, i32, i32)) {
         let colw = (w - 12) / 2;
         ui.section(x0, y0, "Installed games");
         let n = self.games.len().max(1) as i32;
@@ -1650,6 +1746,11 @@ impl App {
         }
         if ui.action_row(rx, r + ROW, colw, "Open games folder", true) {
             save::open(&self.base.join(&self.settings.apps_dir));
+        }
+        if self.settings.news {
+            let ny = ay + 18 + 2 * ROW + 4 + 26;
+            self.news
+                .draw(ui, (rx, ny, colw, y0 + h - ny), &self.base);
         }
 
         // Notes about the selected game's version.
@@ -1828,7 +1929,12 @@ impl App {
 
         let ay = y0 + 18 + 3 * ROW + 12 + 26 + 20;
         ui.section(rx, ay, "Launcher");
-        let r = ui.card(rx, ay + 18, colw, 3);
+        let r = ui.card(rx, ay + 18, colw, 4);
+        ui.row(rx, r + 3 * ROW, colw, "News on the Library page", true);
+        if ui.toggle(rx, r + 3 * ROW, colw, self.settings.news) {
+            self.settings.news = !self.settings.news;
+            self.settings.save(&self.base);
+        }
         if ui.action_row(rx, r + 2 * ROW, colw, "Run setup again", true) {
             self.setup = Some(Default::default());
         }
@@ -1843,7 +1949,7 @@ impl App {
             self.settings.save(&self.base);
             self.set_status(true, "Restart the launcher to change its size.");
         }
-        let sy = ay + 18 + 3 * ROW + 4 + 26;
+        let sy = ay + 18 + 4 * ROW + 4 + 26;
         ui.section(rx, sy, "Sound");
         let r2 = ui.card(rx, sy + 18, colw, 1);
         ui.row(rx, r2, colw, "Game volume", true);
@@ -1862,12 +1968,17 @@ impl App {
                 Some((Popup::Volume, rx, r2, colw))
             };
         }
+        let uy = sy + 18 + ROW + 4 + 26;
+        ui.section(rx, uy, "Updates");
+        let r3 = ui.card(rx, uy + 18, colw, 1);
+        self.updater.draw_row(ui, rx, r3, colw);
         ui.row(rx, r, colw, "See-through glass", true);
         if ui.toggle(rx, r, colw, self.settings.see_through) {
             self.settings.see_through = !self.settings.see_through;
             self.settings.save(&self.base);
             self.set_status(true, "Restart the launcher to switch the glass.");
         }
+        self.draw_discord(ui, rx, sy + 18 + ROW + 4 + 26, colw);
     }
 
     /// Properties of the performance overlay, in a floating panel.
@@ -1989,9 +2100,12 @@ impl App {
         let s = &mut self.settings;
         let mut changed = false;
         let r = y + 46;
-        ui.row(x, r, w, "Friends (3 to 20)", true);
+        // The first three make friends up; the edited ones don't need them.
+        let edited = self.base.join(touchHLE::fake_friends::FILE).is_file();
+        let random = !(s.fake_friends_custom && edited);
+        ui.row(x, r, w, "Friends (3 to 20)", random);
         let value = s.fake_friends_count.to_string();
-        if let Some(v) = ui.number_field(61, x, r, w, &value, true) {
+        if let Some(v) = ui.number_field(61, x, r, w, &value, random) {
             if let Ok(n) = v.trim().parse::<u32>() {
                 s.fake_friends_count = n.clamp(3, 20);
                 changed = true;
@@ -2009,7 +2123,7 @@ impl App {
             changed = true;
         }
         let rerolled =
-            ui.action_row(x, r + 2 * ROW, w, "Reroll names, outfits and stats", true);
+            ui.action_row(x, r + 2 * ROW, w, "Reroll names, outfits and stats", random);
         if rerolled {
             let t = std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
@@ -2017,14 +2131,24 @@ impl App {
             s.fake_friends_seed = s.fake_friends_seed.wrapping_add(t | 1);
             changed = true;
         }
+        ui.row(x, r + 3 * ROW, w, "Use my edited friends", edited);
+        if ui.toggle(x, r + 3 * ROW, w, !random) && edited {
+            s.fake_friends_custom = !s.fake_friends_custom;
+            changed = true;
+        }
+        let edit = ui.action_row(x, r + 4 * ROW, w, "Edit friends", true);
         let note = "Display only. Applies on the next launch.";
         ui.canvas
-            .text(x + 18, r + 3 * ROW + 8, 12.0, section_col(), note, false);
+            .text(x + 18, r + 5 * ROW + 8, 12.0, section_col(), note, false);
         if changed {
             self.settings.save(&self.base);
         }
         if rerolled {
             self.set_status(true, "New fake friends on the next launch.");
+        }
+        if edit {
+            self.popup = None;
+            self.open_friends();
         }
     }
 
@@ -2583,6 +2707,12 @@ fn draw_icon(c: &mut Canvas, tab: Tab, cx: f32, cy: f32, col: u32) {
                 );
             }
         }
+        Tab::Achievements => {
+            // A medal: two ribbons over a disc.
+            c.line(cx - 4.5, cy - 7.0, cx - 1.0, cy - 1.0, 2.2, col);
+            c.line(cx + 4.5, cy - 7.0, cx + 1.0, cy - 1.0, 2.2, col);
+            c.ring(cx, cy + 3.0, 4.5, 2.0, col);
+        }
         Tab::Settings => {
             for k in 0..8 {
                 let a = k as f32 * std::f32::consts::PI / 4.0;
@@ -2611,6 +2741,7 @@ fn draw_icon(c: &mut Canvas, tab: Tab, cx: f32, cy: f32, col: u32) {
             c.ring(cx + 3.5, cy - 3.5, 3.8, 1.8, col);
             c.line(cx + 0.8, cy - 0.8, cx - 6.5, cy + 6.5, 3.0, col);
         }
+        Tab::Friends => (), // Not in the sidebar.
         Tab::Editor => {
             // A pencil: body from the top right, a small tip at the bottom
             // left, and a line it has drawn.
@@ -2675,6 +2806,11 @@ fn title_case(s: &str) -> String {
 }
 
 fn main() {
+    // The updater asks a new launcher this before installing it.
+    if std::env::args().nth(1).as_deref() == Some("--version") {
+        println!("{}", updater::VERSION);
+        return;
+    }
     let base = dirs::data_dir();
     let first_run = setup::first_run(&Settings::path(&base));
     let settings = Settings::load(&base);
@@ -2758,7 +2894,9 @@ fn main() {
         .into_iter()
         .map(|(name, p)| (name, Img::from_rgba(p.w, p.h, p.px)))
         .collect();
+    let updater = updater_page::Updater::new(&base);
     let mut app = App {
+        updater,
         base,
         logo,
         settings,
@@ -2766,9 +2904,11 @@ fn main() {
         tab: Tab::Library,
         keybinds: keybinds::Page::default(),
         mp: multiplayer::Page::default(),
+        news: Default::default(),
         modification: None,
         mp_env: Vec::new(),
         child: None,
+        crash: Default::default(),
         status: String::new(),
         status_ok: true,
         status_at: Instant::now(),
@@ -2793,12 +2933,15 @@ fn main() {
         crop_drag: None,
         avatar_msg: None,
         editor: Default::default(),
+        friends: Default::default(),
         assets: Default::default(),
+        achievements: Default::default(),
         setup: first_run.then(Default::default),
     };
     app.load_avatar();
     app.refresh_profiles();
     app.refresh_save();
+    app.check_launcher_crash();
     let mut ui = Ui::new(W, H);
     ui.canvas.see_through = see_through;
     video.text_input().start();
@@ -2910,8 +3053,10 @@ fn main() {
                     keymod,
                     ..
                 } => match {
-                    if !keymod.intersects(sdl2::keyboard::Mod::LCTRLMOD | sdl2::keyboard::Mod::RCTRLMOD | sdl2::keyboard::Mod::LGUIMOD | sdl2::keyboard::Mod::RGUIMOD) {
-                        ui.key = Some(k.name());
+                    // Ctrl with another key is a launcher shortcut; Ctrl alone is a key.
+                    let ctrl = matches!(k, Keycode::LCtrl | Keycode::RCtrl);
+                    if ctrl || !keymod.intersects(sdl2::keyboard::Mod::LCTRLMOD | sdl2::keyboard::Mod::RCTRLMOD | sdl2::keyboard::Mod::LGUIMOD | sdl2::keyboard::Mod::RGUIMOD) {
+                        ui.key = Some(touchHLE::hotkey_actions::key_name(&k.name()).to_string());
                     }
                     k
                 } {
@@ -2940,9 +3085,28 @@ fn main() {
         {
             app.status.clear();
         }
+        crash::test_hook();
         app.draw(&mut ui);
-        if app.want_quit {
+        if std::mem::take(&mut app.crash.raise) && window.is_minimized() {
+            window.restore();
+        }
+        if let Some(t) = ui.copy.take() {
+            // Tests write it to a file, so the player's clipboard is left alone.
+            match std::env::var_os("TOUCHHLE_LAUNCHER_COPY_LOG") {
+                Some(f) => {
+                    let _ = fs::write(f, &t);
+                }
+                None => {
+                    let _ = video.clipboard().set_clipboard_text(&t);
+                }
+            }
+        }
+        if app.mp.friends.take_alert() {
+            let _ = window.flash(sdl2::video::FlashOperation::UntilFocused);
+        }
+        if app.want_quit || app.updater.wants_restart() {
             app.settings.save(&app.base);
+            app.updater.restart();
             return;
         }
         if app.want_minimize {

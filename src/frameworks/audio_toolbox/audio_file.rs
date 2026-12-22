@@ -416,11 +416,9 @@ pub fn AudioFileReadPackets(
 
     // Like Apple's, never read past the file's last packet: apps ask for
     // 0xFFFFFFFF packets to mean "all of them" (Spice Bandits does).
-    let packets_left = host_object
+    let packets_to_read = host_object
         .audio_file
-        .packet_count()
-        .saturating_sub(in_starting_packet.max(0) as u64);
-    let packets_to_read = u64::from(env.mem.read(io_num_packets)).min(packets_left) as u32;
+        .packets_available(in_starting_packet.max(0) as u64, env.mem.read(io_num_packets));
 
     let starting_byte = i64::from(packet_size)
         .checked_mul(in_starting_packet)

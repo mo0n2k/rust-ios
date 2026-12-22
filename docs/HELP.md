@@ -10,7 +10,7 @@ The fork is tuned for **Spice Bandits 1.14 (iPad)**. It adds the missing iOS pie
 
 * **touchHLE.exe** runs a game. You can still use it on its own from the command line.
 * **The launcher** (this window) picks the game, sets the options and patches, manages your saves and starts touchHLE for you.
-* Nothing is sent online. The game's old servers are gone, so the fork answers the game locally instead.
+* Nothing about you or your saves is sent online. The game's old servers are gone, so the fork answers the game locally instead. For the **News** card, the launcher downloads a public file from GitHub at most once an hour; you can turn that off (see **The launcher pages**). The **Discord status** shares what you play, but only if you turn it on.
 
 ## Bring your own IPA
 
@@ -43,6 +43,8 @@ The defaults are a good start: HD rendering at 2x, texture upscaling at 2x, 60 f
 * Stars on perfectly won levels, as in later versions of the game.
 * The Spicery and the Tech shop work offline, and purchases cost nothing.
 * Multiplayer: host or join Coop, Competition and Camps online, peer to peer.
+* Keyboard shortcuts for the whole game, all rebindable, including holding Shift to keep placing the same tower.
+* Real friends in the launcher: add people by friend code, see who is around and invite them to your game. Off until you turn it on.
 * The career screen's **Change name** button opens a name box, and the name is kept.
 * The Twitter and Facebook share buttons give their post reward straight away, since those logins are gone.
 * The online social screens (leaderboards, friends, achievements) no longer crash when opened.
@@ -52,6 +54,8 @@ The defaults are a good start: HD rendering at 2x, texture upscaling at 2x, 60 f
 
 **Optional patches**, switched on the Debug page: No ads, Skip intro movies, Unlimited money, Unlimited spells, Infinite tower range, 2017 menu art, Offline fix, Offline levelling, Diagnostics logging and Fake online player counts.
 
+**Speed**: the menu opens without the 5-second wait for the old servers, levels load faster and busy levels need about a third less processor time.
+
 **HD**: render scale for sharp 3D and text, a resizable letterboxed window, DPI awareness, texture upscaling and an on-screen FPS counter.
 
 **The launcher**: frosted glass panels, colour themes with a colour picker, a resolution picker, a launcher size setting, game volume, save profiles with automatic backups, a full save editor and a Debug page with quick save changes.
@@ -60,8 +64,9 @@ The defaults are a good start: HD rendering at 2x, texture upscaling at 2x, 60 f
 
 The left side lists the pages. The box at the bottom left shows the selected game and the save being played; click it to switch saves.
 
-* **Library**: your games, the selected game's version and settings, **Refresh library** and **Open games folder**. For Spice Bandits 1.14 it also notes which levels the version includes.
-* **Settings**: how games run. Display, window, folders, launcher size, sound and the see-through glass.
+* **Library**: your games, the selected game's version and settings, **Refresh library** and **Open games folder**. For Spice Bandits 1.14 it also notes which levels the version includes. **News** shows the project's latest updates: a dot marks the ones you haven't opened, and the last ones stay readable offline. Turn it off with **Settings > News on the Library page**; then nothing is downloaded for it.
+* **Achievements**: profiles, your medals, best scores and friends' score cards. See **Achievements and score cards**.
+* **Settings**: how games run. Display, window, folders, launcher size, sound, the see-through glass and updates.
 * **Customise**: the launcher's colours.
 * **Debug**: game patches, save backups and quick save changes (level, spice, upgrade points, unlocks).
 * **Save editor**: every value in the save, with search, section tabs and quick actions.
@@ -83,7 +88,7 @@ The switches on the **Debug** page change the game in memory when it starts. The
 * **Offline fix (shops, fitting room)** (on by default): the game would believe it is offline and refuse the shops and the fitting room. This lets them open.
 * **Offline levelling** (on by default): stands in for the dead server that turned XP into levels. After you earn XP, the level, rank and upgrade points are worked out and the level-up screen shows. Before each launch the launcher also brings the save's copies of your player data into step.
 * **Diagnostics logging**: writes much more detail to the log and saves the last frame as `last-screen.bmp` in the logs folder. Only turn it on to report a problem: it can slow the game down and makes much bigger logs.
-* **Fake online player counts**: see the next section.
+* **Fake online player counts** and **Fake friends**: see the next sections.
 
 ## Fake online player counts
 
@@ -96,6 +101,24 @@ Turn on **Fake online player counts** on the Debug page to show made-up counts. 
 
 The counts are for show only. Nobody else is actually online.
 
+## Fake friends
+
+With the friends server gone, the friends lists are empty. Turn on **Fake friends** on the Debug page to fill them with made-up friends. They are for show only: they are never saved in your game, never sent anywhere, and never listed in a real multiplayer lobby.
+
+Click the **...** button on that row (or right-click the row) for the options: how many, the style of their names, and **Reroll** for new ones.
+
+**Edit friends** in the same panel opens the editor, where you make them your own:
+
+* The list on the left shows every friend. **Add friend** makes a new one (up to 50). **Duplicate** and **Remove** are next to the picture.
+* **Profile**: name, online or not, level, XP and the career totals. The rank follows the level, and level and XP move together.
+* **Outfit**, **Medals** and **Skills**: every piece they wear, how often they earned each medal, and the level of each skill. The game shows their best skills.
+* **Max**, **Min**, **Randomise** and **Random name** change one friend. The **Everyone** row does the same for all of them. Names come from the style picked at its right end.
+* **Undo** takes back the last button.
+
+Names can be up to 24 characters. The game can draw Latin, Cyrillic and Japanese letters. Arabic, Korean and emoji stay blank. The launcher shows a box for letters it can't draw.
+
+Changes are saved right away and show the next time you press Play. Switch between your edited friends and made-up ones with **Use my edited friends**. Edited friends are kept in `fake_friends.txt`. Delete that file to start over.
+
 ## HD, resolution and DPI
 
 All of these are on the **Settings** page and apply the next time a game starts.
@@ -103,7 +126,7 @@ All of these are on the **Settings** page and apply the next time a game starts.
 **Display**
 
 * **HD rendering** (1x to 4x): draws the game at a higher internal resolution, so 3D, text and menus are sharp on a big monitor. The game still sees its original iPad screen. 2x suits a 1440p or 4K monitor; higher values cost more GPU time.
-* **Texture upscaling** (Off, 2x, 3x, 4x): upscales the game's textures as they load so they keep their detail at a higher render scale. Costs some load time and video memory.
+* **Texture upscaling** (Off, 2x, 3x, 4x): upscales the game's textures as they load so they keep their detail at a higher render scale. Costs a little load time and some video memory.
 * **Frame rate limit**: 30, 60 (the default), 120 fps or No limit.
 * **Show FPS counter**: an on-screen frame rate counter. Its **...** button sets the corner, size, colour and background.
 
@@ -118,6 +141,16 @@ All of these are on the **Settings** page and apply the next time a game starts.
 **DPI**: the game window is DPI-aware, so Windows display scaling doesn't blur it. For the launcher itself, **Launcher size** (75% to 200%) scales the whole launcher; restart the launcher to apply it.
 
 **Sound**: **Game volume** opens master, music and sound effects sliders.
+
+## Discord status
+
+**Settings > Discord > Show what I'm playing** shows on your Discord profile what you are doing: in the menus, or the level, its mode and the wave, how many play in multiplayer, and the time played.
+
+* **It is off by default**, because other people on Discord can see it. Your in-game name and any addresses are never shown.
+* It needs the Discord app open on the same computer. It doesn't matter which one you start first.
+* It changes at most every 15 seconds, and goes away when you close the game.
+* Nothing shows? Check that Discord's own **Activity Privacy** settings share your activity.
+* If the switch is greyed out, this version has no Discord status yet.
 
 ## Themes and Customise
 
@@ -216,6 +249,8 @@ There are 18 towers in six families, each with three levels. Build a tower in a 
 * **Anti-Aircraft**: AA turret (mk1 to mk3), AA Missiles (Candle Guided AAM, Ultimate AAM) and AA Sniper (mk1 to mk3).
 * **Buff towers**: Phonograph (boosts nearby towers; Megaphone, Triple-phone), Radar (boosts range; mk1 to mk3) and Ammo Supply (boosts rate of fire; mk1 to mk3).
 
+**Placing several of the same tower.** Hold **Shift** (either one) while you place a tower and it stays picked, so you can place the next one straight away. It works however you picked the tower: with its number key, a click or a drag. A spot where you can't build keeps the tower picked too. Let go of Shift to put the tower back. It also stops when you can't afford another one, and when you open the pause menu or the chat. The tutorial level is the exception: there the game decides which tower comes next. You can change the key on the **Hotkeys** page.
+
 Enemies include marines, tanks, mechs, spiders, planes and bombers. The Anti-Aircraft family is built to deal with air units.
 
 ## Spells (magic)
@@ -271,6 +306,27 @@ Offline, the multiplayer modes' lobby opens with you in the first slot, but ther
 * **Stars**: a perfect win puts a star on that level on the map. The fork records these offline, as later versions of the game did.
 * **Debug > Stars on every beaten level** puts a star on every level you have beaten.
 
+## Achievements and score cards
+
+The **Achievements** page only reads your save, so you can open it while the game runs. The game saves when a level ends; click the page again to refresh it.
+
+* **Profile**: one player at a time. Pick any of your saves, or a friend's card, from the list on the left. A save shows its name, level and rank with the game's own rank badge, the XP to the next level, spice, towers built, creeps killed, money spent, games won in each mode, medals, stars, best scores and the outfit as the game draws it, and whether the save is **Legit** or **Modified**. The numbers are the ones the game's Career screen shows the next time you play from the launcher. The badge and outfit pictures come from your own copy of the game and the server files. A friend's card shows only what the card holds and is labelled **Unverified**. Click a friend's name on the Friends tab to open their profile.
+* **Medals**: all 78, with a count for the ones that add up over many games, such as "18 of 30". Medals for a single game (such as kill chains) have no count, because the game doesn't keep one. A medal shows its date only if you earned it with this version or later. Older versions lost these counts after every match, so they may start low.
+* **Records**: the levels you have beaten, your stars, and your best score on each level and mode. The score is the XP you earned in that match, medals and the Career builder bonus included. It is the number the game sent to its old leaderboards. The game doesn't store it, so scores start with your first win on this version.
+* **Friends**: compares your score card with your friends' cards, side by side.
+
+**Swap cards with friends**
+
+1. Press **Export my card**. The folder with your card opens. Send that file to a friend.
+2. Press **Friends' cards folder** and put the cards you got in there.
+3. Press **Refresh**. A file that can't be used is listed at the bottom with the reason.
+
+A card holds your player name in the game, your medal, star and win totals, and your best scores. It holds nothing else about you. To remove a friend, delete their file from the folder.
+
+**Only legit play counts.** A save that is marked as modified (save editor or progression cheats) still sees its own medals and records, but it can't record new scores or export a card. Nothing on this page removes the mark.
+
+**Cards are unverified.** There is no server to check a score. A card that was damaged or casually edited is refused, but this program's source is public, so someone determined can make a fake card. Compare with people you trust.
+
 ## Recovered levels and costumes
 
 Version 1.14 includes 8 of the 54 levels: Tutorial, Desert Freighter, Silver mine, Barricade, Buenos Aires Airport, Line, The Cave and Pillar Garden. The other maps, and some costumes, were downloads from the old servers, which are gone.
@@ -314,6 +370,32 @@ Press **Host**, then open a multiplayer mode in the game. Players who join appea
 
 **Connection stats.** **Connection stats** on the page picks the in-game panel: Off, Simple (ping), Detailed (ping, jitter, loss, traffic, sync, desyncs found and fixed) or Full (adds a ping graph, missed snapshots and every player). F2 cycles it in game (change the key on the Hotkeys page).
 
+### Real friends
+
+Add people you know, see who is around, and invite them to your game. Open the **Multiplayer** page and pick **Friends** at the top, then **Turn on**. These are real people and have nothing to do with the game's fake friends on the Debug page. There is no server and no account: your launcher talks straight to theirs, so both launchers must be open.
+
+**Before you turn it on.** Friends can see your IP address, because your PCs connect to each other. A friend code can also contain your address if you choose so, and then everyone who gets the code can see it. The launcher listens on a port (TCP 8521 by default, and UDP 8521 to find friends at home), and your system's firewall may ask about it. The launcher never changes your firewall or router. The switch at the bottom of the page turns it all off again.
+
+**Add a friend.**
+
+1. Press **Copy** next to your friend code and send it to them yourself, in a way you trust.
+2. Paste their code under **Add a friend**, type your name for them and press **Add**.
+3. They add your code too. Until you have both added each other, neither side is told anything.
+
+**Address in it** decides what your code holds. **None**: friends on your home network find you by themselves. **Home**: your address on the home network, for networks where that doesn't work. **Other**: an address you type, such as your public IP, for friends on the Internet.
+
+**What the list shows.**
+
+* **Launcher open** or **Hosting**, with the mode and players: they answer. **Join** starts your game and takes you to their lobby. If you can't join, the row says why.
+* **Launcher open, but this PC can't reach theirs**: they get through to you, but not the other way round. Joining their game may not work.
+* **Can't be reached right now**: no answer. The launcher can't know why: theirs may be closed, they may not have added you, or a router or firewall is in the way. It doesn't mean they are offline.
+
+**Invite.** Host a game, then press **Invite** next to a friend whose launcher is open. They get a pop-up with **Join** and **Not now**. **Not now** also keeps that friend's invites away for five minutes. A friend can't do anything else on your PC: nothing starts unless you press Join.
+
+**Over the Internet.** Two players who are both behind home routers can't reach each other unless one of them has forwarded a port, the same as for joining a game. That player should host. They forward two TCP ports to their PC, the friends port (8521) and the game's port (8518), and put their public IP in their code with **Other**.
+
+**Safety.** Your launcher knows a friend by the key in their code, so someone who only uses a friend's name or address can't pass as them. Click a friend to rename, **Block** or **Remove** them. Blocked people and strangers get no answer and can't show you anything. What friends send each other is signed, so it can't be faked, but it isn't encrypted: someone on the same network could see that you are talking and what you host. Your private key is in `launcher_friends_key.txt` in the launcher's folder. Never share that file or a copy of the launcher folder that has it: whoever has it can pose as you. If you lose it you get a new code, and your friends have to add you again.
+
 ### It's not working
 
 Press **It's not working** on the Multiplayer page. It checks the port, whether your game answers on this PC and on your network, whether the address you typed answers, and the last refusal message, then says what to do. The common problems:
@@ -330,6 +412,18 @@ Press **It's not working** on the Multiplayer page. It checks the port, whether 
 
 **Port forwarding, in general.** Open your router's page (often `192.168.0.1` or `192.168.1.1`, see the label on the router), find **Port forwarding** (sometimes **Virtual server** or **NAT**), add a rule for **TCP** with the port you host on (8518 by default) to this PC's local address, and save. Give this PC a fixed local address (a DHCP reservation) so the rule keeps working.
 
+## Updates
+
+The launcher looks for a new version when it starts, at most once a day. **Settings > Check for updates** looks right away. When there is one, you see its release notes and size, and choose **Update** or **Later**. Nothing is installed until you choose **Update**.
+
+* **What it does**: downloads the version for your system from this project's GitHub page, compares it with the release's checksum, tries it out, replaces the program files and restarts. Settings, saves, profiles, backups, games, server files, logs and pictures are never touched.
+* **If something goes wrong**, the version you have stays or is put back. If the power fails halfway, the next start puts it back.
+* **Options**: the dots next to the button. Turn the daily check off there, or get betas while you use a full release. A beta always offers the next beta.
+* **What is sent**: a plain request to GitHub, without anything about you, your computer or your version. Like any website, GitHub sees your internet address.
+* **Going back**: until the second start of the new version, the replaced files are in `launcher-update/old` next to the launcher (on a Mac, in the hidden folder `.spice-launcher-update` next to the app). Close the launcher and copy them back.
+* **"The launcher isn't allowed to change the files"**: it is in a folder you can't write to. Update by hand: download the new version from the release page and copy it over the old one. On a Mac, move the app to Applications first.
+* Multiplayer needs the same version on every computer, so update together.
+
 ## Troubleshooting
 
 * **"touchHLE.exe was not found next to the launcher."**: put the launcher and `touchHLE.exe` in the same folder.
@@ -337,7 +431,11 @@ Press **It's not working** on the Multiplayer page. It checks the port, whether 
 * **"Close the game first"**: the launcher won't change the save while the game runs, because the game would write over it.
 * **A level or costume download fails**: check the `touchHLE_server_assets` folder (see **Recovered levels and costumes**).
 * **The game crashes at once**: turn off overlays such as RivaTuner Statistics Server, Steam or Discord overlays; they inject into the game and can break touchHLE.
-* **Crash dialog**: when touchHLE crashes it shows "touchHLE crashed!" with the error. **Open touchHLE directory** opens the folder with its files; **Close** just closes it.
+* **The crash window**: when the game crashes, the launcher says what happened and suggests a fix if it knows one. It does the same at its next start if the launcher itself crashed.
+  * **Report on GitHub** copies the report and opens a new issue in your browser with the start filled in. Paste the report there and submit it yourself. You need a GitHub account.
+  * **Copy report** only copies it, for example to send to someone who is helping you.
+  * **Nothing is sent by itself.** You see the whole report first. Your user name, folders, computer name, player and friend names, IP and server addresses, emails and keys are taken out of it.
+  * The last 5 reports are kept in the `logs` folder, named `crash-` and the date and time. Share those rather than the `play-` logs, which still have the private details in them.
 * **Logs**: every launch writes a log to the `logs` folder, named `play-` and the date and time. **Settings > Open logs folder** opens it. Turn on **Diagnostics logging** only when you need more detail.
 * **A change broke your save**: **Debug > Restore newest backup**, or pick an older backup from **Settings > Open save backups**.
 * **The launcher is too big or small**: change **Launcher size** on the Settings page and restart the launcher.
@@ -350,7 +448,11 @@ All paths are next to the launcher.
 * `touchHLE_sandbox/com.chillingo.spicepirateshd`: the save being played. The save file is in `Library/Preferences`. **Debug > Open save folder** opens it.
 * `profiles/com.chillingo.spicepirateshd`: your other save profiles, one folder each.
 * `save-backups`: backups made before every change.
-* `logs`: one log per launch.
+* `logs`: one log per launch, and the last 5 crash reports.
 * `touchHLE_server_assets`: recovered level and item downloads (you provide them).
 * `touchHLE_art_2017`: the optional 2017 menu art (you provide it).
 * `launcher_settings.txt`: the launcher's settings and colours.
+* `launcher_news.json`: the last news and which posts you have opened.
+* `fake_friends.txt`: the fake friends you edited.
+* `launcher_update.txt`: the update options and when it last looked.
+* `launcher-update`: only there during an update and until the second start after it.

@@ -4,7 +4,7 @@
 [workspace]
 
 [workspace.package]
-version = "1.0.0-beta.2"
+version = "1.0.0-beta.3"
 edition = "2021"
 license = "MPL-2.0"
 authors = ["touchHLE project contributors"]
@@ -34,6 +34,9 @@ path = "src/launcher/main.rs"
 [features]
 default = ["static"]
 static = ["sdl2/bundled", "sdl2/static-link", "touchHLE_openal_soft_wrapper/static"]
+# Lets TOUCHHLE_UPDATE_BASE point the launcher's updater at a test server on
+# this computer. Never build a release with it.
+updater-test = []
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
@@ -48,6 +51,8 @@ hound = "3.5.0"
 mach_object = "0.1.17"
 plist = "1.8.0"
 zip = { version = "0.6.4", default-features = false, features = ["deflate"] }
+# Already used by zip. Unpacks the Linux update (.tar.gz).
+flate2 = "1.0.25"
 rusttype = "0.9.3"
 # Needed so we can access underlying OwnedFace from rusttype
 # (bump version if rusttype is updated!)
@@ -88,6 +93,10 @@ nibarchive = "0.1.0"
 libc = "0.2.180"
 corosensei = "0.3.2"
 uuid = { version = "1.2.2", default-features = false, features = ["v4"] }
+# Friends list: proves who is who. The standard pure-Rust Ed25519, so no
+# cryptography is written here.
+ed25519-dalek = "2.1"
+getrandom = "0.2"
 
 [build-dependencies]
 cargo-license = "0.5.1"

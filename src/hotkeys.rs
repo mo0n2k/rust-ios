@@ -31,6 +31,8 @@ use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
+pub mod keep_placing;
+
 /// Index into [ACTIONS].
 pub type Action = u8;
 
@@ -71,22 +73,43 @@ pub fn install(objc: &crate::objc::ObjC) {
     if let Some(sel) = objc.lookup_selector("drawView:") {
         DRAW_SEL.store(sel_bits(sel), Ordering::Relaxed);
         ENABLED.store(true, Ordering::Relaxed);
+        keep_placing::install(objc);
     }
 }
 
-fn binds() -> &'static HashMap<String, Action> {
-    BINDS.get_or_init(|| {
+/// True once Spice Bandits HD 1.14 is running.
+pub fn enabled() -> bool {
+    ENABLED.load(Ordering::Relaxed)
+}
+
+/// The key of every action, in [ACTIONS] order.
+fn keys() -> &'static [String] {
+    static KEYS: OnceLock<Vec<String>> = OnceLock::new();
+    KEYS.get_or_init(|| {
         let mut keys: Vec<String> = ACTIONS.iter().map(|a| a.1.to_string()).collect();
         if let Ok(spec) = std::env::var("TOUCHHLE_KEYBINDS") {
             for (id, key) in crate::hotkey_actions::parse(&spec) {
                 if let Some(i) = ACTIONS.iter().position(|a| a.0 == id) {
-                    keys[i] = key;
+                    keys[i] = crate::hotkey_actions::key_name(&key).to_string();
                 }
             }
         }
+        keys
+    })
+}
+
+/// The key of one action ("" = none).
+fn key_of(id: &str) -> &'static str {
+    let i = ACTIONS.iter().position(|a| a.0 == id).unwrap();
+    &keys()[i]
+}
+
+fn binds() -> &'static HashMap<String, Action> {
+    BINDS.get_or_init(|| {
         let mut map = HashMap::new();
-        for (i, key) in keys.into_iter().enumerate() {
-            if !key.is_empty() {
+        for (i, key) in keys().iter().enumerate() {
+            // keep_placing is held, not pressed: its own module watches it.
+            if !key.is_empty() && ACTIONS[i].0 != keep_placing::ID {
                 map.entry(key.to_lowercase()).or_insert(i as Action);
             }
         }
@@ -97,13 +120,20 @@ fn binds() -> &'static HashMap<String, Action> {
 /// The action bound to an SDL key name, if any. Outside Spice Bandits only
 /// the overlay keys work.
 pub fn action_for_key(name: &str) -> Option<Action> {
-    let action = binds().get(&name.to_lowercase()).copied()?;
+    let name = crate::hotkey_actions::key_name(name).to_lowercase();
+    let action = binds().get(&name).copied()?;
     let any_app = matches!(ACTIONS[action as usize].0, "perf_overlay" | "net_stats");
     (any_app || ENABLED.load(Ordering::Relaxed)).then_some(action)
 }
 
+/// Whether a key (as in [ACTIONS]) does anything.
+pub fn is_bound(key: &str) -> bool {
+    keys().iter().any(|k| k.eq_ignore_ascii_case(key))
+}
+
 /// Called for every message send: remembers the game's EAGLView.
-pub fn on_message(_env: &mut Environment, receiver: id, selector: SEL) {
+pub fn on_message(env: &mut Environment, receiver: id, selector: SEL) {
+    keep_placing::on_message(env, selector);
     let draw = DRAW_SEL.load(Ordering::Relaxed);
     if draw != 0 && sel_bits(selector) == draw {
         let mut r = [0u32; 1];
@@ -115,6 +145,7 @@ pub fn on_message(_env: &mut Environment, receiver: id, selector: SEL) {
 /// Feeds due synthesized touches to the window. Called before each round
 /// of event handling.
 pub fn tick(env: &mut Environment) {
+    keep_placing::tick(env);
     let due: Vec<_> = {
         let mut pending = PENDING.lock().unwrap();
         if pending.is_empty() {
@@ -189,8 +220,9 @@ fn read_cstr(env: &Environment, addr: u32) -> String {
     s
 }
 
-/// The CRoom of the level being played, if one is running.
-fn room(env: &Environment) -> Option<u32> {
+/// The CRoom of the level that is open, even before it starts or after it
+/// ends.
+fn open_room(env: &Environment) -> Option<u32> {
     let view = VIEW.load(Ordering::Relaxed);
     if view == 0 {
         return None;
@@ -200,14 +232,33 @@ fn room(env: &Environment) -> Option<u32> {
         return None;
     }
     let room = read_u32(env, view + offset + 0x10);
-    if room == 0 {
-        return None;
-    }
+    (room != 0).then_some(room)
+}
+
+/// The CRoom of the level being played, if one is running.
+fn room(env: &Environment) -> Option<u32> {
+    let room = open_room(env)?;
     let state = read_u32(env, room + 0x384);
     if state == 0 || read_u32(env, state) < 2 {
         return None;
     }
     Some(room)
+}
+
+/// The pause menu (CRoom +0x390) is open while CPauseScreen +0x8 > 0.
+fn pause_open(env: &Environment, room: u32) -> bool {
+    let pause = read_u32(env, room + 0x390);
+    pause != 0 && f32::from_bits(read_u32(env, pause + 8)) > 0.0
+}
+
+/// The current wave (0 before the first) and how many there are, while a
+/// level is open (its end screen too). CRoom starts with its vector of waves,
+/// and +0x238 is the number of the newest one launched.
+pub fn waves(env: &Environment) -> Option<(u32, u32)> {
+    let room = open_room(env)?;
+    let (begin, end) = (read_u32(env, room), read_u32(env, room + 4));
+    let total = end.saturating_sub(begin) / 4;
+    Some((read_u32(env, room + 0x238), total))
 }
 
 /// The selected tower and its panel, if the tower panel is open.
@@ -306,11 +357,9 @@ pub fn run(env: &mut Environment, action: Action) {
     if debug() {
         dump(env, room, name);
     }
-    // The pause menu (CRoom +0x390, open while CPauseScreen +0x8 > 0) covers
-    // the level: only the keys that close it work then. The "menu" button
-    // top right opens and closes it.
-    let pause = read_u32(env, room + 0x390);
-    if pause != 0 && f32::from_bits(read_u32(env, pause + 8)) > 0.0 {
+    // The pause menu covers the level: only the keys that close it work then.
+    // The "menu" button top right opens and closes it.
+    if pause_open(env, room) {
         if matches!(name, "pause" | "cancel") {
             tap(1004.0, 15.0);
         }
@@ -319,6 +368,9 @@ pub fn run(env: &mut Environment, action: Action) {
     let sel = selected(env, room);
     match name {
         "cancel" => {
+            if keep_placing::put_back_own(env, room).is_some() {
+                return;
+            }
             let picked = read_u32(env, room + 0x484);
             if read_u32(env, room + 0xa0) != 0 {
                 // A tower being dragged onto the map.
@@ -343,6 +395,9 @@ pub fn run(env: &mut Environment, action: Action) {
             let i: usize = n[6..].parse::<usize>().unwrap() - 1;
             let dock = dock(env, room);
             if let Some(&(btn, kind)) = dock.get(i) {
+                if keep_placing::put_back_own(env, room) == Some(kind) {
+                    return;
+                }
                 // Another tower is picked: the game's first tap on a new
                 // button only puts the old one back, so put it back first
                 // and then pick the new one, in one key press. The same

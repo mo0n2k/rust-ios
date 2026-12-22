@@ -68,6 +68,12 @@ pub const ACTIONS: &[(&str, &str, &str, &str)] = &[
         "Pick the 9th tower in the build bar",
     ),
     (
+        "keep_placing",
+        "Shift",
+        "Keep placing",
+        "Hold it while placing a tower to keep the same tower picked",
+    ),
+    (
         "prev_tower",
         ",",
         "Previous tower",
@@ -174,7 +180,21 @@ pub const EXTRA_KEYS: &[&str] = &[
     "Left",
     "Right",
     "Escape",
+    "Shift",
+    "Ctrl",
+    "Alt",
 ];
+
+/// The name used here for an SDL key: the left and right Shift, Ctrl and Alt
+/// count as one key.
+pub fn key_name(sdl_name: &str) -> &str {
+    match sdl_name {
+        "Left Shift" | "Right Shift" => "Shift",
+        "Left Ctrl" | "Right Ctrl" => "Ctrl",
+        "Left Alt" | "Right Alt" => "Alt",
+        other => other,
+    }
+}
 
 /// The default key of an action.
 pub fn default_key(id: &str) -> &'static str {

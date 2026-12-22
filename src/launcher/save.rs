@@ -569,6 +569,26 @@ pub fn apply(sandbox: &Path, backups: &Path, action: Action) -> Result<String, S
     Ok(msg)
 }
 
+/// The player data the game will use at its next start: the most advanced of
+/// the copies in the save (see `sync_before_launch`).
+fn newest(d: &Dictionary) -> Option<&Dictionary> {
+    d.iter()
+        .filter(|(k, _)| is_user_key(k))
+        .filter_map(|(_, v)| v.as_dictionary())
+        .max_by(|a, b| {
+            let score = |u: &Dictionary| (num(u.get("xppoints")), unlocks(u).len());
+            score(a).partial_cmp(&score(b)).unwrap_or(std::cmp::Ordering::Equal)
+        })
+}
+
+/// The player data as the game will see it. Reads only.
+pub fn player(sandbox: &Path) -> Result<Dictionary, String> {
+    let d = load(sandbox)?;
+    let mut u = newest(&d).cloned().ok_or("The save has no player data yet.")?;
+    settle_level(&mut u);
+    Ok(u)
+}
+
 /// Before each launch: the game saves under one key but reads another when
 /// offline, so copy the most advanced player data into all of them, turn on
 /// the game's built-in server logic (non-anonymous player) and settle the
@@ -577,39 +597,48 @@ pub fn sync_before_launch(sandbox: &Path) -> Result<(), String> {
     let Ok(mut d) = load(sandbox) else {
         return Ok(()); // First run: nothing to sync yet.
     };
-    let best = d
-        .iter()
-        .filter(|(k, v)| is_user_key(k) && v.as_dictionary().is_some())
-        .max_by(|a, b| {
-            let score = |v: &Value| {
-                let u = v.as_dictionary().unwrap();
-                (num(u.get("xppoints")), unlocks(u).len())
-            };
-            score(a.1)
-                .partial_cmp(&score(b.1))
-                .unwrap_or(std::cmp::Ordering::Equal)
-        })
-        .map(|(_, v)| v.clone());
-    let Some(best) = best else {
+    let Some(best) = newest(&d).cloned() else {
         return Ok(());
     };
-    for (k, v) in d.iter_mut() {
-        if is_user_key(k) && v.as_dictionary().is_some() {
-            *v = best.clone();
-        }
+    for u in users(&mut d) {
+        *u = best.clone();
     }
     d.insert("AnonymousUser".into(), Value::Boolean(false));
     for u in users(&mut d) {
         settle_level(u);
+        // Written as text by versions before the fix in spice_levels.rs; the
+        // game only reads a dictionary, and would count from zero.
+        let counts = match u.get("stats") {
+            Some(Value::String(s)) => crate::editor::parse_stats(s),
+            _ => vec![],
+        };
+        if !counts.is_empty() {
+            let d = counts.into_iter().map(|(k, v, _)| (k, Value::Real(v))).collect();
+            u.insert("stats".into(), Value::Dictionary(d));
+        }
     }
     store(sandbox, d)
 }
 
 /// Local time as YYYYMMDD-HHMMSS, for file names.
 pub fn local_stamp() -> String {
-    let now = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map_or(0, |d| d.as_secs()) as libc::time_t;
+    stamp_at(
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |d| d.as_secs()),
+    )
+}
+
+/// A Unix time as a local date, e.g. "21 Dec 2026".
+pub fn local_date(unix: u64) -> String {
+    let s = stamp_at(unix);
+    let month = s[4..6].parse::<usize>().unwrap_or(1).clamp(1, 12);
+    format!("{} {} {}", s[6..8].trim_start_matches('0'), MONTHS[month - 1], &s[..4])
+}
+
+fn stamp_at(unix: u64) -> String {
+    // Capped (year 2999) so the C library always has an answer.
+    let now = unix.min(32_472_144_000) as libc::time_t;
     // SAFETY: `tm` is plain data that the C library fills in. libc's own
     // definition is used because its size differs between systems.
     let tm = unsafe {
