@@ -620,7 +620,7 @@ impl App {
             "A newer save is taken from the folder before the game starts, and yours is put there after it closes.",
             "Only the save you are playing is synced. Give it the same name on each computer.",
         ] {
-            ly = ui.canvas.text_wrapped(x + 2, ly, colw - 8, 12.0, muted(), line, 17) + 8;
+            ly += ui.canvas.text_wrapped(x + 2, ly, colw - 8, 12.0, muted(), line, 17) + 8;
         }
 
         // Right: the saves.

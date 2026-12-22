@@ -486,10 +486,10 @@ impl Page {
             .to_string_lossy()
             .into_owned();
         let share = format!("To share it, send the file {file} from the levels folder.");
-        by = ui
+        by += ui
             .canvas
             .text_wrapped(ix, by, iw, 12.0, muted(), &share, 17)
-            .max(by + 34);
+            .max(34);
         if let Some(p) = problem {
             ui.canvas.text_wrapped(ix, by + 6, iw, 12.0, BAD, &p, 17);
         }
@@ -1070,7 +1070,7 @@ fn draw_level_tab(ui: &mut Ui, (x, y, w, _): Area, ed: &mut Editor) {
                  towers, so a level can't choose them. Items used in a custom level are used up, \
                  as in any level.";
     let ty = r + 4 * ROW + 18;
-    let end = ui.canvas.text_wrapped(x, ty, w, 13.0, muted(), about, 19);
+    let end = ty + ui.canvas.text_wrapped(x, ty, w, 13.0, muted(), about, 19);
     ui.canvas
         .text(x, end.max(ty + 38) + 8, 13.0, muted(), NOTE, false);
 }

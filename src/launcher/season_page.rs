@@ -685,7 +685,7 @@ impl App {
         }
         ty += 4 * (tall + gap) + 6;
         let t = "Click something you earned to wear it. Rings and badges go on your profile, colours become a look on the Cosmetics page.";
-        ty = ui.canvas.text_wrapped(tx, ty, tw, 12.0, muted(), t, 17);
+        ty += ui.canvas.text_wrapped(tx, ty, tw, 12.0, muted(), t, 17);
         let t = format!(
             "Free, always. {} XP for a wave, {} for a win, plus the XP the game gives you.",
             season::WAVE_XP,

@@ -1508,12 +1508,12 @@ impl App {
             let active = self.tab == tab
                 || (tab == Tab::Debug && self.tab == Tab::Friends)
                 || (tab == Tab::Extras && extras::PAGES.iter().any(|p| p.1 == self.tab));
-            let clicked = ui.nav_item(m + 12, y, side - m - 24, 38, label, active);
+            let clicked = ui.nav_item(m + 12, y, side - m - 24, 36, label, active);
             draw_icon(
                 &mut ui.canvas,
                 tab,
                 (m + 33) as f32,
-                y as f32 + 19.0,
+                y as f32 + 18.0,
                 if active { accent() } else { mix(muted(), accent(), 0.55) },
             );
             if clicked {
@@ -1522,7 +1522,7 @@ impl App {
                     self.refresh_save();
                 }
             }
-            y += 52;
+            y += 48;
         }
 
         // Bottom-left: the game and the save being played. Opens the
