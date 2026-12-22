@@ -483,7 +483,7 @@ impl GLESContext for GLES1OnGL2Context {
 /// are left alone.
 unsafe fn flush_before_switch() {
     #[cfg(target_os = "macos")]
-    if gl21::Flush::is_loaded() && !sdl2_sys::SDL_GL_GetCurrentContext().is_null() {
+    if std::env::var_os("TMP_NO_FLUSH").is_none() && gl21::Flush::is_loaded() && !sdl2_sys::SDL_GL_GetCurrentContext().is_null() {
         gl21::Flush();
     }
 }

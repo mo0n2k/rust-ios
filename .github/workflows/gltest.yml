@@ -1,0 +1,43 @@
+name: Mac graphics test
+on:
+  push:
+    branches: [mac-gl-test]
+permissions:
+  contents: read
+env:
+  CMAKE_POLICY_VERSION_MINIMUM: "3.5"
+  MACOSX_DEPLOYMENT_TARGET: "11.0"
+  BOOST: "1_81_0"
+jobs:
+  test:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: git submodule update --init
+      - uses: actions/cache@v4
+        id: boost
+        with:
+          path: vendor/boost
+          key: boost-headers-${{ env.BOOST }}
+          enableCrossOsArchive: true
+      - name: Download Boost headers
+        if: steps.boost.outputs.cache-hit != 'true'
+        run: |
+          v=${BOOST//_/.}
+          curl -fsSL --retry 3 -o boost.tar.gz "https://archives.boost.io/release/$v/source/boost_$BOOST.tar.gz"
+          echo "205666dea9f6a7cfed87c7a6dfbeb52a2c1b9de55712c9c1a87735d7181452b6  boost.tar.gz" | shasum -a 256 -c
+          mkdir -p vendor/boost
+          tar xzf boost.tar.gz -C vendor/boost --strip-components=1 "boost_$BOOST/boost"
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: macOS-arm64
+      - run: cargo build --release --locked --bin touchHLE
+      - name: Without the flush
+        continue-on-error: true
+        run: mkdir -p data && TOUCHHLE_DATA_DIR=$PWD/data TMP_NO_FLUSH=1 ./target/release/touchHLE --gl-selftest
+      - name: With the flush
+        run: TOUCHHLE_DATA_DIR=$PWD/data ./target/release/touchHLE --gl-selftest

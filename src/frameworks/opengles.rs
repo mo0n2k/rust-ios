@@ -11,7 +11,7 @@
 
 mod eagl;
 mod gles_guest;
-mod texture_upscale;
+pub(crate) mod texture_upscale;
 
 use touchHLE_gl_bindings::gles11::types::GLenum;
 

@@ -39,6 +39,7 @@ mod font;
 mod frameworks;
 mod fs;
 mod gdb;
+mod gl_selftest;
 mod gles;
 #[doc(hidden)]
 pub mod hotkey_actions; // Also used by the launcher (Keybinds page).
@@ -170,6 +171,8 @@ pub fn main<T: Iterator<Item = String>>(mut args: T) -> Result<(), String> {
             app_args.push(arg);
         } else if arg == "--args" {
             app_args = Some(Vec::new());
+        } else if arg == "--gl-selftest" {
+            return gl_selftest::run(&options);
         } else if arg == "--help" {
             echo!("{}", USAGE);
             echo!("{}", options::OPTIONS_HELP);
