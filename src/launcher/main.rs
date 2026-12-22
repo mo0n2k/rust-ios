@@ -24,6 +24,7 @@ mod help;
 mod keybinds;
 mod multiplayer;
 mod news;
+mod premade;
 mod profile;
 mod profiles;
 mod real_friends;
@@ -655,6 +656,8 @@ struct App {
     prof_open: bool,
     /// 0 list, 1 new fresh save, 2 copy of this save, 3 rename.
     prof_mode: u8,
+    /// Pre-made saves / Add new save menu, while it is open.
+    premade: Option<premade::Menu>,
     prof_names: Vec<String>,
     prof_active: String,
     want_minimize: bool,
@@ -1197,6 +1200,10 @@ impl App {
         if self.modification.is_some() {
             return self.draw_modification(ui);
         }
+        if self.premade.is_some() {
+            self.draw_premade(ui);
+            return ui.end_frame();
+        }
         if let Some((ok, msg)) = self.updater.poll() {
             self.set_status(ok, msg);
         }
@@ -1535,7 +1542,7 @@ impl App {
     /// Where the save switcher sits: above the bottom-left corner.
     fn popover_rect(&self, h: i32, m: i32) -> (i32, i32, i32, i32) {
         let rows = self.prof_names.len().max(1) as i32;
-        let ph = 44 + rows * 34 + 10 + if self.prof_mode == 0 { 3 * 34 } else { 76 } + 10;
+        let ph = 44 + rows * 34 + 10 + if self.prof_mode == 0 { 4 * 34 } else { 76 } + 10;
         (m + 8, h - m - 76 - ph, 300, ph)
     }
 
@@ -1621,6 +1628,10 @@ impl App {
                     ui.focus_text(100, &prefill);
                 }
                 ry += 34;
+            }
+            if ui.action_row(x, ry, w, "Pre-made saves...", enabled) {
+                self.premade = Some(premade::Menu::premade());
+                self.prof_open = false;
             }
         } else {
             let (title, hint) = match self.prof_mode {
@@ -2920,6 +2931,7 @@ fn main() {
         backdrop_for: None,
         prof_open: false,
         prof_mode: 0,
+        premade: None,
         prof_names: Vec::new(),
         prof_active: profiles::DEFAULT.into(),
         want_minimize: false,
