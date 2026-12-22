@@ -1067,8 +1067,8 @@ fn draw_level_tab(ui: &mut Ui, (x, y, w, _): Area, ed: &mut Editor) {
         ed.stroke = false;
     }
     let about = "Players use the towers they own. The game's levels have no list of allowed \
-                 towers, so a level can't choose them. Items used in a custom level are used up, \
-                 as in any level.";
+                 towers, so a level can't choose them. Items you use in a custom level stay \
+                 yours. Nothing you do in one is saved.";
     let ty = r + 4 * ROW + 18;
     let end = ty + ui.canvas.text_wrapped(x, ty, w, 13.0, muted(), about, 19);
     ui.canvas

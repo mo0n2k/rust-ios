@@ -174,9 +174,23 @@ pub fn medals_earned(sandbox: &Path, medals: &[u32]) -> Result<(), String> {
     })
 }
 
+/// Why nothing in the open level is the player's own progress, if so. For
+/// everything that counts: records, medals, endless waves, seasons, the pass.
+pub fn not_progress() -> Option<&'static str> {
+    if crate::p2p::watch::watching() {
+        Some("this game is only watched")
+    } else if crate::custom_play::active() {
+        Some("this is a custom level")
+    } else {
+        None
+    }
+}
+
 /// Why wins on this save don't count as records at the moment, if they don't.
 pub fn refused(sandbox: &Path) -> Option<&'static str> {
-    if HACKS
+    if let Some(why) = not_progress() {
+        Some(why)
+    } else if HACKS
         .iter()
         .any(|k| std::env::var(k).is_ok_and(|v| v == "1"))
     {
