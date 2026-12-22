@@ -194,6 +194,36 @@ pub const EXTRAS: &[Extra] = &[
         default: 0,
         original: Some(0),
     },
+    Extra {
+        key: "custom_looks",
+        group: "Cosmetics and seasons",
+        label: "Custom looks",
+        note: "Yours, and the colours of others in multiplayer",
+        env: "TOUCHHLE_LOOKS",
+        choices: &[],
+        default: 1,
+        original: Some(0),
+    },
+    Extra {
+        key: "ranked_seasons",
+        group: "Cosmetics and seasons",
+        label: "Ranked seasons",
+        note: "A monthly ladder with your friends",
+        env: "TOUCHHLE_SEASON",
+        choices: &[],
+        default: 1,
+        original: Some(0),
+    },
+    Extra {
+        key: "season_pass",
+        group: "Cosmetics and seasons",
+        label: "Season pass",
+        note: "Free rewards for playing",
+        env: "TOUCHHLE_PASS",
+        choices: &[],
+        default: 1,
+        original: Some(0),
+    },
 ];
 
 /// Uses the choices that change the launcher itself. SDL must be running.
@@ -214,6 +244,8 @@ pub const PAGES: &[(&str, Tab)] = &[
     ("Replays", Tab::Replays),
     ("Sync saves between computers", Tab::Sync),
     ("Custom levels", Tab::Levels),
+    ("Cosmetics", Tab::Cosmetics),
+    ("Season", Tab::Season),
 ];
 
 /// The choice for every extra, in [EXTRAS] order.

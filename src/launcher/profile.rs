@@ -216,24 +216,29 @@ fn badge_picture(game: &Path, short: &str) -> Option<Img> {
     (solid * 50 >= px.len() / 4).then(|| Img::from_premultiplied(size, &px))
 }
 
+/// An outfit piece's picture, premultiplied, from the server files or the app.
+pub(crate) fn sheet(base: &Path, game: Option<&Path>, file: &str) -> Option<((u32, u32), Vec<u8>)> {
+    let items = base.join(assets::DIR).join("tditems");
+    let mut bytes = vec![];
+    let from_items = std::fs::File::open(items.join(file))
+        .and_then(|f| f.take(MAX_PICTURE).read_to_end(&mut bytes))
+        .is_ok();
+    let bytes = if from_items {
+        Some(bytes)
+    } else {
+        game.and_then(|g| app_file(g, file))
+    };
+    bytes.as_deref().and_then(decode)
+}
+
 /// The outfit as the game draws it: the pieces' pictures over each other.
 /// They come from the server files (`tditems`), or the app for the base
 /// body. Pieces whose picture is missing are left out.
 fn outfit_picture(base: &Path, game: Option<&Path>, pieces: &[Piece]) -> Option<Img> {
-    let items = base.join(assets::DIR).join("tditems");
     let mut acc: Option<((u32, u32), Vec<u8>)> = None;
     for p in pieces {
         let Some(file) = &p.file else { continue };
-        let mut bytes = vec![];
-        let from_items = std::fs::File::open(items.join(file))
-            .and_then(|f| f.take(MAX_PICTURE).read_to_end(&mut bytes))
-            .is_ok();
-        let bytes = if from_items {
-            Some(bytes)
-        } else {
-            game.and_then(|g| app_file(g, file))
-        };
-        let Some((size, px)) = bytes.as_deref().and_then(decode) else {
+        let Some((size, px)) = sheet(base, game, file) else {
             continue;
         };
         match &mut acc {
@@ -495,14 +500,24 @@ impl View {
             ("Legit", GOOD)
         };
         let rank = title_case(&s.rank);
+        let mut tags = vec![label];
+        let season = if s.modified {
+            None
+        } else {
+            crate::season_page::tag()
+        };
+        tags.extend(season.iter().map(|(t, c)| (t.as_str(), *c)));
         header(
             ui,
             (x, top, w),
             badge,
             &name,
-            &[label],
+            &tags,
             &format!("Level {}, {rank}", s.level),
         );
+        if !s.modified {
+            crate::season_page::decorate(ui, x, top);
+        }
         // The XP bar to the next level.
         let bar_w = (w - 150).min(320);
         let by = top + 76;

@@ -23,6 +23,8 @@ pub enum Kind {
     /// A theme, save or other file for the Workshop page.
     Workshop,
     SaveFolder,
+    /// A shared look for the character.
+    Look,
 }
 
 impl Kind {
@@ -32,9 +34,10 @@ impl Kind {
             Kind::Image => "Choose a picture",
             Kind::Zip => "Choose the server files (.zip)",
             Kind::Level => "Choose a custom level",
-            Kind::Folder => "Choose the server files folder",
             Kind::Workshop => "Choose a workshop file",
             Kind::SaveFolder => "Choose the folder for your saves",
+            Kind::Folder => "Choose a folder",
+            Kind::Look => "Choose a look (.spicelook)",
         }
     }
     /// (description, extensions) for the filter.
@@ -46,6 +49,7 @@ impl Kind {
             Kind::Workshop => ("Workshop files", crate::workshop::EXTS),
             Kind::Folder | Kind::SaveFolder => ("Folders", &[]),
             Kind::Level => ("Custom levels (*.spicelevel)", &["spicelevel"]),
+            Kind::Look => ("Looks (*.spicelook)", &["spicelook"]),
         }
     }
     fn is_folder(self) -> bool {

@@ -40,3 +40,7 @@ DUMP.txt
 /launcher_friends*.txt
 /launcher_link*.txt*
 /launcher_open.lock
+/mods/
+/spice_seasons.json*
+/friend_seasons.json
+/season_choices.txt

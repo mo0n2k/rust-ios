@@ -52,6 +52,8 @@ built exe, and a **copy** of a sandbox folder. Never test on a real save.
 | `TOUCHHLE_SAVE_LOCK` | A file the game keeps locked while it runs, so save sync knows (`src/launcher/sync.rs`) |
 | `TOUCHHLE_DAMAGE_NUMBERS=1`, `TOUCHHLE_TOWER_STATS=1`, `TOUCHHLE_ENDLESS=1` | Damage numbers, tower stats and endless mode, off without them |
 | `TOUCHHLE_CUSTOM_LEVEL=<file>` | Open a `.spicelevel` once the map screen has loaded. Nothing it does is saved as progress |
+| `TOUCHHLE_LOOKS=0` | No custom looks (`src/looks.rs`; files in `mods/` in the data folder), other players' included |
+| `TOUCHHLE_SEASON=0`, `TOUCHHLE_PASS=0` | Ranked seasons and the season pass count nothing (`src/season.rs`) |
 | `TOUCHHLE_SAVE_NOTE=0` | No "Saved" note in the game; a failed save still shows |
 | `TOUCHHLE_DATA_DIR` | Where the game keeps saves, server files and its log. The launcher sets it to its own folder |
 | `TOUCHHLE_LOCAL_ONLY=1` | **Always set it in tests.** Hosting, discovery and the asset mirror stay on 127.0.0.1, so Windows Firewall never asks |

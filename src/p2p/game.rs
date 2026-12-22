@@ -493,6 +493,7 @@ pub(super) fn my_profile(env: &mut Environment) -> Value {
         }
     }
     m.entry("level").or_insert(json!(1));
+    crate::looks::game::add_to_profile(&mut m);
     Value::Object(m)
 }
 

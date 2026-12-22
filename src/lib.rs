@@ -55,6 +55,8 @@ pub mod image; // Also used by the launcher (game icons).
 pub mod lang; // Also used by the launcher (translations).
 mod libc;
 mod licenses;
+#[doc(hidden)]
+pub mod looks; // Also used by the launcher (Cosmetics page).
 mod mach_o;
 mod matrix;
 mod mem;
@@ -69,6 +71,8 @@ pub mod records; // Also used by the launcher (Achievements page).
 pub mod presence; // Also used by the launcher (is it available?).
 mod profile;
 mod save_status;
+#[doc(hidden)]
+pub mod season; // Also used by the launcher (Season page).
 mod spice_levels;
 mod stack;
 mod window;

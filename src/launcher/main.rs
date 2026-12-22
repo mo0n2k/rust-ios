@@ -23,6 +23,7 @@ mod editor;
 mod editor_page;
 mod first_save;
 mod friends_crypto;
+mod cosmetics;
 mod friends_page;
 mod help;
 mod keybinds;
@@ -41,6 +42,7 @@ mod profiles;
 mod real_friends;
 mod real_friends_page;
 mod replays;
+mod season_page;
 mod save;
 mod scorecard;
 mod setup;
@@ -697,6 +699,9 @@ enum Tab {
     Sync,
     /// Custom levels, opened from the Extras page.
     Levels,
+    /// Opened from the Extras page, like Season.
+    Cosmetics,
+    Season,
 }
 
 enum Modification {
@@ -800,6 +805,8 @@ struct App {
     friends: friends_page::Page,
     /// Custom levels and their editor.
     levels: level_editor::Page,
+    cosmetics: cosmetics::Page,
+    season: season_page::Page,
     /// Server files page (download, import, mirror).
     assets: assets::Page,
     /// First-time setup guide, while it is open.
@@ -1359,6 +1366,7 @@ impl App {
 
     fn draw(&mut self, ui: &mut Ui) {
         let running = self.running();
+        self.season_tick();
         self.mp.friends.tick(&self.base, running);
         self.workshop_frame(ui);
         if let Some(why) = self.links.tick(&self.base) {
@@ -1577,6 +1585,8 @@ impl App {
             Tab::Settings => ("Settings", "How games run"),
             Tab::Customise => ("Customise", "Colours and profile picture"),
             Tab::Debug => ("Debug", "Patches and quick save changes"),
+            Tab::Cosmetics => ("Cosmetics", "Colours and clothes for your character"),
+            Tab::Season => ("Season", "Ranked and rewards, new every month"),
             Tab::Friends => ("Fake friends", "Display only, never in multiplayer"),
             Tab::Editor => ("Save editor", "Every value in the save"),
             Tab::Assets => ("Server files", "Item and level downloads"),
@@ -1673,6 +1683,8 @@ impl App {
             Tab::Customise => self.draw_customise(ui, area),
             Tab::Debug => self.draw_debug(ui, area, running),
             Tab::Friends => self.draw_friends(ui, area),
+            Tab::Cosmetics => self.draw_cosmetics(ui, area),
+            Tab::Season => self.draw_season(ui, area),
             Tab::Editor => self.draw_editor(ui, area, running),
             Tab::Assets => {
                 // The selected game if it is Spice Bandits, else the first copy.
@@ -3069,7 +3081,14 @@ fn draw_icon(c: &mut Canvas, tab: Tab, cx: f32, cy: f32, col: u32) {
             c.ring(cx + 3.5, cy - 3.5, 3.8, 1.8, col);
             c.line(cx + 0.8, cy - 0.8, cx - 6.5, cy + 6.5, 3.0, col);
         }
-        Tab::Friends | Tab::Workshop | Tab::Links | Tab::Replays | Tab::Levels => (), // Not in the sidebar.
+        // Not in the sidebar.
+        Tab::Friends
+        | Tab::Workshop
+        | Tab::Links
+        | Tab::Replays
+        | Tab::Levels
+        | Tab::Cosmetics
+        | Tab::Season => (),
         Tab::Extras | Tab::Sync => {
             // A plus.
             c.line(cx - 6.5, cy, cx + 6.5, cy, 2.6, col);
@@ -3288,6 +3307,8 @@ fn main() {
         editor: Default::default(),
         friends: Default::default(),
         levels: Default::default(),
+        cosmetics: Default::default(),
+        season: Default::default(),
         assets: Default::default(),
         achievements: Default::default(),
         setup: first_run.then(Default::default),
