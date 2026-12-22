@@ -175,6 +175,11 @@ const FIXES: &[(&[&str], &str)] = &[
         "Unpack the whole download again, and install your system's updates.",
     ),
     (
+        // A message sent to a freed or class-less object: always an emulator bug.
+        &["orig_class != nil"],
+        "This is a bug in the launcher, not your PC. Please send a report with Report on GitHub.",
+    ),
+    (
         &["exit code 0xc0000005", "exit code signal 11"],
         "Turn off overlays such as RivaTuner, Steam or Discord, and update your graphics driver.",
     ),
@@ -561,6 +566,11 @@ mod tests {
         assert!(fix("Couldn't create OpenGL ES 1.1 context!").contains("driver"));
         assert!(fix("memory allocation of 5 bytes failed").contains("Close other"));
         assert_eq!(fix("called `Option::unwrap()` on a `None` value"), "");
+        let freed =
+            "panicked at src\\objc\\messages.rs:222:5:\nassertion failed: orig_class != nil";
+        assert!(likely_fix(freed, exit(0xC000_0005))
+            .unwrap()
+            .contains("bug in the launcher"));
         let fix = |code: i64| likely_fix("", exit(code)).unwrap_or("");
         assert!(fix(0xC000_0005).contains("overlays"));
         assert!(fix(127).contains("Unpack"));
@@ -577,6 +587,7 @@ mod tests {
             include_str!("../fs.rs"),
             include_str!("../fs/bundle.rs"),
             include_str!("../frameworks/foundation/ns_assertion_handler.rs"),
+            include_str!("../objc/messages.rs"),
         ];
         for sign in FIXES.iter().flat_map(|(signs, _)| *signs) {
             let outside = ["exit code", "memory allocation", "panicked at"];
