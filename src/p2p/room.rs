@@ -91,6 +91,44 @@ pub(super) fn int(v: &Value) -> i64 {
     }
 }
 
+/// What starts a match whose rooms are all built: the "Waiting for other
+/// players" screen lifts once a room has seen every player (itself included)
+/// ready, so mark them all, then start.
+pub fn begin_events(slots: impl IntoIterator<Item = u8>) -> Vec<(String, Value)> {
+    let ready = |slot| {
+        let data = json!({"player": slot, "ready_forced": 0});
+        ("playerIsReady".to_string(), data)
+    };
+    let mut out: Vec<_> = slots.into_iter().map(ready).collect();
+    out.push(("gameStarted".into(), json!({})));
+    out
+}
+
+/// The event a game's "broadcast" request is for the others.
+pub fn broadcast_event(params: &Value) -> Option<(String, Value)> {
+    let kind = params["type"].as_str().filter(|k| !k.is_empty())?;
+    let data = match &params["data"] {
+        // The game's writer leaves NUL bytes between tokens.
+        Value::String(s) => serde_json::from_str(&s.replace('\0', "")).unwrap_or(json!({})),
+        Value::Object(_) => params["data"].clone(),
+        _ => json!({}),
+    };
+    Some((kind.to_string(), data))
+}
+
+/// A game's snapshot as the "gameSync" event for the others.
+pub fn sync_data(snapshot: Value, roomid: i64) -> Value {
+    let mut data = match snapshot {
+        Value::Object(m) if m.contains_key("snapshot") => Value::Object(m),
+        other => json!({"snapshot": other}),
+    };
+    data["roomid"] = json!(roomid);
+    if data.get("time").is_none() {
+        data["time"] = data["snapshot"]["time"].clone();
+    }
+    data
+}
+
 impl Default for Room {
     fn default() -> Self {
         Room {
@@ -319,19 +357,15 @@ impl Room {
             return Vec::new();
         }
         self.phase = Phase::Playing;
-        // Every room exists now. The "Waiting for other players" screen
-        // lifts once each room has seen every player (itself included)
-        // ready, so mark them all, then start the game everywhere.
-        let mut out: Vec<(To, Out)> = self
-            .players
-            .iter()
-            .map(|p| {
-                let data = json!({"player": p.slot, "ready_forced": 0});
-                (To::All, Out::Evt("playerIsReady".into(), data))
-            })
-            .collect();
-        out.push((To::All, Out::Evt("gameStarted".into(), json!({}))));
-        out
+        // Every room exists now.
+        self.begin_events()
+            .into_iter()
+            .map(|(kind, data)| (To::All, Out::Evt(kind, data)))
+            .collect()
+    }
+
+    pub fn begin_events(&self) -> Vec<(String, Value)> {
+        begin_events(self.players.iter().map(|p| p.slot))
     }
 
     /// One request from the game in `slot`.
@@ -394,20 +428,10 @@ impl Room {
                 To::Others(slot),
                 Out::Evt("removeTower".into(), json!({"x": num("x"), "y": num("y")})),
             )],
-            "broadcast" => {
-                let kind = params["type"].as_str().unwrap_or("").to_string();
-                if kind.is_empty() {
-                    return Vec::new();
-                }
-                let data = match &params["data"] {
-                    Value::String(s) => {
-                        serde_json::from_str(&s.replace('\0', "")).unwrap_or(json!({}))
-                    }
-                    Value::Object(_) => params["data"].clone(),
-                    _ => json!({}),
-                };
-                vec![(To::Others(slot), Out::Evt(kind, data))]
-            }
+            "broadcast" => match broadcast_event(params) {
+                Some((kind, data)) => vec![(To::Others(slot), Out::Evt(kind, data))],
+                None => Vec::new(),
+            },
             "launchWave" => {
                 if self.phase != Phase::Playing {
                     return Vec::new();
@@ -442,14 +466,7 @@ impl Room {
                     return Vec::new();
                 }
                 self.syncs += 1;
-                let mut data = match snap {
-                    Value::Object(m) if m.contains_key("snapshot") => Value::Object(m),
-                    other => json!({"snapshot": other}),
-                };
-                data["roomid"] = json!(self.roomid);
-                if data.get("time").is_none() {
-                    data["time"] = data["snapshot"]["time"].clone();
-                }
+                let data = sync_data(snap, self.roomid);
                 vec![(To::Others(1), Out::Evt("gameSync".into(), data))]
             }
             "chat" | "sendChatLine" | "sendLine" => {

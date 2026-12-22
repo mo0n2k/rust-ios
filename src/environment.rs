@@ -612,6 +612,20 @@ impl Environment {
                     ],
                 );
             }
+            // Replays play as a match of two, but can be paused and sped up
+            // like a level played alone (CRoom::Update).
+            if crate::p2p::watch::replaying() {
+                patch(
+                    &mut mem,
+                    "replay controls",
+                    &[
+                        // bgt past the pause check -> nop
+                        (0xd2844, &[0xdc1e], &[0xbf00]),
+                        // bne past the speed -> nop
+                        (0xd2b28, &[0xd112], &[0xbf00]),
+                    ],
+                );
+            }
             // Unlimited money (TOUCHHLE_UNLIMITED_MONEY=1): the level's cash
             // (CRoom +0x4bc) starts at 50000 instead of the saved "money"
             // (CRoom::GameStart), and building a tower

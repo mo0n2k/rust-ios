@@ -112,7 +112,8 @@ fn start_conn(
 }
 
 impl Net {
-    fn empty() -> Net {
+    /// Connected to nobody.
+    pub fn empty() -> Net {
         let (events, rx) = channel();
         Net {
             rx,

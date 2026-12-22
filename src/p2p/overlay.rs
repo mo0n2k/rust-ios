@@ -205,7 +205,7 @@ fn render(lines: &[String], graph: Option<&[f32]>, px: f32) -> (u32, u32, Vec<u8
 /// # Safety
 /// The GLES context must be current.
 pub unsafe fn draw(gles: &mut dyn GLES, viewport: (u32, u32, u32, u32)) {
-    use gles11::types::*;
+    draw_label(gles, viewport);
     let d = detail();
     if d == Detail::Off {
         return;
@@ -231,9 +231,34 @@ pub unsafe fn draw(gles: &mut dyn GLES, viewport: (u32, u32, u32, u32)) {
         }
     }
     let Some(pic) = pic.as_ref() else { return };
-    let (bw, bh) = (pic.w as f32, pic.h as f32);
+    let bw = pic.w as f32;
     // Top right, below the wave bar.
-    let (bx, by) = (vw - px * 0.7 - bw, vh * 0.065);
+    blit(gles, (vw, vh), pic, (vw - px * 0.7 - bw, vh * 0.065));
+}
+
+/// "Watching", in the middle under the wave bar.
+unsafe fn draw_label(gles: &mut dyn GLES, viewport: (u32, u32, u32, u32)) {
+    static LABEL: Mutex<Option<Picture>> = Mutex::new(None);
+    let Some((text, top)) = super::watch::label() else {
+        return;
+    };
+    let (vw, vh) = (viewport.2 as f32, viewport.3 as f32);
+    let px = (vh * 0.019).clamp(9.0, 24.0).round();
+    let mut label = LABEL.lock().unwrap();
+    let key = format!("{px}{text}");
+    if label.as_ref().is_none_or(|p| p.key != key) {
+        let (w, h, rgba) = render(&[text], None, px);
+        *label = Some(Picture { key, w, h, rgba, made: Instant::now() });
+    }
+    let Some(pic) = label.as_ref() else { return };
+    let at = (((vw - pic.w as f32) / 2.0).round(), (vh * top).round());
+    blit(gles, (vw, vh), pic, at);
+}
+
+/// Draws a picture with its top left corner at (bx, by), in pixels.
+unsafe fn blit(gles: &mut dyn GLES, (vw, vh): (f32, f32), pic: &Picture, (bx, by): (f32, f32)) {
+    use gles11::types::*;
+    let (bw, bh) = (pic.w as f32, pic.h as f32);
     let (x0, x1) = (bx / (vw / 2.0) - 1.0, (bx + bw) / (vw / 2.0) - 1.0);
     let (y0, y1) = (1.0 - by / (vh / 2.0), 1.0 - (by + bh) / (vh / 2.0));
     let verts: [f32; 12] = [x0, y0, x1, y0, x0, y1, x1, y0, x1, y1, x0, y1];

@@ -33,6 +33,7 @@ mod profile;
 mod profiles;
 mod real_friends;
 mod real_friends_page;
+mod replays;
 mod save;
 mod scorecard;
 mod setup;
@@ -665,6 +666,7 @@ enum Tab {
     Keybinds,
     Multiplayer,
     Extras,
+    Replays,
 }
 
 enum Modification {
@@ -777,6 +779,7 @@ struct App {
     /// Multiplayer page (server browser, hosting), and the variables the
     /// next launch passes for it.
     mp: multiplayer::Page,
+    replays: replays::Page,
     mp_env: Vec<(&'static str, String)>,
     /// News card on the Library page.
     news: news::News,
@@ -1517,6 +1520,7 @@ impl App {
             Tab::Help => ("Help", "Guides and how-tos"),
             Tab::Keybinds => ("Hotkeys", "Keyboard shortcuts in game"),
             Tab::Extras => ("Extras", "Optional features, each with its own switch"),
+            Tab::Replays => ("Replays", "Watch your levels again"),
             Tab::Multiplayer => ("Multiplayer", "Play online with friends, peer to peer"),
         };
         ui.canvas.text(x0, 28, 17.0, text_col(), title, true);
@@ -1622,6 +1626,20 @@ impl App {
             }
             Tab::Help => help::draw(ui, area),
             Tab::Extras => self.draw_extras(ui, area),
+            Tab::Replays => {
+                let game = self.games.iter().find(|g| g.bundle_id == SPICE).map(|g| g.path.clone());
+                let on = self.settings.extras.get("replays") == 1;
+                let can_watch = !running && game.is_some();
+                match self.replays.draw(ui, area, &self.base, on, can_watch) {
+                    Some(replays::Did::Watch(act)) => self.play_online(Some(act), game),
+                    Some(replays::Did::Say(ok, msg)) => self.set_status(ok, msg),
+                    Some(replays::Did::Record(on)) => {
+                        self.settings.extras.set("replays", on.into());
+                        self.settings.save(&self.base);
+                    }
+                    None => (),
+                }
+            }
             Tab::Multiplayer => {
                 let game = self.games.iter().find(|g| g.bundle_id == SPICE).map(|g| g.path.clone());
                 let sandbox = self.sandbox(SPICE);
@@ -2957,7 +2975,7 @@ fn draw_icon(c: &mut Canvas, tab: Tab, cx: f32, cy: f32, col: u32) {
             c.ring(cx + 3.5, cy - 3.5, 3.8, 1.8, col);
             c.line(cx + 0.8, cy - 0.8, cx - 6.5, cy + 6.5, 3.0, col);
         }
-        Tab::Friends => (), // Not in the sidebar.
+        Tab::Friends | Tab::Replays => (), // Not in the sidebar.
         Tab::Extras => {
             // A plus.
             c.line(cx - 6.5, cy, cx + 6.5, cy, 2.6, col);
@@ -3129,6 +3147,7 @@ fn main() {
         tab: Tab::Library,
         keybinds: keybinds::Page::default(),
         mp: multiplayer::Page::default(),
+        replays: Default::default(),
         news: Default::default(),
         modification: None,
         mp_env: Vec::new(),

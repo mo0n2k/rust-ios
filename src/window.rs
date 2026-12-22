@@ -1946,6 +1946,16 @@ impl Window {
         });
     }
 
+    /// Where a touch is on the visible screen, as fractions of it: what
+    /// [Self::queue_fraction_touch] turns into co-ordinates.
+    pub fn touch_fraction(&self, (x, y): Coords) -> (f32, f32) {
+        let (w, h) = self.size_unrotated_unscaled();
+        let [fx, fy] = self
+            .rotation_matrix()
+            .transform([x / w as f32 - 0.5, y / h as f32 - 0.5]);
+        (fx + 0.5, fy + 0.5)
+    }
+
     /// Special offset to add to y co-ordinates, only when drawing to screen.
     pub fn viewport_y_offset(&self) -> u32 {
         #[cfg(target_os = "macos")]

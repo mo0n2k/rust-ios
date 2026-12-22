@@ -14,6 +14,11 @@
 //! - both ways `ping {n, t}` / `pong {n, t}` for latency, `bye {msg}`.
 //! - host -> client `info {msg}`: a message to show in the game.
 //! - host -> client `peers {list}`: players and their pings, for the stats.
+//!
+//! Someone who only watches says so in `hello {.., watch: true}`. They get the
+//! `resp` and `evt` messages the host's own game gets, and `over {}` when the
+//! host leaves the level. All the host takes from them is that their lobby is
+//! open and that their level is ready.
 
 use serde_json::{json, Value};
 use std::io::{self, Read, Write};
@@ -78,6 +83,8 @@ pub enum Refusal {
     Legit,
     Full,
     Started,
+    NoWatching,
+    WatchersFull,
 }
 
 impl Refusal {
@@ -89,6 +96,8 @@ impl Refusal {
             Refusal::Legit => "legit",
             Refusal::Full => "full",
             Refusal::Started => "started",
+            Refusal::NoWatching => "no_watching",
+            Refusal::WatchersFull => "watchers_full",
         }
     }
     pub fn message(&self) -> String {
@@ -108,6 +117,8 @@ impl Refusal {
             Refusal::Legit => "Sorry, this host only lets in players with unedited saves (Only legit players is on). Your save was changed by the save editor or a gameplay hack, so you can't join this game. Try another host.".to_string(),
             Refusal::Full => "This game is full.".to_string(),
             Refusal::Started => "This game has already started. Wait for the next one.".to_string(),
+            Refusal::NoWatching => "This host does not let others watch.".to_string(),
+            Refusal::WatchersFull => "Too many people are watching this game already.".to_string(),
         }
     }
     pub fn to_msg(&self) -> Value {

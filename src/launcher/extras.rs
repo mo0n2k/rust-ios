@@ -33,19 +33,41 @@ pub struct Extra {
     pub original: Option<u8>,
 }
 
-pub const EXTRAS: &[Extra] = &[Extra {
-    key: "wave_preview",
-    group: "In a level",
-    label: "Show what is in the next waves",
-    note: "",
-    env: "TOUCHHLE_WAVE_PREVIEW",
-    choices: &[],
-    default: 1,
-    original: Some(0),
-}];
+pub const EXTRAS: &[Extra] = &[
+    Extra {
+        key: "wave_preview",
+        group: "In a level",
+        label: "Show what is in the next waves",
+        note: "",
+        env: "TOUCHHLE_WAVE_PREVIEW",
+        choices: &[],
+        default: 1,
+        original: Some(0),
+    },
+    Extra {
+        key: "replays",
+        group: "In a level",
+        label: "Record replays",
+        note: "Watch your levels again on the Replays page.",
+        env: "TOUCHHLE_REPLAYS",
+        choices: &[],
+        default: 0,
+        original: Some(0),
+    },
+    Extra {
+        key: "spectators",
+        group: "Multiplayer",
+        label: "Let friends watch",
+        note: "They can look at games you host, but not play.",
+        env: "TOUCHHLE_SPECTATORS",
+        choices: &[],
+        default: 1,
+        original: Some(0),
+    },
+];
 
 /// Features with a page of their own: (name, page).
-pub const PAGES: &[(&str, Tab)] = &[];
+pub const PAGES: &[(&str, Tab)] = &[("Replays", Tab::Replays)];
 
 /// The choice for every extra, in [EXTRAS] order.
 #[derive(Clone, PartialEq, Debug)]
@@ -60,6 +82,10 @@ impl Default for Choices {
 impl Choices {
     pub fn get(&self, key: &str) -> u8 {
         self.0[EXTRAS.iter().position(|e| e.key == key).unwrap()]
+    }
+
+    pub fn set(&mut self, key: &str, v: u8) {
+        self.0[EXTRAS.iter().position(|e| e.key == key).unwrap()] = v;
     }
 
     /// Reads a settings line; false if it is not an extra's.

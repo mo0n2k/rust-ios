@@ -167,6 +167,7 @@ pub fn on_message(env: &mut Environment, receiver: id, selector: SEL) {
 /// Feeds due synthesized touches to the window. Called before each round
 /// of event handling.
 pub fn tick(env: &mut Environment) {
+    crate::p2p::watch::tick(env);
     keep_placing::tick(env);
     play_waiting(env);
     let due: Vec<_> = {
@@ -202,6 +203,7 @@ pub fn press(env: &mut Environment, action: Action) {
         None => return,
         // These two don't touch the game.
         Some(a) if matches!(a.0, "perf_overlay" | "net_stats") => return run(env, action),
+        Some(a) if !crate::p2p::watch::allow_key(a.0) => return,
         Some(_) => (),
     }
     queue_press(&mut WAITING.lock().unwrap(), action, Instant::now());
@@ -251,6 +253,9 @@ fn play_waiting(env: &mut Environment) {
 /// always wins: touching the screen ends the hotkeys' taps, because the game
 /// takes two fingers for a pinch and ignores clicks during one.
 pub fn allow_touch(env: &mut Environment, event: &Event) -> bool {
+    if !crate::p2p::watch::allow_touch(env, event) {
+        return false;
+    }
     let (Event::TouchesDown(map) | Event::TouchesMove(map) | Event::TouchesUp(map)) = event else {
         return true;
     };
@@ -338,7 +343,7 @@ fn read_cstr(env: &Environment, addr: u32) -> String {
 
 /// The CRoom of the level that is open, even before it starts or after it
 /// ends.
-fn open_room(env: &Environment) -> Option<u32> {
+pub(crate) fn open_room(env: &Environment) -> Option<u32> {
     let view = VIEW.load(Ordering::Relaxed);
     if view == 0 {
         return None;
@@ -374,7 +379,7 @@ pub fn keep_level_zoom(env: &mut Environment) {
 }
 
 /// The pause menu (CRoom +0x390) is open while CPauseScreen +0x8 > 0.
-fn pause_open(env: &Environment, room: u32) -> bool {
+pub(crate) fn pause_open(env: &Environment, room: u32) -> bool {
     let pause = read_u32(env, room + 0x390);
     pause != 0 && f32::from_bits(read_u32(env, pause + 8)) > 0.0
 }
