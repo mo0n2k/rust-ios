@@ -20,11 +20,15 @@ const FILTER_ID: u32 = 924;
 /// Friends' columns shown at once.
 const COLUMNS: usize = 3;
 
-const MEDALS: usize = 0;
-const RECORDS: usize = 1;
+const PROFILE: usize = 0;
+const MEDALS: usize = 1;
+const RECORDS: usize = 2;
+const FRIENDS: usize = 3;
 
 #[derive(Default)]
 pub struct Page {
+    /// The Profile tab.
+    profile: crate::profile::View,
     stats: Option<Result<Stats, String>>,
     cards: Vec<Card>,
     refused: Vec<(String, &'static str)>,
@@ -39,36 +43,47 @@ impl Page {
     /// Reads the save and the friends' cards again the next time it is drawn.
     pub fn refresh(&mut self) {
         self.stats = None;
+        self.profile.refresh();
     }
 
-    /// Returns a message for the status line: (worked, text).
+    /// Returns a message for the status line: (worked, text). `game` is the
+    /// Spice Bandits .ipa or .app, for the rank badges.
     pub fn draw(
         &mut self,
         ui: &mut Ui,
         (x, y, w, h): (i32, i32, i32, i32),
         base: &Path,
         sandbox: &Path,
+        game: Option<&Path>,
     ) -> Option<(bool, String)> {
         if self.stats.is_none() {
             self.stats = Some(Stats::read(sandbox));
             (self.cards, self.refused) = scorecard::friends(base);
         }
-        let stats = match self.stats.clone()? {
-            Ok(s) => s,
-            Err(e) => {
-                ui.canvas.text(x, y, FONT, muted(), &e, false);
-                return None;
-            }
-        };
         if let Some(i) = ui.segmented(
             TABS_ID,
             x,
             y + 2,
-            &["Medals", "Records", "Friends"],
+            &["Profile", "Medals", "Records", "Friends"],
             self.tab,
         ) {
             self.tab = i;
         }
+        // Every save and card, so it works without a save being played.
+        if self.tab == PROFILE {
+            let playing = self.stats.as_ref().and_then(|s| s.as_ref().ok());
+            let area = (x, y + 38, w, h - 38);
+            let data = (self.cards.as_slice(), playing);
+            self.profile.draw(ui, area, base, sandbox, game, data);
+            return None;
+        }
+        let stats = match self.stats.clone()? {
+            Ok(s) => s,
+            Err(e) => {
+                ui.canvas.text(x, y + 40, FONT, muted(), &e, false);
+                return None;
+            }
+        };
         let summary = match self.tab {
             MEDALS => format!("{} of {} medals", stats.medals_earned(), stats.medals.len()),
             RECORDS => format!(
@@ -116,7 +131,8 @@ impl Page {
                 self.draw_medals(ui, content, &stats);
             }
             RECORDS => draw_records(ui, content, &stats),
-            _ => said = self.draw_friends(ui, content, base, &stats),
+            FRIENDS => said = self.draw_friends(ui, content, base, &stats),
+            _ => (),
         }
         said
     }
@@ -258,20 +274,22 @@ impl Page {
         let (label_w, col_w) = (290, (w - 290 - 14) / (COLUMNS as i32 + 1));
         let top = y + 68;
         let head = 30;
+        let mut open = None;
         for (i, c) in shown.iter().enumerate() {
             let me = mine.is_some() && i == 0;
             let name = if me { "You" } else { c.name.as_str() };
             let name = fit(&ui.canvas, 13.0, name, true, col_w - 12);
             let col = if me { accent() } else { text_col() };
-            right_text(
-                ui,
-                x + label_w + (i as i32 + 1) * col_w,
-                top + 7,
-                13.0,
-                col,
-                &name,
-                true,
-            );
+            let right = x + label_w + (i as i32 + 1) * col_w;
+            right_text(ui, right, top + 7, 13.0, col, &name, true);
+            // A friend's name opens their profile.
+            if !me && ui.clicked(right - col_w + 12, top, col_w - 12, 28) {
+                open = Some(c.name.clone());
+            }
+        }
+        if let Some(name) = open {
+            self.profile.show_card(&name);
+            self.tab = PROFILE;
         }
         let n = if shown.is_empty() { 0 } else { table.len() };
         let count = n + self.refused.len();
