@@ -291,7 +291,7 @@ Build your own levels on the game's maps: **Extras > Custom levels**.
 * **Level** tab: name, starting money, time between waves and enemy health.
 * The line at the bottom says what is missing before you can play. Undo and redo with the buttons or Ctrl + Z and Ctrl + Y.
 * **Play** starts the game and opens the level by itself after loading. When you leave the level you are on the normal map again.
-* Custom levels never change your story progress, medals or XP. Items you use in one are used up.
+* Custom levels never change your story progress, medals or XP. Items you use in one stay yours. Custom levels don't count for seasons or the season pass, have no endless mode and are not recorded as replays.
 * To share a level, send its `.spicelevel` file. It holds no game files, only the map's number. To add one, use **Import** or drop it on the page.
 
 ## Give yourself spice

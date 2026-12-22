@@ -387,7 +387,7 @@ pub fn on_message(env: &mut Environment, receiver: id, selector: SEL) -> SEL {
     if bits == LEVEL_WON_SEL.load(Ordering::Relaxed) && class_is(env, receiver, "TDServer") {
         let params: id = crate::abi::GuestArg::from_regs(&env.cpu.regs()[2..3]);
         let regs = *env.cpu.regs();
-        if params != nil {
+        if params != nil && crate::records::not_progress().is_none() {
             award_star(env, params);
             record_win(env, params);
             crate::quit_prompt::level_won();
@@ -407,7 +407,7 @@ pub fn on_message(env: &mut Environment, receiver: id, selector: SEL) -> SEL {
     if bits == GIVE_MEDAL_SEL.load(Ordering::Relaxed) && class_is(env, receiver, "TDServer") {
         let params: id = crate::abi::GuestArg::from_regs(&env.cpu.regs()[2..3]);
         let regs = *env.cpu.regs();
-        if params != nil {
+        if params != nil && crate::records::not_progress().is_none() {
             record_medals(env, params);
         }
         *env.cpu.regs_mut() = regs;

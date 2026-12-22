@@ -112,7 +112,8 @@ pub(super) fn tick(env: &mut Environment) {
         return;
     }
     state.looked = Some(Instant::now());
-    let level = Level::open(env);
+    // A replay of a custom level would play on the stock map.
+    let level = Level::open(env).filter(|_| !crate::custom_play::active());
     let same = |old: &Recording| {
         // Restarting a level sets its clock back.
         level.is_some_and(|l| l.room == old.level.room && l.clock + 2000 >= old.level.clock)
@@ -175,6 +176,12 @@ fn start(env: &mut Environment, level: Level) -> Option<Recording> {
             p["screenname"] = json!("Player");
         }
     }
+    // Online, everyone's look is in the room already.
+    if let Some([me]) = room["players"].as_array_mut().map(Vec::as_mut_slice) {
+        if let Some(me) = me.as_object_mut() {
+            crate::looks::game::add_to_profile(me);
+        }
+    }
     if !replay::room_fits(&room) || !(1..=8).contains(&level.slot) {
         log!("Replays: this level can't be recorded.");
         return None;
@@ -220,7 +227,19 @@ pub(super) fn event(kind: &str, data: &Value) {
     }
 }
 
+/// The level is won but goes on (endless mode). The replay ends here: its
+/// level has only its own waves, and the game playing it ends at the win.
+pub fn won_early() {
+    if let Some(r) = STATE.lock().unwrap().now.as_mut() {
+        r.won();
+    }
+}
+
 impl Recording {
+    fn won(&mut self) {
+        self.level.result = 2;
+    }
+
     fn write(&mut self, kind: &str, data: &Value) {
         // What could not be read back would spoil the whole file.
         if self.level.result == 0
@@ -346,6 +365,14 @@ mod tests {
             .map(|l| serde_json::from_str::<Value>(l).unwrap()[1].clone())
             .collect();
         assert_eq!(kinds, [json!("buildingPlaced"), json!("removeTower")]);
+        assert_eq!(r.level.result, 2);
+        // Won in endless mode: the game still says it is running.
+        r.level.result = 0;
+        let (before, clock) = (r.lines.len(), r.level.clock);
+        r.won();
+        assert!(!r.look(at(clock + 9000, 5, 0), tower(1)));
+        r.write("waveLaunched", &json!({}));
+        assert_eq!((r.lines.len(), r.level.clock), (before, clock));
         assert_eq!(r.level.result, 2);
     }
 }

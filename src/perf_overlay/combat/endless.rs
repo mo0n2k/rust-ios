@@ -254,7 +254,9 @@ fn suits(env: &Environment, room: u32) -> bool {
     let config = read_u32(env, room + ROOM_CONFIG);
     let waves = vector(env, room);
     let in_order = |(i, &w): (usize, &u32)| read_u32(env, w + WAVE_NUMBER) == i as u32 + 1;
-    read_u32(env, room + ROOM_PLAYERS) == 1
+    // Not a replay or a custom level: those end where their maker had them end.
+    crate::records::not_progress().is_none()
+        && read_u32(env, room + ROOM_PLAYERS) == 1
         && read_u32(env, room + ROOM_TUTORIAL) == 0
         && (config == 0 || read_u32(env, config + 0x14) != SUDDEN_DEATH)
         && waves.iter().enumerate().all(in_order)
@@ -341,6 +343,7 @@ fn step(env: &mut Environment, now: &mut Option<Level>) {
                 let () = end.call_from_host(env, (MutVoidPtr::from_bits(room), 2i32));
                 return;
             };
+            crate::p2p::record::won_early();
             write(env, room + ROOM_TIMED, 0);
             win_screen(env, room, false);
             l.reached = read_u32(env, room + ROOM_WAVE);

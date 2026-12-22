@@ -54,11 +54,13 @@ const ROOM_MONEY: u32 = 0x4bc;
 const SETTLE: u32 = 30;
 
 /// What saves progress: the player's own requests, and the medal counters.
-const PLAYER_SAVES: [&str; 9] = [
+const PLAYER_SAVES: [&str; 10] = [
     "addXP:",
     "modLevelWon:xp:perfectWon:data:",
     "modGiveMedals:forConfig:",
     "modSetStats:",
+    // Bought spells: free here, as using them would take them from the save.
+    "modUseConsumableWithTag:",
     "modAddSpice:",
     "modAddPUPoints:",
     "modAddXP:spice:puPoints:",
@@ -120,6 +122,11 @@ static ACTIVE: AtomicBool = AtomicBool::new(false);
 static WATCH: AtomicBool = AtomicBool::new(false);
 static SELECTORS: OnceLock<Selectors> = OnceLock::new();
 static CARRIER: AtomicU32 = AtomicU32::new(0);
+
+/// Whether the level being opened or played is a custom one.
+pub fn active() -> bool {
+    ACTIVE.load(Ordering::Relaxed)
+}
 
 fn bits(sel: SEL) -> u32 {
     let mut r = [0u32; 1];
