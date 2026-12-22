@@ -1,0 +1,54 @@
+SPICE LAUNCHER - SETUP (Mac)
+
+Spice Launcher runs Spice Bandits 1.14 on your computer. No game files are
+included: you need your own copy of the game, "Spice Bandits 1.14.ipa".
+
+
+THE FIRST TIME YOU OPEN IT: macOS blocks it, and that is expected
+
+  macOS blocks apps that aren't signed through Apple's paid developer
+  programme. This one isn't, so the first open needs one extra step:
+
+  1. Unzip the download and drag "Spice Launcher" to Applications.
+  2. Open it. macOS says it can't check the app. Click Done (not Move to Bin).
+  3. Open System Settings > Privacy & Security, scroll down to Security, and
+     click Open Anyway next to "Spice Launcher". Confirm with your password.
+  4. Open it again. From now on it opens normally.
+
+  Or, in Terminal, once:
+     xattr -dr com.apple.quarantine "/Applications/Spice Launcher.app"
+
+
+WHICH DOWNLOAD
+
+  macOS 11 or newer. Use the arm64 download for Apple Silicon (M1 and newer),
+  and the x64 download for Intel Macs. Apple menu > About This Mac says which.
+
+  Settings, saves and logs are in
+  ~/Library/Application Support/Spice Launcher
+
+FIRST START
+
+  1. Follow the setup guide that opens.
+  2. Add your Spice Bandits 1.14.ipa. The launcher checks that it's the
+     right file. Your file is never changed.
+  3. Get the server files when the guide offers them. They add the levels and
+     outfits that the game used to download.
+  4. Press Play.
+
+
+UPDATING
+
+  The launcher tells you when there is a new version, and installs it if you
+  choose Update. To do it by hand, replace the app in Applications. Your saves
+  and settings stay.
+
+MULTIPLAYER
+
+  Everyone needs the same version of Spice Launcher. Use the Multiplayer page
+  to host or join. The Help page has a guide and a troubleshooter.
+
+
+Spice Launcher is a modified version of touchHLE (https://touchhle.org).
+Licences are in the licenses folder. Source code of this version:
+https://github.com/mo0n2k/rust-ios

@@ -40,7 +40,12 @@ runtime() {
 
 # Instructions and licences.
 papers() {
-  cp docs/INSTALL.txt "$1/"
+  # Each download carries only its own system's steps.
+  case "$target" in
+    Windows-*) cp docs/install/windows.txt "$1/INSTALL.txt" ;;
+    macOS-*) cp docs/install/macos.txt "$1/INSTALL.txt" ;;
+    *) cp docs/install/linux.txt "$1/INSTALL.txt" ;;
+  esac
   mkdir -p "$1/licenses"
   cp LICENSE "$1/licenses/MPL-2.0.txt"
   cp dev-scripts/gpl-3.0.txt "$1/licenses/GPL-3.0.txt"
