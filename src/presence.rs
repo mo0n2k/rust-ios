@@ -24,7 +24,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 /// The application ID from Discord's developer portal. It is public, not a
 /// secret. Empty: the feature is off. How to make one:
 /// `dev-docs/discord-presence.md`.
-pub const APP_ID: &str = "";
+pub const APP_ID: &str = "1585039938900992142";
 
 const TEST_PIPE: &str = "TOUCHHLE_DISCORD_TEST_PIPE";
 

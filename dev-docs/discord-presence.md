@@ -7,7 +7,7 @@ It needs an **application ID** from Discord. The ID is public. Until one is set 
 ## Turning it on (the owner, once)
 
 1. Open <https://discord.com/developers/applications> and sign in.
-2. Press **New Application**. The name is what people see after "Playing", so use `Spice Launcher`. Accept Discord's terms and press **Create**.
+2. Press **New Application**. The name is what people see after "Playing", so use the game's or the launcher's name. Accept Discord's terms and press **Create**.
 3. On **General Information**, set **App Icon** to `res/icons/spice-launcher.png` (1024 x 1024), and copy the **Application ID** (a long number).
 4. Open **Rich Presence > Art Assets** and press **Add Image(s)**. Upload `res/icons/spice-launcher.png` again and name its key exactly `spice_launcher`. This is the only picture used. Don't upload game art. Press **Save Changes**. A new picture can take some minutes to appear.
 5. In `src/presence.rs`, put the number between the quotes of `APP_ID`:

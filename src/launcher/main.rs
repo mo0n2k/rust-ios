@@ -18,6 +18,7 @@ mod avatar;
 mod crash;
 mod dirs;
 mod discord;
+mod extras;
 mod editor;
 mod editor_page;
 mod first_save;
@@ -128,8 +129,8 @@ struct Settings {
     news: bool,
     /// Show "Saved" in the game after each save.
     save_note: bool,
-    /// Show what is in the next waves during a level.
-    wave_preview: bool,
+    /// The optional features on the Extras page.
+    extras: extras::Choices,
     /// Original mode: play without any extras. The switches keep their values;
     /// see [Settings::for_play].
     original: bool,
@@ -196,7 +197,7 @@ impl Default for Settings {
             avatar: String::new(),
             news: true,
             save_note: true,
-            wave_preview: true,
+            extras: extras::Choices::default(),
             original: false,
             discord: false,
         }
@@ -295,7 +296,7 @@ impl Settings {
                 "avatar" => s.avatar = v,
                 "news" => s.news = b,
                 "save_note" => s.save_note = b,
-                "wave_preview" => s.wave_preview = b,
+                k if s.extras.load_line(k, &v) => (),
                 "original" => s.original = b,
                 "discord" => s.discord = b,
                 k if s.keys.load_line(k, &v) => (),
@@ -363,7 +364,7 @@ impl Settings {
         let text = format!("{text}{}", self.keys.save_lines());
         let text = format!("{text}news={}\n", b(self.news));
         let text = format!("{text}save_note={}\n", b(self.save_note));
-        let text = format!("{text}wave_preview={}\n", b(self.wave_preview));
+        let text = format!("{text}{}", self.extras.save_lines());
         let text = format!("{text}original={}\n", b(self.original));
         let text = format!("{text}discord={}\n", b(self.discord));
         let _ = fs::write(Self::path(base), text);
@@ -663,6 +664,7 @@ enum Tab {
     Help,
     Keybinds,
     Multiplayer,
+    Extras,
 }
 
 enum Modification {
@@ -695,7 +697,7 @@ impl Settings {
             art_2017: false,
             texture_upscale: "off".into(),
             fps_level: 0,
-            wave_preview: false,
+            extras: s.extras.for_original(),
             ..s
         }
     }
@@ -1141,9 +1143,7 @@ impl App {
         if !s.save_note {
             cmd.env("TOUCHHLE_SAVE_NOTE", "0");
         }
-        if !s.wave_preview {
-            cmd.env("TOUCHHLE_WAVE_PREVIEW", "0");
-        }
+        cmd.envs(s.extras.env());
         if s.discord {
             cmd.env(discord::ENV, "1");
         }
@@ -1415,6 +1415,7 @@ impl App {
             (None, Tab::Achievements, "Achievements"),
             (Some("Emulator"), Tab::Settings, "Settings"),
             (None, Tab::Keybinds, "Hotkeys"),
+            (None, Tab::Extras, "Extras"),
             (Some("Look"), Tab::Customise, "Customise"),
             (Some("Tools"), Tab::Debug, "Debug"),
             (None, Tab::Editor, "Save editor"),
@@ -1430,7 +1431,9 @@ impl App {
                 // Same group as the item above: no heading, closer.
                 y -= 6;
             }
-            let active = self.tab == tab || (tab == Tab::Debug && self.tab == Tab::Friends);
+            let active = self.tab == tab
+                || (tab == Tab::Debug && self.tab == Tab::Friends)
+                || (tab == Tab::Extras && extras::PAGES.iter().any(|p| p.1 == self.tab));
             let clicked = ui.nav_item(m + 12, y, side - m - 24, 38, label, active);
             draw_icon(
                 &mut ui.canvas,
@@ -1513,6 +1516,7 @@ impl App {
             Tab::Assets => ("Server files", "Item and level downloads"),
             Tab::Help => ("Help", "Guides and how-tos"),
             Tab::Keybinds => ("Hotkeys", "Keyboard shortcuts in game"),
+            Tab::Extras => ("Extras", "Optional features, each with its own switch"),
             Tab::Multiplayer => ("Multiplayer", "Play online with friends, peer to peer"),
         };
         ui.canvas.text(x0, 28, 17.0, text_col(), title, true);
@@ -1617,6 +1621,7 @@ impl App {
                 }
             }
             Tab::Help => help::draw(ui, area),
+            Tab::Extras => self.draw_extras(ui, area),
             Tab::Multiplayer => {
                 let game = self.games.iter().find(|g| g.bundle_id == SPICE).map(|g| g.path.clone());
                 let sandbox = self.sandbox(SPICE);
@@ -2051,12 +2056,7 @@ impl App {
         // In the game: under the Window card and its note.
         let gy = r + 4 * ROW + 10 + 2 * 17 + 18;
         ui.section(x0, gy, "In the game");
-        let rg = ui.card(x0, gy + 18, colw, 2);
-        ui.row(x0, rg + ROW, colw, "Show what is in the next waves", true);
-        if ui.toggle(x0, rg + ROW, colw, self.settings.wave_preview) {
-            self.settings.wave_preview = !self.settings.wave_preview;
-            changed = true;
-        }
+        let rg = ui.card(x0, gy + 18, colw, 1);
         ui.row(x0, rg, colw, "Say when the game has saved", true);
         if ui.toggle(x0, rg, colw, self.settings.save_note) {
             self.settings.save_note = !self.settings.save_note;
@@ -2958,6 +2958,11 @@ fn draw_icon(c: &mut Canvas, tab: Tab, cx: f32, cy: f32, col: u32) {
             c.line(cx + 0.8, cy - 0.8, cx - 6.5, cy + 6.5, 3.0, col);
         }
         Tab::Friends => (), // Not in the sidebar.
+        Tab::Extras => {
+            // A plus.
+            c.line(cx - 6.5, cy, cx + 6.5, cy, 2.6, col);
+            c.line(cx, cy - 6.5, cx, cy + 6.5, 2.6, col);
+        }
         Tab::Editor => {
             // A pencil: body from the top right, a small tip at the bottom
             // left, and a line it has drawn.
@@ -3600,7 +3605,7 @@ mod original_mode_tests {
         s.original = true;
         let p = s.for_play();
         assert!(!p.affects_progress() && !p.fake_friends && !p.art_2017 && !p.skip_intro);
-        assert!(!p.wave_preview && s.wave_preview);
+        assert_eq!((p.extras.get("wave_preview"), s.extras.get("wave_preview")), (0, 1));
         assert!(p.offline_fix && p.local_server && p.no_ads);
         assert_eq!((p.fps_level, p.texture_upscale.as_str()), (0, "off"));
         assert_eq!((p.render_scale, p.volume), (3, [40, 50, 60]));
