@@ -20,6 +20,7 @@ mod editor_page;
 mod help;
 mod keybinds;
 mod multiplayer;
+mod profile;
 mod profiles;
 mod save;
 mod scorecard;
@@ -1301,7 +1302,7 @@ impl App {
         let cw = w - m - x0 - 14;
         let (title, sub) = match self.tab {
             Tab::Library => ("Library", "Your games"),
-            Tab::Achievements => ("Achievements", "Medals, records and friends"),
+            Tab::Achievements => ("Achievements", "Profiles, medals, records and friends"),
             Tab::Settings => ("Settings", "How games run"),
             Tab::Customise => ("Customise", "Colours and profile picture"),
             Tab::Debug => ("Debug", "Patches and quick save changes"),
@@ -1394,7 +1395,9 @@ impl App {
             }
             Tab::Achievements => {
                 let (base, sandbox) = (self.base.clone(), self.sandbox(SPICE));
-                if let Some((ok, msg)) = self.achievements.draw(ui, area, &base, &sandbox) {
+                let game = self.games.iter().find(|g| g.bundle_id == SPICE).map(|g| g.path.clone());
+                let said = self.achievements.draw(ui, area, &base, &sandbox, game.as_deref());
+                if let Some((ok, msg)) = said {
                     self.set_status(ok, msg);
                 }
             }

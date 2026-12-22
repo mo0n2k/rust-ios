@@ -113,6 +113,16 @@ impl Profiles {
         v
     }
 
+    /// Where a profile's save is now: the sandbox for the active one, else
+    /// its stored copy. For reading only.
+    pub fn save_folder(&self, name: &str) -> PathBuf {
+        if name == self.active() {
+            self.sandbox.clone()
+        } else {
+            self.path(name)
+        }
+    }
+
     /// Stores the sandbox into the active profile.
     pub fn store_active(&self) -> Result<(), String> {
         replace_dir(&self.sandbox, &self.path(&self.active()))
