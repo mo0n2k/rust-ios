@@ -49,7 +49,7 @@ built exe, and a **copy** of a sandbox folder. Never test on a real save.
 | `TOUCHHLE_SAVE_NOTE=0` | No "Saved" note in the game; a failed save still shows |
 | `TOUCHHLE_DATA_DIR` | Where the game keeps saves, server files and its log. The launcher sets it to its own folder |
 | `TOUCHHLE_LOCAL_ONLY=1` | **Always set it in tests.** Hosting, discovery and the asset mirror stay on 127.0.0.1, so Windows Firewall never asks |
-| `TOUCHHLE_TAP_FILE` | Read taps: `x,y,down`, then `x,y,up` about 300 ms later (fractions of the screen), `key:<name>`, or `keydown:<name>` and `keyup:<name>` to hold the Keep placing key |
+| `TOUCHHLE_TAP_FILE` | Read taps: `x,y,down`, then `x,y,up` about 300 ms later (fractions of the screen), `key:<name>`, `achievement:<id>,<text>` to earn a Crystal achievement (a new id each time: one already earned shows no popup), or `keydown:<name>` and `keyup:<name>` to hold the Keep placing key |
 | `TOUCHHLE_FRIENDS_LAN` | With the line above: `127.0.0.1:port,...` of the other launchers the friends list should find, one port each |
 | `TOUCHHLE_PROFILE=<file>` | One line per frame with where the time went, for loading and stutter (see `src/profile.rs`) |
 | `TOUCHHLE_WINDOW_DUMP` | Write the current frame to a BMP |

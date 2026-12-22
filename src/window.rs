@@ -627,6 +627,10 @@ impl Window {
                             crate::hotkeys::keep_placing::release_keys();
                             continue;
                         }
+                        if let Some(line) = line.strip_prefix("achievement:") {
+                            crate::achievement_test::queue(line);
+                            continue;
+                        }
                         // "type:abc" types text, a key at a time; "type:\n"
                         // presses Return and "type:\b" Backspace.
                         if let Some(t) = line.strip_prefix("type:") {

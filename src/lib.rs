@@ -28,6 +28,7 @@
 #[macro_use]
 mod log;
 mod abi;
+mod achievement_test;
 mod audio;
 mod bundle;
 mod cpu;
