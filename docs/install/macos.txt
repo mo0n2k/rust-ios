@@ -27,6 +27,17 @@ WHICH DOWNLOAD
   Settings, saves and logs are in
   ~/Library/Application Support/Spice Launcher
 
+FINDING YOUR IPA'S PATH
+
+  The setup guide's Browse button opens a normal file window, so you can just
+  pick the file. If you'd rather paste its path:
+
+  1. In Finder, click your "Spice Bandits 1.14.ipa" once.
+  2. Press Option + Command + C. That copies its full path.
+  3. Click the path box in the launcher and press Command + V.
+
+  Or drag the IPA from Finder into a Terminal window: Terminal shows its path.
+
 FIRST START
 
   1. Follow the setup guide that opens.
