@@ -291,6 +291,7 @@ pub const CLASSES: ClassExports = objc_classes! {
 - (bool)presentRenderbuffer:(NSUInteger)target {
     crate::profile::app_present();
     crate::p2p::enemies::frame(env);
+    crate::custom_play::frame(env);
     crate::perf_overlay::waves::update(env);
     crate::perf_overlay::combat::update(env);
     assert!(target == gles11::RENDERBUFFER_OES);

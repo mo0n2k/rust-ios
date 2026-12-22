@@ -17,6 +17,8 @@ pub enum Kind {
     Ipa,
     Image,
     Zip,
+    /// A custom level.
+    Level,
     Folder,
     /// A theme, save or other file for the Workshop page.
     Workshop,
@@ -29,6 +31,7 @@ impl Kind {
             Kind::Ipa => "Choose the game (.ipa)",
             Kind::Image => "Choose a picture",
             Kind::Zip => "Choose the server files (.zip)",
+            Kind::Level => "Choose a custom level",
             Kind::Folder => "Choose the server files folder",
             Kind::Workshop => "Choose a workshop file",
             Kind::SaveFolder => "Choose the folder for your saves",
@@ -42,6 +45,7 @@ impl Kind {
             Kind::Zip => ("Zip files (*.zip)", &["zip"]),
             Kind::Workshop => ("Workshop files", crate::workshop::EXTS),
             Kind::Folder | Kind::SaveFolder => ("Folders", &[]),
+            Kind::Level => ("Custom levels (*.spicelevel)", &["spicelevel"]),
         }
     }
     fn is_folder(self) -> bool {

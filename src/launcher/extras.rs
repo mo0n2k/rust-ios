@@ -213,6 +213,7 @@ pub const PAGES: &[(&str, Tab)] = &[
     ("Invite links", Tab::Links),
     ("Replays", Tab::Replays),
     ("Sync saves between computers", Tab::Sync),
+    ("Custom levels", Tab::Levels),
 ];
 
 /// The choice for every extra, in [EXTRAS] order.

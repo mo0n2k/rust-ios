@@ -410,6 +410,8 @@ pub enum GuestFile {
     File(File),
     IpaBundleFile(IpaFile),
     ResourceFile(paths::ResourceFile),
+    /// Made by the emulator (a custom level's map). Read-only.
+    Memory(std::io::Cursor<Vec<u8>>),
     Socket,
 }
 
@@ -433,7 +435,7 @@ impl GuestFile {
     pub fn sync_all(&self) -> std::io::Result<()> {
         match self {
             GuestFile::File(file) => file.sync_all(),
-            GuestFile::IpaBundleFile(_) | GuestFile::ResourceFile(_) => Ok(()),
+            GuestFile::IpaBundleFile(_) | GuestFile::ResourceFile(_) | GuestFile::Memory(_) => Ok(()),
             GuestFile::Directory => {
                 log!("Warning: syncing directory as a guest file.");
                 Ok(())
@@ -479,6 +481,7 @@ impl Read for GuestFile {
             GuestFile::File(file) => file.read(buf),
             GuestFile::IpaBundleFile(file) => file.read(buf),
             GuestFile::ResourceFile(file) => file.get().read(buf),
+            GuestFile::Memory(file) => file.read(buf),
             GuestFile::Directory => Err(std::io::Error::new(
                 std::io::ErrorKind::IsADirectory,
                 "Attempt to read from a directory as a guest file",
@@ -525,6 +528,7 @@ impl Seek for GuestFile {
             GuestFile::File(file) => file.seek(pos),
             GuestFile::IpaBundleFile(file) => file.seek(pos),
             GuestFile::ResourceFile(file) => file.get().seek(pos),
+            GuestFile::Memory(file) => file.seek(pos),
             GuestFile::Directory => {
                 // Note: directories as supposed to be seekable on iOS! https://stackoverflow.com/questions/65911066/what-does-lseek-mean-for-a-directory-file-descriptor
                 // As far as I can (f)tell, apps are really not using that
@@ -1118,6 +1122,11 @@ impl Fs {
                     if !writeable && (append || write) {
                         log!("Warning: attempt to write to read-only file {:?}", path);
                         return Err(FsError::AccessDenied);
+                    }
+                    if !append && !write {
+                        if let Some(bytes) = crate::custom_play::file(path) {
+                            return Ok(GuestFile::Memory(std::io::Cursor::new(bytes)));
+                        }
                     }
                     match location {
                         FileLocation::Path(host_path) => {

@@ -395,3 +395,15 @@ mod tests {
         assert!(first_frame(&vec![0; 64], (4, 4)).is_none());
     }
 }
+
+/// The enemy on a sheet's first frame, for the launcher: its size and
+/// straight-alpha pixels.
+pub fn enemy_picture(png: &[u8]) -> Option<(u32, u32, Vec<[u8; 4]>)> {
+    let image = Image::from_bytes(png).ok()?;
+    let s = first_frame(image.pixels(), image.dimensions())?;
+    let straight = |p: &[f32; 4]| {
+        let c = |v: f32| (v / p[3].max(1.0 / 255.0) * 255.0).min(255.0) as u8;
+        [c(p[0]), c(p[1]), c(p[2]), (p[3] * 255.0) as u8]
+    };
+    Some((s.w, s.h, s.px.iter().map(straight).collect()))
+}

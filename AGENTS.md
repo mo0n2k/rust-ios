@@ -51,6 +51,7 @@ built exe, and a **copy** of a sandbox folder. Never test on a real save.
 | `TOUCHHLE_COLORS`, `_TEXT_SIZE`, `_CURSOR`, `_LESS_MOTION` | Accessibility (`src/access.rs`), 0 = off |
 | `TOUCHHLE_SAVE_LOCK` | A file the game keeps locked while it runs, so save sync knows (`src/launcher/sync.rs`) |
 | `TOUCHHLE_DAMAGE_NUMBERS=1`, `TOUCHHLE_TOWER_STATS=1`, `TOUCHHLE_ENDLESS=1` | Damage numbers, tower stats and endless mode, off without them |
+| `TOUCHHLE_CUSTOM_LEVEL=<file>` | Open a `.spicelevel` once the map screen has loaded. Nothing it does is saved as progress |
 | `TOUCHHLE_SAVE_NOTE=0` | No "Saved" note in the game; a failed save still shows |
 | `TOUCHHLE_DATA_DIR` | Where the game keeps saves, server files and its log. The launcher sets it to its own folder |
 | `TOUCHHLE_LOCAL_ONLY=1` | **Always set it in tests.** Hosting, discovery and the asset mirror stay on 127.0.0.1, so Windows Firewall never asks |
@@ -70,6 +71,8 @@ built exe, and a **copy** of a sandbox folder. Never test on a real save.
   bytes first, and skips and logs a patch that doesn't match.
 - **Spice Bandits hooks:** `src/spice_levels.rs` and `src/spice_levels/`.
 - **Multiplayer:** `src/p2p/`. What has been tested: `docs/MULTIPLAYER_COMPAT.md`.
+- **Custom levels:** the file format and its checks in `src/custom_levels.rs` (`export_level`,
+  `import_level`), playing one in `src/custom_play.rs`, the editor in `src/launcher/level_editor.rs`.
 - **Launcher:** `src/launcher/`. Overlay and watermark: `src/perf_overlay/`.
 - **Missing iOS APIs:** `src/frameworks/`.
 

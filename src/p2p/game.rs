@@ -364,7 +364,7 @@ fn to_json_depth(env: &mut Environment, obj: id, depth: u32) -> Value {
 }
 
 /// JSON as game objects (mutable dictionaries and arrays, autoreleased).
-fn from_json(env: &mut Environment, v: &Value) -> id {
+pub(crate) fn from_json(env: &mut Environment, v: &Value) -> id {
     match v {
         Value::Null => msg_class![env; NSNull null],
         Value::Bool(b) => msg_class![env; NSNumber numberWithBool:(*b)],
@@ -712,7 +712,7 @@ fn host_towers(env: &mut Environment) -> Vec<Value> {
 /// Puts level `map` where the game's own downloader would, if it isn't there
 /// yet. The game only downloads a level when its location is opened, so a
 /// player who joined from another one would load forever without this.
-fn ensure_map(env: &mut Environment, map: i64) {
+pub(crate) fn ensure_map(env: &mut Environment, map: i64) {
     let xml = format!("maps/map_{map}.xml");
     let downloads = env.fs.home_directory().join("Library/Caches/downloads");
     let bundled = env.bundle.bundle_path().join(&xml);

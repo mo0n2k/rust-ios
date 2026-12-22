@@ -36,6 +36,9 @@ mod cpu;
 mod crash_test;
 mod debug;
 mod dyld;
+#[doc(hidden)]
+pub mod custom_levels; // Also used by the launcher (level editor).
+mod custom_play;
 mod environment;
 mod font;
 mod frameworks;
@@ -82,6 +85,8 @@ use std::path::PathBuf;
 pub use touchHLE_version::*;
 #[doc(hidden)]
 pub use spice_levels::fake_friends::custom as fake_friends; // Also used by the launcher.
+#[doc(hidden)]
+pub use perf_overlay::waves::enemy_picture; // Used by the launcher (level editor).
 
 /// This is the true entry point on Android (SDLActivity calls it after
 /// initialization). On other platforms the true entry point is in src/bin.rs.
