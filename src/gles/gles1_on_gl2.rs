@@ -31,6 +31,7 @@ use crate::window::{GLContext, GLVersion, Window};
 use std::collections::HashSet;
 use std::ffi::CStr;
 
+mod diag;
 pub(crate) mod glsl;
 
 /// List of capabilities shared by OpenGL ES 1.1 and OpenGL 2.1.
@@ -428,6 +429,7 @@ impl GLESContext for GLES1OnGL2Context {
         }
 
         unsafe {
+            flush_before_switch();
             window.make_gl_context_current(&self.gl_ctx);
         }
         // Only once: this looks up hundreds of names, and switching between the
@@ -436,6 +438,7 @@ impl GLESContext for GLES1OnGL2Context {
         if !self.is_loaded {
             gl21::load_with(|s| window.gl_get_proc_address(s));
             self.is_loaded = true;
+            unsafe { diag::report_context() };
         }
 
         Box::new(GLES1OnGL2 {
@@ -454,16 +457,34 @@ impl GLESContext for GLES1OnGL2Context {
             });
         }
 
+        flush_before_switch();
         make_current_fn(&self.gl_ctx);
         // Only once, see above.
         if !self.is_loaded {
             gl21::load_with(loader_fn);
             self.is_loaded = true;
+            diag::report_context();
         }
 
         Box::new(GLES1OnGL2 {
             state: &mut self.state,
         })
+    }
+}
+
+/// Flush the context that is about to stop being current.
+///
+/// The app's contexts share textures with each other and with the compositor.
+/// Spice Bandits uploads textures (its towers, for example) in a second
+/// context and draws them in the first. GL only promises that another context
+/// sees those changes after the changing context is flushed, and Apple's
+/// Metal-backed GL holds unflushed uploads back, so such textures stayed blank
+/// on macOS. Windows and Linux drivers have been fine without this, so they
+/// are left alone.
+unsafe fn flush_before_switch() {
+    #[cfg(target_os = "macos")]
+    if gl21::Flush::is_loaded() && !sdl2_sys::SDL_GL_GetCurrentContext().is_null() {
+        gl21::Flush();
     }
 }
 
@@ -1219,7 +1240,8 @@ impl GLES for GLES1OnGL2<'_> {
         usage: GLenum,
     ) {
         assert!(target == gl21::ARRAY_BUFFER || target == gl21::ELEMENT_ARRAY_BUFFER);
-        gl21::BufferData(target, size, data, usage)
+        gl21::BufferData(target, size, data, usage);
+        diag::check("glBufferData", || format!("target {target:#x} size {size}"));
     }
 
     unsafe fn BufferSubData(
@@ -1349,7 +1371,10 @@ impl GLES for GLES1OnGL2<'_> {
 
         let fixed_point_arrays_state_backup = self.translate_fixed_point_arrays(first, count);
 
+        diag::context("draws");
+        diag::draw("glDrawArrays", mode, count, 0, first as usize);
         gl21::DrawArrays(mode, first, count);
+        diag::check("glDrawArrays", || format!("mode {mode:#x} count {count}"));
 
         self.restore_fixed_point_arrays(fixed_point_arrays_state_backup);
     }
@@ -1439,7 +1464,12 @@ impl GLES for GLES1OnGL2<'_> {
             None
         };
 
+        diag::context("draws");
+        diag::draw("glDrawElements", mode, count, type_, indices as usize);
         gl21::DrawElements(mode, count, type_, indices);
+        diag::check("glDrawElements", || {
+            format!("mode {mode:#x} count {count} type {type_:#x}")
+        });
 
         if let Some(fixed_point_arrays_state_backup) = fixed_point_arrays_state_backup {
             self.restore_fixed_point_arrays(fixed_point_arrays_state_backup);
@@ -1603,6 +1633,20 @@ impl GLES for GLES1OnGL2<'_> {
                 || type_ == gl21::UNSIGNED_SHORT_4_4_4_4
                 || type_ == gl21::UNSIGNED_SHORT_5_5_5_1
         );
+        if level == 0 {
+            diag::context("texture uploads");
+            diag::note(format!(
+                "GL texture upload: internal {:#x} format {:#x} type {:#x}{}",
+                internalformat,
+                format,
+                type_,
+                if (width & (width - 1)) != 0 || (height & (height - 1)) != 0 {
+                    " (not a power of two)"
+                } else {
+                    ""
+                }
+            ));
+        }
         gl21::TexImage2D(
             target,
             level,
@@ -1613,7 +1657,10 @@ impl GLES for GLES1OnGL2<'_> {
             format,
             type_,
             pixels,
-        )
+        );
+        diag::check("glTexImage2D", || {
+            format!("level {level} internal {internalformat:#x} {width}x{height} format {format:#x} type {type_:#x}")
+        });
     }
     unsafe fn TexSubImage2D(
         &mut self,
@@ -1645,7 +1692,10 @@ impl GLES for GLES1OnGL2<'_> {
         );
         gl21::TexSubImage2D(
             target, level, xoffset, yoffset, width, height, format, type_, pixels,
-        )
+        );
+        diag::check("glTexSubImage2D", || {
+            format!("level {level} {width}x{height} format {format:#x} type {type_:#x}")
+        });
     }
     unsafe fn CompressedTexImage2D(
         &mut self,
@@ -1658,6 +1708,10 @@ impl GLES for GLES1OnGL2<'_> {
         image_size: GLsizei,
         data: *const GLvoid,
     ) {
+        diag::context("texture uploads");
+        diag::note(format!(
+            "GL compressed texture upload: format {internalformat:#x}"
+        ));
         let data = unsafe { std::slice::from_raw_parts(data.cast::<u8>(), image_size as usize) };
         // IMG_texture_compression_pvrtc (only on Imagination/Apple GPUs)
         // TODO: It would be more efficient to use hardware decoding where
@@ -2102,7 +2156,13 @@ impl GLES for GLES1OnGL2<'_> {
         width: GLsizei,
         height: GLsizei,
     ) {
-        gl21::RenderbufferStorageEXT(target, internalformat, width, height)
+        diag::note(format!(
+            "GL renderbuffer storage: format {internalformat:#x}"
+        ));
+        gl21::RenderbufferStorageEXT(target, internalformat, width, height);
+        diag::check("glRenderbufferStorage", || {
+            format!("format {internalformat:#x} {width}x{height}")
+        });
     }
     unsafe fn FramebufferRenderbufferOES(
         &mut self,
@@ -2111,7 +2171,10 @@ impl GLES for GLES1OnGL2<'_> {
         renderbuffertarget: GLenum,
         renderbuffer: GLuint,
     ) {
-        gl21::FramebufferRenderbufferEXT(target, attachment, renderbuffertarget, renderbuffer)
+        gl21::FramebufferRenderbufferEXT(target, attachment, renderbuffertarget, renderbuffer);
+        diag::check("glFramebufferRenderbuffer", || {
+            format!("attachment {attachment:#x} renderbuffer {renderbuffer}")
+        });
     }
     unsafe fn FramebufferTexture2DOES(
         &mut self,
@@ -2121,7 +2184,10 @@ impl GLES for GLES1OnGL2<'_> {
         texture: GLuint,
         level: i32,
     ) {
-        gl21::FramebufferTexture2DEXT(target, attachment, textarget, texture, level)
+        gl21::FramebufferTexture2DEXT(target, attachment, textarget, texture, level);
+        diag::check("glFramebufferTexture2D", || {
+            format!("attachment {attachment:#x} texture {texture}")
+        });
     }
     unsafe fn GetFramebufferAttachmentParameterivOES(
         &mut self,
@@ -2141,7 +2207,9 @@ impl GLES for GLES1OnGL2<'_> {
         gl21::GetRenderbufferParameterivEXT(target, pname, params)
     }
     unsafe fn CheckFramebufferStatusOES(&mut self, target: GLenum) -> GLenum {
-        gl21::CheckFramebufferStatusEXT(target)
+        let status = gl21::CheckFramebufferStatusEXT(target);
+        diag::framebuffer_status(status);
+        status
     }
     unsafe fn DeleteFramebuffersOES(&mut self, n: GLsizei, framebuffers: *const GLuint) {
         gl21::DeleteFramebuffersEXT(n, framebuffers)

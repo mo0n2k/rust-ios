@@ -455,6 +455,7 @@ The launcher looks for a new version when it starts, at most once a day. **Setti
   * **Nothing is sent by itself.** You see the whole report first. Your user name, folders, computer name, player and friend names, IP and server addresses, emails and keys are taken out of it.
   * The last 5 reports are kept in the `logs` folder, named `crash-` and the date and time. Share those rather than the `play-` logs, which still have the private details in them.
 * **Logs**: every launch writes a log to the `logs` folder, named `play-` and the date and time. **Settings > Open logs folder** opens it. Turn on **Diagnostics logging** only when you need more detail.
+  * For drawing problems, the lines starting with `GL` near the top of a `play-` log name your graphics driver, its depth and stencil bits, the texture and drawing formats the game uses and the first graphics error of each kind. They are written every time.
 * **A change broke your save**: **Debug > Restore newest backup**, or pick an older backup from **Settings > Open save backups**.
 * **The launcher is too big or small**: change **Launcher size** on the Settings page and restart the launcher.
 
