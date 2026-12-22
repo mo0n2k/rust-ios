@@ -499,6 +499,7 @@ pub(super) fn exit(env: &mut Environment) {
 
         // Those may have changed the save too: write it once more.
         if !env.is_app_picker {
+            crate::spice_levels::save_now(env);
             let user_defaults: id = msg_class![env; NSUserDefaults standardUserDefaults];
             let _: bool = msg![env; user_defaults synchronize];
         }

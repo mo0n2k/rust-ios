@@ -526,6 +526,27 @@ fn record_win(env: &mut Environment, params: id) {
     }
 }
 
+/// The game writes its save two seconds after it asks for one, so quitting
+/// right after a win would lose the win. Called when quitting: writes it now.
+pub fn save_now(env: &mut Environment) {
+    if env.bundle.bundle_identifier() != "com.chillingo.spicepirateshd" {
+        return;
+    }
+    let player: id = msg_class![env; TDSession player];
+    if player == nil
+        || !env
+            .objc
+            .object_has_method_named(&env.mem, player, "doSaveUserData")
+    {
+        return;
+    }
+    let user_data: id = msg![env; player userData];
+    if user_data != nil {
+        () = msg![env; player doSaveUserData];
+        log!("Spice Bandits: saved the player's progress before quitting.");
+    }
+}
+
 /// Notes when medals are earned for the first time. Runs before the game adds
 /// them, so the save still says which ones the player had.
 fn record_medals(env: &mut Environment, params: id) {
