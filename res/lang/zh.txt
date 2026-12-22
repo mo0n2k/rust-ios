@@ -1,0 +1,1078 @@
+# zh: the launcher, then (after [game]) the game. How it works: src/lang.rs
+Profile == 个人资料
+Medals == 奖章
+Records == 纪录
+Friends == 好友
+{n} of {n} medals == 奖章 {1} / {2}
+{n} of {n} levels beaten, {n} {t} == 已通关 {1} / {2}，{3} {4}
+Modified save: it can't record new results or export a score card. == 存档已修改：不能记录新成绩，也不能导出成绩卡。
+The records file was changed by hand, so it isn't used. New results start a new one. == 纪录文件被手动改过，因此不使用。新成绩会生成新的文件。
+All == 全部
+Earned == 已获得
+Not yet == 未获得
+No medals yet. == 还没有奖章。
+Every medal is earned. == 你已拥有全部奖章。
+Bronze == 铜
+Silver == 银
+Gold == 金
+Special == 特殊
+Earned {s} == 获得于 {1}
+{n} times == {1} 次
+{n} of {n} == {1} / {2}
+Export my card == 导出我的成绩卡
+Your score card is in the folder that just opened. Send it to a friend. == 你的成绩卡在刚打开的文件夹里，发给好友吧。
+Friends' cards folder == 好友的成绩卡
+Refresh == 刷新
+Read the friends' score cards again. == 已重新读取好友的成绩卡。
+Put friends' cards in the folder, then press Refresh. Cards are unverified: anyone determined can fake one. == 把好友的成绩卡放进文件夹，然后点“刷新”。成绩卡未经核实，有心人可以伪造。
+You == 你
+No friends' cards yet. == 还没有好友的成绩卡。
+Not used: {s} ({t}) == 未使用：{1} ({2})
+Win a level and it shows up here. == 赢下一关后会显示在这里。
+Star == 星星
+Best score {n} == 最高分：{1}
+1 win == 1 场胜利
+{n} wins == {1} 场胜利
+{s}, {t} recorded == {1}，{2}
+Beaten, no score recorded == 已通关，没有分数记录
+That path has no file name. == 该路径没有文件名。
+Could not make the games folder {s}: {t} == 无法创建游戏文件夹 {1}：{2}
+Could not copy it into {s}: {t} == 无法复制到 {1}：{2}
+Could not finish the copy: {t} == 无法完成复制：{1}
+Still copying the last game. == 上一个游戏仍在复制。
+Copying the game... == 正在复制游戏...
+Added {s} to the library. == {1} 已加入游戏库。
+Copied, but that file is not a readable game. == 已复制，但该文件不是可读取的游戏。
+Could not open the game: {t} == 无法打开游戏：{1}
+The .ipa is not readable: {t} == 无法读取 .ipa：{1}
+Could not read the file list: {t} == 无法读取文件列表：{1}
+The game's data names no server files. == 游戏数据中没有服务器文件。
+Stopped. == 已停止。
+No tditems or tdlevels files were found there. == 那里没有 tditems 或 tdlevels 文件。
+Could not open it: {t} == 无法打开：{1}
+That file is not a zip. Pick a folder or a .zip. == 该文件不是 zip。请选择文件夹或 .zip。
+Nothing is at that path. == 该路径下什么都没有。
+Port {n} is not free ({s}). == 端口 {1} 已被占用 ({2})。
+Add the game first: its data lists the files. == 请先添加游戏：文件列表在游戏数据里。
+Checking the server files... == 正在检查服务器文件...
+You have all the server files ({s}) == 服务器文件已齐全 ({1})
+No server files yet == 还没有服务器文件
+{n} of {n} server files are damaged == 服务器文件损坏 {1} / {2}
+{n} of {n} server files are missing, {n} damaged == 服务器文件缺少 {1} / {2}，损坏 {3}
+{n} of {n} server files are missing == 服务器文件缺少 {1} / {2}
+A download or import is already running. == 下载或导入已在进行中。
+Add Spice Bandits to the library first: its data lists the files. == 请先把 Spice Bandits 加入游戏库：文件列表在游戏数据里。
+Downloading {n} files... == 正在下载 {1} 个文件...
+Importing server files... == 正在导入服务器文件...
+{n} of {n} files ok{s} == 正常文件 {1} / {2}{3}
+{n} of {n} files == 文件 {1} / {2}
+Every file the game lists is here. == 游戏列出的文件都在这里。
+{n} files the game lists are still missing. == 游戏列出的文件还缺 {1} 个。
+Stop == 停止
+Clear == 清除
+Nothing running == 没有正在运行的任务
+Files that are already here and whole are kept. == 已有且完好的文件会保留。
+Zips are checked entry by entry, pictures by == zip 逐项检查，图片检查文件头。
+their header. Failed files are retried. == 失败的文件会重试。
+Game server files == 游戏服务器文件
+Downloading... {n}% == 正在下载... {1}%
+Download game assets (about 120 MB) == 下载游戏文件（约 120 MB）
+Download game assets == 下载游戏文件
+Check == 检查
+Download == 下载
+Open server files folder == 打开服务器文件夹
+Import == 导入
+Use local folder or zip == 使用本地文件夹或 zip
+Zip... == Zip...
+Folder... == 文件夹...
+Download sources == 下载来源
+1. The game's own servers == 1. 游戏自己的服务器
+{n}. Your mirror == {1}. 你的镜像
+Add == 添加
+Up to four mirrors: remove one first. == 最多四个镜像：请先移除一个。
+A mirror address starts with http:// or https:// == 镜像地址以 http:// 或 https:// 开头
+Host asset mirror == 提供镜像
+Share my files == 分享我的文件
+Stopped sharing the server files. == 已停止分享服务器文件。
+Reach == 范围
+Home network == 家庭网络
+Internet == 互联网
+Port == 端口
+Pick a port from 1024 to 65535. == 请选择 1024 到 65535 之间的端口。
+Sharing the server files. == 正在分享服务器文件。
+this computer's address == 这台电脑的地址
+Friends at home: http://{t}:{n} == 家里的好友：http://{1}:{2}
+once port {n} is forwarded on your router. == 在路由器上转发端口 {1} 之后可用。
+{n} files sent so far. == 目前已发送 {1} 个文件。
+Off. Friends add your address as a mirror. == 已关闭。好友把你的地址添加为镜像。
+Internet mode shows your IP address to whoever == 互联网模式会让连接的人看到你的 IP 地址，
+connects and shares the game developer's files. == 并分享游戏开发者的文件。
+The launcher never opens router or firewall ports. == 启动器从不打开路由器或防火墙端口。
+Only devices on your home network can connect. == 只有家庭网络里的设备可以连接。
+Sharing hands out the game developer's files. == 分享即分发游戏开发者的文件。
+Original {s} server == 原 {1} 服务器
+Costume items and previews: the game's own URLs == 服装和预览：游戏自己的网址
+Level ZIPs: the game's own URLs == 关卡 ZIP：游戏自己的网址
+Costume items and previews; {n} game URLs point here == 服装和预览；{1} 个游戏网址指向这里
+Level ZIPs (same names as the level server) == 关卡 ZIP（与关卡服务器同名）
+Your mirror == 你的镜像
+Added by you: tditems/ and tdlevels/ == 你添加的：tditems/ 和 tdlevels/
+Your local mirror == 你的本地镜像
+Sharing == 分享中
+2017 menu art == 2017 菜单图片
+Art from a later game version; you supply it, no download == 来自后续版本的图片；由你提供，不会下载
+Not on the list == 不在列表中
+Sources == 来源
+Opened {t} == 已打开 {1}
+Opened the 2017 art folder. == 已打开 2017 图片文件夹。
+{n} files in the folder == 文件夹中有 {1} 个文件
+No folder yet == 还没有文件夹
+{n} listed, {n} installed == 列出 {1} 个，已安装 {2} 个
+Add the game to count files == 添加游戏后可统计文件
+Checking == 检查中
+Online == 在线
+No answer == 无响应
+The game files and art are not part of this launcher or its source code. == 游戏文件和图片不属于本启动器及其源代码。
+The game's data names the original servers; the launcher tries them, then S3, then mirrors. == 游戏数据中写有原服务器；启动器依次尝试原服务器、S3 和镜像。
+Could not read it: {t} == 无法读取：{1}
+Not a picture this can read (use PNG or JPG). == 无法读取这张图片（请用 PNG 或 JPG）。
+The picture is empty. == 图片是空的。
+The computer ran out of memory for the game. == 电脑没有足够的内存运行游戏。
+The emulator hit a serious error and shut itself down. == 模拟器遇到严重错误并已关闭。
+The emulator itself crashed. == 模拟器本身崩溃了。
+The system stopped the game, usually because memory ran out. == 系统停止了游戏，通常是因为内存不足。
+The game could not start: a system file it needs is missing. == 游戏无法启动：缺少所需的系统文件。
+The emulator hit an error it could not recover from. == 模拟器遇到无法恢复的错误。
+The game could not start. == 游戏无法启动。
+The game closed by itself with error {s}. == 游戏自行关闭，错误 {1}。
+The game file is missing or damaged. Copy your Spice Bandits 1.14 IPA into the games folder again. == 游戏文件缺失或损坏。请把你的 Spice Bandits 1.14 IPA 重新复制到游戏文件夹。
+The graphics driver is too old: the game needs OpenGL 2.1. Install the newest driver for your graphics card. == 显卡驱动太旧：游戏需要 OpenGL 2.1。请安装显卡的最新驱动。
+Close other programs, or lower HD rendering and Texture upscaling on the Settings page. == 请关闭其他程序，或在设置中降低高清渲染和纹理放大。
+The game filled its own memory, which can happen after a long session. Start it again. == 游戏用满了自己的内存，长时间游玩后可能出现。请重新启动。
+No sound output was found. Connect or switch on speakers or headphones, then start the game again. == 找不到声音输出。请接上或打开音箱或耳机，再重新启动游戏。
+Some of the launcher's files are missing or damaged. Unpack the whole download again into the same folder. == 启动器的部分文件缺失或损坏。请把整个下载包重新解压到同一文件夹。
+The launcher's folder can't be written to. Move it somewhere like your Documents folder, and check the disk isn't full. == 无法写入启动器文件夹。请把它移到“文档”等位置，并检查磁盘是否已满。
+Unpack the whole download again, and install your system's updates. == 请重新解压整个下载包，并安装系统更新。
+This is a bug in the launcher, not your PC. Please send a report with Report on GitHub. == 这是启动器的问题，不是你电脑的问题。请用“在 GitHub 上报告”发送报告。
+Turn off overlays such as RivaTuner, Steam or Discord, and update your graphics driver. == 请关闭 RivaTuner、Steam 或 Discord 等覆盖层，并更新显卡驱动。
+{t} crashed == {1} 崩溃了
+The launcher == 启动器
+It hit an error last time and had to close. == 上次遇到错误，只好关闭。
+Could not copy it. The report is also in the logs folder, as the newest crash file. == 无法复制。报告也在日志文件夹中，是最新的 crash 文件。
+Likely fix: {t} == 可能的解决办法：{1}
+There is no known fix for this yet. A report helps to get it fixed. == 目前还没有已知的解决办法。报告有助于修复。
+The report == 报告
+Names, folders and addresses are taken out. Nothing is sent unless you do it. == 名字、文件夹和地址已去除。除非你自己发送，否则不会发送任何内容。
+Report on GitHub == 在 GitHub 上报告
+The report is copied. Paste it into the page that opened, then submit it there. == 报告已复制。请粘贴到打开的页面并在那里提交。
+Copy report == 复制报告
+Copied. == 已复制。
+Open logs folder == 打开日志文件夹
+Close == 关闭
+Show what I'm playing == 显示我在玩什么
+Other people on Discord can see your level and wave. == Discord 上的其他人能看到你的关卡和波数。
+Not available in this version yet. == 此版本尚不可用。
+Locked == 未解锁
+Unlocked == 已解锁
+Beaten == 已通关
+Player == 玩家
+Levels == 关卡
+Upgrades yard == 升级场
+Towers == 防御塔
+Outfits and items == 服装和物品
+Stats == 统计
+Everything else == 其他全部
+No save yet: play the game once first. == 还没有存档：请先玩一次游戏。
+The save file is not in the expected format. == 存档文件的格式与预期不符。
+Could not write the save: {t} == 无法写入存档：{1}
+The save has no player data yet. == 存档中还没有玩家数据。
+"{s}" is not a number. == "{1}" 不是数字。
+This field needs a number. == 此项需要数字。
+This field is an on/off switch. == 此项是开关。
+Normal == 普通
+Multiplayer == 多人
+Sudden death == 突然死亡
+Co-op == 合作
+Camps == 营地
+Air attack == 空袭
+Other == 其他
+Location {n} == 地点 {1}
+Shop price: {n} spice. == 商店价格：{1} 香料。
+Needs player level {n}. == 需要玩家等级 {1}。
+Body == 身体
+Hat == 帽子
+Slot {n} == 栏位 {1}
+whole number == 整数
+Tutorial tip {n} already shown == 教程提示 {1} 已显示
+Map location {s} visited == 已到访地图地点 {1}
+Last use time of {s} magic == 魔法 {1} 上次使用时间
+Last location played == 上次游玩的地点
+Gift spice amount == 赠送的香料
+Special ability == 特殊能力
+Special ability since == 特殊能力开始时间
+Last game score == 上局得分
+Active == 启用
+Server timestamp == 服务器时间
+Save slot == 存档栏位
+XP multiplier == 经验倍率
+Multiplayer room == 多人房间
+Show ads == 显示广告
+First start == 首次启动
+Guest player (built-in server logic off) == 访客玩家（内置服务器逻辑关闭）
+Guest ping sent == 已发送访客 ping
+Rate the game prompt shown == 已显示评分提示
+Version rated == 已评分的版本
+Last user id == 上次的用户 ID
+Login token == 登录令牌
+Device id == 设备 ID
+User id == 用户 ID
+Game Center id == Game Center ID
+Facebook id == Facebook ID
+Crystal id == Crystal ID
+{s} can't take that kind of value. == {1} 不接受这种值。
+Player name == 玩家名字
+Shown in the career screen. == 显示在生涯界面。
+Player level == 玩家等级
+1 to 999. Also sets XP to the start of that level and the rank (a new rank every 5 levels). Going up adds one upgrade point per level. == 1 到 999。经验会设为该等级的起点，军衔也随之改变（每 5 级一个新军衔）。升级时每级增加一个升级点。
+Experience points (XP) == 经验值 (XP)
+Total XP. The level and rank follow it. == 总经验。等级和军衔随它变化。
+Rank == 军衔
+The rank title only; normally it follows the level. == 只是军衔名称；通常随等级变化。
+Spice == 香料
+The premium currency, spent in the shop. == 高级货币，在商店中使用。
+Upgrade points == 升级点
+Points to spend in the Upgrades yard. == 在升级场使用的点数。
+Money == 金钱
+Stored money value. == 存档中的金钱。
+XP into this level == 本级经验
+XP to the next level == 距下一级经验
+Worked out from XP. == 由经验计算得出。
+Worth {n} XP. == 价值 {1} XP。
+Secret medal. == 隐藏奖章。
+Number of times earned (0 = not earned). == 获得次数（0 = 未获得）。
+Bronze for all == 全部设为铜
+Silver and below for all == 全部设为银及以下
+Every medal (max) == 全部奖章（最高）
+Clear all medals == 清除全部奖章
+Modes: {s}. Unlocked opens it (marking the level before it beaten if needed); Beaten wins every mode. == 模式：{1}。“已解锁”会打开关卡（必要时把前一关标为已通关）；“已通关”会赢下所有模式。
+Unlock all (unbeaten) == 全部解锁（未通关）
+Beat all == 全部通关
+Lock all but the first == 除第一关外全部锁定
+Opens at player level {n}. == 玩家等级 {1} 时开放。
+Level 0 to {n}; stored as {n} points. == 等级 0 到 {1}；存为 {2} 点。
+Set by the number of active friends, read only. == 由活跃好友数决定，只读。
+Max all == 全部升满
+Reset all == 全部重置
+Unlock all == 全部解锁
+Lock all == 全部锁定
+Career stat {s}. Some medals check these counts. == 生涯统计 {1}。部分奖章会查看这些数字。
+A medal count can't be negative. == 奖章数量不能为负。
+Medal {s} earned {n} time(s). == 奖章 {1} 获得 {2} 次。
+Medal {s} removed. == 已移除奖章 {1}。
+Unknown level {s}. == 未知关卡 {1}。
+Pick Locked, Unlocked or Beaten. == 请选择未解锁、已解锁或已通关。
+Level {n} == 关卡 {1}
+{s}: unbeaten, but it stays open because its unlock also opens other content. == {1}：未通关，但因为它还会开放其他内容，所以保持开放。
+{s} is now locked. == {1} 已锁定。
+{s} is now open and not beaten. == {1} 已开放，未通关。
+{s} is now beaten in every mode. == {1} 已在所有模式中通关。
+Friend Power depends on friends and can't be changed. == 好友之力取决于好友，无法更改。
+{s} is now level {n} ({n} points). == {1} 现在是 {2} 级（{3} 点）。
+{s} can't be changed here. == {1} 不能在这里更改。
+The player name must be text. == 玩家名字必须是文字。
+The player name can't be empty. == 玩家名字不能为空。
+Player name is now {s}. == 玩家名字现在是 {1}。
+You are now level {n}. == 你现在是 {1} 级。
+XP is now {n} (level {n}). == 经验现在是 {1}（等级 {2}）。
+Unknown rank. == 未知军衔。
+Pick a rank. == 请选择军衔。
+Rank is now {s}. == 军衔现在是 {1}。
+This is worked out from XP; change XP instead. == 这是由经验计算的；请改经验。
+Every medal family is now at bronze. == 所有奖章现在都是铜。
+Every medal family now has bronze and silver. == 所有奖章现在都有铜和银。
+Every medal is now awarded, every tier. == 已授予所有奖章的全部级别。
+All medals removed. == 已移除全部奖章。
+Every level is now beaten in every mode. == 所有关卡已在所有模式中通关。
+Every level is open. A level opens when the one before it is beaten, so those count as beaten. == 所有关卡已开放。通关前一关才会开放下一关，因此那些关卡算作已通关。
+Every level is locked except the first. == 除第一关外，所有关卡已锁定。
+Every Upgrades yard skill is now level {n}. == 升级场的所有技能现在是 {1} 级。
+Every Upgrades yard skill is back to level 0. == 升级场的所有技能已回到 0 级。
+Every {t} is unlocked. == 已全部解锁：{1}。
+Every {t} is locked. == 已全部锁定：{1}。
+Upgrades == 升级
+Outfits == 服装
+The save editor only knows Spice Bandits saves. == 存档编辑器只支持 Spice Bandits 的存档。
+Search every value == 搜索所有数值
+Apply == 应用
+Revert == 还原
+1 change == 1 处更改
+{n} changes == {1} 处更改
+No changes == 没有更改
+Quick actions == 快捷操作
+Nothing matches that search. == 没有符合搜索的内容。
+This save has nothing in this section. == 此存档在这一部分没有内容。
+Changes dropped. The save was not touched. == 已放弃更改。存档未改动。
+On == 开
+Off == 关
+read only == 只读
+That is not a number. == 这不是数字。
+Close the game first: it would write over these changes. == 请先关闭游戏：它会覆盖这些更改。
+Saved {n} of {n}; one failed: {t} == 已保存 {1} / {2}；一项失败：{3}
+{t} A backup was made first. == {1} 已事先备份。
+Saved {n} changes. A backup was made first. == 已保存 {1} 处更改。已事先备份。
+In a level == 关卡中
+Show what is in the next waves == 显示接下来几波的内容
+Language == 语言
+Translate the game == 翻译游戏
+Menus, towers and hints, in the launcher's language == 菜单、防御塔和提示使用启动器的语言
+More == 更多
+The game's new player data was not found. == 找不到游戏的新玩家数据。
+The game's new player data is not in the expected format. == 游戏的新玩家数据格式与预期不符。
+Could not make the save: {t} == 无法创建存档：{1}
+Outfit == 服装
+Skills == 技能
+Eyes == 眼睛
+Costume == 套装
+Pants == 裤子
+Coat == 外套
+Left hand == 左手
+Right hand == 右手
+Belt == 腰带
+Tie == 领带
+Extra == 附加
+Max == 最高
+Min == 最低
+Randomise == 随机
+Random name == 随机名字
+Randomise names == 随机所有名字
+Could not save the friends: {t} == 无法保存好友：{1}
+Back == 返回
+Show in game == 在游戏中显示
+Undo == 撤销
+Undone. == 已撤销。
+Everyone == 所有人
+No friends yet. Add one on the left. == 还没有好友。请在左侧添加。
+Level {n}, {t} == 等级 {1}，{2}
+Add friend ({n} of {n}) == 添加好友（{1} / {2}）
+{n} friends is the most. == 最多 {1} 个好友。
+Name == 名字
+Duplicate == 复制
+Remove == 移除
+Removed {s}. == 已移除 {1}。
+Shows as {n}%. == 显示为 {1}%。
+Shown as online in the friends lists. == 在好友列表中显示为在线。
+1 to {n}. Rank: {s}. == 1 到 {1}。军衔：{2}。
+Level == 等级
+Shown on the main menu. Sets the level too. == 显示在主菜单，也会改变等级。
+Towers built == 建造的塔
+Career total. == 生涯总计。
+Creeps killed == 消灭的敌人
+Money spent == 花费的金钱
+Tower development == 防御塔发展
+Location progress == 地点进度
+Play the game once first: these come from the save. == 请先玩一次游戏：这些来自存档。
+None == 无
+Search help == 搜索帮助
+{n} topics == {1} 个主题
+No matches == 没有结果
+1 topic matches == 1 个主题符合
+{n} topics match == {1} 个主题符合
+Collapse all == 全部收起
+Expand all == 全部展开
+Nothing in the guide matches that search. == 指南中没有符合搜索的内容。
+Building == 建造
+Selected tower == 选中的塔
+Game == 游戏
+Magic == 魔法
+Overlays (every game) == 覆盖层（所有游戏）
+Return == Enter
+Enter == Enter
+Shortcuts work while a level is being played. Click a key, then press the new one. == 快捷键在关卡中有效。点一个键，再按新的键。
+Esc cancels · right-click a key to clear it · changed keys are highlighted == Esc 取消 · 右键清除按键 · 改过的键会突出显示
+Reset to defaults == 恢复默认
+All keys are back to their defaults. == 所有按键已恢复默认。
+Cmd+Q quits the game, like closing its window. In a level it asks first. == Cmd+Q 退出游戏，与关闭窗口相同。在关卡中会先询问。
+Ctrl+Q (or Alt+F4) quits the game, like closing its window. In a level it asks first. == Ctrl+Q（或 Alt+F4）退出游戏，与关闭窗口相同。在关卡中会先询问。
+Press a key... == 请按一个键...
+{t} has no key now. == {1} 现在没有按键。
+Default: {s} == 默认：{1}
+{s} was already used by {t}, which now has no key. == {1} 原本用于 {2}，该功能现在没有按键。
+Automatic == 自动
+Madagascar's 15:00 clock normally ends the level before the last waves. With this on, the level ends when all waves are cleared. == 马达加斯加的 15:00 时钟通常会在最后几波之前结束关卡。打开后，清完所有波次才会结束。
+Infinite tower range on: every tower hits bandits anywhere on the map. The range circle keeps its normal size. == 无限射程已开：每座塔都能打到地图上任何位置的强盗。射程圈保持原样。
+Intro movies on. They can play a bit glitchy in the emulator, which is why they are skipped by default. == 开场动画已开。在模拟器中可能播放不正常，因此默认跳过。
+Full screen == 全屏
+Letterboxed == 黑边全屏
+Window == 窗口
+Full screen stretches the game to fill the monitor. == 全屏会把游戏拉伸到整个屏幕。
+Letterboxed is full screen in 4:3 with black bars. == 黑边全屏是带黑边的 4:3 全屏。
+Mixed == 混合
+Normal names == 普通名字
+First names only == 只用名
+Gamer usernames == 玩家昵称
+HvH-style tags == HvH 风格标签
+Geometry Dash-style == Geometry Dash 风格
+Furry-style == 兽迷风格
+Pirate crew == 海盗船员
+Fit the screen == 适应屏幕
+Default == 默认
+Ocean == 海洋
+Ember == 余烬
+Forest == 森林
+Rose == 玫瑰
+Violet == 紫罗兰
+Light == 浅色
+{s} crashed. Its log is in the logs folder. == {1} 崩溃了。日志在日志文件夹中。
+{s} closed. == {1} 已关闭。
+Profile picture saved. == 头像已保存。
+Could not save it: {t} == 无法保存：{1}
+Close the game before backing up. == 备份前请先关闭游戏。
+Backed up the save. == 存档已备份。
+Close the game before restoring a backup. == 恢复备份前请先关闭游戏。
+The emulator (touchHLE) was not found next to the launcher. == 在启动器旁找不到模拟器 (touchHLE)。
+Could not prepare the save: {t} == 无法准备存档：{1}
+Could not create the log file. == 无法创建日志文件。
+{s} is running. == {1} 正在运行。
+Could not start touchHLE: {t} == 无法启动 touchHLE：{1}
+This marks your save as modified == 这会把你的存档标记为已修改
+You won’t be able to join legit-only multiplayer rooms. == 你将无法加入仅限正规玩家的房间。
+Restoring a backup won’t remove the mark. == 恢复备份不会去掉标记。
+Cancel == 取消
+Continue == 继续
+Close the game first. == 请先关闭游戏。
+Wait for the server files to finish first. == 请先等服务器文件完成。
+Apply or undo your changes in the save editor first. == 请先应用或撤销存档编辑器中的更改。
+Games == 游戏
+Library == 游戏库
+Achievements == 成就
+Emulator == 模拟器
+Settings == 设置
+Hotkeys == 快捷键
+Extras == 附加功能
+Look == 外观
+Customise == 自定义
+Tools == 工具
+Debug == 调试
+Save editor == 存档编辑器
+Server files == 服务器文件
+Help == 帮助
+{s} · running == {1} · 运行中
+Save: {s} == 存档：{1}
+Your games == 你的游戏
+Profiles, medals, records and friends == 资料、奖章、纪录和好友
+How games run == 游戏的运行方式
+Colours and profile picture == 颜色和头像
+Patches and quick save changes == 补丁和快速更改存档
+Fake friends == 假好友
+Display only, never in multiplayer == 仅供显示，从不用于多人
+Every value in the save == 存档中的所有数值
+Item and level downloads == 物品和关卡下载
+Guides and how-tos == 指南和使用方法
+Keyboard shortcuts in game == 游戏中的键盘快捷键
+Optional features, each with its own switch == 可选功能，各有开关
+Play online with friends, peer to peer == 与好友直接联机
+Stopping... == 正在停止...
+Stop game == 停止游戏
+Play == 开始游戏
+Save games == 游戏存档
+Playing == 使用中
+Close the game before deleting saves. == 删除存档前请先关闭游戏。
+Close the game before switching saves. == 切换存档前请先关闭游戏。
+New save (fresh start) == 新存档（从头开始）
+Copy this save == 复制此存档
+Rename this save == 重命名此存档
+Pre-made saves... == 现成存档...
+Name for the new save == 新存档的名字
+e.g. Story == 例如：剧情
+Name for the copy == 副本的名字
+e.g. Max level == 例如：满级
+New name == 新名字
+Installed games == 已安装的游戏
+No games yet: drop an .ipa here. == 还没有游戏：把 .ipa 拖到这里。
+Version {s} == 版本 {1}
+Selected game == 选中的游戏
+no limit == 无限制
+{n}x HD  ·  {t} == {1}x 高清  ·  {2}
+Add a game (.ipa), or drop one here == 添加游戏 (.ipa)，或拖到这里
+Refresh library == 刷新游戏库
+Found {n} game(s). == 找到 {1} 个游戏。
+Open games folder == 打开游戏文件夹
+How to play == 玩法
+Original mode == 原版模式
+On: no hacks or extras, only the offline fixes and no ads. == 开：没有作弊和附加功能，只有离线修复且无广告。
+The game as it was, with only the offline fixes and no ads. == 游戏原貌，只有离线修复且无广告。
+About this version == 关于此版本
+Get the other maps (Server files) == 获取其他地图
+Display == 显示
+HD rendering == 高清渲染
+Texture upscaling == 纹理放大
+Frame rate limit == 帧率上限
+No limit == 无上限
+Performance overlay == 性能面板
+Simple == 简单
+Watermark == 水印
+Detailed == 详细
+Full == 完整
+In the game == 游戏中
+Say when the game has saved == 游戏保存后提示
+Monitor == 显示器
+Window position == 窗口位置
+Centred == 居中
+Bottom half == 下半部分
+Window size == 窗口大小
+Folders == 文件夹
+Open save backups == 打开存档备份
+Changes apply the next time a game starts. == 更改在下次启动游戏时生效。
+Launcher == 启动器
+News on the Library page == 在游戏库显示新闻
+Run setup again == 重新运行设置
+Launcher size == 启动器大小
+Restart the launcher to change its size. == 重新启动启动器后大小才会改变。
+Sound == 声音
+Game volume == 游戏音量
+Updates == 更新
+See-through glass == 透明玻璃
+Restart the launcher to switch the glass. == 重新启动启动器后玻璃效果才会切换。
+Corner == 角落
+Size == 大小
+Colour == 颜色
+Background == 背景
+Reset watermark position == 重置水印位置
+F1 in game cycles Off, Simple, Watermark, Detailed, Full. == 游戏中按 F1 切换：关、简单、水印、详细、完整。
+Volume == 音量
+Master == 总音量
+Music == 音乐
+Sound effects == 音效
+Online player counts == 在线人数
+Randomize per stage == 每关随机
+Players per mode == 每个模式的人数
+Each mode: its last real count, ±30%. == 每个模式：上次的真实人数，±30%。
+Every mode shows this number. == 所有模式都显示这个数字。
+Friends (3 to 20) == 好友（3 到 20）
+Name style == 名字风格
+Reroll names, outfits and stats == 重新随机名字、服装和统计
+Use my edited friends == 使用我编辑的好友
+Edit friends == 编辑好友
+Display only. Applies on the next launch. == 仅供显示。下次启动时生效。
+New fake friends on the next launch. == 下次启动时换新的假好友。
+Profile picture == 头像
+That picture is gone. == 该图片已不存在。
+Path to a PNG or JPG == PNG 或 JPG 的路径
+Browse... == 浏览...
+Upload == 上传
+Profile picture removed. == 已移除头像。
+Crop to a square == 裁剪成正方形
+Zoom == 缩放
+Save == 保存
+Accent == 强调色
+Panel == 面板
+Sidebar == 侧栏
+Cards == 卡片
+Presets == 预设
+There are no debug options for this game yet. == 此游戏还没有调试选项。
+Game patches (Original mode is on) == 游戏补丁（原版模式已开）
+Game patches == 游戏补丁
+No ads == 无广告
+Skip intro movies == 跳过开场动画
+Unlimited money == 无限金钱
+Unlimited spells == 无限法术
+Play every wave on timed levels == 在限时关卡玩完所有波次
+Infinite tower range == 防御塔无限射程
+Offline fix (shops, fitting room) == 离线修复（商店、试衣间）
+Offline levelling == 离线升级
+Diagnostics logging == 诊断日志
+Fake online player counts == 假的在线人数
+Save file == 存档文件
+Restore newest backup == 恢复最新备份
+Open save folder == 打开存档文件夹
+Open backups folder == 打开备份文件夹
+Backups · {s} == 备份 · {1}
+Back up now == 立即备份
+No backups of this save yet. == 此存档还没有备份。
+Delete == 删除
+Restore == 恢复
+Restore it == 恢复它
+Delete it == 删除它
+Rank and XP == 军衔和经验
+Unlocks == 解锁
+{n} of {n} map locations open. A backup is made first. == 地图地点已开放 {1} / {2}。会先备份。
+No save yet: a change here makes the first save. == 还没有存档：在这里更改会创建第一个存档。
+All levels open (unbeaten) == 开放所有关卡（未通关）
+All towers, items and outfits == 所有防御塔、物品和服装
+Upgrades yard skills maxed == 升级场技能升满
+Friend Power maxed == 好友之力升满
+Stars on every beaten level == 所有已通关关卡加星
+That's already done. To undo it, use Restore newest backup. == 已经完成了。要撤销，请用“恢复最新备份”。
+Close the game to change the save. == 要更改存档，请先关闭游戏。
+Version 1.14 includes 8 of the 54 levels. == 1.14 版包含 54 关中的 8 关。
+Playable: Tutorial, Desert Freighter, Silver mine, == 可玩：Tutorial、Desert Freighter、Silver mine、
+Barricade, Buenos Aires Airport, Line, The Cave, == Barricade、Buenos Aires Airport、Line、The Cave、
+Pillar Garden. == Pillar Garden。
+The other 46 maps were downloads from the old == 其余 46 张地图原本从旧服务器下载，
+server, which is gone. Their waves are still in == 该服务器已关闭。它们的波次仍在游戏里，
+the game, so they only need the map and its picture. == 只缺地图和图片。
+You can get all of them back: Server files downloads == 全部都能找回：“服务器文件”会从原服务器的
+every map, preview and costume from the original == 存档中下载每张地图、预览和服装，
+servers' archive, and the levels become playable. == 关卡就可以玩了。
+Same as the launcher == 与启动器相同
+Escape == Escape
+"{s}" is not an address. Use IP or IP:port. == "{1}" 不是地址。请用 IP 或 IP:端口。
+Joining {s}... == 正在加入 {1}...
+Hosting on port {n}... == 正在端口 {1} 开房...
+Different version ({s}); update both to the same build == 版本不同 ({1})；请都更新到同一版本
+Different game file; both need the stock 1.14 IPA == 游戏文件不同；双方都需要原版 1.14 IPA
+Only legit players; your save is marked as modified == 仅限正规玩家；你的存档已标记为已修改
+Match in progress == 对局进行中
+Lobby is full == 房间已满
+Host == 开房
+Friends ({n}) == 好友 ({1})
+Join a game == 加入游戏
+Address == 地址
+IP or IP:port, {s} pastes == IP 或 IP:端口，{1} 粘贴
+Join == 加入
+Type the host's address first. == 请先输入房主的地址。
+Keep it in Saved servers == 保存到已存服务器
+Server {n} == 服务器 {1}
+Saved. Click the name to rename it. == 已保存。点击名字可改名。
+That address is already saved or not valid. == 该地址已保存或无效。
+On your network == 你的网络中
+Searching... games hosted on this network show up here. == 搜索中... 此网络上的游戏会显示在这里。
+Saved servers == 已存服务器
+Type an address above and press Save. == 在上方输入地址，然后点“保存”。
+Recent == 最近
+Games you join are listed here. == 你加入过的游戏会列在这里。
+{t} · {n}/{n} players · {s} == {1} · {2}/{3} 名玩家 · {4}
+Lobby not open yet == 房间尚未开放
+LEGIT ONLY == 仅限正规
+Host a game == 开房
+Port (TCP) == 端口 (TCP)
+A port is a number from 1 to 65535. == 端口是 1 到 65535 之间的数字。
+Who joins == 谁能加入
+Only legit players == 仅限正规玩家
+A game is already open == 已有一个游戏开着
+Start hosting == 开始开房
+this PC's IP == 这台电脑的 IP
+On your router, forward TCP port {n} to {t} (this PC). == 在路由器上把 TCP 端口 {1} 转发到 {2}（这台电脑）。
+Friends join with your public IP and the port, e.g. 203.0.113.7: == 好友用你的公网 IP 和端口加入，例如 203.0.113.7:
+Your public IP is visible to everyone you give it to. Only share it == 你给过的人都能看到你的公网 IP。只告诉你信任的人。
+with people you trust. touchHLE never changes router or firewall settings. == touchHLE 从不更改路由器或防火墙设置。
+Friends on the same network join with {t}:{n}, == 同一网络的好友用 {1}:{2} 加入，
+or find your game under On your network. == 或在“你的网络中”找到你的游戏。
+Connection stats == 连接信息
+In-game panel == 游戏内面板
+Hidden until you press the hotkey (F2 by default) == 按下快捷键前隐藏（默认 F2）
+Ping only == 仅 ping
+Ping, jitter, loss, traffic, sync and desyncs == ping、抖动、丢包、流量、同步和失步
+Everything, with a ping graph and every player == 全部，含 ping 图表和每个玩家
+Status == 状态
+No online game yet == 还没有联机游戏
+Unedited save: Only legit players lobbies let you in == 未修改的存档：可进入仅限正规的房间
+Save marked as modified: Only legit lobbies refuse it == 已修改的存档：仅限正规的房间会拒绝
+It's not working == 无法使用
+Check again == 重新检查
+Checking your connection... == 正在检查连接...
+The host runs a different version == 房主的版本不同
+The game files differ == 游戏文件不同
+Both players need the stock Spice Bandits HD 1.14 IPA. Re-import the original IPA in the Library. == 双方都需要原版 Spice Bandits HD 1.14 IPA。请在游戏库中重新导入。
+The lobby is for legit players only == 该房间仅限正规玩家
+Your save is marked as modified (save editor or cheats). Join a lobby without Only legit players, or ask the host to turn it off. == 你的存档已标记为已修改（存档编辑器或作弊）。请加入没有“仅限正规玩家”的房间，或请房主关闭它。
+The lobby was full == 房间已满
+Wait for a free place or ask the host to open a bigger level. == 等待空位，或请房主开更大的关卡。
+The match had already started == 对局已经开始
+Join before the host presses READY, or wait for the next match. == 请在房主按 READY 之前加入，或等下一局。
+The last join could not reach the host == 上次无法连接到房主
+Port {n} is free on this PC == 这台电脑的端口 {1} 空闲
+Nothing is hosting here right now. Press Host to start; the game listens on this port. == 这里现在没有开房。点“开房”开始；游戏会监听此端口。
+Something is listening on port {n} == 有程序在监听端口 {1}
+If that is your game, hosting works locally. If not, another program has the port: pick another port, or close it and restart hosting. == 如果是你的游戏，本地开房正常。如果不是，说明其他程序占用了端口：请换一个端口，或关闭它再开房。
+Port {n} is in use == 端口 {1} 已被占用
+Another program holds this port. Choose another port (for example 8520), or restart the PC, then restart hosting. == 其他程序占用了此端口。请换一个（例如 8520）或重启电脑，再重新开房。
+Reachable on your network at {s}:{n} == 在你的网络中可访问：{1}:{2}
+Friends on the same Wi-Fi or LAN can join with that address. == 同一 Wi-Fi 或局域网的好友可用该地址加入。
+The firewall is probably blocking the game == 防火墙可能拦截了游戏
+Internet hosting needs a port forward == 互联网开房需要端口转发
+On your router, forward TCP port {n} to {t} (this PC). Friends then use your public IP and port {n}. Some providers block incoming connections (CGNAT); then use a VPN-style LAN tool both players trust. == 在路由器上把 TCP 端口 {1} 转发到 {2}（这台电脑）。好友再使用你的公网 IP 和端口 {3}。有些运营商会阻止传入连接 (CGNAT)；这时请使用双方信任的 VPN 类局域网工具。
+Home network mode == 家庭网络模式
+Only players on your network can join. For friends elsewhere switch Who joins to Internet and forward the port. == 只有你网络中的玩家可以加入。若好友在别处，请把“谁能加入”改为互联网并转发端口。
+{s}:{n} answers == {1}:{2} 有响应
+The host is reachable. If joining still fails, check the version and game file messages above. == 可以连接到房主。若仍无法加入，请查看上方的版本和游戏文件提示。
+{s}:{n} does not answer == {1}:{2} 无响应
+Make sure the host has pressed Host and is in the menus, both PCs are on the same network, and the host allowed touchHLE through their firewall. Then try again. == 请确认房主已点“开房”并停在菜单中，两台电脑在同一网络，且房主的防火墙允许 touchHLE。然后重试。
+{s}:{n} does not answer from the internet == {1}:{2} 从互联网无响应
+The host must forward the TCP port to their PC and allow touchHLE through their firewall. If you are on the same network as the host, use their LAN IP (like 192.168.x.x) instead of the public IP. == 房主必须把 TCP 端口转发到自己的电脑，并在防火墙中允许 touchHLE。如果你们在同一网络，请用房主的局域网 IP（如 192.168.x.x），不要用公网 IP。
+The address is not valid == 地址无效
+Use IP or IP:port, for example 192.168.1.20 or 192.168.1.20:8518. == 请用 IP 或 IP:端口，例如 192.168.1.20 或 192.168.1.20:8518。
+Still stuck? == 还是不行？
+News == 新闻
+Checking for news... == 正在检查新闻...
+The news could not be loaded. == 无法加载新闻。
+No news yet. == 还没有新闻。
+Open {s} == 打开 {1}
+Choose the game (.ipa) == 选择游戏 (.ipa)
+Choose a picture == 选择图片
+Choose the server files (.zip) == 选择服务器文件 (.zip)
+Choose the server files folder == 选择服务器文件夹
+No file window is available here: type or paste the path. == 这里没有文件窗口：请输入或粘贴路径。
+Or right-click the file and choose Copy as path, then paste here (Windows 10: hold Shift while right-clicking). == 或右键点击文件，选择“复制为路径”，再粘贴到这里（Windows 10：按住 Shift 再右键）。
+Or select the file in Finder, press Option + Command + C, then paste here with Command + V. == 或在 Finder 中选中文件，按 Option + Command + C，再在这里按 Command + V。
+Or copy the file in your file manager and paste it here. == 或在文件管理器中复制文件，再粘贴到这里。
+Choose the .ipa file first. == 请先选择 .ipa 文件。
+The launcher isn't allowed to read {s}. Check the file's permissions. == 启动器无权读取 {1}。请检查文件权限。
+No file at {s}. == {1} 处没有文件。
+{s} is a folder. Choose the .ipa file itself. == {1} 是文件夹。请选择 .ipa 文件本身。
+{s} ends in .ipa.zip. Rename it to end in .ipa, then add it again. == {1} 以 .ipa.zip 结尾。请改名为以 .ipa 结尾，再重新添加。
+{s} is not an .ipa file. == {1} 不是 .ipa 文件。
+{s} is not a zip, so it is not a working .ipa. Download it again. == {1} 不是 zip，因此不是可用的 .ipa。请重新下载。
+Tutorial skipped == 跳过教程
+A new player with the tutorial level beaten, so Desert Freighter is open. == 已通关教程的新玩家，Desert Freighter 已开放。
+Maxed out == 全部满级
+Level 50 admiral, every level beaten, every tower, outfit and upgrade, lots of spice. == 50 级海军上将，所有关卡已通关，所有防御塔、服装和升级，大量香料。
+The new save could not be read back. == 无法读回新存档。
+Made "{s}": a fresh start. == 已创建 "{1}"：从头开始。
+Could not mark the save: {t} == 无法标记存档：{1}
+Made "{s}" from the {s} save. == 已从存档 {2} 创建 "{1}"。
+Pre-made saves == 现成存档
+Add new save == 添加新存档
+Each one makes a new save. Your other saves are not changed. == 每个都会创建新存档。其他存档不变。
+A fresh start: the game makes a new player in it. == 从头开始：游戏会在其中创建新玩家。
+Modified == 已修改
+Name of the new save == 新存档的名字
+It is marked as modified: it can't join legit-only multiplayer rooms. == 它会标记为已修改：不能加入仅限正规玩家的房间。
+You switch to it straight away. The game must be closed. == 会立即切换到它。游戏必须先关闭。
+Create == 创建
+Type a name for the save first. == 请先输入存档名字。
+Add Spice Bandits to the library first. == 请先把 Spice Bandits 加入游戏库。
+{t} You play on it now. == {1} 现在用它游玩。
+Standard == 标准
+"{s}" has no player data yet. == "{1}" 还没有玩家数据。
+It is filled in the first time the game plays on it. == 第一次用它游玩时会填入。
+Saves == 存档
+Friends' cards == 好友的成绩卡
+None yet == 还没有
+No name yet == 还没有名字
+Legit == 正规
+{n} XP to level {n} == {1} XP 后升到 {2} 级
+{n} XP in all == 共 {1} XP
+Top level reached == 已达最高等级
+Games won == 获胜场数
+Games won by mode == 各模式获胜场数
+Medals and stars == 奖章和星星
+{n} {t}, {n} of {n} levels beaten == {1} {2}，已通关 {3} / {4}
+Best scores == 最高分
+The records file was changed by hand, so it isn't used. == 纪录文件被手动改过，因此不使用。
+No scores recorded yet. == 还没有分数记录。
+The save names no outfit. == 存档中没有服装信息。
+Get the server files to see it drawn. == 获取服务器文件后可看到图像。
+Unverified == 未核实
+From a friend's score card == 来自好友的成绩卡
+A card holds only a name and totals, and anyone determined can fake one. == 成绩卡只有名字和总数，有心人可以伪造。
+Totals == 总计
+Level setup {n} == 关卡配置 {1}
+No scores on this card. == 这张成绩卡没有分数。
+No rank == 没有军衔
+Main == 主存档
+Copy failed, nothing changed: {t} == 复制失败，没有更改：{1}
+Could not move the old save: {t} == 无法移动旧存档：{1}
+Could not swap saves: {t} == 无法切换存档：{1}
+Already playing on "{s}". == 已在使用 "{1}"。
+Now playing on "{s}". == 现在使用 "{1}"。
+There is already a save called "{s}". == 已有名为 "{1}" 的存档。
+Made "{s}" as a copy of this save. == 已创建此存档的副本 "{1}"。
+Made "{s}": a fresh start. Switch to it to play. == 已从头创建 "{1}"。切换到它即可游玩。
+Made "{s}" from a backup. == 已从备份创建 "{1}"。
+Type the new name first. == 请先输入新名字。
+Renamed "{s}" to "{s}". == 已把 "{1}" 改名为 "{2}"。
+Switch to another save before deleting this one. == 删除此存档前请先切换到其他存档。
+Deleted "{s}" (a copy is in the save backups). == 已删除 "{1}"（副本在存档备份中）。
+This code is incomplete or changed. Ask for it again. == 此代码不完整或被改过。请重新索取。
+That is not a friend code. Codes start with SPICE- == 这不是好友代码。代码以 SPICE- 开头
+This code is from a different launcher version. Update both. == 此代码来自其他版本的启动器。请都更新。
+This code has no valid key in it. == 此代码中没有有效的密钥。
+Use an IP or a name, like 203.0.113.7 or 203.0.113.7:8521 == 请用 IP 或名字，如 203.0.113.7 或 203.0.113.7:8521
+The port in the address must be 1024 or higher. == 地址中的端口必须是 1024 或更高。
+Could not save the friends list: {t}. == 无法保存好友列表：{1}。
+That is your own code. Send it to your friend. == 这是你自己的代码。请发给你的好友。
+This is {s}, who is blocked. == 这是 {1}，已被你屏蔽。
+{s}'s address is updated. == {1} 的地址已更新。
+This code is already in your list: {t}. == 此代码已在你的列表中：{1}。
+Give this friend a name first. == 请先给这个好友起名。
+{s} is added. They must add your code too. == 已添加 {1}。对方也必须添加你的代码。
+You already have a {s} with another code. == 你已有使用其他代码的 {1}。
+Could not make your key: {t}. == 无法创建你的密钥：{1}。
+Could not save your key: {t}. == 无法保存你的密钥：{1}。
+Cooperative == 合作
+Competition == 竞争
+Port {n} is in use, maybe by another launcher. Pick another port. == 端口 {1} 已被占用，可能是另一个启动器。请换一个端口。
+Could not start the friends list: {t}. == 无法启动好友列表：{1}。
+Different version: update both launchers == 版本不同：请更新双方的启动器
+Only legit players; your save is modified == 仅限正规玩家；你的存档已修改
+Hosting {s} · {n}/{n} players == 正在开房 {1} · {2}/{3} 名玩家
+Hosting a game == 正在开房
+Hosting, lobby not open yet == 正在开房，房间尚未开放
+Blocked == 已屏蔽
+Looking for them... == 正在寻找...
+Can't be reached right now == 目前无法连接
+Launcher open == 启动器已打开
+Launcher open, but this PC can't reach theirs == 启动器已打开，但这台电脑连不上
+Invite delivered == 邀请已送达
+Invite waiting for their launcher... == 邀请正在等待对方的启动器...
+Add people you know, see who is around and invite them to your games. == 添加你认识的人，看看谁在线，并邀请他们加入你的游戏。
+There is no server and no account: your launcher talks straight to theirs. These are real people, apart from the game's fake friends on the Debug page. == 没有服务器，也没有账号：你的启动器直接与对方的通信。这些是真人，与调试页的假好友不同。
+Before you turn it on: == 打开之前：
+Your friends can see your IP address, because your PCs connect to each other. A friend code can contain your address too, if you choose to put it in; then everyone who gets the code can see it. == 好友能看到你的 IP 地址，因为电脑之间直接连接。你也可以选择把地址放进好友代码；那样得到代码的人都能看到。
+While it is on, the launcher listens on port {n} (TCP, and UDP {n} to find friends at home), and your system's firewall may ask about it. The launcher never changes your firewall or router. == 打开时，启动器监听端口 {1}（TCP，以及用于寻找家中好友的 UDP {2}），防火墙可能会询问。启动器从不更改防火墙或路由器。
+Only people you added are told anything about you. Strangers and people you block get no answer, though others on your network could tell that a launcher is running. == 只有你添加的人能得到你的信息。陌生人和被屏蔽的人得不到回应，但同一网络的其他人可能看出启动器在运行。
+Messages are signed, so nobody can pose as a friend, but not encrypted yet: someone on the same network could see who you talk to and which game you host. == 消息有签名，没人能冒充好友，但还没有加密：同一网络的人可能看到你和谁通信、开了什么游戏。
+A friend can show you an invite and nothing else. Nothing starts unless you press Join. == 好友只能向你显示邀请。除非你点“加入”，否则什么都不会开始。
+Turn on == 打开
+Pick a port from 1024 to 65535, but not 8518 or 8519. == 请选择 1024 到 65535 之间的端口，8518 和 8519 除外。
+Your friends == 你的好友
+Nobody yet. Send a friend your code, and add theirs. You both have to add each other. == 还没有人。把你的代码发给好友，并添加对方的代码。双方都要互相添加。
+Invite == 邀请
+Their launcher may be closed or its friends list off, they may not have added your code, or a router or firewall is in the way. == 对方的启动器可能已关闭或关掉了好友列表，可能还没添加你的代码，或被路由器或防火墙挡住。
+Remove them? == 要移除吗？
+Keep == 保留
+Rename == 重命名
+Unblock == 取消屏蔽
+Block == 屏蔽
+Your game is up: press Invite next to a friend. == 你的游戏已开放：点好友旁边的“邀请”。
+To invite friends, host a game on the Games side first. == 要邀请好友，请先在“游戏”那边开房。
+On one network friends find each other. Over the Internet, two players who are both behind home routers can't reach each other unless one of them has forwarded a port, the same as for joining a game. == 在同一网络中好友会自动互相找到。在互联网上，两个都在家用路由器后面的玩家无法互连，除非其中一人转发了端口，与加入游戏时一样。
+A friend needs a name. == 好友需要名字。
+Your friend code == 你的好友代码
+this PC's address == 这台电脑的地址
+Copy == 复制
+Copied. Send it only to people you trust. == 已复制。只发给你信任的人。
+Address in it == 包含的地址
+Home == 家
+Your public IP or name == 你的公网 IP 或名字
+Friends on your home network find you by themselves. == 家庭网络中的好友会自动找到你。
+Holds {s}, for friends on your home network. == 包含 {1}，供家庭网络中的好友使用。
+Everyone who gets this code can see the address. == 得到此代码的人都能看到地址。
+On your router, forward TCP port {n} to {t}, and port {n} to host games. == 在路由器上把 TCP 端口 {1} 转发到 {2}，开房还要转发端口 {3}。
+Not in the code yet. {t} == 还不在代码中。{1}
+Add a friend == 添加好友
+Their code, {s} pastes == 对方的代码，{1} 粘贴
+Your name for them == 你对他的称呼
+A good code, with no address in it. == 代码有效，不含地址。
+A good code. Your launcher will connect to {s} == 代码有效。启动器将连接到 {1}
+Get the code from them directly. It is how your launcher knows it is really them. == 请直接向本人索取代码。启动器靠它确认真的是本人。
+Friends list == 好友列表
+Friends list on == 打开好友列表
+{s} invites you == {1} 邀请你
+Add Spice Bandits to the library first == 请先把 Spice Bandits 加入游戏库
+Close your game to join == 请关闭游戏后再加入
+Not now == 以后再说
+Backup failed, nothing changed: {t} == 备份失败，没有更改：{1}
+Could not bring over your old save: {t} == 无法带入旧存档：{1}
+Your save from the old folder is in the backups (Saves page), ready to restore. == 旧文件夹中的存档已在备份中（存档页），可随时恢复。
+Brought over your save from the version before. == 已带入上一版本的存档。
+Made by you == 手动备份
+Before a Debug page change == 调试页更改之前
+Before a save editor change == 存档编辑器更改之前
+Before a restore == 恢复之前
+Your save from beta 3 == 来自 beta 3 的存档
+Before an in-game reset == 游戏内重置之前
+Deleted save "{s}" == 已删除的存档 "{1}"
+That backup is gone. == 该备份已不存在。
+Restore failed: {t} == 恢复失败：{1}
+Restored the backup from {s}. Your save from before is in the backups too. == 已恢复 {1} 的备份。之前的存档也在备份中。
+That is not a save backup. == 这不是存档备份。
+Could not delete the backup: {t} == 无法删除备份：{1}
+Deleted the backup. == 已删除备份。
+Opened the save folder. == 已打开存档文件夹。
+Opened the logs folder. == 已打开日志文件夹。
+Backed up to {s} == 已备份到 {1}
+There are no backups yet. == 还没有备份。
+Restored the backup from {s}. == 已恢复 {1} 的备份。
+The name can't be empty. == 名字不能为空。
+Your name is now {s}. == 你的名字现在是 {1}。
+Spice is now {s}. == 香料现在是 {1}。
+Upgrade points are now {n}. == 升级点现在是 {1}。
+Every Upgrades yard skill is now at its top level. == 升级场的所有技能已满级。
+Friend Power is now at its top level. == 好友之力已满级。
+Stars added to {n} beaten levels. == 已为 {1} 个通关关卡加星。
+Unlocked every level, tower, item and outfit. == 已解锁所有关卡、防御塔、物品和服装。
+Unlocked every level (none marked as beaten). == 已解锁所有关卡（均未标为已通关）。
+Medals earned == 获得的奖章
+Stars == 星星
+it has values no card has == 含有成绩卡不可能有的数值
+not a score card == 不是成绩卡
+made by another launcher version == 由其他版本的启动器制作
+changed or damaged since it was exported == 导出后被更改或损坏
+This save is marked as modified, so it can't export a score card. == 此存档标记为已修改，因此不能导出成绩卡。
+The records file was changed by hand, so there is no card to export. == 纪录文件被手动改过，因此没有可导出的成绩卡。
+Could not write the score card: {t} == 无法写入成绩卡：{1}
+can't be read == 无法读取
+not a normal file == 不是普通文件
+too big for a score card == 对成绩卡来说太大
+only 50 cards fit == 最多 50 张成绩卡
+Welcome == 欢迎
+Your game == 你的游戏
+Basic settings == 基本设置
+Game tweaks == 游戏调整
+Your save == 你的存档
+All set == 全部就绪
+First-time setup == 首次设置
+Step {n} of {n} == 第 {1} / {2} 步
+Skip setup == 跳过设置
+Start == 开始
+Finish == 完成
+Next == 下一步
+Setup done. Press Play to start the game. == 设置完成。点“开始游戏”即可启动。
+Welcome to Rust iOS == 欢迎使用 Rust iOS
+This launcher runs Spice Bandits 1.14 with touchHLE. == 此启动器用 touchHLE 运行 Spice Bandits 1.14。
+Add your own copy of the game and check it is the stock 1.14. == 添加你自己的游戏，并检查是否为原版 1.14。
+Get the level and costume files the game used to download. == 获取游戏过去会下载的关卡和服装文件。
+Pick a window size, volume and colours. == 选择窗口大小、音量和颜色。
+Name your first save. == 给第一个存档起名。
+It takes about two minutes. You can skip it and change everything later. == 大约需要两分钟。可以跳过，以后再改。
+Added to the library. == 已加入游戏库。
+That game is not Spice Bandits. == 该游戏不是 Spice Bandits。
+That file is not a readable .ipa. == 该文件不是可读取的 .ipa。
+Spice Bandits in your library == 游戏库中的 Spice Bandits
+Not found yet. Add your .ipa below. == 还没找到。请在下方添加你的 .ipa。
+Stock 1.14 check (SHA-1) == 原版 1.14 检查 (SHA-1)
+No game chosen yet. == 还没有选择游戏。
+A folder (.app) can't be checked. == 无法检查文件夹 (.app)。
+The check needs the original .ipa file. == 检查需要原始的 .ipa 文件。
+Checking... == 正在检查...
+Reading the whole file. == 正在读取整个文件。
+Matches the stock Spice Bandits 1.14 IPA. == 与原版 Spice Bandits 1.14 IPA 一致。
+Not the stock 1.14 IPA{s}. It may still run. == 不是原版 1.14 IPA{1}。可能仍能运行。
+Fixes are made in memory, so your IPA is never changed. == 修复只在内存中进行，你的 IPA 从不改变。
+Copying... == 正在复制...
+Add to library == 加入游戏库
+It is copied into the games folder. You can also drop the .ipa on this window. == 它会被复制到游戏文件夹。也可以把 .ipa 拖到此窗口。
+The game downloads levels and costumes from servers that no longer run. == 游戏会从已经关闭的服务器下载关卡和服装。
+The launcher keeps them in a folder and serves them to the game instead. == 启动器把它们存在文件夹里，再提供给游戏。
+Downloading the server files... == 正在下载服务器文件...
+Keep the launcher open until it finishes. The progress is below. == 完成前请保持启动器打开。进度在下方。
+Every level, map and costume the game uses is here and whole. == 游戏使用的所有关卡、地图和服装都在，且完好。
+Go back a step and add Spice Bandits. == 请返回上一步并添加 Spice Bandits。
+Without them, most levels, maps and costumes are missing in the game. == 没有它们，游戏中的大多数关卡、地图和服装都会缺失。
+The folder is empty. == 文件夹是空的。
+In the folder: {n} files, {n} MB. == 文件夹中：{1} 个文件，{2} MB。
+Download (about 120 MB) == 下载（约 120 MB）
+Download the rest == 下载其余文件
+Progress == 进度
+Or use a local folder or zip == 或使用本地文件夹或 zip
+Folder or .zip with tditems and tdlevels == 含 tditems 和 tdlevels 的文件夹或 .zip
+You can skip this: the game runs without them, and the Server files page can get them later. == 可以跳过：没有它们游戏也能运行，以后可在“服务器文件”页获取。
+Removes the game's ad banners and pop-up offers. == 去除游戏的横幅广告和弹出优惠。
+The intro movie plays a bit glitchy in the emulator, so it is skipped by default. == 开场动画在模拟器中播放不正常，因此默认跳过。
+Shops, the fitting room, lobbies and recovered levels work without the old servers. == 商店、试衣间、房间和找回的关卡无需旧服务器即可使用。
+XP, levels, ranks, stars and upgrade points work offline. == 经验、等级、军衔、星星和升级点可离线使用。
+Game window == 游戏窗口
+HD rendering (sharper 3D and text) == 高清渲染（更清晰的 3D 和文字）
+Full screen (stretched) == 全屏（拉伸）
+Full screen (letterboxed) == 全屏（黑边）
+Launcher colours == 启动器颜色
+Custom == 自定义
+{t}. More in the Customise page. == {1}。更多在“自定义”页。
+Monitor, frame rate and the rest are in Settings. == 显示器、帧率等在“设置”中。
+Add the game first. == 请先添加游戏。
+Saves belong to a game. Go back a step, or name saves later from the bottom-left corner. == 存档属于某个游戏。请返回上一步，或以后在左下角起名。
+Each save is a separate game: progress, coins and unlocks. You can have several. == 每个存档都是独立的游戏：进度、金币和解锁。可以有多个。
+To skip the tutorial, pick Pre-made saves, then Tutorial skipped. == 要跳过教程，请选“现成存档”，再选“跳过教程”。
+Your saves == 你的存档
+Name the save you play on == 给你使用的存档起名
+You play on "{s}". == 正在使用 "{1}"。
+Later: the game at the bottom left switches, copies and renames saves. Backups are kept. == 以后：左下角的游戏可切换、复制和重命名存档。备份会保留。
+You're ready. Press Play at the top right to start the game. Here is where things are: == 准备好了。点右上角的“开始游戏”。各项功能在这里：
+Your games. Double-click one to play it. == 你的游戏。双击即可开始。
+HD rendering, window size, frame rate, sound. == 高清渲染、窗口大小、帧率、声音。
+The launcher's colours, with presets. == 启动器的颜色，附预设。
+Patches (no ads, skip intro...) and quick save changes. == 补丁（无广告、跳过动画等）和快速更改存档。
+Every value in the save, with Apply and Revert. == 存档中的所有数值，可应用和还原。
+Level and costume files, and sharing them with friends. == 关卡和服装文件，以及与好友分享。
+The first time you host a multiplayer game, your firewall may ask about it: allow it, or friends can't join. == 第一次开多人房间时，防火墙可能会询问：请允许，否则好友无法加入。
+Set == 设置
+GitHub's answer couldn't be read. Try again later. == 无法读取 GitHub 的回应。请稍后再试。
+The system's curl is missing. == 系统缺少 curl。
+The download was cut off. == 下载中断了。
+The download couldn't be saved. Is the disk full? == 无法保存下载。磁盘满了吗？
+Couldn't make a secure connection to GitHub. == 无法与 GitHub 建立安全连接。
+Couldn't reach GitHub. Check your internet connection. == 无法连接 GitHub。请检查网络连接。
+The answer came from somewhere other than GitHub. == 回应并非来自 GitHub。
+GitHub is limiting checks from your network. Try again in an hour. == GitHub 正在限制你的网络的检查。请一小时后再试。
+GitHub doesn't have that file. == GitHub 上没有该文件。
+GitHub answered with an error ({s}). == GitHub 返回错误 ({1})。
+The update was stopped. == 更新已停止。
+The download is bigger than it should be. == 下载的文件比应有的大。
+The download has a file with a bad path: {t} == 下载包中有路径错误的文件：{1}
+The download has an unexpected file: {t} == 下载包中有意外的文件：{1}
+The download has a file twice: {t} == 下载包中有重复的文件：{1}
+Couldn't unpack {s}: {s} == 无法解压 {1}：{2}
+The download unpacks to far too much. == 下载包解压后太大。
+The download is broken: {t} == 下载包已损坏：{1}
+The download has a link in it: {t} == 下载包中有链接：{1}
+The download is broken. == 下载包已损坏。
+The download has no {s}. == 下载包中没有 {1}。
+The launcher can't update this copy by itself. == 启动器无法自行更新这一份。
+The launcher isn't allowed to change the files in {s}. == 启动器无权更改 {1} 中的文件。
+Another launcher window is updating already. == 另一个启动器窗口正在更新。
+The last update has to be undone first. Restart the launcher. == 必须先撤销上次更新。请重新启动启动器。
+Couldn't clear the last update: {t} == 无法清理上次更新：{1}
+This release has no checksum for the file. == 此版本没有该文件的校验和。
+Downloading == 正在下载
+The download doesn't match its checksum, so it wasn't used. == 下载文件与校验和不符，因此未使用。
+Unpacking == 正在解压
+Testing == 正在测试
+The new version doesn't start on this computer, so it wasn't installed. == 新版本无法在这台电脑上启动，因此未安装。
+The new app's signature is broken, so it wasn't installed. == 新应用的签名已损坏，因此未安装。
+The download is a different version than it says. == 下载的版本与所标的不同。
+Couldn't start the update: {t} == 无法开始更新：{1}
+Couldn't replace {s} ({s}). == 无法替换 {1} ({2})。
+{t} Putting the old files back failed too ({s}). They are in {s} == {1} 旧文件也无法放回 ({2})。它们在 {3}
+{t} The old version is still in place. == {1} 旧版本仍在原处。
+The last update didn't finish, so the old version was put back. == 上次更新没有完成，因此已恢复旧版本。
+You have the newest version ({s}). == 你使用的是最新版本 ({1})。
+Check for updates == 检查更新
+Updates are only installed when you say so. == 只有你同意时才会安装更新。
+Look for updates once a day == 每天检查一次更新
+Offer betas == 提供测试版
+On while you use a beta == 使用测试版时保持打开
+·  {s} download == ·  下载 {1}
+Version {s} is available == 版本 {1} 可用
+You have {s} == 当前 {1}
+There is no download for this system. == 没有适用于此系统的下载。
+The launcher restarts. Multiplayer needs the same version on every computer. == 启动器会重新启动。多人游戏要求每台电脑版本相同。
+Later == 以后
+Open download page == 打开下载页面
+Update == 更新
+Updating to {s} == 正在更新到 {1}
+The version you have stays in place until the new one is checked. == 新版本检查完之前，现有版本保持不变。
+Version {s} is ready == 版本 {1} 已就绪
+Close the game, then choose Install. == 请关闭游戏，然后选择“安装”。
+Install == 安装
+The update wasn't installed == 更新未安装
+Try again == 重试
+Updated to {s} == 已更新到 {1}
+What changed == 更新内容
+Move Spice Launcher to your Applications folder and try again. Or download the new version and replace the app yourself. Your saves and settings are kept somewhere else, so they stay. == 请把 Spice Launcher 移到“应用程序”文件夹再试。或下载新版本并自行替换。你的存档和设置存在别处，会保留。
+To update by hand, download the new version, unpack it, close the launcher and copy the new files over the old ones. Your saves and settings aren't in the download, so they stay. == 手动更新：下载新版本，解压，关闭启动器，把新文件复制覆盖旧文件。你的存档和设置不在下载包中，会保留。
+AIR == 空中
+Couldn't save == 无法保存
+Saved == 已保存
+Quit now? == 现在退出吗？
+Progress in this level will be lost. == 本关进度将丢失。
+Quit == 退出
+The last save failed, so recent progress may be lost. == 上次保存失败，最近的进度可能会丢失。
+Quit anyway == 仍然退出
+Enter quits · Esc keeps playing == Enter 退出 · Esc 继续游戏
+Keep playing == 继续游戏
+star == 星
+stars == 星
+tower == 防御塔
+outfit and item == 服装和物品
+everyone == 所有人
+{n} of {n} files ok == 正常文件 {1} / {2}
+Highest stats for {t}. Applies on the next launch. == {1} 的统计已设为最高。下次启动时生效。
+Lowest stats for {t}. Applies on the next launch. == {1} 的统计已设为最低。下次启动时生效。
+New stats and outfit for {t}. Applies on the next launch. == {1} 换了新的统计和服装。下次启动时生效。
+New name for {t}. Applies on the next launch. == {1} 换了新名字。下次启动时生效。
+Spice is now {n}. == 香料现在是 {1}。
+Upgrade points is now {n}. == 升级点现在是 {1}。
+Money is now {n}. == 金钱现在是 {1}。
+Not the stock 1.14 IPA (this is {s}). It may still run. == 不是原版 1.14 IPA（这是 {1}）。可能仍能运行。
