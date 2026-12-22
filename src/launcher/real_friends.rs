@@ -44,7 +44,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant, SystemTime};
-use touchHLE::p2p::proto;
+use touchHLE::p2p::{net, proto};
 
 const FILE: &str = "launcher_friends.txt";
 const KEY_FILE: &str = "launcher_friends_key.txt";
@@ -725,8 +725,9 @@ struct Inner {
     stop: AtomicBool,
     /// Where questions to the home network go.
     lan: Vec<SocketAddr>,
-    /// Test hook: the only address to use.
-    bind: Option<SocketAddr>,
+    /// Where questions from it come in. (Launchers on one test PC can't
+    /// share a port, so there it is the TCP port.)
+    udp: SocketAddr,
 }
 
 /// The friends list while it is switched on. Dropping it stops everything.
@@ -736,25 +737,28 @@ pub struct Service {
 
 impl Service {
     pub fn start(base: &Path, config: Config) -> Result<Service, String> {
-        // Test hooks: listen only on TOUCHHLE_FRIENDS_BIND (ip:port), and
-        // ask TOUCHHLE_FRIENDS_LAN (ip:port,...) instead of the network.
-        let get = |k: &str| std::env::var(k).ok();
-        let bind = get("TOUCHHLE_FRIENDS_BIND").and_then(|v| v.parse().ok());
-        let lan = get("TOUCHHLE_FRIENDS_LAN");
-        let lan = lan.map(|v| v.split(',').filter_map(|a| a.trim().parse().ok()).collect());
-        Service::start_at(base, config, bind, lan)
+        // Test runs stay on this PC, where TOUCHHLE_FRIENDS_LAN (ip:port,...)
+        // stands in for the home network.
+        let lan = net::local_only().then(|| {
+            let v = std::env::var("TOUCHHLE_FRIENDS_LAN").unwrap_or_default();
+            v.split(',').filter_map(|a| a.trim().parse().ok()).collect()
+        });
+        Service::start_at(base, config, lan)
     }
 
     fn start_at(
         base: &Path,
-        mut config: Config,
-        bind: Option<SocketAddr>,
+        config: Config,
         lan: Option<Vec<SocketAddr>>,
     ) -> Result<Service, String> {
         let key = load_key(base)?;
         let me = key.verifying_key().to_bytes();
-        let at = bind.unwrap_or((Ipv4Addr::UNSPECIFIED, config.port).into());
-        config.port = at.port();
+        let ip = if lan.is_some() {
+            Ipv4Addr::LOCALHOST
+        } else {
+            net::listen_ip()
+        };
+        let at = SocketAddr::from((ip, config.port));
         // A list that was just switched off needs a moment to let go.
         let mut tries = 0;
         let v4 = loop {
@@ -773,7 +777,7 @@ impl Service {
             }
         };
         let mut listeners = vec![v4];
-        if bind.is_none() {
+        if lan.is_none() {
             // Where the system gives IPv6 its own socket (as for games).
             listeners.extend(TcpListener::bind((Ipv6Addr::UNSPECIFIED, at.port())));
         }
@@ -793,8 +797,8 @@ impl Service {
                 gate: Mutex::new(Gate::new()),
                 dials: AtomicUsize::new(0),
                 stop: AtomicBool::new(false),
+                udp: (ip, if lan.is_some() { at.port() } else { PORT }).into(),
                 lan: lan.unwrap_or_else(|| vec![(Ipv4Addr::BROADCAST, PORT).into()]),
-                bind,
             }),
         };
         let fail = |e: io::Error| format!("Could not start the friends list: {e}.");
@@ -1097,11 +1101,10 @@ impl Inner {
 
     /// Answers launchers on the home network that look for their friends.
     fn answer_lan(&self) {
-        let at = self.bind.unwrap_or((Ipv4Addr::UNSPECIFIED, PORT).into());
         // Another launcher on this PC may have the port. Without it, only
         // being found on the home network doesn't work.
         let udp = loop {
-            match UdpSocket::bind(at) {
+            match UdpSocket::bind(self.udp) {
                 Ok(u) => break u,
                 Err(_) if self.stopped() => return,
                 Err(_) => std::thread::sleep(Duration::from_millis(500)),
@@ -1281,8 +1284,7 @@ impl Inner {
 
     /// Looks for friends on the home network.
     fn ask_lan(&self) -> io::Result<()> {
-        let any = IpAddr::V4(Ipv4Addr::UNSPECIFIED);
-        let udp = UdpSocket::bind((self.bind.map_or(any, |b| b.ip()), 0))?;
+        let udp = UdpSocket::bind((self.udp.ip(), 0))?;
         let _ = udp.set_broadcast(true);
         let nonce: Key = random()?;
         let mut ask = LAN_ASK.to_vec();

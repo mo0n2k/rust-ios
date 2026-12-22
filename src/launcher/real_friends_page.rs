@@ -81,6 +81,8 @@ fn describe(h: &Hosted) -> String {
             h.players,
             h.max.max(h.players)
         ),
+        // The game counts its own player, so 0 means it couldn't be asked.
+        None if h.players == 0 => "Hosting a game".into(),
         None => "Hosting, lobby not open yet".into(),
     }
 }
@@ -242,8 +244,6 @@ impl Page {
             (muted(), "A friend can show you an invite and nothing else. Nothing starts unless you press Join.".into()),
         ];
         let top = y0 + 18;
-        // Measured as it is drawn, then the card goes behind on the next
-        // frame's identical layout: the text length only depends on `port`.
         let card_h = 330;
         ui.canvas.glass_card(x0, top, w, card_h, CARD_R);
         let mut y = top + 18;
@@ -294,7 +294,7 @@ impl Page {
         ui.section(x0, y0, "Your friends");
 
         // The limits, below the list.
-        let foot = 6 * LINE + 6;
+        let foot = 5 * LINE + 6;
         let list_y = y0 + 22;
         let list_h = h - 22 - foot - 8;
         let mut rows: Vec<(Friend, View)> = config
@@ -321,7 +321,7 @@ impl Page {
         const OPEN_H: i32 = 40;
         let more = |v: &View, blocked: bool| {
             if !blocked && v.presence == Presence::NoAnswer {
-                3 * LINE + 4
+                2 * LINE + 8
             } else {
                 0
             }
@@ -580,6 +580,14 @@ impl Page {
         ui.section(x, y, "Add a friend");
         let r = ui.card(x, y + 18, w, 2);
         let (code, _) = ui.path_field(F_CODE, x + 18, r + 8, w - 36, "Their code, Ctrl+V pastes");
+        // Pasting a second code replaces the first.
+        let code = match code.to_ascii_uppercase().rfind("SPICE-") {
+            Some(i) if i > 0 => {
+                ui.set_search_text(F_CODE, &code[i..]);
+                code[i..].to_string()
+            }
+            _ => code,
+        };
         let (name, enter) = ui.path_field(
             F_NAME,
             x + 18,

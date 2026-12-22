@@ -23,8 +23,9 @@ impl Pc {
     }
     fn open(&mut self, lan: &[u16]) {
         let lan = lan.iter().map(|&p| local(p)).collect();
-        let c = Config::load(&self.dir);
-        self.s = Some(Service::start_at(&self.dir, c, Some(self.at), Some(lan)).unwrap());
+        let mut c = Config::load(&self.dir);
+        c.port = self.at.port();
+        self.s = Some(Service::start_at(&self.dir, c, Some(lan)).unwrap());
     }
     fn s(&self) -> &Service {
         self.s.as_ref().unwrap()

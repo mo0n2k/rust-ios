@@ -663,6 +663,9 @@ impl Page {
         sandbox: &Path,
         running: bool,
     ) -> Option<Action> {
+        if !self.friends.has_invite() {
+            return None;
+        }
         let a = real_friends_page::Around {
             base,
             running,
