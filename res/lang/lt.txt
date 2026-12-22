@@ -1076,3 +1076,317 @@ Spice is now {n}. == Prieskoniai dabar: {1}.
 Upgrade points is now {n}. == Patobulinimų taškai dabar: {1}.
 Money is now {n}. == Pinigai dabar: {1}.
 Not the stock 1.14 IPA (this is {s}). It may still run. == Ne originalus 1.14 IPA (tai {1}). Vis tiek gali veikti.
+
+[game]
+Play == Žaisti
+Career == Karjera
+Tech shop == Technikos parduotuvė
+Spice shop == Prieskonių parduotuvė
+Upgrades yard == Patobulinimų kiemas
+Upgrades == Patobulinimai
+Medals == Medaliai
+Friends == Draugai
+Map == Žemėlapis
+Menu == Meniu
+Mute == Nutildyti
+Done == Baigta
+Cancel == Atšaukti
+Back == Atgal
+Apply == Taikyti
+Wear == Dėvėti
+Fitting == Matavimasis
+Resume == Tęsti
+Retry == Kartoti
+Reset == Atkurti
+Skip == Praleisti
+Share == Dalytis
+Invite == Pakviesti
+Join == Jungtis
+Host == Kurti
+Confirm == Patvirtinti
+Yes == Taip
+No == Ne
+OK == Gerai
+Sorry == Atsiprašome
+Success == Pavyko
+Loading == Įkeliama
+Players == Žaidėjai
+Pirate == Piratas
+Points == Taškai
+Name == Vardas
+Level == Lygis
+Info == Informacija
+Description == Aprašymas
+Spice == Prieskoniai
+Free Spice == Nemokami prieskoniai
+Free stuff == Nemokami daiktai
+Get it! == Gauk!
+Your balance == Tavo likutis
+Your base == Tavo bazė
+your XP: == tavo XP:
+XP gained: == Gauta XP:
+towers built: == pastatyta bokštų:
+creeps killed: == nukauta priešų:
+money spent: == išleista pinigų:
+longest kill chain: == ilgiausia serija:
+early waves: == ankstyvos bangos:
+top level upgrades: == aukščiausi patobulinimai:
+upgrade points == patobulinimo taškai
+tower development: == bokštų plėtra:
+location progress: == vietų pažanga:
+Highest XP earned: == Daugiausia gauta XP:
+Personal best: == Asmeninis rekordas:
+Weekly rank: == Savaitės vieta:
+Top skills == Geriausi įgūdžiai
+Battle medals == Mūšio medaliai
+Trip medals == Kelionės medaliai
+Friendly pirates == Draugiški piratai
+Change name == Keisti vardą
+Switch account == Keisti paskyrą
+Invite people == Pakviesti žmonių
+Credits == Kūrėjai
+Pull off == Nusivilkti
+Body == Kūnas
+Hats == Kepurės
+Pants == Kelnės
+Accessories == Priedai
+the outfit == apranga
+place tower == statyk bokštą
+build here == statyk čia
+LOCKED == UŽRAKINTA
+UNLOCKED == ATRAKINTA
+Still locked == Dar užrakinta
+LEVEL UP! == NAUJAS LYGIS!
+Congratulations! == Sveikiname!
+Tap to continue == Bakstelėk, kad tęstum
+Tap to upgrade == Bakstelėk, kad patobulintum
+Tap to skip == Bakstelėk, kad praleistum
+#0584228f == Bakstelėk, kad panaudotum magiją ar pirktum už prieskonius.
+no medals yet... == medalių dar nėra...
+#279f8c55 == medaliai (bakstelėk ir sužinok daugiau)
+more stats == daugiau statistikos
+reset progress == trinti pažangą
+reset tutorial == kartoti pamoką
+Reset progress? == Ištrinti pažangą?
+#bef2a562 == Tikrai ištrinti visą pažangą? Prarasi įveiktus lygius, medalius, atrakintus ginklus ir prieskonius.
+#d8362ea4 == Ar nori palikti dabartinį žaidimą?
+Do you want to buy {t} for {n} spice? == Pirkti {1} už {2} prieskonių?
+Do you want to unlock {t} for {n} spice? == Atrakinti {1} už {2} prieskonių?
+You need {n} more spice to buy {t} == Trūksta {1} prieskonių, kad pirktum {2}
+You have {n} upgrade points == Turi patobulinimo taškų: {1}
+get {n} upgrade points for {n}sp == Patobulinimo taškai: {1} už {2} pr.
+{n} seconds left == Liko sekundžių: {1}
+{n} seconds remaining... == Liko sekundžių: {1}...
+lvl {n} == {1} lygis
+Lvl {n} == {1} lygis
+Not enough upgrade points == Trūksta patobulinimo taškų
+#5fd27e16 == Gauk daugiau taškų, kad galėtum tobulinti toliau
+Possible upgrades == Galimi patobulinimai
+New stuff unlocked: == Nauji atrakinti dalykai:
+Congratulations, you are now level {n} == Sveikiname, dabar esi {1} lygio
+#7325a97c == Pakilsi lygiu, kai prisijungsi prie interneto!
+Entering game... == Pradedamas žaidimas...
+Please Wait… == Palauk…
+Waiting for opponents... == Laukiama varžovų...
+Waiting for other players... == Laukiama kitų žaidėjų...
+Waiting for sync... == Laukiama sinchronizavimo...
+Loading room data. == Įkeliamas kambarys.
+Unable to find opponents == Varžovų nerasta
+You are offline == Esi neprisijungęs
+Internet connection required == Reikia interneto
+#1dd6a25a == Žaidimui su kitais reikia interneto
+Normal == Įprastas
+Sudden Death == Staigi mirtis
+Air Attack == Oro ataka
+Camps == Stovyklos
+Competition == Varžybos
+Cooperative == Bendradarbiavimas
+Training == Treniruotė
+#292c8b3b == Išmok žaisti
+Defend the base alone == Gink bazę vienas
+#02ad6d84 == Nieko neprileisk prie bazės
+Mostly air enemy units == Daugiausia oro priešai
+Protect a base together == Ginkite bazę kartu
+Play against each other == Žaiskite vieni prieš kitus
+Play with others == Žaisk su kitais
+Enemies appear from here == Priešai ateina iš čia
+#9e9410f7 == Greitis valdo artėjančias bangas
+Place a mine here == Padėk miną čia
+Minigun == Minigun
+Guns == Patrankos
+Sniper == Snaiperis
+Eagle Eye == Erelio akis
+Missiles == Raketos
+Baby Nuke == Kūdikis atomas
+Daddy Nuke == Tėtis atomas
+Duke Nuke == Kunigaikštis atomas
+Chemical == Cheminis
+Acid sprinkler == Rūgšties purkštuvas
+Sprinkler == Purkštuvas
+Goo cannon == Gleivių patranka
+Electric == Elektrinis
+Gravity Gun == Gravitacijos ginklas
+Power Gateway == Energijos vartai
+Ultra Gateway == Ultra vartai
+BBQ == Kepsninė
+Anti-Aircraft == Priešlėktuvinis
+AA Missiles == Priešlėktuvinės raketos
+AA Sniper == AA snaiperis
+Buff towers == Pagalbiniai bokštai
+Phonograph == Fonografas
+Megaphone == Megafonas
+Radar == Radaras
+Ammo Supply == Šaudmenys
+Gatling Supergun == Gatlingo superpatranka
+{t} mk{n} == {1} mk{2}
+ML{n} Missiles == ML{1} raketos
+{n}MV Tesla Coil == {1} MV Teslos ritė
+{n}MV Tesla coil == {1} MV Teslos ritė
+#0907d512 == Paprastas ginklas. Šaudo kulkomis.
+Improved minigun == Patobulintas minigun
+Best basic minigun == Geriausias paprastas minigun
+Close range, extreme damage == Artimas nuotolis, milžiniška žala
+Improved close range supergun == Patobulinta artimo nuotolio superpatranka
+The ultimate machine gun == Tobulas kulkosvaidis
+Great range, decent damage == Didelis nuotolis, nebloga žala
+Even better range == Dar didesnis nuotolis
+Huge range == Milžiniškas nuotolis
+Short range missiles == Artimo nuotolio raketos
+Mid range improved missiles == Patobulintos vidutinio nuotolio raketos
+#16c1e09e == Tolimos raketos, valdomos žvake
+Massive damage, radiation effect == Milžiniška žala ir radiacija
+Faster reload, higher damage == Greitesnis užtaisymas, didesnė žala
+#bdf58459 == Tobulas masinio naikinimo ginklas
+Double missile launcher == Dvigubas raketų leistuvas
+Triple missile launcher == Trigubas raketų leistuvas
+Ultimate quadruple launcher == Tobulas keturgubas leistuvas
+Poison the ground == Nuodija žemę
+Improved poison tower == Patobulintas nuodų bokštas
+#d3523bb3 == Geriausias paprastas nuodų bokštas
+Slow down the enemy == Lėtina priešą
+Slow down even more == Lėtina dar labiau
+Ultra thick gel == Ypač tirštas gelis
+Funnel-Armed Rad-Toxin tower == Radiotoksinis bokštas su piltuvais
+Even more toxic == Dar nuodingesnis
+Ultimate chemical weapon == Tobulas cheminis ginklas
+Combat grade Tesla coil == Kovinė Teslos ritė
+#2767c3ef == Didesnė įtampa, žala ir nuotolis
+Ultimate Tesla coil == Tobula Teslos ritė
+Make the enemies levitate == Pakelia priešus į orą
+#330d4bcc == Laiko ore kelis priešus
+#ac0b9f9c == Geriausias gravitacijos ginklas
+Continuous electrical damage == Nuolatinė elektros žala
+Higher voltage, better range == Didesnė įtampa ir nuotolis
+Roast them! == Iškepk juos!
+#88b67bb4 == Didelė žala oro priešams
+Improved AA == Patobulintas priešlėktuvinis
+Best AA turret == Geriausias priešlėktuvinis bokštelis
+Powerful anti-aircraft missiles == Galingos priešlėktuvinės raketos
+Better range and damage == Didesnis nuotolis ir žala
+The ultimate aircraft destroyer == Tobulas lėktuvų naikintojas
+Improved AA sniper == Patobulintas AA snaiperis
+Most impressive range == Įspūdingas nuotolis
+Boost the nearby towers == Stiprina gretimus bokštus
+Higher bonus, better range == Didesnė premija ir nuotolis
+Best versatile booster == Geriausias universalus stiprintuvas
+Dramatically boosts range == Labai padidina nuotolį
+Boosts the range by {n} == Padidina nuotolį {1}
+Boosts the range {n}! == Padidina nuotolį {1}!
+#5d731963 == Didina šaudymo greitį
+Higher boost == Didesnis stiprinimas
+Boosts the ROF by {n} == Didina šaudymo greitį {1}
+Freeze magic == Šalčio magija
+Disco Magic == Disko magija
+Active Defense == Aktyvi gynyba
+Mines == Minos
+Portals == Portalai
+Freeze == Šaltis
+Disco == Disko
+Magic == Magija
+#079e4cd2 == Visus kuriam laikui sustabdo
+Disorient the enemy == Suklaidina priešą
+Emergency tower defense mechanism == Avarinė bokštų gynyba
+Minefield? Cool! == Minų laukas? Šaunu!
+#aa32f81f == Perkelk priešus kur tik nori!
+Friend Power == Draugų galia
+Range == Nuotolis
+Damage == Žala
+Mass builder == Masinis statytojas
+Wizard == Burtininkas
+Gunslinger == Šaulys
+Freezeer == Šaldytojas
+Frequent upgrader == Nuolatinis tobulintojas
+Disco Star == Disko žvaigždė
+Swift reloader == Greitas užtaisymas
+Miner == Minuotojas
+Chemical mastery == Chemijos meistras
+Career builder == Karjeros kūrėjas
+Better bullets == Geresnės kulkos
+Destructor == Naikintojas
+Interest == Palūkanos
+Engineer == Inžinierius
+Nuke’em == Atominis smūgis
+First class == Pirma klasė
+{n} range of all towers per level == {1} visų bokštų nuotolio už lygį
+{n} damage of all towers per level == {1} visų bokštų žalos už lygį
+{n} to cost of all newly placed towers per level == {1} naujų bokštų kainos už lygį
+{n} to all magic duration == {1} visos magijos trukmės
+{n} to ROF of all gun based towers per level == {1} kulkinių bokštų šaudymo greičio už lygį
+{n} to Freeze duration == {1} šalčio trukmės
+{n} to cost of all tower upgrades per level == {1} bokštų tobulinimo kainos už lygį
+{n} to Disco Magic duration == {1} disko magijos trukmės
+{n} ROF to all missiles per level == {1} raketų šaudymo greičio už lygį
+{n} to mine damage == {1} minų žalos
+{n} to duration of chemical tower effects per level == {1} cheminio poveikio trukmės už lygį
+{n} to active defense damage == {1} aktyvios gynybos žalos
+{n} to XP gain on level completion == {1} XP už įveiktą lygį
+{n} damage of all bullet-guns per level == {1} kulkinių ginklų žalos už lygį
+{n} money return on tower demolition per level == {1} grąžinamų pinigų griaunant bokštą už lygį
+{n} to money gain from creeps == {1} pinigų už priešus
+{n} to damage of high-tech towers per level == {1} aukštųjų technologijų bokštų žalos už lygį
+{n} nuke radiation damage per level == {1} atominės radiacijos žalos už lygį
+{n} to cost of upgrading towers to top-of-the-line ones per level == {1} aukščiausių patobulinimų kainos už lygį
+Kills in a row == Nukauta iš eilės
+Upgraded to top level == Patobulinta iki galo
+Savings genius == Taupymo genijus
+Magician == Magas
+Variety == Įvairovė
+Spice medal == Prieskonių medalis
+Kill {n} enemies in a single kill chain == Nukauk {1} priešų per vieną seriją
+Upgrade {n} buildings to the top level == Patobulink {1} pastatų iki galo
+Have ${n} at the end of a won match == Laimėk žaidimą turėdamas ${1}
+Win {n} games in {t} mode == Laimėk {1} žaidimų režimu {2}
+Win {n} games in normal multiplayer mode == Laimėk {1} žaidimų įprastu režimu su kitais
+Win {n} games in sudden death mode == Laimėk {1} staigios mirties žaidimų
+#9551976e == Laimėk visas bangas paleidęs anksčiau laiko
+#bd6c7321 == Laimėk staigią mirtį visas bangas paleidęs anksčiau laiko
+#11be59f4 == Laimėk daugumą bangų paleidęs anksčiau laiko
+#2663a8bb == Laimėk pusę bangų paleidęs anksčiau laiko
+Use {t} {n} times == Panaudok {1} {2} kartų
+Use mines {n} times == Panaudok minas {1} kartų
+Use magic {n} times == Panaudok magiją {1} kartų
+#4d811269 == Panaudok magiją žaidime
+Built all tower types == Pastatyk visų rūšių bokštus
+Build {n} machine guns == Pastatyk {1} kulkosvaidžių
+Build {n} Machine Guns == Pastatyk {1} kulkosvaidžių
+Build {n} Missile towers == Pastatyk {1} raketų bokštų
+Build {n} Acid towers == Pastatyk {1} rūgšties bokštų
+Build {n} Electricity towers == Pastatyk {1} elektros bokštų
+Build {n} Anti Aircraft towers == Pastatyk {1} priešlėktuvinių bokštų
+Build {n} Buff towers == Pastatyk {1} pagalbinių bokštų
+#2468767a == Sveikas atvykęs į stovyklą, kadete! Tu statai bokštus, o jie šaudo.\n\nBakstelėk, kad tęstum...
+#134bd7c1 == Tai tavo bazė. Neleisk žmonėms jos sunaikinti!
+#2f05fb89 == Tai tavo bazė. Neleisk jos sunaikinti!
+#996f9728 == Už kiekvieną nukautą žemietį gauni pinigų.\n\nLeisk juos naujiems bokštams arba tobulink turimus.
+#0114afb6 == Dabar pastatyk 4 minigun bokštus pažymėtose vietose.
+#d9f18398 == Bokštus gali tobulinti arba parduoti.\n\nPatobulinkime juos!
+#e5de2661 == Puiku. Dabar patobulink kitus bokštus.
+#01ce397c == Bokštą gali ir parduoti. Pabandyk!
+#51938924 == Šis bokštas nė karto neiššovė. Parduok jį ir atgauk dalį pinigų.
+#b97f7bc7 == Treniruočių zonoje to daryti negalima!
+#5a767d99 == Tau puikiai sekasi, naujoke.\n\nPanaudok šiems žmonėms disko magiją. Ji juos suklaidins.
+#5f528ca4 == Išbandyk disko magiją
+#5df89cca == Šaunu, tiesa?\n\nDabar išbandyk aktyvią gynybą.\n\nVisi bokštai elektra žalos priešus savo nuotolyje.
+Try Active Defense now == Dabar išbandyk aktyvią gynybą
+Now try using mines! == Dabar išbandyk minas!
+#9ab484a6 == Magija moka daugiau. Jei nenori, kad priešas kur nors praeitų, padėk miną.\n\nPadėkime vieną kelyje į mūsų bazę.

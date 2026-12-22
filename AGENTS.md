@@ -55,6 +55,7 @@ built exe, and a **copy** of a sandbox folder. Never test on a real save.
 | `TOUCHHLE_PROFILE=<file>` | One line per frame with where the time went, for loading and stutter (see `src/profile.rs`) |
 | `TOUCHHLE_WINDOW_DUMP` | Write the current frame to a BMP |
 | `TOUCHHLE_MP_HOST`, `_JOIN`, `_NAME`, `_DEBUG` | Host or join a multiplayer game, with detailed logs |
+| `TOUCHHLE_LANG`, `TOUCHHLE_TRANSLATE_GAME=1` | Language code (`src/lang.rs`, tables in `res/lang`); the second also translates the game's own text |
 | `TOUCHHLE_TEST_CRASH` | Crash on purpose after a few seconds: `panic`, `abort`, `segv` or `exit` in the game, `launcher-panic` or `launcher-segv` in the launcher |
 | `TOUCHHLE_LAUNCHER_COPY_LOG` | Write what the launcher copies to this file, not the clipboard |
 | `TOUCHHLE_LAUNCHER_DUMP`, `TOUCHHLE_LAUNCHER_OPEN_LOG` | Capture the launcher; log links instead of opening them |

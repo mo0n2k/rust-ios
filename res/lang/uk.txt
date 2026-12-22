@@ -1076,3 +1076,317 @@ Spice is now {n}. == Прянощів тепер: {1}.
 Upgrade points is now {n}. == Очок покращень тепер: {1}.
 Money is now {n}. == Грошей тепер: {1}.
 Not the stock 1.14 IPA (this is {s}). It may still run. == Не оригінальний IPA 1.14 (це {1}). Усе одно може працювати.
+
+[game]
+Play == Грати
+Career == Кар'єра
+Tech shop == Крамниця техніки
+Spice shop == Крамниця спецій
+Upgrades yard == Двір покращень
+Upgrades == Покращення
+Medals == Медалі
+Friends == Друзі
+Map == Мапа
+Menu == Меню
+Mute == Без звуку
+Done == Готово
+Cancel == Скасувати
+Back == Назад
+Apply == Застосувати
+Wear == Одягти
+Fitting == Примірка
+Resume == Продовжити
+Retry == Повторити
+Reset == Скинути
+Skip == Пропустити
+Share == Поділитися
+Invite == Запросити
+Join == Увійти
+Host == Створити
+Confirm == Підтвердити
+Yes == Так
+No == Ні
+OK == ОК
+Sorry == На жаль
+Success == Успіх
+Loading == Завантаження
+Players == Гравці
+Pirate == Пірат
+Points == Очки
+Name == Ім'я
+Level == Рівень
+Info == Інфо
+Description == Опис
+Spice == Спеції
+Free Spice == Безкоштовні спеції
+Free stuff == Безкоштовно
+Get it! == Отримати!
+Your balance == Ваш баланс
+Your base == Ваша база
+your XP: == ваш досвід:
+XP gained: == Отримано досвіду:
+towers built: == збудовано веж:
+creeps killed: == убито ворогів:
+money spent: == витрачено грошей:
+longest kill chain: == найдовша серія:
+early waves: == ранні хвилі:
+top level upgrades: == покращено до межі:
+upgrade points == очки покращень
+tower development: == розвиток веж:
+location progress: == поступ за місцями:
+Highest XP earned: == Найбільше досвіду:
+Personal best: == Особистий рекорд:
+Weekly rank: == Місце за тиждень:
+Top skills == Найкращі навички
+Battle medals == Бойові медалі
+Trip medals == Медалі подорожей
+Friendly pirates == Дружні пірати
+Change name == Змінити ім'я
+Switch account == Змінити акаунт
+Invite people == Запросити людей
+Credits == Автори
+Pull off == Зняти
+Body == Тіло
+Hats == Капелюхи
+Pants == Штани
+Accessories == Аксесуари
+the outfit == вбрання
+place tower == поставте вежу
+build here == будуйте тут
+LOCKED == ЗАКРИТО
+UNLOCKED == ВІДКРИТО
+Still locked == Ще закрито
+LEVEL UP! == НОВИЙ РІВЕНЬ!
+Congratulations! == Вітаємо!
+Tap to continue == Торкніться, щоб продовжити
+Tap to upgrade == Торкніться, щоб покращити
+Tap to skip == Торкніться, щоб пропустити
+#0584228f == Торкніться, щоб застосувати магію або купити її за спеції.
+no medals yet... == медалей ще немає...
+#279f8c55 == медалі (торкніться, щоб дізнатися більше)
+more stats == більше статистики
+reset progress == скинути поступ
+reset tutorial == скинути навчання
+Reset progress? == Скинути поступ?
+#bef2a562 == Справді скинути весь поступ? Пройдені рівні, медалі, відкрита зброя та спеції зникнуть.
+#d8362ea4 == Хочете вийти з поточної гри?
+Do you want to buy {t} for {n} spice? == Купити {1} за {2} спецій?
+Do you want to unlock {t} for {n} spice? == Відкрити {1} за {2} спецій?
+You need {n} more spice to buy {t} == Бракує {1} спецій, щоб купити {2}
+You have {n} upgrade points == Очок покращень: {1}
+get {n} upgrade points for {n}sp == Очки покращень: {1} за {2} сп.
+{n} seconds left == Залишилося секунд: {1}
+{n} seconds remaining... == Залишилося секунд: {1}...
+lvl {n} == рів. {1}
+Lvl {n} == Рів. {1}
+Not enough upgrade points == Бракує очок покращень
+#5fd27e16 == Отримайте більше очок, щоб покращувати далі
+Possible upgrades == Можливі покращення
+New stuff unlocked: == Нове відкрито:
+Congratulations, you are now level {n} == Вітаємо, тепер у вас рівень {1}
+#7325a97c == Рівень зросте, коли ви будете в мережі!
+Entering game... == Вхід у гру...
+Please Wait… == Зачекайте…
+Waiting for opponents... == Чекаємо суперників...
+Waiting for other players... == Чекаємо інших гравців...
+Waiting for sync... == Чекаємо синхронізації...
+Loading room data. == Завантаження кімнати.
+Unable to find opponents == Суперників не знайдено
+You are offline == Ви не в мережі
+Internet connection required == Потрібен інтернет
+#1dd6a25a == Для гри в мережі потрібен інтернет
+Normal == Звичайний
+Sudden Death == Раптова смерть
+Air Attack == Повітряна атака
+Camps == Табори
+Competition == Змагання
+Cooperative == Спільний
+Training == Тренування
+#292c8b3b == Навчіться грати
+Defend the base alone == Захищайте базу самотужки
+#02ad6d84 == Нікого не підпускайте до бази
+Mostly air enemy units == Переважно повітряні вороги
+Protect a base together == Захищайте базу разом
+Play against each other == Грайте одне проти одного
+Play with others == Грайте з іншими
+Enemies appear from here == Вороги з'являються звідси
+#9e9410f7 == Швидкість керує наступними хвилями
+Place a mine here == Поставте міну тут
+Minigun == Мініган
+Guns == Гармати
+Sniper == Снайпер
+Eagle Eye == Орлине око
+Missiles == Ракети
+Baby Nuke == Малюк-атом
+Daddy Nuke == Тато-атом
+Duke Nuke == Герцог-атом
+Chemical == Хімія
+Acid sprinkler == Розпилювач кислоти
+Sprinkler == Розпилювач
+Goo cannon == Слизова гармата
+Electric == Електрика
+Gravity Gun == Гравігармата
+Power Gateway == Енергобрама
+Ultra Gateway == Ультрабрама
+BBQ == Барбекю
+Anti-Aircraft == Зенітка
+AA Missiles == Зенітні ракети
+AA Sniper == Зенітний снайпер
+Buff towers == Вежі підтримки
+Phonograph == Фонограф
+Megaphone == Мегафон
+Radar == Радар
+Ammo Supply == Боєприпаси
+Gatling Supergun == Супергармата Гатлінга
+{t} mk{n} == {1} mk{2}
+ML{n} Missiles == Ракети ML{1}
+{n}MV Tesla Coil == Котушка Тесли {1} МВ
+{n}MV Tesla coil == Котушка Тесли {1} МВ
+#0907d512 == Проста гармата. Стріляє кулями.
+Improved minigun == Покращений мініган
+Best basic minigun == Найкращий простий мініган
+Close range, extreme damage == Мала дальність, величезна шкода
+Improved close range supergun == Покращена супергармата ближнього бою
+The ultimate machine gun == Найкращий кулемет
+Great range, decent damage == Велика дальність, непогана шкода
+Even better range == Дальність ще більша
+Huge range == Величезна дальність
+Short range missiles == Ракети малої дальності
+Mid range improved missiles == Покращені ракети середньої дальності
+#16c1e09e == Далекі ракети з наведенням за свічкою
+Massive damage, radiation effect == Величезна шкода й радіація
+Faster reload, higher damage == Швидше перезаряджання, більша шкода
+#bdf58459 == Найкраща зброя масового ураження
+Double missile launcher == Подвійна ракетна установка
+Triple missile launcher == Потрійна ракетна установка
+Ultimate quadruple launcher == Найкраща четверна установка
+Poison the ground == Отруює землю
+Improved poison tower == Покращена отруйна вежа
+#d3523bb3 == Найкраща з простих отруйних веж
+Slow down the enemy == Сповільнює ворога
+Slow down even more == Сповільнює ще сильніше
+Ultra thick gel == Надгустий гель
+Funnel-Armed Rad-Toxin tower == Радіотоксична вежа з лійками
+Even more toxic == Ще отруйніша
+Ultimate chemical weapon == Найкраща хімічна зброя
+Combat grade Tesla coil == Бойова котушка Тесли
+#2767c3ef == Вища напруга, шкода й дальність
+Ultimate Tesla coil == Найкраща котушка Тесли
+Make the enemies levitate == Піднімає ворогів у повітря
+#330d4bcc == Тримає в повітрі кількох ворогів
+#ac0b9f9c == Найкраща гравігармата з усіх
+Continuous electrical damage == Постійна шкода струмом
+Higher voltage, better range == Вища напруга, більша дальність
+Roast them! == Підсмажте їх!
+#88b67bb4 == Велика шкода повітряним ворогам
+Improved AA == Покращена зенітка
+Best AA turret == Найкраща зенітна турель
+Powerful anti-aircraft missiles == Потужні зенітні ракети
+Better range and damage == Більша дальність і шкода
+The ultimate aircraft destroyer == Найкращий винищувач літаків
+Improved AA sniper == Покращений зенітний снайпер
+Most impressive range == Вражаюча дальність
+Boost the nearby towers == Підсилює сусідні вежі
+Higher bonus, better range == Більший бонус і дальність
+Best versatile booster == Найкращий універсальний підсилювач
+Dramatically boosts range == Значно збільшує дальність
+Boosts the range by {n} == Збільшує дальність на {1}
+Boosts the range {n}! == Збільшує дальність на {1}!
+#5d731963 == Збільшує скорострільність
+Higher boost == Більше підсилення
+Boosts the ROF by {n} == Збільшує скорострільність на {1}
+Freeze magic == Магія холоду
+Disco Magic == Магія диско
+Active Defense == Активний захист
+Mines == Міни
+Portals == Портали
+Freeze == Холод
+Disco == Диско
+Magic == Магія
+#079e4cd2 == Зупиняє всіх на якийсь час
+Disorient the enemy == Збиває ворога з пантелику
+Emergency tower defense mechanism == Екстрений захист веж
+Minefield? Cool! == Мінне поле? Круто!
+#aa32f81f == Телепортуйте ворогів куди завгодно!
+Friend Power == Сила друзів
+Range == Дальність
+Damage == Шкода
+Mass builder == Масовий будівник
+Wizard == Чарівник
+Gunslinger == Стрілець
+Freezeer == Заморожувач
+Frequent upgrader == Частий покращувач
+Disco Star == Зірка диско
+Swift reloader == Швидке перезаряджання
+Miner == Мінер
+Chemical mastery == Майстер хімії
+Career builder == Кар'єрист
+Better bullets == Кращі кулі
+Destructor == Руйнівник
+Interest == Відсотки
+Engineer == Інженер
+Nuke’em == Ядерний удар
+First class == Перший клас
+{n} range of all towers per level == {1} до дальності всіх веж за рівень
+{n} damage of all towers per level == {1} до шкоди всіх веж за рівень
+{n} to cost of all newly placed towers per level == {1} до ціни нових веж за рівень
+{n} to all magic duration == {1} до тривалості всієї магії
+{n} to ROF of all gun based towers per level == {1} до скорострільності кульових веж за рівень
+{n} to Freeze duration == {1} до тривалості холоду
+{n} to cost of all tower upgrades per level == {1} до ціни покращень веж за рівень
+{n} to Disco Magic duration == {1} до тривалості магії диско
+{n} ROF to all missiles per level == {1} до скорострільності ракет за рівень
+{n} to mine damage == {1} до шкоди мін
+{n} to duration of chemical tower effects per level == {1} до тривалості дії хімії за рівень
+{n} to active defense damage == {1} до шкоди активного захисту
+{n} to XP gain on level completion == {1} до досвіду за проходження рівня
+{n} damage of all bullet-guns per level == {1} до шкоди кульової зброї за рівень
+{n} money return on tower demolition per level == {1} до повернення грошей за знесення вежі за рівень
+{n} to money gain from creeps == {1} до грошей за ворогів
+{n} to damage of high-tech towers per level == {1} до шкоди високотехнологічних веж за рівень
+{n} nuke radiation damage per level == {1} до шкоди від радіації за рівень
+{n} to cost of upgrading towers to top-of-the-line ones per level == {1} до ціни найвищих покращень за рівень
+Kills in a row == Убивства поспіль
+Upgraded to top level == Покращено до межі
+Savings genius == Геній ощадливості
+Magician == Маг
+Variety == Розмаїття
+Spice medal == Медаль спецій
+Kill {n} enemies in a single kill chain == Убийте {1} ворогів за одну серію
+Upgrade {n} buildings to the top level == Покращити до межі будівель: {1}
+Have ${n} at the end of a won match == Закінчіть виграну гру з ${1}
+Win {n} games in {t} mode == Перемог у режимі «{2}»: {1}
+Win {n} games in normal multiplayer mode == Перемог у звичайній грі в мережі: {1}
+Win {n} games in sudden death mode == Перемог у режимі «Раптова смерть»: {1}
+#9551976e == Переможіть, запустивши всі хвилі достроково
+#bd6c7321 == Переможіть у раптовій смерті, запустивши всі хвилі достроково
+#11be59f4 == Переможіть, запустивши достроково більшість хвиль
+#2663a8bb == Переможіть, запустивши достроково половину хвиль
+Use {t} {n} times == Застосувати «{1}», разів: {2}
+Use mines {n} times == Застосувати міни, разів: {1}
+Use magic {n} times == Застосувати магію, разів: {1}
+#4d811269 == Застосуйте магію у грі
+Built all tower types == Збудуйте вежі всіх видів
+Build {n} machine guns == Збудувати кулеметів: {1}
+Build {n} Machine Guns == Збудувати кулеметів: {1}
+Build {n} Missile towers == Збудувати ракетних веж: {1}
+Build {n} Acid towers == Збудувати кислотних веж: {1}
+Build {n} Electricity towers == Збудувати електричних веж: {1}
+Build {n} Anti Aircraft towers == Збудувати зенітних веж: {1}
+Build {n} Buff towers == Збудувати веж підтримки: {1}
+#2468767a == Вітаємо в таборі, кадете! Ви будуєте вежі, а вони стріляють.\n\nТоркніться, щоб продовжити...
+#134bd7c1 == Це ваша база. Не дайте людям її знищити!
+#2f05fb89 == Це ваша база. Не дайте її знищити!
+#996f9728 == За кожного вбитого землянина ви отримуєте гроші.\n\nВитрачайте їх на нові вежі або покращуйте наявні.
+#0114afb6 == Тепер збудуйте 4 мінігани в позначених місцях.
+#d9f18398 == Вежі можна покращувати або продавати.\n\nПокращмо їх!
+#e5de2661 == Чудово. Тепер покращте інші вежі.
+#01ce397c == Вежу можна й продати. Спробуйте!
+#51938924 == Ця вежа жодного разу не вистрілила. Продайте її та поверніть частину грошей.
+#b97f7bc7 == На тренуванні так робити не можна!
+#5a767d99 == У вас чудово виходить, новачку.\n\nЗастосуйте до цих людей магію диско. Вона зіб'є їх з пантелику.
+#5f528ca4 == Спробуйте магію диско
+#5df89cca == Гарно, правда?\n\nТепер спробуймо активний захист.\n\nУсі вежі битимуть струмом ворогів поруч із собою.
+Try Active Defense now == Спробуйте активний захист
+Now try using mines! == Тепер спробуйте міни!
+#9ab484a6 == Магія вміє більше. Якщо ворога не можна кудись пускати, поставте міну.\n\nПоставмо одну на шляху до нашої бази.

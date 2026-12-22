@@ -1718,7 +1718,7 @@ impl App {
                     .circle((x + 22) as f32, ry as f32 + 16.0, 4.0, accent());
             }
             ui.canvas
-                .row_text(x + 36, ry, 32, if active { text_col() } else { muted() }, n, active);
+                .row_text(x + 36, ry, 32, if active { text_col() } else { muted() }, &touchHLE::lang::save_name(n), active);
             if active {
                 let t = "Playing";
                 let tw = ui.canvas.text_width(11.0, t, false);
@@ -1846,7 +1846,7 @@ impl App {
             if let Some(img) = &g.icon {
                 ui.canvas.blit(img, x0 + 16, ry + 10, 40, 40);
             }
-            ui.canvas.text(x0 + 68, ry + 13, FONT, text_col(), &g.name, true);
+            ui.canvas.text_raw(x0 + 68, ry + 13, FONT, text_col(), &g.name, true);
             let sub = if g.version.is_empty() {
                 g.bundle_id.clone()
             } else {
@@ -1880,7 +1880,7 @@ impl App {
             if let Some(img) = &self.selected().unwrap().icon {
                 ui.canvas.blit(img, rx + 18, top + 18, 96, 96);
             }
-            ui.canvas.text(rx + 132, top + 30, 17.0, text_col(), &name, true);
+            ui.canvas.text_raw(rx + 132, top + 30, 17.0, text_col(), &name, true);
             ui.canvas.text(
                 rx + 132,
                 top + 56,

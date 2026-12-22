@@ -1076,3 +1076,317 @@ Spice is now {n}. == Пряностей теперь: {1}.
 Upgrade points is now {n}. == Очков улучшений теперь: {1}.
 Money is now {n}. == Денег теперь: {1}.
 Not the stock 1.14 IPA (this is {s}). It may still run. == Не оригинальный IPA 1.14 (это {1}). Всё равно может работать.
+
+[game]
+Play == Играть
+Career == Карьера
+Tech shop == Магазин техники
+Spice shop == Магазин специй
+Upgrades yard == Двор улучшений
+Upgrades == Улучшения
+Medals == Медали
+Friends == Друзья
+Map == Карта
+Menu == Меню
+Mute == Без звука
+Done == Готово
+Cancel == Отмена
+Back == Назад
+Apply == Применить
+Wear == Надеть
+Fitting == Примерочная
+Resume == Продолжить
+Retry == Повторить
+Reset == Сбросить
+Skip == Пропустить
+Share == Поделиться
+Invite == Пригласить
+Join == Войти
+Host == Создать
+Confirm == Подтвердить
+Yes == Да
+No == Нет
+OK == ОК
+Sorry == Увы
+Success == Успех
+Loading == Загрузка
+Players == Игроки
+Pirate == Пират
+Points == Очки
+Name == Имя
+Level == Уровень
+Info == Инфо
+Description == Описание
+Spice == Специи
+Free Spice == Бесплатные специи
+Free stuff == Бесплатно
+Get it! == Получить!
+Your balance == Ваш баланс
+Your base == Ваша база
+your XP: == ваш опыт:
+XP gained: == Получено опыта:
+towers built: == построено башен:
+creeps killed: == убито врагов:
+money spent: == потрачено денег:
+longest kill chain: == лучшая серия:
+early waves: == ранние волны:
+top level upgrades: == улучшено до предела:
+upgrade points == очки улучшений
+tower development: == развитие башен:
+location progress: == прогресс по местам:
+Highest XP earned: == Больше всего опыта:
+Personal best: == Личный рекорд:
+Weekly rank: == Место за неделю:
+Top skills == Лучшие навыки
+Battle medals == Боевые медали
+Trip medals == Медали походов
+Friendly pirates == Друзья-пираты
+Change name == Сменить имя
+Switch account == Сменить аккаунт
+Invite people == Пригласить людей
+Credits == Авторы
+Pull off == Снять
+Body == Тело
+Hats == Шляпы
+Pants == Штаны
+Accessories == Аксессуары
+the outfit == наряд
+place tower == поставьте башню
+build here == стройте здесь
+LOCKED == ЗАКРЫТО
+UNLOCKED == ОТКРЫТО
+Still locked == Пока закрыто
+LEVEL UP! == НОВЫЙ УРОВЕНЬ!
+Congratulations! == Поздравляем!
+Tap to continue == Нажмите, чтобы продолжить
+Tap to upgrade == Нажмите, чтобы улучшить
+Tap to skip == Нажмите, чтобы пропустить
+#0584228f == Нажмите, чтобы применить магию или купить её за специи.
+no medals yet... == медалей пока нет...
+#279f8c55 == медали (нажмите, чтобы узнать больше)
+more stats == ещё статистика
+reset progress == сбросить прогресс
+reset tutorial == сбросить обучение
+Reset progress? == Сбросить прогресс?
+#bef2a562 == Точно сбросить весь прогресс? Пройденные уровни, медали, открытое оружие и специи пропадут.
+#d8362ea4 == Хотите выйти из текущей игры?
+Do you want to buy {t} for {n} spice? == Купить {1} за {2} специй?
+Do you want to unlock {t} for {n} spice? == Открыть {1} за {2} специй?
+You need {n} more spice to buy {t} == Не хватает {1} специй, чтобы купить {2}
+You have {n} upgrade points == Очков улучшений: {1}
+get {n} upgrade points for {n}sp == Очки улучшений: {1} за {2} сп.
+{n} seconds left == Осталось секунд: {1}
+{n} seconds remaining... == Осталось секунд: {1}...
+lvl {n} == ур. {1}
+Lvl {n} == Ур. {1}
+Not enough upgrade points == Не хватает очков улучшений
+#5fd27e16 == Получите больше очков, чтобы улучшать дальше
+Possible upgrades == Возможные улучшения
+New stuff unlocked: == Новое открыто:
+Congratulations, you are now level {n} == Поздравляем, теперь у вас уровень {1}
+#7325a97c == Уровень повысится, когда вы будете в сети!
+Entering game... == Вход в игру...
+Please Wait… == Подождите…
+Waiting for opponents... == Ждём соперников...
+Waiting for other players... == Ждём других игроков...
+Waiting for sync... == Ждём синхронизацию...
+Loading room data. == Загрузка комнаты.
+Unable to find opponents == Соперники не найдены
+You are offline == Вы не в сети
+Internet connection required == Нужен интернет
+#1dd6a25a == Для игры по сети нужен интернет
+Normal == Обычный
+Sudden Death == Внезапная смерть
+Air Attack == Воздушная атака
+Camps == Лагеря
+Competition == Соревнование
+Cooperative == Совместный
+Training == Тренировка
+#292c8b3b == Научитесь играть
+Defend the base alone == Защищайте базу в одиночку
+#02ad6d84 == Никого не подпускайте к базе
+Mostly air enemy units == В основном воздушные враги
+Protect a base together == Защищайте базу вместе
+Play against each other == Играйте друг против друга
+Play with others == Играйте с другими
+Enemies appear from here == Враги появляются отсюда
+#9e9410f7 == Скорость управляет следующими волнами
+Place a mine here == Поставьте мину здесь
+Minigun == Миниган
+Guns == Пушки
+Sniper == Снайпер
+Eagle Eye == Орлиный глаз
+Missiles == Ракеты
+Baby Nuke == Малыш-атом
+Daddy Nuke == Папа-атом
+Duke Nuke == Герцог-атом
+Chemical == Химия
+Acid sprinkler == Распылитель кислоты
+Sprinkler == Распылитель
+Goo cannon == Слизевая пушка
+Electric == Электричество
+Gravity Gun == Гравипушка
+Power Gateway == Энерговрата
+Ultra Gateway == Ультраврата
+BBQ == Барбекю
+Anti-Aircraft == Зенитка
+AA Missiles == Зенитные ракеты
+AA Sniper == Зенитный снайпер
+Buff towers == Башни поддержки
+Phonograph == Фонограф
+Megaphone == Мегафон
+Radar == Радар
+Ammo Supply == Боеприпасы
+Gatling Supergun == Суперпушка Гатлинга
+{t} mk{n} == {1} mk{2}
+ML{n} Missiles == Ракеты ML{1}
+{n}MV Tesla Coil == Катушка Теслы {1} МВ
+{n}MV Tesla coil == Катушка Теслы {1} МВ
+#0907d512 == Простая пушка. Стреляет пулями.
+Improved minigun == Улучшенный миниган
+Best basic minigun == Лучший простой миниган
+Close range, extreme damage == Малая дальность, огромный урон
+Improved close range supergun == Улучшенная суперпушка ближнего боя
+The ultimate machine gun == Лучший пулемёт
+Great range, decent damage == Большая дальность, неплохой урон
+Even better range == Дальность ещё больше
+Huge range == Огромная дальность
+Short range missiles == Ракеты малой дальности
+Mid range improved missiles == Улучшенные ракеты средней дальности
+#16c1e09e == Дальние ракеты с наведением по свече
+Massive damage, radiation effect == Огромный урон и радиация
+Faster reload, higher damage == Быстрее перезарядка, выше урон
+#bdf58459 == Лучшее оружие массового поражения
+Double missile launcher == Двойная ракетная установка
+Triple missile launcher == Тройная ракетная установка
+Ultimate quadruple launcher == Лучшая четверная установка
+Poison the ground == Отравляет землю
+Improved poison tower == Улучшенная ядовитая башня
+#d3523bb3 == Лучшая из простых ядовитых башен
+Slow down the enemy == Замедляет врага
+Slow down even more == Замедляет ещё сильнее
+Ultra thick gel == Сверхгустой гель
+Funnel-Armed Rad-Toxin tower == Радиотоксичная башня с воронками
+Even more toxic == Ещё ядовитее
+Ultimate chemical weapon == Лучшее химическое оружие
+Combat grade Tesla coil == Боевая катушка Теслы
+#2767c3ef == Выше напряжение, урон и дальность
+Ultimate Tesla coil == Лучшая катушка Теслы
+Make the enemies levitate == Поднимает врагов в воздух
+#330d4bcc == Держит в воздухе сразу несколько врагов
+#ac0b9f9c == Лучшая гравипушка из всех
+Continuous electrical damage == Постоянный урон током
+Higher voltage, better range == Выше напряжение, больше дальность
+Roast them! == Поджарьте их!
+#88b67bb4 == Большой урон воздушным врагам
+Improved AA == Улучшенная зенитка
+Best AA turret == Лучшая зенитная турель
+Powerful anti-aircraft missiles == Мощные зенитные ракеты
+Better range and damage == Больше дальность и урон
+The ultimate aircraft destroyer == Лучший истребитель самолётов
+Improved AA sniper == Улучшенный зенитный снайпер
+Most impressive range == Впечатляющая дальность
+Boost the nearby towers == Усиливает соседние башни
+Higher bonus, better range == Больше бонус и дальность
+Best versatile booster == Лучший универсальный усилитель
+Dramatically boosts range == Сильно увеличивает дальность
+Boosts the range by {n} == Увеличивает дальность на {1}
+Boosts the range {n}! == Увеличивает дальность на {1}!
+#5d731963 == Увеличивает скорострельность
+Higher boost == Усиление больше
+Boosts the ROF by {n} == Увеличивает скорострельность на {1}
+Freeze magic == Магия холода
+Disco Magic == Магия диско
+Active Defense == Активная защита
+Mines == Мины
+Portals == Порталы
+Freeze == Холод
+Disco == Диско
+Magic == Магия
+#079e4cd2 == Останавливает всех на время
+Disorient the enemy == Сбивает врага с толку
+Emergency tower defense mechanism == Экстренная защита башен
+Minefield? Cool! == Минное поле? Круто!
+#aa32f81f == Телепортируйте врагов куда угодно!
+Friend Power == Сила друзей
+Range == Дальность
+Damage == Урон
+Mass builder == Массовый строитель
+Wizard == Волшебник
+Gunslinger == Стрелок
+Freezeer == Замораживатель
+Frequent upgrader == Частый улучшатель
+Disco Star == Звезда диско
+Swift reloader == Быстрая перезарядка
+Miner == Минёр
+Chemical mastery == Мастер химии
+Career builder == Карьерист
+Better bullets == Лучшие пули
+Destructor == Разрушитель
+Interest == Проценты
+Engineer == Инженер
+Nuke’em == Ядерный удар
+First class == Первый класс
+{n} range of all towers per level == {1} к дальности всех башен за уровень
+{n} damage of all towers per level == {1} к урону всех башен за уровень
+{n} to cost of all newly placed towers per level == {1} к цене новых башен за уровень
+{n} to all magic duration == {1} к длительности всей магии
+{n} to ROF of all gun based towers per level == {1} к скорострельности пулевых башен за уровень
+{n} to Freeze duration == {1} к длительности холода
+{n} to cost of all tower upgrades per level == {1} к цене улучшений башен за уровень
+{n} to Disco Magic duration == {1} к длительности магии диско
+{n} ROF to all missiles per level == {1} к скорострельности ракет за уровень
+{n} to mine damage == {1} к урону мин
+{n} to duration of chemical tower effects per level == {1} к длительности действия химии за уровень
+{n} to active defense damage == {1} к урону активной защиты
+{n} to XP gain on level completion == {1} к опыту за прохождение уровня
+{n} damage of all bullet-guns per level == {1} к урону пулевого оружия за уровень
+{n} money return on tower demolition per level == {1} к возврату денег за снос башни за уровень
+{n} to money gain from creeps == {1} к деньгам за врагов
+{n} to damage of high-tech towers per level == {1} к урону высокотехнологичных башен за уровень
+{n} nuke radiation damage per level == {1} к урону от радиации за уровень
+{n} to cost of upgrading towers to top-of-the-line ones per level == {1} к цене высших улучшений за уровень
+Kills in a row == Убийства подряд
+Upgraded to top level == Улучшено до предела
+Savings genius == Гений экономии
+Magician == Маг
+Variety == Разнообразие
+Spice medal == Медаль специй
+Kill {n} enemies in a single kill chain == Убейте {1} врагов за одну серию
+Upgrade {n} buildings to the top level == Улучшите до предела зданий: {1}
+Have ${n} at the end of a won match == Закончите выигранную игру с ${1}
+Win {n} games in {t} mode == Побед в режиме «{2}»: {1}
+Win {n} games in normal multiplayer mode == Побед в обычной игре по сети: {1}
+Win {n} games in sudden death mode == Побед в режиме «Внезапная смерть»: {1}
+#9551976e == Победите, запустив все волны досрочно
+#bd6c7321 == Победите во внезапной смерти, запустив все волны досрочно
+#11be59f4 == Победите, запустив досрочно большинство волн
+#2663a8bb == Победите, запустив досрочно половину волн
+Use {t} {n} times == Применить «{1}», раз: {2}
+Use mines {n} times == Применить мины, раз: {1}
+Use magic {n} times == Применить магию, раз: {1}
+#4d811269 == Примените магию в игре
+Built all tower types == Постройте башни всех видов
+Build {n} machine guns == Построить пулемётов: {1}
+Build {n} Machine Guns == Построить пулемётов: {1}
+Build {n} Missile towers == Построить ракетных башен: {1}
+Build {n} Acid towers == Построить кислотных башен: {1}
+Build {n} Electricity towers == Построить электрических башен: {1}
+Build {n} Anti Aircraft towers == Построить зенитных башен: {1}
+Build {n} Buff towers == Построить башен поддержки: {1}
+#2468767a == Добро пожаловать в лагерь, кадет! Вы строите башни, а они стреляют.\n\nНажмите, чтобы продолжить...
+#134bd7c1 == Это ваша база. Не дайте людям её разрушить!
+#2f05fb89 == Это ваша база. Не дайте её разрушить!
+#996f9728 == За каждого убитого землянина вы получаете деньги.\n\nТратьте их на новые башни или улучшайте старые.
+#0114afb6 == Теперь постройте 4 минигана в отмеченных местах.
+#d9f18398 == Башни можно улучшать или продавать.\n\nДавайте улучшим их!
+#e5de2661 == Отлично. Теперь улучшите другие башни.
+#01ce397c == Башню можно и продать. Попробуйте!
+#51938924 == Эта башня ни разу не выстрелила. Продайте её и верните часть денег.
+#b97f7bc7 == На тренировке так делать нельзя!
+#5a767d99 == У вас отлично получается, новичок.\n\nПримените к этим людям магию диско. Она собьёт их с толку.
+#5f528ca4 == Попробуйте магию диско
+#5df89cca == Здорово, правда?\n\nТеперь попробуем активную защиту.\n\nВсе башни будут бить током врагов рядом с собой.
+Try Active Defense now == Попробуйте активную защиту
+Now try using mines! == Теперь попробуйте мины!
+#9ab484a6 == Магия умеет больше. Если врага нельзя куда-то пускать, поставьте мину.\n\nПоставим одну на пути к нашей базе.

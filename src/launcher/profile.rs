@@ -420,7 +420,7 @@ impl View {
                         ui.canvas.text_width(11.0, sub, false) + 8
                     };
                     let col = if sel { accent() } else { text_col() };
-                    let t = fit(&ui.canvas, 13.0, name, sel, w - 36 - sw);
+                    let t = fit(&ui.canvas, 13.0, &touchHLE::lang::save_name(name), sel, w - 36 - sw);
                     ui.canvas.text(x + 18, ry + 8, 13.0, col, &t, sel);
                     if sw > 0 {
                         let sx = x + w - 14 - sw + 8;

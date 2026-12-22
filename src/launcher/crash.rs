@@ -452,7 +452,7 @@ impl App {
         for (i, l) in p.lines.iter().enumerate() {
             let ly = ty + 9 + i as i32 * LH - off;
             if ly > ty - LH && ly < ty + bh {
-                ui.canvas.text(ix + 12, ly, 11.0, text_col(), l, false);
+                ui.canvas.text_raw(ix + 12, ly, 11.0, text_col(), l, false);
             }
         }
         ui.end_scroll_area();

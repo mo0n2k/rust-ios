@@ -462,7 +462,7 @@ impl Page {
                     let ping_col = if f.rtt < 80.0 { GOOD } else if f.rtt < 200.0 { 0xe7b93c } else { BAD };
                     ui.canvas.circle(x0 as f32 + 14.0, (y + 18) as f32, 4.0, if ok { ping_col } else { dim() });
                     let name_col = if ok { text_col() } else { dim() };
-                    ui.canvas.text(x0 + 28, y + 4, 13.0, name_col, &f.name, true);
+                    ui.canvas.text_raw(x0 + 28, y + 4, 13.0, name_col, &f.name, true);
                     let detail = match &f.blocked {
                         Some(why) => why.clone(),
                         None => format!(

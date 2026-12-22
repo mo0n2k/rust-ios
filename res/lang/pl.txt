@@ -1076,3 +1076,317 @@ Spice is now {n}. == Przyprawa: {1}.
 Upgrade points is now {n}. == Punkty ulepszeń: {1}.
 Money is now {n}. == Pieniądze: {1}.
 Not the stock 1.14 IPA (this is {s}). It may still run. == To nie oryginalny IPA 1.14 (to {1}). Może mimo to działać.
+
+[game]
+Play == Graj
+Career == Kariera
+Tech shop == Sklep techniczny
+Spice shop == Sklep z przyprawą
+Upgrades yard == Plac ulepszeń
+Upgrades == Ulepszenia
+Medals == Medale
+Friends == Znajomi
+Map == Mapa
+Menu == Menu
+Mute == Wycisz
+Done == Gotowe
+Cancel == Anuluj
+Back == Wstecz
+Apply == Zastosuj
+Wear == Załóż
+Fitting == Przymierzalnia
+Resume == Wznów
+Retry == Ponów
+Reset == Resetuj
+Skip == Pomiń
+Share == Udostępnij
+Invite == Zaproś
+Join == Dołącz
+Host == Hostuj
+Confirm == Potwierdź
+Yes == Tak
+No == Nie
+OK == OK
+Sorry == Przepraszamy
+Success == Udało się
+Loading == Wczytywanie
+Players == Gracze
+Pirate == Pirat
+Points == Punkty
+Name == Nazwa
+Level == Poziom
+Info == Info
+Description == Opis
+Spice == Przyprawa
+Free Spice == Darmowa przyprawa
+Free stuff == Za darmo
+Get it! == Zdobądź!
+Your balance == Twoje saldo
+Your base == Twoja baza
+your XP: == twoje XP:
+XP gained: == Zdobyte XP:
+towers built: == zbudowane wieże:
+creeps killed: == zabici wrogowie:
+money spent: == wydane pieniądze:
+longest kill chain: == najdłuższa seria:
+early waves: == wczesne fale:
+top level upgrades: == ulepszenia na maksa:
+upgrade points == punkty ulepszeń
+tower development: == rozwój wież:
+location progress: == postęp miejsc:
+Highest XP earned: == Najwięcej zdobytych XP:
+Personal best: == Rekord życiowy:
+Weekly rank: == Miejsce w tygodniu:
+Top skills == Najlepsze umiejętności
+Battle medals == Medale bitewne
+Trip medals == Medale podróży
+Friendly pirates == Zaprzyjaźnieni piraci
+Change name == Zmień nazwę
+Switch account == Zmień konto
+Invite people == Zaproś ludzi
+Credits == Twórcy
+Pull off == Zdejmij
+Body == Ciało
+Hats == Kapelusze
+Pants == Spodnie
+Accessories == Dodatki
+the outfit == strój
+place tower == postaw wieżę
+build here == buduj tutaj
+LOCKED == ZABLOKOWANE
+UNLOCKED == ODBLOKOWANE
+Still locked == Nadal zablokowane
+LEVEL UP! == AWANS!
+Congratulations! == Gratulacje!
+Tap to continue == Dotknij, aby kontynuować
+Tap to upgrade == Dotknij, aby ulepszyć
+Tap to skip == Dotknij, aby pominąć
+#0584228f == Dotknij, aby użyć magii lub kupić ją za przyprawę.
+no medals yet... == jeszcze bez medali...
+#279f8c55 == medale (dotknij, by zobaczyć więcej)
+more stats == więcej statystyk
+reset progress == wyczyść postęp
+reset tutorial == zresetuj samouczek
+Reset progress? == Wyczyścić postęp?
+#bef2a562 == Na pewno wyczyścić cały postęp? Stracisz ukończone poziomy, medale, odblokowane bronie i przyprawę.
+#d8362ea4 == Czy chcesz porzucić obecną grę?
+Do you want to buy {t} for {n} spice? == Kupić {1} za {2} przyprawy?
+Do you want to unlock {t} for {n} spice? == Odblokować {1} za {2} przyprawy?
+You need {n} more spice to buy {t} == Brakuje {1} przyprawy, by kupić {2}
+You have {n} upgrade points == Masz punkty ulepszeń: {1}
+get {n} upgrade points for {n}sp == Punkty ulepszeń: {1} za {2} przypr.
+{n} seconds left == Pozostało sekund: {1}
+{n} seconds remaining... == Pozostało sekund: {1}...
+lvl {n} == poz. {1}
+Lvl {n} == Poz. {1}
+Not enough upgrade points == Za mało punktów ulepszeń
+#5fd27e16 == Zdobądź więcej punktów, by ulepszać dalej
+Possible upgrades == Możliwe ulepszenia
+New stuff unlocked: == Nowo odblokowane:
+Congratulations, you are now level {n} == Gratulacje, masz teraz poziom {1}
+#7325a97c == Awansujesz, gdy połączysz się z siecią!
+Entering game... == Wchodzenie do gry...
+Please Wait… == Czekaj…
+Waiting for opponents... == Czekanie na przeciwników...
+Waiting for other players... == Czekanie na innych graczy...
+Waiting for sync... == Czekanie na synchronizację...
+Loading room data. == Wczytywanie pokoju.
+Unable to find opponents == Nie znaleziono przeciwników
+You are offline == Jesteś offline
+Internet connection required == Wymagany internet
+#1dd6a25a == Tryb wieloosobowy wymaga połączenia
+Normal == Normalny
+Sudden Death == Nagła śmierć
+Air Attack == Atak powietrzny
+Camps == Obozy
+Competition == Rywalizacja
+Cooperative == Współpraca
+Training == Trening
+#292c8b3b == Naucz się grać
+Defend the base alone == Broń bazy w pojedynkę
+#02ad6d84 == Nie dopuść nikogo do bazy
+Mostly air enemy units == Głównie jednostki powietrzne
+Protect a base together == Brońcie bazy razem
+Play against each other == Grajcie przeciwko sobie
+Play with others == Graj z innymi
+Enemies appear from here == Stąd nadchodzą wrogowie
+#9e9410f7 == Prędkość steruje kolejnymi falami
+Place a mine here == Połóż tu minę
+Minigun == Minigun
+Guns == Działka
+Sniper == Snajper
+Eagle Eye == Orle oko
+Missiles == Rakiety
+Baby Nuke == Mały atom
+Daddy Nuke == Tata atom
+Duke Nuke == Książę atom
+Chemical == Chemiczna
+Acid sprinkler == Zraszacz kwasu
+Sprinkler == Zraszacz
+Goo cannon == Działo mazi
+Electric == Elektryczna
+Gravity Gun == Działo grawitacyjne
+Power Gateway == Brama energii
+Ultra Gateway == Ultrabrama
+BBQ == Grill
+Anti-Aircraft == Przeciwlotnicza
+AA Missiles == Rakiety przeciwlotnicze
+AA Sniper == Snajper AA
+Buff towers == Wieże wsparcia
+Phonograph == Fonograf
+Megaphone == Megafon
+Radar == Radar
+Ammo Supply == Amunicja
+Gatling Supergun == Superdziałko Gatlinga
+{t} mk{n} == {1} mk{2}
+ML{n} Missiles == Rakiety ML{1}
+{n}MV Tesla Coil == Cewka Tesli {1} MV
+{n}MV Tesla coil == Cewka Tesli {1} MV
+#0907d512 == Podstawowe działko. Strzela pociskami.
+Improved minigun == Ulepszony minigun
+Best basic minigun == Najlepszy podstawowy minigun
+Close range, extreme damage == Bliski zasięg, ogromne obrażenia
+Improved close range supergun == Ulepszone superdziałko bliskiego zasięgu
+The ultimate machine gun == Najlepszy karabin maszynowy
+Great range, decent damage == Duży zasięg, niezłe obrażenia
+Even better range == Jeszcze większy zasięg
+Huge range == Ogromny zasięg
+Short range missiles == Rakiety krótkiego zasięgu
+Mid range improved missiles == Ulepszone rakiety średniego zasięgu
+#16c1e09e == Rakiety dalekiego zasięgu kierowane świecą
+Massive damage, radiation effect == Potężne obrażenia i promieniowanie
+Faster reload, higher damage == Szybsze ładowanie, większe obrażenia
+#bdf58459 == Najlepsza broń masowego rażenia
+Double missile launcher == Podwójna wyrzutnia rakiet
+Triple missile launcher == Potrójna wyrzutnia rakiet
+Ultimate quadruple launcher == Najlepsza poczwórna wyrzutnia
+Poison the ground == Zatruwa ziemię
+Improved poison tower == Ulepszona wieża trucizny
+#d3523bb3 == Najlepsza podstawowa wieża trucizny
+Slow down the enemy == Spowalnia wroga
+Slow down even more == Spowalnia jeszcze bardziej
+Ultra thick gel == Ultragęsty żel
+Funnel-Armed Rad-Toxin tower == Radiotoksyczna wieża z lejkami
+Even more toxic == Jeszcze bardziej toksyczna
+Ultimate chemical weapon == Najlepsza broń chemiczna
+Combat grade Tesla coil == Bojowa cewka Tesli
+#2767c3ef == Wyższe napięcie, obrażenia i zasięg
+Ultimate Tesla coil == Najlepsza cewka Tesli
+Make the enemies levitate == Unosi wrogów w powietrze
+#330d4bcc == Utrzymuje w powietrzu wiele jednostek
+#ac0b9f9c == Najlepsze działo grawitacyjne
+Continuous electrical damage == Ciągłe obrażenia od prądu
+Higher voltage, better range == Wyższe napięcie, większy zasięg
+Roast them! == Usmaż ich!
+#88b67bb4 == Duże obrażenia jednostek powietrznych
+Improved AA == Ulepszona przeciwlotnicza
+Best AA turret == Najlepsza wieżyczka przeciwlotnicza
+Powerful anti-aircraft missiles == Potężne rakiety przeciwlotnicze
+Better range and damage == Większy zasięg i obrażenia
+The ultimate aircraft destroyer == Najlepszy niszczyciel samolotów
+Improved AA sniper == Ulepszony snajper AA
+Most impressive range == Imponujący zasięg
+Boost the nearby towers == Wzmacnia pobliskie wieże
+Higher bonus, better range == Większa premia i zasięg
+Best versatile booster == Najlepsze wszechstronne wzmocnienie
+Dramatically boosts range == Mocno zwiększa zasięg
+Boosts the range by {n} == Zwiększa zasięg o {1}
+Boosts the range {n}! == Zwiększa zasięg o {1}!
+#5d731963 == Zwiększa szybkostrzelność
+Higher boost == Większe wzmocnienie
+Boosts the ROF by {n} == Zwiększa szybkostrzelność o {1}
+Freeze magic == Magia mrozu
+Disco Magic == Magia disco
+Active Defense == Aktywna obrona
+Mines == Miny
+Portals == Portale
+Freeze == Mróz
+Disco == Disco
+Magic == Magia
+#079e4cd2 == Zatrzymuje wszystkich na chwilę
+Disorient the enemy == Dezorientuje wroga
+Emergency tower defense mechanism == Awaryjna obrona wież
+Minefield? Cool! == Pole minowe? Super!
+#aa32f81f == Teleportuj wrogów, dokąd chcesz!
+Friend Power == Moc znajomych
+Range == Zasięg
+Damage == Obrażenia
+Mass builder == Masowy budowniczy
+Wizard == Czarodziej
+Gunslinger == Rewolwerowiec
+Freezeer == Zamrażacz
+Frequent upgrader == Stały ulepszacz
+Disco Star == Gwiazda disco
+Swift reloader == Szybkie ładowanie
+Miner == Miner
+Chemical mastery == Mistrz chemii
+Career builder == Budowniczy kariery
+Better bullets == Lepsze pociski
+Destructor == Niszczyciel
+Interest == Odsetki
+Engineer == Inżynier
+Nuke’em == Atomówka
+First class == Pierwsza klasa
+{n} range of all towers per level == {1} zasięgu wszystkich wież na poziom
+{n} damage of all towers per level == {1} obrażeń wszystkich wież na poziom
+{n} to cost of all newly placed towers per level == {1} do kosztu nowych wież na poziom
+{n} to all magic duration == {1} do czasu trwania magii
+{n} to ROF of all gun based towers per level == {1} do szybkostrzelności działek na poziom
+{n} to Freeze duration == {1} do czasu trwania mrozu
+{n} to cost of all tower upgrades per level == {1} do kosztu ulepszeń wież na poziom
+{n} to Disco Magic duration == {1} do czasu trwania magii disco
+{n} ROF to all missiles per level == {1} do szybkostrzelności rakiet na poziom
+{n} to mine damage == {1} do obrażeń min
+{n} to duration of chemical tower effects per level == {1} do czasu działania chemii na poziom
+{n} to active defense damage == {1} do obrażeń aktywnej obrony
+{n} to XP gain on level completion == {1} do XP za ukończenie poziomu
+{n} damage of all bullet-guns per level == {1} do obrażeń broni na pociski na poziom
+{n} money return on tower demolition per level == {1} do zwrotu za rozbiórkę wieży na poziom
+{n} to money gain from creeps == {1} do pieniędzy za wrogów
+{n} to damage of high-tech towers per level == {1} do obrażeń wież high-tech na poziom
+{n} nuke radiation damage per level == {1} do obrażeń od promieniowania na poziom
+{n} to cost of upgrading towers to top-of-the-line ones per level == {1} do kosztu najwyższych ulepszeń na poziom
+Kills in a row == Zabici z rzędu
+Upgraded to top level == Ulepszone na maksa
+Savings genius == Geniusz oszczędzania
+Magician == Magik
+Variety == Różnorodność
+Spice medal == Medal przyprawy
+Kill {n} enemies in a single kill chain == Zabij {1} wrogów w jednej serii
+Upgrade {n} buildings to the top level == Ulepsz {1} budynków na maksa
+Have ${n} at the end of a won match == Miej ${1} na koniec wygranej gry
+Win {n} games in {t} mode == Wygraj {1} gier w trybie {2}
+Win {n} games in normal multiplayer mode == Wygraj {1} gier w zwykłym trybie wieloosobowym
+Win {n} games in sudden death mode == Wygraj {1} gier w nagłej śmierci
+#9551976e == Wygraj, puszczając wszystkie fale przed czasem
+#bd6c7321 == Wygraj nagłą śmierć, puszczając wszystkie fale przed czasem
+#11be59f4 == Wygraj, puszczając większość fal przed czasem
+#2663a8bb == Wygraj, puszczając połowę fal przed czasem
+Use {t} {n} times == Użyj {1} {2} razy
+Use mines {n} times == Użyj min {1} razy
+Use magic {n} times == Użyj magii {1} razy
+#4d811269 == Użyj magii w grze
+Built all tower types == Zbuduj wszystkie rodzaje wież
+Build {n} machine guns == Zbuduj {1} karabinów maszynowych
+Build {n} Machine Guns == Zbuduj {1} karabinów maszynowych
+Build {n} Missile towers == Zbuduj {1} wież rakietowych
+Build {n} Acid towers == Zbuduj {1} wież kwasowych
+Build {n} Electricity towers == Zbuduj {1} wież elektrycznych
+Build {n} Anti Aircraft towers == Zbuduj {1} wież przeciwlotniczych
+Build {n} Buff towers == Zbuduj {1} wież wsparcia
+#2468767a == Witaj w obozie, kadecie! Ty budujesz wieże, a one strzelają.\n\nDotknij, aby kontynuować...
+#134bd7c1 == To twoja baza. Nie pozwól ludziom jej zniszczyć!
+#2f05fb89 == To twoja baza. Nie pozwól jej zniszczyć!
+#996f9728 == Za każdego zabitego Ziemianina dostajesz pieniądze.\n\nWydaj je na nowe wieże lub ulepsz obecne.
+#0114afb6 == Teraz zbuduj 4 wieże minigun w oznaczonych miejscach.
+#d9f18398 == Wieże możesz ulepszać lub sprzedawać.\n\nUlepszmy je!
+#e5de2661 == Świetnie. Teraz ulepsz pozostałe wieże.
+#01ce397c == Wieżę możesz też sprzedać. Spróbuj!
+#51938924 == Ta wieża ani razu nie strzeliła. Sprzedaj ją i odzyskaj część pieniędzy.
+#b97f7bc7 == Tego nie wolno robić na terenie treningowym!
+#5a767d99 == Świetnie ci idzie, żółtodziobie.\n\nUżyj na tych ludziach magii disco. To ich zdezorientuje.
+#5f528ca4 == Wypróbuj magię disco
+#5df89cca == Fajne, prawda?\n\nTeraz wypróbuj aktywną obronę.\n\nWszystkie wieże porażą prądem wrogów w swoim zasięgu.
+Try Active Defense now == Wypróbuj teraz aktywną obronę
+Now try using mines! == Teraz wypróbuj miny!
+#9ab484a6 == Magia potrafi więcej. Jeśli wróg ma gdzieś nie przejść, połóż minę.\n\nPołóżmy jedną na drodze do naszej bazy.

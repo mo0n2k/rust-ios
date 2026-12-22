@@ -1076,3 +1076,317 @@ Spice is now {n}. == スパイスが {1} になりました。
 Upgrade points is now {n}. == アップグレードポイントが {1} になりました。
 Money is now {n}. == お金が {1} になりました。
 Not the stock 1.14 IPA (this is {s}). It may still run. == 元の 1.14 IPA ではありません ({1})。それでも動くかもしれません。
+
+[game]
+Play == プレイ
+Career == キャリア
+Tech shop == テックショップ
+Spice shop == スパイスショップ
+Upgrades yard == アップグレード場
+Upgrades == アップグレード
+Medals == メダル
+Friends == フレンド
+Map == マップ
+Menu == メニュー
+Mute == 消音
+Done == 完了
+Cancel == キャンセル
+Back == 戻る
+Apply == 適用
+Wear == 着る
+Fitting == 試着室
+Resume == 再開
+Retry == やり直す
+Reset == リセット
+Skip == スキップ
+Share == 共有
+Invite == 招待
+Join == 参加
+Host == ホスト
+Confirm == 確認
+Yes == はい
+No == いいえ
+OK == OK
+Sorry == すみません
+Success == 成功
+Loading == 読み込み中
+Players == プレイヤー
+Pirate == 海賊
+Points == ポイント
+Name == 名前
+Level == レベル
+Info == 情報
+Description == 説明
+Spice == スパイス
+Free Spice == 無料スパイス
+Free stuff == 無料アイテム
+Get it! == 手に入れる!
+Your balance == 残高
+Your base == あなたの基地
+your XP: == あなたの XP:
+XP gained: == 獲得 XP:
+towers built: == 建てたタワー:
+creeps killed: == 倒した敵:
+money spent: == 使ったお金:
+longest kill chain: == 最長連続撃破:
+early waves: == 早出しウェーブ:
+top level upgrades: == 最大アップグレード:
+upgrade points == アップグレードポイント
+tower development: == タワーの開発:
+location progress: == 場所の進み具合:
+Highest XP earned: == 最高獲得 XP:
+Personal best: == 自己ベスト:
+Weekly rank: == 週間順位:
+Top skills == 得意スキル
+Battle medals == 戦闘メダル
+Trip medals == 遠征メダル
+Friendly pirates == 仲間の海賊
+Change name == 名前を変更
+Switch account == アカウント切替
+Invite people == 人を招待
+Credits == クレジット
+Pull off == 脱ぐ
+Body == 体
+Hats == 帽子
+Pants == ズボン
+Accessories == アクセサリー
+the outfit == 衣装
+place tower == タワーを置く
+build here == ここに建てる
+LOCKED == ロック中
+UNLOCKED == 解放済み
+Still locked == まだロック中
+LEVEL UP! == レベルアップ!
+Congratulations! == おめでとう!
+Tap to continue == タップして続ける
+Tap to upgrade == タップで強化
+Tap to skip == タップでスキップ
+#0584228f == タップで魔法を使うか、スパイスで買います。
+no medals yet... == まだメダルなし...
+#279f8c55 == メダル (タップで詳細)
+more stats == その他の統計
+reset progress == 進行をリセット
+reset tutorial == チュートリアルをリセット
+Reset progress? == 進行をリセットしますか?
+#bef2a562 == 本当に進行をすべてリセットしますか? クリアしたレベル、メダル、解放した武器、スパイスが消えます。
+#d8362ea4 == 今のゲームをやめますか?
+Do you want to buy {t} for {n} spice? == {1} をスパイス {2} で買いますか?
+Do you want to unlock {t} for {n} spice? == {1} をスパイス {2} で解放しますか?
+You need {n} more spice to buy {t} == {2} を買うにはスパイスがあと {1} 必要
+You have {n} upgrade points == アップグレードポイント: {1}
+get {n} upgrade points for {n}sp == アップグレードポイント {1} をスパイス {2} で
+{n} seconds left == 残り {1} 秒
+{n} seconds remaining... == 残り {1} 秒...
+lvl {n} == Lv {1}
+Lvl {n} == Lv {1}
+Not enough upgrade points == アップグレードポイントが足りません
+#5fd27e16 == さらに強化するにはポイントを集めましょう
+Possible upgrades == 可能なアップグレード
+New stuff unlocked: == 新しく解放:
+Congratulations, you are now level {n} == おめでとう、レベル {1} になりました
+#7325a97c == オンラインになるとレベルアップします!
+Entering game... == ゲームに入っています...
+Please Wait… == お待ちください…
+Waiting for opponents... == 対戦相手を待っています...
+Waiting for other players... == ほかのプレイヤーを待っています...
+Waiting for sync... == 同期を待っています...
+Loading room data. == ルームを読み込み中。
+Unable to find opponents == 対戦相手が見つかりません
+You are offline == オフラインです
+Internet connection required == インターネット接続が必要です
+#1dd6a25a == マルチプレイにはオンライン接続が必要です
+Normal == ノーマル
+Sudden Death == サドンデス
+Air Attack == 空襲
+Camps == キャンプ
+Competition == 対戦
+Cooperative == 協力
+Training == トレーニング
+#292c8b3b == 遊び方を学ぶ
+Defend the base alone == 一人で基地を守る
+#02ad6d84 == 誰も基地に近づけない
+Mostly air enemy units == ほとんどが飛行ユニット
+Protect a base together == 一緒に基地を守る
+Play against each other == お互いに対戦する
+Play with others == ほかの人と遊ぶ
+Enemies appear from here == 敵はここから来ます
+#9e9410f7 == スピードで次のウェーブを調整
+Place a mine here == ここに地雷を置く
+Minigun == ミニガン
+Guns == 銃
+Sniper == スナイパー
+Eagle Eye == イーグルアイ
+Missiles == ミサイル
+Baby Nuke == ベビー核
+Daddy Nuke == ダディ核
+Duke Nuke == デューク核
+Chemical == 化学
+Acid sprinkler == 酸スプリンクラー
+Sprinkler == スプリンクラー
+Goo cannon == ネバネバ砲
+Electric == 電気
+Gravity Gun == 重力銃
+Power Gateway == パワーゲート
+Ultra Gateway == ウルトラゲート
+BBQ == バーベキュー
+Anti-Aircraft == 対空砲
+AA Missiles == 対空ミサイル
+AA Sniper == 対空スナイパー
+Buff towers == 支援タワー
+Phonograph == 蓄音機
+Megaphone == メガホン
+Radar == レーダー
+Ammo Supply == 弾薬補給
+Gatling Supergun == ガトリングスーパーガン
+{t} mk{n} == {1} mk{2}
+ML{n} Missiles == ML{1} ミサイル
+{n}MV Tesla Coil == {1} MV テスラコイル
+{n}MV Tesla coil == {1} MV テスラコイル
+#0907d512 == 基本の銃。弾を撃ちます。
+Improved minigun == 改良型ミニガン
+Best basic minigun == 最高の基本ミニガン
+Close range, extreme damage == 近距離、絶大なダメージ
+Improved close range supergun == 改良型の近距離スーパーガン
+The ultimate machine gun == 究極のマシンガン
+Great range, decent damage == 長い射程、そこそこのダメージ
+Even better range == さらに長い射程
+Huge range == とても長い射程
+Short range missiles == 短距離ミサイル
+Mid range improved missiles == 改良型の中距離ミサイル
+#16c1e09e == ろうそく誘導の長距離ミサイル
+Massive damage, radiation effect == 大ダメージと放射線
+Faster reload, higher damage == 速い装填、高いダメージ
+#bdf58459 == 究極の大量破壊兵器
+Double missile launcher == 2連ミサイル発射機
+Triple missile launcher == 3連ミサイル発射機
+Ultimate quadruple launcher == 究極の4連発射機
+Poison the ground == 地面を毒で汚す
+Improved poison tower == 改良型の毒タワー
+#d3523bb3 == 最高の基本毒タワー
+Slow down the enemy == 敵を遅くする
+Slow down even more == さらに遅くする
+Ultra thick gel == 超濃厚ジェル
+Funnel-Armed Rad-Toxin tower == じょうご付き放射毒タワー
+Even more toxic == さらに有毒
+Ultimate chemical weapon == 究極の化学兵器
+Combat grade Tesla coil == 戦闘用テスラコイル
+#2767c3ef == 電圧を上げてダメージと射程を強化
+Ultimate Tesla coil == 究極のテスラコイル
+Make the enemies levitate == 敵を宙に浮かせる
+#330d4bcc == 複数の敵を宙に浮かせ続ける
+#ac0b9f9c == 最高の重力銃
+Continuous electrical damage == 継続する電気ダメージ
+Higher voltage, better range == 高い電圧、長い射程
+Roast them! == こんがり焼こう!
+#88b67bb4 == 飛行ユニットに大ダメージ
+Improved AA == 改良型の対空砲
+Best AA turret == 最高の対空砲塔
+Powerful anti-aircraft missiles == 強力な対空ミサイル
+Better range and damage == 射程とダメージが向上
+The ultimate aircraft destroyer == 究極の航空機破壊兵器
+Improved AA sniper == 改良型の対空スナイパー
+Most impressive range == 圧倒的な射程
+Boost the nearby towers == 近くのタワーを強化
+Higher bonus, better range == 効果も範囲もアップ
+Best versatile booster == 最高の万能ブースター
+Dramatically boosts range == 射程を大きく伸ばす
+Boosts the range by {n} == 射程を {1} 伸ばす
+Boosts the range {n}! == 射程を {1} 伸ばす!
+#5d731963 == 連射速度を上げる
+Higher boost == さらに強化
+Boosts the ROF by {n} == 連射速度を {1} 上げる
+Freeze magic == フリーズ魔法
+Disco Magic == ディスコ魔法
+Active Defense == アクティブ防御
+Mines == 地雷
+Portals == ポータル
+Freeze == フリーズ
+Disco == ディスコ
+Magic == 魔法
+#079e4cd2 == しばらく全員を止める
+Disorient the enemy == 敵を混乱させる
+Emergency tower defense mechanism == タワーの緊急防御
+Minefield? Cool! == 地雷原? いいね!
+#aa32f81f == 敵を好きな場所へテレポート!
+Friend Power == フレンドパワー
+Range == 射程
+Damage == ダメージ
+Mass builder == 大量建築
+Wizard == 魔法使い
+Gunslinger == ガンマン
+Freezeer == フリーザー
+Frequent upgrader == 強化の常連
+Disco Star == ディスコスター
+Swift reloader == 早い装填
+Miner == 地雷師
+Chemical mastery == 化学の達人
+Career builder == キャリア職人
+Better bullets == 良い弾
+Destructor == 破壊者
+Interest == 利子
+Engineer == エンジニア
+Nuke’em == 核攻撃
+First class == ファーストクラス
+{n} range of all towers per level == レベルごとに全タワーの射程 {1}
+{n} damage of all towers per level == レベルごとに全タワーのダメージ {1}
+{n} to cost of all newly placed towers per level == レベルごとに新しいタワーの費用 {1}
+{n} to all magic duration == すべての魔法の時間 {1}
+{n} to ROF of all gun based towers per level == レベルごとに銃タワーの連射速度 {1}
+{n} to Freeze duration == フリーズの時間 {1}
+{n} to cost of all tower upgrades per level == レベルごとにタワー強化の費用 {1}
+{n} to Disco Magic duration == ディスコ魔法の時間 {1}
+{n} ROF to all missiles per level == レベルごとにミサイルの連射速度 {1}
+{n} to mine damage == 地雷のダメージ {1}
+{n} to duration of chemical tower effects per level == レベルごとに化学効果の時間 {1}
+{n} to active defense damage == アクティブ防御のダメージ {1}
+{n} to XP gain on level completion == レベルクリアの XP {1}
+{n} damage of all bullet-guns per level == レベルごとに銃のダメージ {1}
+{n} money return on tower demolition per level == レベルごとにタワー解体の返金 {1}
+{n} to money gain from creeps == 敵からのお金 {1}
+{n} to damage of high-tech towers per level == レベルごとにハイテクタワーのダメージ {1}
+{n} nuke radiation damage per level == レベルごとに核放射線のダメージ {1}
+{n} to cost of upgrading towers to top-of-the-line ones per level == レベルごとに最上位への強化費用 {1}
+Kills in a row == 連続撃破
+Upgraded to top level == 最高レベルまで強化
+Savings genius == 節約の天才
+Magician == マジシャン
+Variety == バラエティ
+Spice medal == スパイスメダル
+Kill {n} enemies in a single kill chain == 1回の連続撃破で {1} 体倒す
+Upgrade {n} buildings to the top level == 建物 {1} 個を最高レベルまで強化
+Have ${n} at the end of a won match == 勝利時に ${1} 持っている
+Win {n} games in {t} mode == {2} モードで {1} 回勝つ
+Win {n} games in normal multiplayer mode == 通常のマルチプレイで {1} 回勝つ
+Win {n} games in sudden death mode == サドンデスで {1} 回勝つ
+#9551976e == 全ウェーブを早出しして勝つ
+#bd6c7321 == サドンデスで全ウェーブを早出しして勝つ
+#11be59f4 == ほとんどのウェーブを早出しして勝つ
+#2663a8bb == 半分のウェーブを早出しして勝つ
+Use {t} {n} times == {1} を {2} 回使う
+Use mines {n} times == 地雷を {1} 回使う
+Use magic {n} times == 魔法を {1} 回使う
+#4d811269 == ゲーム中に魔法を使う
+Built all tower types == 全種類のタワーを建てる
+Build {n} machine guns == マシンガンを {1} 基建てる
+Build {n} Machine Guns == マシンガンを {1} 基建てる
+Build {n} Missile towers == ミサイルタワーを {1} 基建てる
+Build {n} Acid towers == 酸タワーを {1} 基建てる
+Build {n} Electricity towers == 電気タワーを {1} 基建てる
+Build {n} Anti Aircraft towers == 対空タワーを {1} 基建てる
+Build {n} Buff towers == 支援タワーを {1} 基建てる
+#2468767a == キャンプへようこそ、士官候補生! 君がタワーを建て、タワーが撃つ。\n\nタップして続ける...
+#134bd7c1 == 君の基地だ。人間に壊させるな!
+#2f05fb89 == 君の基地だ。壊させるな!
+#996f9728 == 地球人を倒すたびにお金がもらえる。\n\nお金で新しいタワーを建てたり、強化したりできる。
+#0114afb6 == 印の場所にミニガンタワーを4基建てよう。
+#d9f18398 == タワーは強化も売却もできる。\n\nさっそく強化しよう!
+#e5de2661 == いいぞ。ほかのタワーも強化しよう。
+#01ce397c == タワーは売ることもできる。試してみよう!
+#51938924 == あのタワーは一度も撃っていない。売ってお金を少し取り戻そう。
+#b97f7bc7 == トレーニング場でそれはだめだ!
+#5a767d99 == とても順調だ、新人君。\n\nこの人間たちにディスコ魔法をかけよう。混乱するぞ。
+#5f528ca4 == ディスコ魔法を試そう
+#5df89cca == いいだろう?\n\n次はアクティブ防御だ。\n\n全タワーが射程内の敵に電気でダメージを与える。
+Try Active Defense now == アクティブ防御を試そう
+Now try using mines! == 次は地雷を使ってみよう!
+#9ab484a6 == 魔法はまだある。敵を通したくない場所には地雷を置こう。\n\n基地への道に地雷を置いてみよう。

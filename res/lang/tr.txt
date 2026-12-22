@@ -1076,3 +1076,317 @@ Spice is now {n}. == Baharat artık {1}.
 Upgrade points is now {n}. == Geliştirme puanları artık {1}.
 Money is now {n}. == Para artık {1}.
 Not the stock 1.14 IPA (this is {s}). It may still run. == Orijinal 1.14 IPA değil (bu {1}). Yine de çalışabilir.
+
+[game]
+Play == Oyna
+Career == Kariyer
+Tech shop == Teknoloji dükkânı
+Spice shop == Baharat dükkânı
+Upgrades yard == Yükseltme sahası
+Upgrades == Yükseltmeler
+Medals == Madalyalar
+Friends == Arkadaşlar
+Map == Harita
+Menu == Menü
+Mute == Sessiz
+Done == Bitti
+Cancel == İptal
+Back == Geri
+Apply == Uygula
+Wear == Giy
+Fitting == Prova odası
+Resume == Devam et
+Retry == Tekrar dene
+Reset == Sıfırla
+Skip == Geç
+Share == Paylaş
+Invite == Davet et
+Join == Katıl
+Host == Oyun kur
+Confirm == Onayla
+Yes == Evet
+No == Hayır
+OK == Tamam
+Sorry == Üzgünüz
+Success == Başarılı
+Loading == Yükleniyor
+Players == Oyuncular
+Pirate == Korsan
+Points == Puanlar
+Name == Ad
+Level == Seviye
+Info == Bilgi
+Description == Açıklama
+Spice == Baharat
+Free Spice == Ücretsiz baharat
+Free stuff == Ücretsiz şeyler
+Get it! == Hemen al!
+Your balance == Bakiyen
+Your base == Üssün
+your XP: == XP'n:
+XP gained: == Kazanılan XP:
+towers built: == kurulan kule:
+creeps killed: == öldürülen düşman:
+money spent: == harcanan para:
+longest kill chain: == en uzun seri:
+early waves: == erken dalgalar:
+top level upgrades: == en üst yükseltmeler:
+upgrade points == yükseltme puanı
+tower development: == kule gelişimi:
+location progress: == konum ilerlemesi:
+Highest XP earned: == En yüksek XP:
+Personal best: == Kişisel rekor:
+Weekly rank: == Haftalık sıra:
+Top skills == En iyi yetenekler
+Battle medals == Savaş madalyaları
+Trip medals == Yolculuk madalyaları
+Friendly pirates == Dost korsanlar
+Change name == Adı değiştir
+Switch account == Hesap değiştir
+Invite people == İnsanları davet et
+Credits == Yapımcılar
+Pull off == Çıkar
+Body == Gövde
+Hats == Şapkalar
+Pants == Pantolonlar
+Accessories == Aksesuarlar
+the outfit == kıyafet
+place tower == kule yerleştir
+build here == buraya kur
+LOCKED == KİLİTLİ
+UNLOCKED == AÇIK
+Still locked == Hâlâ kilitli
+LEVEL UP! == SEVİYE ATLADIN!
+Congratulations! == Tebrikler!
+Tap to continue == Devam etmek için dokun
+Tap to upgrade == Yükseltmek için dokun
+Tap to skip == Geçmek için dokun
+#0584228f == Büyü kullanmak veya baharatla almak için dokun.
+no medals yet... == henüz madalya yok...
+#279f8c55 == madalyalar (bilgi için dokun)
+more stats == daha fazla istatistik
+reset progress == ilerlemeyi sıfırla
+reset tutorial == eğitimi sıfırla
+Reset progress? == İlerleme sıfırlansın mı?
+#bef2a562 == Tüm ilerlemeni gerçekten sıfırlamak istiyor musun? Bitirilen seviyeler, madalyalar, açılan silahlar ve baharat silinecek.
+#d8362ea4 == Şu anki oyunu bırakmak istiyor musun?
+Do you want to buy {t} for {n} spice? == {1} öğesini {2} baharata almak ister misin?
+Do you want to unlock {t} for {n} spice? == {1} öğesini {2} baharata açmak ister misin?
+You need {n} more spice to buy {t} == {1} baharat daha gerekli: {2}
+You have {n} upgrade points == {1} yükseltme puanın var
+get {n} upgrade points for {n}sp == {1} yükseltme puanı, {2} baharat
+{n} seconds left == {1} saniye kaldı
+{n} seconds remaining... == {1} saniye kaldı...
+lvl {n} == sv. {1}
+Lvl {n} == Sv. {1}
+Not enough upgrade points == Yükseltme puanı yetersiz
+#5fd27e16 == Daha fazla yükseltmek için puan kazan
+Possible upgrades == Olası yükseltmeler
+New stuff unlocked: == Yeni açılanlar:
+Congratulations, you are now level {n} == Tebrikler, artık {1}. seviyesin
+#7325a97c == Çevrimiçi olunca seviye atlayacaksın!
+Entering game... == Oyuna giriliyor...
+Please Wait… == Lütfen bekle…
+Waiting for opponents... == Rakipler bekleniyor...
+Waiting for other players... == Diğer oyuncular bekleniyor...
+Waiting for sync... == Eşitleme bekleniyor...
+Loading room data. == Oda yükleniyor.
+Unable to find opponents == Rakip bulunamadı
+You are offline == Çevrimdışısın
+Internet connection required == İnternet gerekli
+#1dd6a25a == Çok oyunculu için çevrimiçi olmalısın
+Normal == Normal
+Sudden Death == Ani ölüm
+Air Attack == Hava saldırısı
+Camps == Kamplar
+Competition == Rekabet
+Cooperative == İş birliği
+Training == Eğitim
+#292c8b3b == Oynamayı öğren
+Defend the base alone == Üssü tek başına savun
+#02ad6d84 == Kimseyi üsse yaklaştırma
+Mostly air enemy units == Çoğunlukla hava birlikleri
+Protect a base together == Bir üssü birlikte koruyun
+Play against each other == Birbirinize karşı oynayın
+Play with others == Başkalarıyla oyna
+Enemies appear from here == Düşmanlar buradan gelir
+#9e9410f7 == Hız, gelecek dalgaları ayarlar
+Place a mine here == Buraya mayın yerleştir
+Minigun == Minigun
+Guns == Silahlar
+Sniper == Keskin nişancı
+Eagle Eye == Kartal göz
+Missiles == Füzeler
+Baby Nuke == Bebek nükleer
+Daddy Nuke == Baba nükleer
+Duke Nuke == Dük nükleer
+Chemical == Kimyasal
+Acid sprinkler == Asit püskürtücü
+Sprinkler == Püskürtücü
+Goo cannon == Balçık topu
+Electric == Elektrik
+Gravity Gun == Yerçekimi silahı
+Power Gateway == Güç geçidi
+Ultra Gateway == Ultra geçit
+BBQ == Mangal
+Anti-Aircraft == Uçaksavar
+AA Missiles == Uçaksavar füzeleri
+AA Sniper == AA keskin nişancı
+Buff towers == Destek kuleleri
+Phonograph == Fonograf
+Megaphone == Megafon
+Radar == Radar
+Ammo Supply == Cephane
+Gatling Supergun == Gatling süper silahı
+{t} mk{n} == {1} mk{2}
+ML{n} Missiles == ML{1} füzeleri
+{n}MV Tesla Coil == {1} MV Tesla bobini
+{n}MV Tesla coil == {1} MV Tesla bobini
+#0907d512 == Temel silah. Mermi atar.
+Improved minigun == Geliştirilmiş minigun
+Best basic minigun == En iyi temel minigun
+Close range, extreme damage == Yakın menzil, aşırı hasar
+Improved close range supergun == Geliştirilmiş yakın menzil süper silahı
+The ultimate machine gun == En üstün makineli tüfek
+Great range, decent damage == Uzun menzil, iyi hasar
+Even better range == Daha da uzun menzil
+Huge range == Devasa menzil
+Short range missiles == Kısa menzilli füzeler
+Mid range improved missiles == Geliştirilmiş orta menzilli füzeler
+#16c1e09e == Mum güdümlü uzun menzilli füzeler
+Massive damage, radiation effect == Büyük hasar, radyasyon etkisi
+Faster reload, higher damage == Daha hızlı doldurma, daha çok hasar
+#bdf58459 == En üstün kitle imha silahı
+Double missile launcher == İkili füze rampası
+Triple missile launcher == Üçlü füze rampası
+Ultimate quadruple launcher == En üstün dörtlü rampa
+Poison the ground == Zemini zehirler
+Improved poison tower == Geliştirilmiş zehir kulesi
+#d3523bb3 == En iyi temel zehir kulesi
+Slow down the enemy == Düşmanı yavaşlatır
+Slow down even more == Daha da yavaşlatır
+Ultra thick gel == Ultra yoğun jel
+Funnel-Armed Rad-Toxin tower == Hunili radyoaktif zehir kulesi
+Even more toxic == Daha da zehirli
+Ultimate chemical weapon == En üstün kimyasal silah
+Combat grade Tesla coil == Savaş tipi Tesla bobini
+#2767c3ef == Hasar ve menzil için yüksek voltaj
+Ultimate Tesla coil == En üstün Tesla bobini
+Make the enemies levitate == Düşmanları havaya kaldırır
+#330d4bcc == Birden çok birimi havada tutar
+#ac0b9f9c == En iyi yerçekimi silahı
+Continuous electrical damage == Sürekli elektrik hasarı
+Higher voltage, better range == Yüksek voltaj, uzun menzil
+Roast them! == Kızart onları!
+#88b67bb4 == Hava birliklerine büyük hasar
+Improved AA == Geliştirilmiş uçaksavar
+Best AA turret == En iyi uçaksavar tareti
+Powerful anti-aircraft missiles == Güçlü uçaksavar füzeleri
+Better range and damage == Daha iyi menzil ve hasar
+The ultimate aircraft destroyer == En üstün uçak yok edici
+Improved AA sniper == Geliştirilmiş AA keskin nişancı
+Most impressive range == En etkileyici menzil
+Boost the nearby towers == Yakındaki kuleleri güçlendirir
+Higher bonus, better range == Daha çok bonus, daha uzun menzil
+Best versatile booster == En iyi çok yönlü güçlendirici
+Dramatically boosts range == Menzili çok artırır
+Boosts the range by {n} == Menzili {1} artırır
+Boosts the range {n}! == Menzili {1} artırır!
+#5d731963 == Atış hızını artırır
+Higher boost == Daha yüksek güçlendirme
+Boosts the ROF by {n} == Atış hızını {1} artırır
+Freeze magic == Dondurma büyüsü
+Disco Magic == Disko büyüsü
+Active Defense == Aktif savunma
+Mines == Mayınlar
+Portals == Portallar
+Freeze == Dondurma
+Disco == Disko
+Magic == Büyü
+#079e4cd2 == Hepsini bir süre durdurur
+Disorient the enemy == Düşmanı şaşırtır
+Emergency tower defense mechanism == Acil kule savunması
+Minefield? Cool! == Mayın tarlası mı? Harika!
+#aa32f81f == Düşmanları istediğin yere ışınla!
+Friend Power == Arkadaş gücü
+Range == Menzil
+Damage == Hasar
+Mass builder == Seri inşaatçı
+Wizard == Sihirbaz
+Gunslinger == Silahşor
+Freezeer == Dondurucu
+Frequent upgrader == Sık yükseltici
+Disco Star == Disko yıldızı
+Swift reloader == Hızlı doldurucu
+Miner == Mayıncı
+Chemical mastery == Kimya ustalığı
+Career builder == Kariyer yapan
+Better bullets == Daha iyi mermiler
+Destructor == Yok edici
+Interest == Faiz
+Engineer == Mühendis
+Nuke’em == Nükleer vuruş
+First class == Birinci sınıf
+{n} range of all towers per level == Seviye başına tüm kulelerin menziline {1}
+{n} damage of all towers per level == Seviye başına tüm kulelerin hasarına {1}
+{n} to cost of all newly placed towers per level == Seviye başına yeni kule fiyatına {1}
+{n} to all magic duration == Tüm büyü sürelerine {1}
+{n} to ROF of all gun based towers per level == Seviye başına mermili kulelerin hızına {1}
+{n} to Freeze duration == Dondurma süresine {1}
+{n} to cost of all tower upgrades per level == Seviye başına kule yükseltme fiyatına {1}
+{n} to Disco Magic duration == Disko büyüsü süresine {1}
+{n} ROF to all missiles per level == Seviye başına füze atış hızına {1}
+{n} to mine damage == Mayın hasarına {1}
+{n} to duration of chemical tower effects per level == Seviye başına kimyasal etki süresine {1}
+{n} to active defense damage == Aktif savunma hasarına {1}
+{n} to XP gain on level completion == Seviye bitirince XP'ye {1}
+{n} damage of all bullet-guns per level == Seviye başına mermili silah hasarına {1}
+{n} money return on tower demolition per level == Seviye başına yıkımda para iadesine {1}
+{n} to money gain from creeps == Düşmanlardan gelen paraya {1}
+{n} to damage of high-tech towers per level == Seviye başına ileri teknoloji kule hasarına {1}
+{n} nuke radiation damage per level == Seviye başına nükleer radyasyon hasarına {1}
+{n} to cost of upgrading towers to top-of-the-line ones per level == Seviye başına en üst yükseltme fiyatına {1}
+Kills in a row == Üst üste öldürme
+Upgraded to top level == En üst seviyeye yükseltildi
+Savings genius == Tasarruf dehası
+Magician == Sihirbaz
+Variety == Çeşitlilik
+Spice medal == Baharat madalyası
+Kill {n} enemies in a single kill chain == Tek seride {1} düşman öldür
+Upgrade {n} buildings to the top level == {1} binayı en üst seviyeye yükselt
+Have ${n} at the end of a won match == Kazanılan oyunu ${1} ile bitir
+Win {n} games in {t} mode == {2} modunda {1} oyun kazan
+Win {n} games in normal multiplayer mode == Normal çok oyunculuda {1} oyun kazan
+Win {n} games in sudden death mode == Ani ölümde {1} oyun kazan
+#9551976e == Tüm dalgaları erken çağırarak kazan
+#bd6c7321 == Ani ölümü tüm dalgaları erken çağırarak kazan
+#11be59f4 == Dalgaların çoğunu erken çağırarak kazan
+#2663a8bb == Dalgaların yarısını erken çağırarak kazan
+Use {t} {n} times == {1} kullan: {2} kez
+Use mines {n} times == {1} kez mayın kullan
+Use magic {n} times == {1} kez büyü kullan
+#4d811269 == Oyunda büyü kullan
+Built all tower types == Her kule türünü kur
+Build {n} machine guns == {1} makineli tüfek kur
+Build {n} Machine Guns == {1} makineli tüfek kur
+Build {n} Missile towers == {1} füze kulesi kur
+Build {n} Acid towers == {1} asit kulesi kur
+Build {n} Electricity towers == {1} elektrik kulesi kur
+Build {n} Anti Aircraft towers == {1} uçaksavar kulesi kur
+Build {n} Buff towers == {1} destek kulesi kur
+#2468767a == Kampa hoş geldin, acemi! Sen kuleleri kurarsın, onlar ateş eder.\n\nDevam etmek için dokun...
+#134bd7c1 == Bu senin üssün. İnsanların onu yok etmesine izin verme!
+#2f05fb89 == Bu senin üssün. Yok etmelerine izin verme!
+#996f9728 == Öldürdüğün her dünyalı para kazandırır.\n\nParayla yeni kuleler kur veya olanları yükselt.
+#0114afb6 == Şimdi işaretli yerlere 4 minigun kulesi kur.
+#d9f18398 == Kulelerini yükseltebilir veya satabilirsin.\n\nHadi yükseltelim!
+#e5de2661 == Harika. Şimdi diğer kuleleri yükselt.
+#01ce397c == Kuleyi satabilirsin de. Dene!
+#51938924 == Bu kule hiç ateş etmedi. Sat ve paranın bir kısmını geri al.
+#b97f7bc7 == Eğitim alanında bunu yapmamalısın!
+#5a767d99 == Çok iyi gidiyorsun, çaylak.\n\nBu insanlara disko büyüsü yap. Onları şaşırtır.
+#5f528ca4 == Disko büyüsünü dene
+#5df89cca == Güzel, değil mi?\n\nŞimdi aktif savunmayı dene.\n\nTüm kuleler menzilindeki düşmanlara elektrikle hasar verir.
+Try Active Defense now == Şimdi aktif savunmayı dene
+Now try using mines! == Şimdi mayınları dene!
+#9ab484a6 == Büyü bununla bitmiyor. Düşmanın bir yerden geçmesini istemiyorsan mayın yerleştir.\n\nÜssümüzün yoluna bir tane koyalım.

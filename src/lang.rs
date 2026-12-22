@@ -157,6 +157,16 @@ pub fn raw(s: &str) -> String {
         s.to_string()
     }
 }
+
+/// A save's name: the player's own words, except for the first save's.
+pub fn save_name(name: &str) -> String {
+    if name == "Main" {
+        name.to_string()
+    } else {
+        raw(name)
+    }
+}
+
 const RAW: char = '\u{2060}';
 
 /// `s` in the chosen language, or `s` itself.
@@ -259,7 +269,7 @@ fn table(lang: usize) -> &'static Table {
         [const { OnceLock::new() }; LANGUAGES.len()];
     TABLES[lang].get_or_init(|| {
         let text = LANGUAGES[lang].table;
-        let (launcher, game) = text.split_once("[game]").unwrap_or((text, ""));
+        let (launcher, game) = text.split_once("\n[game]").unwrap_or((text, ""));
         Table {
             launcher: Section::parse(launcher),
             game: Section::parse(game),
@@ -686,10 +696,13 @@ mod tests {
             .map(|b| Font::try_from_bytes(b).unwrap())
             .collect();
         let first = count(&table(1).launcher);
-        assert!(first > 500);
+        let first_game = count(&table(1).game);
+        assert!(first > 500 && first_game > 250);
         for (i, l) in LANGUAGES.iter().enumerate().skip(1) {
             let t = table(i);
             assert_eq!(count(&t.launcher), first, "{}", l.code);
+            let in_game = matches!(l.script, Script::Ours | Script::Japanese);
+            assert_eq!(count(&t.game), if in_game { first_game } else { 0 }, "{}", l.code);
             for s in [&t.launcher, &t.game] {
                 let texts = s.exact.values().chain(s.hashed.values());
                 for to in texts.chain(s.patterns.iter().map(|p| &p.to)) {
