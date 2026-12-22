@@ -123,6 +123,10 @@ pub fn handle_events(env: &mut Environment) -> Option<Instant> {
     crate::crash_test::tick();
     crate::hotkeys::tick(env);
     crate::presence::tick(env);
+    if quit_asked_on_stdin() {
+        echo!("The launcher asked the game to quit, exiting.");
+        ui_application::exit(env);
+    }
     while let Some(event) = env.window_mut().pop_event() {
         match event {
             Event::Hotkey(action) => {
@@ -193,4 +197,27 @@ pub fn handle_events(env: &mut Environment) -> Option<Instant> {
     }
 
     ui_accelerometer::handle_accelerometer(env)
+}
+
+/// With `TOUCHHLE_QUIT_ON_STDIN=1`, a line "quit" on standard input closes the
+/// app the way closing its window does, so it saves first. The launcher's Stop
+/// game button uses this. A closed pipe is not a request to quit: the game
+/// keeps running when the launcher is closed.
+fn quit_asked_on_stdin() -> bool {
+    use std::sync::atomic::{AtomicBool, Ordering};
+    static ASKED: AtomicBool = AtomicBool::new(false);
+    static READER: std::sync::Once = std::sync::Once::new();
+    READER.call_once(|| {
+        if std::env::var("TOUCHHLE_QUIT_ON_STDIN").is_ok_and(|v| v == "1") {
+            std::thread::spawn(|| {
+                for line in std::io::stdin().lines().map_while(Result::ok) {
+                    if line.trim() == "quit" {
+                        ASKED.store(true, Ordering::Relaxed);
+                        return;
+                    }
+                }
+            });
+        }
+    });
+    ASKED.swap(false, Ordering::Relaxed)
 }

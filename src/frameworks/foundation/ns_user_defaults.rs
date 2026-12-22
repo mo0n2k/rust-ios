@@ -309,7 +309,7 @@ pub const CLASSES: ClassExports = objc_classes! {
 }
 
 - (bool)synchronize {
-    State::get(env).dirty_since = None;
+    let changed = State::get(env).dirty_since.take().is_some();
     // Note: only app domain dict gets synchronized!
     let plist_file_path_dir = env.fs.home_directory()
         .join("Library")
@@ -320,7 +320,15 @@ pub const CLASSES: ClassExports = objc_classes! {
     let plist_file_path_buf = plist_file_path_dir.join(plist_file_name);
     let plist_file_path = ns_string::from_rust_string(env, plist_file_path_buf.as_str().to_string());
     let dict = env.objc.borrow::<NSUserDefaultsHostObject>(this).app_domain_dict;
-    msg![env; dict writeToFile:plist_file_path atomically:true]
+    let ok: bool = msg![env; dict writeToFile:plist_file_path atomically:true];
+    if !ok {
+        // Still unsaved: the autosave tries again.
+        mark_dirty(env);
+    }
+    if changed || !ok {
+        crate::save_status::written(ok);
+    }
+    ok
 }
 
 @end

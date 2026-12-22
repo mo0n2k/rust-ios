@@ -377,14 +377,20 @@ impl Environment {
         let window = if options.headless {
             None
         } else {
-            // The window and taskbar show the Spice Launcher icon, so the
-            // game and the launcher look like one app. The app's own icon
-            // is the fallback.
-            let icon = image::Image::from_bytes(include_bytes!(concat!(
-                env!("CARGO_MANIFEST_DIR"),
-                "/res/icons/hicolor/256x256/apps/spice-launcher.png"
-            )))
-            .or_else(|_| bundle.load_icon(&fs));
+            // The game's own icon, read from the player's copy of the app, so
+            // the running game and the launcher are easy to tell apart in the
+            // taskbar or Dock. Without one, the launcher's icon in blue.
+            let icon = bundle.load_icon(&fs).or_else(|_| {
+                image::Image::from_bytes(include_bytes!(concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/res/icons/hicolor/256x256/apps/spice-launcher.png"
+                )))
+                .map(|img| {
+                    let mut pixels = img.pixels().to_vec();
+                    pixels.chunks_exact_mut(4).for_each(|p| p.swap(0, 2));
+                    image::Image::from_pixel_vec(pixels, img.dimensions())
+                })
+            });
             if let Err(ref e) = icon {
                 log!("Warning: {}", e);
             }

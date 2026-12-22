@@ -41,6 +41,7 @@ use sdl2::event::{Event, WindowEvent};
 use sdl2::keyboard::Keycode;
 use sdl2::mouse::MouseButton;
 use std::fs;
+use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant};
@@ -51,6 +52,9 @@ const H: u32 = 720;
 const SPICE: &str = "com.chillingo.spicepirateshd";
 
 // ---------- settings ----------
+
+/// How long Stop game waits for the game to save and close by itself.
+const STOP_WAIT: Duration = Duration::from_secs(5);
 
 #[derive(Clone)]
 struct Settings {
@@ -118,6 +122,8 @@ struct Settings {
     avatar: String,
     /// The News card on the Library page (off: nothing is fetched).
     news: bool,
+    /// Show "Saved" in the game after each save.
+    save_note: bool,
     /// Show what is being played on the Discord profile.
     discord: bool,
 }
@@ -177,6 +183,7 @@ impl Default for Settings {
             keys: keybinds::Keys::default(),
             avatar: String::new(),
             news: true,
+            save_note: true,
             discord: false,
         }
     }
@@ -252,6 +259,7 @@ impl Settings {
                 "selected" => s.selected = v,
                 "avatar" => s.avatar = v,
                 "news" => s.news = b,
+                "save_note" => s.save_note = b,
                 "discord" => s.discord = b,
                 k if s.keys.load_line(k, &v) => (),
                 _ => (),
@@ -317,6 +325,7 @@ impl Settings {
         );
         let text = format!("{text}{}", self.keys.save_lines());
         let text = format!("{text}news={}\n", b(self.news));
+        let text = format!("{text}save_note={}\n", b(self.save_note));
         let text = format!("{text}discord={}\n", b(self.discord));
         let _ = fs::write(Self::path(base), text);
     }
@@ -639,6 +648,9 @@ struct App {
     games: Vec<Game>,
     tab: Tab,
     child: Option<(Child, String)>,
+    /// When Stop game asked the game to quit. It is only killed if it hasn't
+    /// closed by itself after `STOP_WAIT`.
+    stop_asked: Option<Instant>,
     crash: crash::State,
     status: String,
     status_ok: bool,
@@ -796,6 +808,9 @@ impl App {
 
     fn running(&mut self) -> bool {
         if let Some((child, name)) = &mut self.child {
+            if self.stop_asked.is_some_and(|t| t.elapsed() > STOP_WAIT) {
+                let _ = child.kill();
+            }
             match child.try_wait() {
                 Ok(None) => return true,
                 Ok(Some(code)) => {
@@ -954,6 +969,9 @@ impl App {
             .arg(format!("--texture-upscale={}", s.texture_upscale))
             .stdout(Stdio::from(log.try_clone().unwrap()))
             .stderr(Stdio::from(log))
+            // Stop game asks the game to quit through this pipe.
+            .stdin(Stdio::piped())
+            .env("TOUCHHLE_QUIT_ON_STDIN", "1")
             // The launcher shows crashes itself.
             .arg("--no-error-popup");
         if s.stretch {
@@ -1042,6 +1060,9 @@ impl App {
         if !s.avatar.is_empty() && avatar.is_file() {
             cmd.env("TOUCHHLE_AVATAR", avatar);
         }
+        if !s.save_note {
+            cmd.env("TOUCHHLE_SAVE_NOTE", "0");
+        }
         if s.discord {
             cmd.env(discord::ENV, "1");
         }
@@ -1109,6 +1130,7 @@ impl App {
                 self.crash.game_started(&log_path, &s, &mp_env);
                 self.set_status(true, format!("{name} is running."));
                 self.child = Some((child, name));
+                self.stop_asked = None;
             }
             Err(e) => self.set_status(false, format!("Could not start touchHLE: {e}")),
         }
@@ -1449,9 +1471,19 @@ impl App {
             self.tab = Tab::Keybinds;
         }
         if running {
-            if ui.pill(px, 22, 110, 32, "Stop game", 0xb4403a) {
+            let stopping = self.stop_asked.is_some();
+            let label = if stopping { "Stopping..." } else { "Stop game" };
+            if ui.pill(px, 22, 110, 32, label, 0xb4403a) && !stopping {
                 if let Some((child, _)) = &mut self.child {
-                    let _ = child.kill();
+                    // Quit like closing the window does, so the game saves.
+                    let asked = child
+                        .stdin
+                        .as_mut()
+                        .is_some_and(|pipe| pipe.write_all(b"quit\n").is_ok());
+                    if !asked {
+                        let _ = child.kill();
+                    }
+                    self.stop_asked = Some(Instant::now());
                     self.crash.stop_pressed();
                 }
             }
@@ -1982,8 +2014,13 @@ impl App {
             self.set_status(true, "Restart the launcher to change its size.");
         }
         let sy = ay + 18 + 4 * ROW + 4 + 26;
-        ui.section(rx, sy, "Sound");
-        let r2 = ui.card(rx, sy + 18, colw, 1);
+        ui.section(rx, sy, "In the game");
+        let r2 = ui.card(rx, sy + 18, colw, 2);
+        ui.row(rx, r2 + ROW, colw, "Say when the game has saved", true);
+        if ui.toggle(rx, r2 + ROW, colw, self.settings.save_note) {
+            self.settings.save_note = !self.settings.save_note;
+            self.settings.save(&self.base);
+        }
         ui.row(rx, r2, colw, "Game volume", true);
         let open = self.popup.is_some_and(|p| p.0 == Popup::Volume);
         let label = format!("{}%", self.settings.volume[0]);
@@ -2000,7 +2037,7 @@ impl App {
                 Some((Popup::Volume, rx, r2, colw))
             };
         }
-        let uy = sy + 18 + ROW + 4 + 26;
+        let uy = sy + 18 + 2 * ROW + 4 + 26;
         ui.section(rx, uy, "Updates");
         let r3 = ui.card(rx, uy + 18, colw, 1);
         self.updater.draw_row(ui, rx, r3, colw);
@@ -2010,7 +2047,7 @@ impl App {
             self.settings.save(&self.base);
             self.set_status(true, "Restart the launcher to switch the glass.");
         }
-        self.draw_discord(ui, rx, sy + 18 + ROW + 4 + 26, colw);
+        self.draw_discord(ui, rx, uy + 18 + ROW + 4 + 26, colw);
     }
 
     /// Properties of the performance overlay, in a floating panel.
@@ -2942,6 +2979,7 @@ fn main() {
         modification: None,
         mp_env: Vec::new(),
         child: None,
+        stop_asked: None,
         crash: Default::default(),
         status: String::new(),
         status_ok: true,
