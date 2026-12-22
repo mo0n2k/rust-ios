@@ -28,6 +28,7 @@
 #[macro_use]
 mod log;
 mod abi;
+pub mod access; // Also used by the launcher (its cursor).
 mod achievement_test;
 mod audio;
 mod bundle;
@@ -232,6 +233,7 @@ pub fn main<T: Iterator<Item = String>>(mut args: T) -> Result<(), String> {
         log!("Warning: The bundle path has a trailing quotation mark! This often happens accidentally on Windows when tab-completing, because '\\\"' gets interpreted by Rust in the wrong way. Did you meant to write {:?}?", fixed);
     }
 
+    save_status::hold_lock();
     p2p::start(&bundle_path);
 
     let bundle_data = fs::BundleData::open_any(&bundle_path)

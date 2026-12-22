@@ -37,7 +37,7 @@ fn copy_dir(from: &Path, to: &Path) -> std::io::Result<()> {
 
 /// Replaces `to` with a copy of `from` (via a temporary folder, so a failed
 /// copy leaves `to` untouched). A missing `from` gives an empty folder.
-fn replace_dir(from: &Path, to: &Path) -> Result<(), String> {
+pub fn replace_dir(from: &Path, to: &Path) -> Result<(), String> {
     let tmp = to.with_extension("copying");
     let _ = fs::remove_dir_all(&tmp);
     if from.exists() {

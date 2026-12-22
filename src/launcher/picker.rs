@@ -20,6 +20,7 @@ pub enum Kind {
     Folder,
     /// A theme, save or other file for the Workshop page.
     Workshop,
+    SaveFolder,
 }
 
 impl Kind {
@@ -30,6 +31,7 @@ impl Kind {
             Kind::Zip => "Choose the server files (.zip)",
             Kind::Folder => "Choose the server files folder",
             Kind::Workshop => "Choose a workshop file",
+            Kind::SaveFolder => "Choose the folder for your saves",
         }
     }
     /// (description, extensions) for the filter.
@@ -38,9 +40,12 @@ impl Kind {
             Kind::Ipa => ("iOS game (*.ipa)", &["ipa"]),
             Kind::Image => ("Pictures (*.png, *.jpg)", &["png", "jpg", "jpeg"]),
             Kind::Zip => ("Zip files (*.zip)", &["zip"]),
-            Kind::Folder => ("Folders", &[]),
             Kind::Workshop => ("Workshop files", crate::workshop::EXTS),
+            Kind::Folder | Kind::SaveFolder => ("Folders", &[]),
         }
+    }
+    fn is_folder(self) -> bool {
+        matches!(self, Kind::Folder | Kind::SaveFolder)
     }
 }
 
@@ -198,7 +203,7 @@ fn pick(kind: Kind, owner: usize) -> Picked {
     unsafe {
         // Apartment threaded, as the shell's windows expect.
         let co = CoInitializeEx(null_mut(), 0x2);
-        let got = if kind == Kind::Folder {
+        let got = if kind.is_folder() {
             let mut name = vec![0u16; 260];
             let mut bi = BrowseInfo {
                 owner,
@@ -264,7 +269,7 @@ fn pick(kind: Kind, owner: usize) -> Picked {
 #[cfg(target_os = "macos")]
 fn pick(kind: Kind, _owner: usize) -> Picked {
     let quote = |s: &str| format!("\"{}\"", s.replace('\\', "\\\\").replace('"', "\\\""));
-    let what = if kind == Kind::Folder {
+    let what = if kind.is_folder() {
         format!("choose folder with prompt {}", quote(kind.title()))
     } else {
         let types = kind
@@ -313,7 +318,7 @@ fn pick(kind: Kind, _owner: usize) -> Picked {
     zenity
         .arg("--file-selection")
         .arg(format!("--title={}", kind.title()));
-    if kind == Kind::Folder {
+    if kind.is_folder() {
         zenity.arg("--directory");
     } else {
         zenity
@@ -323,7 +328,7 @@ fn pick(kind: Kind, _owner: usize) -> Picked {
     let home = std::env::var("HOME").unwrap_or_else(|_| ".".into());
     let mut kdialog = Command::new("kdialog");
     kdialog.arg("--title").arg(kind.title());
-    if kind == Kind::Folder {
+    if kind.is_folder() {
         kdialog.arg("--getexistingdirectory").arg(&home);
     } else {
         kdialog

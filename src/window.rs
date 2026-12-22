@@ -584,6 +584,7 @@ impl Window {
         // (see src/frameworks/core_animation/composition.rs). OpenGL ES is used
         // because SDL2 won't let us use more than one graphics API in the same
         // window, and we also need OpenGL ES for the app's own rendering.
+        crate::access::game_cursor();
         let mut gl_ins = create_gles1_ctx_no_parent_stack(&mut window, options);
         {
             let gl_ctx = gl_ins.make_current(&mut window);

@@ -43,6 +43,8 @@ mod scorecard;
 mod setup;
 mod shared_save;
 mod stats;
+mod sync;
+mod sync_page;
 mod textedit;
 mod themes;
 mod ui;
@@ -683,6 +685,8 @@ enum Tab {
     /// Invite links, opened from the Extras page.
     Links,
     Replays,
+    /// Save sync, opened from the Extras page.
+    Sync,
 }
 
 enum Modification {
@@ -803,6 +807,8 @@ struct App {
     news: news::News,
     updater: updater_page::Updater,
     workshop: workshop::Page,
+    /// Save sync between computers.
+    sync: sync_page::Page,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -920,6 +926,7 @@ impl App {
                     } else {
                         self.set_status(true, format!("{name} closed."));
                     }
+                    self.sync_after_game();
                 }
                 Err(_) => self.child = None,
             }
@@ -1045,6 +1052,9 @@ impl App {
         let s = self.settings.for_play();
         if id == SPICE && s.affects_progress() && self.needs_confirmation() {
             self.modification = Some(Modification::Launch);
+            return;
+        }
+        if id == SPICE && !self.sync_before_play() {
             return;
         }
         if id == SPICE && s.local_server {
@@ -1229,8 +1239,14 @@ impl App {
             use std::os::windows::process::CommandExt;
             cmd.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
         }
+        if id == SPICE {
+            self.sync.starting(&mut cmd);
+        }
         match cmd.spawn() {
             Ok(child) => {
+                if id == SPICE {
+                    self.sync.started(self.prof_active.clone());
+                }
                 self.crash.game_started(&log_path, &s, &mp_env);
                 self.set_status(true, format!("{name} is running."));
                 self.child = Some((child, name));
@@ -1337,6 +1353,7 @@ impl App {
         if self.tab != Tab::Links {
             self.links.left();
         }
+        self.sync_tick(running);
         let (w, h) = (W as i32, H as i32);
         let side = 200;
         // Margin around the floating panel, where the blurred backdrop shows.
@@ -1359,6 +1376,10 @@ impl App {
         }
         if self.modification.is_some() {
             return self.draw_modification(ui);
+        }
+        if self.sync.modal() {
+            self.draw_sync_modal(ui);
+            return ui.end_frame();
         }
         if self.premade.is_some() {
             self.draw_premade(ui);
@@ -1551,6 +1572,7 @@ impl App {
             Tab::Extras => ("Extras", "Optional features, each with its own switch"),
             Tab::Workshop => ("Workshop", "Themes and files made by players"),
             Tab::Replays => ("Replays", "Watch your levels again"),
+            Tab::Sync => ("Save sync", "The same save on each of your computers"),
             Tab::Multiplayer => ("Multiplayer", "Play online with friends, peer to peer"),
         };
         ui.canvas.text(x0, 28, 17.0, text_col(), title, true);
@@ -1676,6 +1698,7 @@ impl App {
                     None => (),
                 }
             }
+            Tab::Sync => self.draw_sync(ui, area, running),
             Tab::Multiplayer => {
                 let game = self.games.iter().find(|g| g.bundle_id == SPICE).map(|g| g.path.clone());
                 let sandbox = self.sandbox(SPICE);
@@ -3025,7 +3048,7 @@ fn draw_icon(c: &mut Canvas, tab: Tab, cx: f32, cy: f32, col: u32) {
             c.line(cx + 0.8, cy - 0.8, cx - 6.5, cy + 6.5, 3.0, col);
         }
         Tab::Friends | Tab::Workshop | Tab::Links | Tab::Replays => (), // Not in the sidebar.
-        Tab::Extras => {
+        Tab::Extras | Tab::Sync => {
             // A plus.
             c.line(cx - 6.5, cy, cx + 6.5, cy, 2.6, col);
             c.line(cx, cy - 6.5, cx, cy + 6.5, 2.6, col);
@@ -3196,6 +3219,7 @@ fn main() {
     let updater = updater_page::Updater::new(&base);
     let mut app = App {
         updater,
+        sync: sync_page::Page::new(&base),
         base,
         logo,
         settings,
@@ -3259,6 +3283,8 @@ fn main() {
     if let Some(why) = link.and_then(|l| app.links.opened(&app.base, l)) {
         app.set_status(false, why);
     }
+    app.sync_at_start();
+    extras::apply_here(&app.settings.extras);
     let mut ui = Ui::new(W, H);
     ui.canvas.see_through = see_through;
     video.text_input().start();
@@ -3344,6 +3370,8 @@ fn main() {
             match ev {
                 Event::Quit { .. } => {
                     app.settings.save(&app.base);
+                    window.hide();
+                    app.sync_finish();
                     return;
                 }
                 Event::MouseMotion { x, y, .. } => {
@@ -3477,6 +3505,8 @@ fn main() {
         }
         if app.want_quit || app.updater.wants_restart() {
             app.settings.save(&app.base);
+            window.hide();
+            app.sync_finish();
             app.updater.restart();
             return;
         }

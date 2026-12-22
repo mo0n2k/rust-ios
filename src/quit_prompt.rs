@@ -258,7 +258,7 @@ pub unsafe fn draw(gles: &mut dyn GLES, viewport: (u32, u32, u32, u32)) {
     }
     let (vw, vh) = (viewport.2 as f32, viewport.3 as f32);
     let kind = *KIND.lock().unwrap();
-    let px = (vh * 0.028).clamp(11.0, 36.0).round();
+    let px = ((vh * 0.028).clamp(11.0, 36.0) * crate::access::text_scale()).round();
     let mut pic = PICTURE.lock().unwrap();
     if pic
         .as_ref()

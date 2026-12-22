@@ -141,6 +141,8 @@ pub fn create_gles1_ctx_no_parent_stack(
     log!("Creating an OpenGL ES 1.1 context:");
     let list = if let Some(ref preference) = options.gles1_implementation {
         std::slice::from_ref(preference)
+    } else if crate::access::needs_shaders() {
+        &[GLESImplementation::GLES1OnGL2, GLESImplementation::GLES1Native]
     } else {
         GLESImplementation::GLES1_IMPLEMENTATIONS
     };
