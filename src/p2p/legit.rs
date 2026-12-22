@@ -120,6 +120,14 @@ pub fn heal(sandbox: &Path) {
     }
 }
 
+/// Removes the outside copy a test's temporary folder left behind.
+#[cfg(test)]
+pub(crate) fn forget_for_test(sandbox: &Path) {
+    if let Some((p, _)) = outside_file(sandbox) {
+        let _ = std::fs::remove_file(p);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

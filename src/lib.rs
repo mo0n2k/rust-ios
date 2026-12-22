@@ -54,6 +54,8 @@ mod options;
 pub mod p2p;
 mod perf_overlay;
 mod paths;
+#[doc(hidden)]
+pub mod records; // Also used by the launcher (Achievements page).
 mod spice_levels;
 mod stack;
 mod window;

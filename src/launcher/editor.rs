@@ -180,7 +180,7 @@ fn main_user(d: &Dictionary) -> Option<&Dictionary> {
 
 // ---------------------------------------------------------------- value helpers
 
-fn num(v: Option<&Value>) -> f64 {
+pub(crate) fn num(v: Option<&Value>) -> f64 {
     match v {
         Some(Value::Integer(i)) => i
             .as_signed()
@@ -194,7 +194,7 @@ fn num(v: Option<&Value>) -> f64 {
     }
 }
 
-fn text<'a>(d: &'a Dictionary, k: &str) -> &'a str {
+pub(crate) fn text<'a>(d: &'a Dictionary, k: &str) -> &'a str {
     d.get(k).and_then(|v| v.as_string()).unwrap_or("")
 }
 
@@ -218,7 +218,7 @@ fn put_num(u: &mut Dictionary, k: &str, v: f64) {
     u.insert(k.into(), new);
 }
 
-fn dicts<'a>(u: &'a Dictionary, k: &str) -> impl Iterator<Item = &'a Dictionary> {
+pub(crate) fn dicts<'a>(u: &'a Dictionary, k: &str) -> impl Iterator<Item = &'a Dictionary> {
     u.get(k)
         .and_then(|v| v.as_array())
         .into_iter()
@@ -437,7 +437,7 @@ fn configs(u: &Dictionary) -> Vec<Config> {
     out
 }
 
-fn mode_name(gametype: &str) -> &'static str {
+pub(crate) fn mode_name(gametype: &str) -> &'static str {
     match gametype {
         "1" => "Normal",
         "2" => "Multiplayer",
@@ -465,7 +465,7 @@ fn locations(u: &Dictionary) -> Vec<(i64, String)> {
     out
 }
 
-fn location_name(u: &Dictionary, id: i64) -> Option<String> {
+pub(crate) fn location_name(u: &Dictionary, id: i64) -> Option<String> {
     dicts(u, "tower_locations")
         .find(|l| num(l.get("id")) as i64 == id)
         .map(|l| text(l, "name").to_string())
@@ -681,7 +681,7 @@ fn upgrade_keys(u: &Dictionary) -> Vec<String> {
 // ---------------------------------------------------------------- stats string
 
 /// (key, value, byte range of the value text) for each stat.
-fn parse_stats(s: &str) -> Vec<(String, f64, std::ops::Range<usize>)> {
+pub(crate) fn parse_stats(s: &str) -> Vec<(String, f64, std::ops::Range<usize>)> {
     let b = s.as_bytes();
     let mut out = vec![];
     let mut i = 0;
@@ -718,7 +718,23 @@ fn parse_stats(s: &str) -> Vec<(String, f64, std::ops::Range<usize>)> {
     out
 }
 
+/// The career counters: text from the old server, or the game's dictionary.
+pub(crate) fn stats(u: &Dictionary) -> Vec<(String, f64)> {
+    match u.get("stats") {
+        Some(Value::Dictionary(d)) => d.iter().map(|(k, v)| (k.clone(), num(Some(v)))).collect(),
+        Some(Value::String(s)) => parse_stats(s).into_iter().map(|(k, v, _)| (k, v)).collect(),
+        _ => vec![],
+    }
+}
+
 fn set_stat(u: &mut Dictionary, key: &str, v: f64) -> Result<(), String> {
+    if let Some(d) = u.get_mut("stats").and_then(|s| s.as_dictionary_mut()) {
+        if !d.contains_key(key) {
+            return Err(format!("There is no stat called {key} in this save."));
+        }
+        put_num(d, key, v);
+        return Ok(());
+    }
     let s = text(u, "stats").to_string();
     let Some((_, _, r)) = parse_stats(&s).into_iter().find(|(k, _, _)| k == key) else {
         return Err(format!("There is no stat called {key} in this save."));
@@ -1196,9 +1212,9 @@ pub fn load(sandbox: &Path) -> Result<Vec<Section>, String> {
     // 7. Stats
     out.push(Section {
         name: STATS.into(),
-        fields: parse_stats(text(u, "stats"))
+        fields: stats(u)
             .into_iter()
-            .map(|(k, v, _)| Field {
+            .map(|(k, v)| Field {
                 id: format!("stat:{k}"),
                 label: stat_label(&k),
                 detail: format!("Career stat {k}. Some medals check these counts."),
@@ -1706,6 +1722,16 @@ mod tests {
             .filter(|(k, _)| is_user_key(k))
             .map(|(_, v)| v.into_dictionary().unwrap())
             .collect()
+    }
+
+    #[test]
+    fn stats_kept_as_a_dictionary() {
+        let counts = Dictionary::from_iter([("GamesWon", Value::Real(2.0))]);
+        let mut u = Dictionary::from_iter([("stats", Value::Dictionary(counts))]);
+        assert_eq!(stats(&u), [("GamesWon".to_string(), 2.0)]);
+        set_stat(&mut u, "GamesWon", 9.0).unwrap();
+        assert_eq!(stats(&u), [("GamesWon".to_string(), 9.0)]);
+        assert!(set_stat(&mut u, "nope", 1.0).is_err());
     }
 
     #[test]

@@ -11,6 +11,7 @@
 #![allow(non_snake_case)]
 #![windows_subsystem = "windows"]
 
+mod achievements;
 mod assets;
 mod avatar;
 mod dirs;
@@ -21,7 +22,9 @@ mod keybinds;
 mod multiplayer;
 mod profiles;
 mod save;
+mod scorecard;
 mod setup;
+mod stats;
 mod ui;
 
 use sdl2::event::{Event, WindowEvent};
@@ -576,6 +579,7 @@ fn scan_games(base: &Path, apps_dir: &str) -> Vec<Game> {
 #[derive(PartialEq, Clone, Copy)]
 enum Tab {
     Library,
+    Achievements,
     Settings,
     Customise,
     Debug,
@@ -646,6 +650,8 @@ struct App {
     assets: assets::Page,
     /// First-time setup guide, while it is open.
     setup: Option<setup::Setup>,
+    /// Achievements page (medals, records, friends' score cards).
+    achievements: achievements::Page,
     /// Hotkeys page (in-game keyboard shortcuts).
     keybinds: keybinds::Page,
     /// Multiplayer page (server browser, hosting), and the variables the
@@ -834,6 +840,7 @@ impl App {
         let sandbox = self.sandbox(SPICE);
         self.save_info = save::Info::read(&sandbox);
         self.editor.reload(&sandbox);
+        self.achievements.refresh();
         let profile = profiles::Profiles::new(&self.base, SPICE, sandbox).active();
         self.backups = save::list_backups(&self.base.join("save-backups"), &profile);
         self.backup_ask = None;
@@ -1202,6 +1209,7 @@ impl App {
         let nav = [
             (Some("Games"), Tab::Library, "Library"),
             (None, Tab::Multiplayer, "Multiplayer"),
+            (None, Tab::Achievements, "Achievements"),
             (Some("Emulator"), Tab::Settings, "Settings"),
             (None, Tab::Keybinds, "Hotkeys"),
             (Some("Look"), Tab::Customise, "Customise"),
@@ -1230,7 +1238,7 @@ impl App {
             );
             if clicked {
                 self.tab = tab;
-                if matches!(tab, Tab::Debug | Tab::Editor) {
+                if matches!(tab, Tab::Debug | Tab::Editor | Tab::Achievements) {
                     self.refresh_save();
                 }
             }
@@ -1293,6 +1301,7 @@ impl App {
         let cw = w - m - x0 - 14;
         let (title, sub) = match self.tab {
             Tab::Library => ("Library", "Your games"),
+            Tab::Achievements => ("Achievements", "Medals, records and friends"),
             Tab::Settings => ("Settings", "How games run"),
             Tab::Customise => ("Customise", "Colours and profile picture"),
             Tab::Debug => ("Debug", "Patches and quick save changes"),
@@ -1380,6 +1389,12 @@ impl App {
                     self.assets
                         .draw(ui, area, &self.base.clone(), game.as_deref())
                 {
+                    self.set_status(ok, msg);
+                }
+            }
+            Tab::Achievements => {
+                let (base, sandbox) = (self.base.clone(), self.sandbox(SPICE));
+                if let Some((ok, msg)) = self.achievements.draw(ui, area, &base, &sandbox) {
                     self.set_status(ok, msg);
                 }
             }
@@ -2583,6 +2598,12 @@ fn draw_icon(c: &mut Canvas, tab: Tab, cx: f32, cy: f32, col: u32) {
                 );
             }
         }
+        Tab::Achievements => {
+            // A medal: two ribbons over a disc.
+            c.line(cx - 4.5, cy - 7.0, cx - 1.0, cy - 1.0, 2.2, col);
+            c.line(cx + 4.5, cy - 7.0, cx + 1.0, cy - 1.0, 2.2, col);
+            c.ring(cx, cy + 3.0, 4.5, 2.0, col);
+        }
         Tab::Settings => {
             for k in 0..8 {
                 let a = k as f32 * std::f32::consts::PI / 4.0;
@@ -2794,6 +2815,7 @@ fn main() {
         avatar_msg: None,
         editor: Default::default(),
         assets: Default::default(),
+        achievements: Default::default(),
         setup: first_run.then(Default::default),
     };
     app.load_avatar();

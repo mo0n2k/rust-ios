@@ -89,6 +89,7 @@ Built for this fork by [mo0n2k](https://github.com/mo0n2k), on top of upstream t
 * A Server files page that downloads or imports the level and costume files, and can share them with friends as a mirror.
 * A first-time setup guide: add and check the IPA, get the server files, basic settings and the first save.
 * A save editor: player name, level, XP and rank (kept in step), spice, every medal tier with typed counts, levels, upgrades, towers, outfits and stats, with search, quick actions, and Apply and Revert.
+* An Achievements page: medals with their progress, best scores per level, and score cards to compare with friends. Only legit saves can record scores and export cards.
 * A Debug page with typed level, max friend power and Upgrades yard, unlock-everything switches, and more.
 * A Help page with a searchable guide to every feature.
 
