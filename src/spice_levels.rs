@@ -40,6 +40,10 @@ static OFFLINE_REQ_SEL: AtomicU32 = AtomicU32::new(0);
 static INTRO_START_SEL: AtomicU32 = AtomicU32::new(0);
 /// `-[TDServer modLevelWon:]`, the offline answer to a level win.
 static LEVEL_WON_SEL: AtomicU32 = AtomicU32::new(0);
+/// `-[TDServer modGiveMedal:]`, the offline answer to medals being earned.
+static GIVE_MEDAL_SEL: AtomicU32 = AtomicU32::new(0);
+/// `-[TDServer modSetStats:]`, the offline answer to saving the career counters.
+static SET_STATS_SEL: AtomicU32 = AtomicU32::new(0);
 static INTRO_DONE_SEL: AtomicU32 = AtomicU32::new(0);
 static LOBBY_JOIN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 /// "Reset progress" logs the player out and in again. Offline, the new
@@ -207,6 +211,8 @@ pub fn install(objc: &crate::objc::ObjC) {
         ("facebookButtonPressed", &FACEBOOK_SEL),
         ("rewardForPost:", &REWARD_SEL),
         ("modLevelWon:", &LEVEL_WON_SEL),
+        ("modGiveMedal:", &GIVE_MEDAL_SEL),
+        ("modSetStats:", &SET_STATS_SEL),
     ] {
         if let Some(sel) = objc.lookup_selector(name) {
             slot.store(sel_bits(sel), Ordering::Relaxed);
@@ -357,7 +363,26 @@ pub fn on_message(env: &mut Environment, receiver: id, selector: SEL) -> SEL {
         let params: id = crate::abi::GuestArg::from_regs(&env.cpu.regs()[2..3]);
         let regs = *env.cpu.regs();
         if params != nil {
-            award_star(env, receiver, params);
+            award_star(env, params);
+            record_win(env, params);
+        }
+        *env.cpu.regs_mut() = regs;
+        return selector;
+    }
+    if bits == SET_STATS_SEL.load(Ordering::Relaxed) && class_is(env, receiver, "TDServer") {
+        let params: id = crate::abi::GuestArg::from_regs(&env.cpu.regs()[2..3]);
+        let mut regs = *env.cpu.regs();
+        if let Some(fixed) = stats_as_dictionary(env, params) {
+            crate::abi::GuestArg::to_regs(fixed, &mut regs[2..3]);
+        }
+        *env.cpu.regs_mut() = regs;
+        return selector;
+    }
+    if bits == GIVE_MEDAL_SEL.load(Ordering::Relaxed) && class_is(env, receiver, "TDServer") {
+        let params: id = crate::abi::GuestArg::from_regs(&env.cpu.regs()[2..3]);
+        let regs = *env.cpu.regs();
+        if params != nil {
+            record_medals(env, params);
         }
         *env.cpu.regs_mut() = regs;
         return selector;
@@ -401,7 +426,7 @@ pub fn on_message(env: &mut Environment, receiver: id, selector: SEL) -> SEL {
 /// The server answered a perfect win (`star` = 1) by adding the level's
 /// config id to `userData.earnedStars`, which the map reads to draw a star on
 /// beaten levels. The offline handler ignores it, so record it here.
-fn award_star(env: &mut Environment, server: id, params: id) {
+fn award_star(env: &mut Environment, params: id) {
     if number(env, params, "star") == 0.0 {
         return;
     }
@@ -411,7 +436,7 @@ fn award_star(env: &mut Environment, server: id, params: id) {
         return;
     }
     let config: id = msg![env; config description];
-    let player: id = msg![env; server player];
+    let player: id = msg_class![env; TDSession player];
     if player == nil {
         return;
     }
@@ -436,6 +461,99 @@ fn award_star(env: &mut Environment, server: id, params: id) {
         "Spice Bandits: perfect win on config {}, star earned",
         ns_string::to_rust_string(env, config)
     );
+}
+
+/// The career counters (games won per mode, towers built...) are sent as JSON
+/// text. The server gave them back as a dictionary; the offline handler puts
+/// the text itself in the save, which the game can't read, so every match
+/// started counting from zero and the medals that add up over many games
+/// could never be earned. Returns the request with a dictionary instead.
+fn stats_as_dictionary(env: &mut Environment, params: id) -> Option<id> {
+    if params == nil {
+        return None;
+    }
+    let key = get_static_str(env, "stats");
+    let text: id = msg![env; params objectForKey:key];
+    let string_class: id = msg_class![env; NSString class];
+    if text == nil || !msg![env; text isKindOfClass:string_class] {
+        return None;
+    }
+    // The game's JSON writer leaves a NUL after every token.
+    let text = ns_string::to_rust_string(env, text).replace('\0', "");
+    let counts: serde_json::Value = serde_json::from_str(&text).ok()?;
+    let dict: id = msg_class![env; NSMutableDictionary dictionary];
+    for (name, n) in counts.as_object()? {
+        let n = n.as_f64()?;
+        let n: id = msg_class![env; NSNumber numberWithDouble:n];
+        let name = ns_string::from_rust_string(env, name.clone());
+        () = msg![env; dict setObject:n forKey:name];
+        crate::objc::release(env, name);
+    }
+    let fixed: id = msg_class![env; NSMutableDictionary dictionaryWithDictionary:params];
+    () = msg![env; fixed setObject:dict forKey:key];
+    Some(fixed)
+}
+
+/// Keeps the best score per level for the launcher's Achievements page. The
+/// score is the match's XP, which the game also sent to its leaderboards.
+fn record_win(env: &mut Environment, params: id) {
+    let config = number(env, params, "configid");
+    let score = number(env, params, "xp");
+    if config < 1.0 || score < 0.0 {
+        return;
+    }
+    match crate::records::level_won(&crate::p2p::sandbox_dir(), config as u32, score as u64) {
+        Ok(best) => {
+            log!(
+                "Spice Bandits: won config {} with a score of {}{}",
+                config,
+                score,
+                if best { ", a new best" } else { "" }
+            );
+        }
+        Err(e) => {
+            log!("Spice Bandits: win on config {} not recorded: {}", config, e);
+        }
+    }
+}
+
+/// Notes when medals are earned for the first time. Runs before the game adds
+/// them, so the save still says which ones the player had.
+fn record_medals(env: &mut Environment, params: id) {
+    let player: id = msg_class![env; TDSession player];
+    let user_data: id = if player == nil { nil } else { msg![env; player userData] };
+    let key = get_static_str(env, "medals");
+    let list: id = msg![env; params objectForKey:key];
+    if user_data == nil || list == nil {
+        return;
+    }
+    let list: id = msg![env; list description];
+    let list = ns_string::to_rust_string(env, list).into_owned();
+    // An empty array until the first medal, then index -> times earned.
+    let held: id = msg![env; user_data objectForKey:key];
+    let dict_class: id = msg_class![env; NSDictionary class];
+    let held = if held != nil && msg![env; held isKindOfClass:dict_class] { held } else { nil };
+    let mut new = vec![];
+    for medal in list.split('|').filter_map(|m| m.trim().parse::<u32>().ok()) {
+        let key = ns_string::from_rust_string(env, medal.to_string());
+        let times: id = if held == nil { nil } else { msg![env; held objectForKey:key] };
+        let times: i32 = if times == nil { 0 } else { msg![env; times intValue] };
+        crate::objc::release(env, key);
+        if times == 0 && !new.contains(&medal) {
+            new.push(medal);
+        }
+    }
+    if new.is_empty() {
+        return;
+    }
+    match crate::records::medals_earned(&crate::p2p::sandbox_dir(), &new) {
+        Ok(()) => {
+            log!("Spice Bandits: medals earned for the first time: {:?}", new);
+        }
+        Err(e) => {
+            log!("Spice Bandits: could not note the medals' date: {}", e);
+        }
+    }
 }
 
 fn number(env: &mut Environment, dict: id, key: &'static str) -> f32 {

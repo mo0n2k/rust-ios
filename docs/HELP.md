@@ -62,6 +62,7 @@ The defaults are a good start: HD rendering at 2x, texture upscaling at 2x, 60 f
 The left side lists the pages. The box at the bottom left shows the selected game and the save being played; click it to switch saves.
 
 * **Library**: your games, the selected game's version and settings, **Refresh library** and **Open games folder**. For Spice Bandits 1.14 it also notes which levels the version includes. **News** shows the project's latest updates: a dot marks the ones you haven't opened, and the last ones stay readable offline. Turn it off with **Settings > News on the Library page**; then nothing is downloaded for it.
+* **Achievements**: your medals, best scores and friends' score cards. See **Achievements and score cards**.
 * **Settings**: how games run. Display, window, folders, launcher size, sound, the see-through glass and updates.
 * **Customise**: the launcher's colours.
 * **Debug**: game patches, save backups and quick save changes (level, spice, upgrade points, unlocks).
@@ -291,6 +292,26 @@ Offline, the multiplayer modes' lobby opens with you in the first slot, but ther
 * **Medals** reward feats such as kill chains, building lots of one tower family, using spells, winning in each mode and finishing waves early. Many come in bronze, silver and gold, and they give XP.
 * **Stars**: a perfect win puts a star on that level on the map. The fork records these offline, as later versions of the game did.
 * **Debug > Stars on every beaten level** puts a star on every level you have beaten.
+
+## Achievements and score cards
+
+The **Achievements** page only reads your save, so you can open it while the game runs. The game saves when a level ends; click the page again to refresh it.
+
+* **Medals**: all 78, with a count for the ones that add up over many games, such as "18 of 30". Medals for a single game (such as kill chains) have no count, because the game doesn't keep one. A medal shows its date only if you earned it with this version or later. Older versions lost these counts after every match, so they may start low.
+* **Records**: the levels you have beaten, your stars, and your best score on each level and mode. The score is the XP you earned in that match, medals and the Career builder bonus included. It is the number the game sent to its old leaderboards. The game doesn't store it, so scores start with your first win on this version.
+* **Friends**: compares your score card with your friends' cards, side by side.
+
+**Swap cards with friends**
+
+1. Press **Export my card**. The folder with your card opens. Send that file to a friend.
+2. Press **Friends' cards folder** and put the cards you got in there.
+3. Press **Refresh**. A file that can't be used is listed at the bottom with the reason.
+
+A card holds your player name in the game, your medal, star and win totals, and your best scores. It holds nothing else about you. To remove a friend, delete their file from the folder.
+
+**Only legit play counts.** A save that is marked as modified (save editor or progression cheats) still sees its own medals and records, but it can't record new scores or export a card. Nothing on this page removes the mark.
+
+**Cards are unverified.** There is no server to check a score. A card that was damaged or casually edited is refused, but this program's source is public, so someone determined can make a fake card. Compare with people you trust.
 
 ## Recovered levels and costumes
 
