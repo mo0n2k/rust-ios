@@ -42,6 +42,15 @@ pub const EXTRAS: &[Extra] = &[Extra {
     choices: &[],
     default: 1,
     original: Some(0),
+}, Extra {
+    key: "translate_game",
+    group: "Language",
+    label: "Translate the game",
+    note: "Menus, towers and hints, in the launcher's language",
+    env: touchHLE::lang::GAME_ENV,
+    choices: &[],
+    default: 0,
+    original: Some(0),
 }];
 
 /// Features with a page of their own: (name, page).

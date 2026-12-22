@@ -20,6 +20,9 @@
 //! - Cards drawn by hand: `ui.canvas.glass_card(x, y, w, h, r)`.
 //! - Highlights for nav items and list rows: `ui.highlight(x, y, w, h, r,
 //!   selected)` fades hover/selection in and out and returns whether hovered.
+//! - Text is translated where it is drawn (see src/lang.rs): pass English.
+//!   For names, file names and anything a player typed use `text_raw`, or
+//!   `lang::raw(&name)` where a widget takes the text.
 //! - Smooth animation: values ease with frame time. While
 //!   `ui.animating()` is true, redraw every ~16 ms instead of waiting 250 ms
 //!   for the next event.
@@ -27,8 +30,10 @@
 use crate::picker::{self, Picked, Picker};
 use crate::textedit::{self, Caret, EditEv, Rules};
 use rusttype::{point, Font, Scale};
+use std::borrow::Cow;
 use std::collections::HashMap;
 use std::time::Instant;
+use touchHLE::lang;
 
 /// The colours the Customise tab can change: accent, content panel,
 /// sidebar (window glass) and cards. Read them with the functions below.
@@ -237,6 +242,8 @@ pub struct Canvas {
     clips: Vec<(i32, i32, i32, i32)>,
     /// Draw nothing behind the panels, for a window that blurs the desktop.
     pub see_through: bool,
+    /// The cards drawn this frame: a translation has to fit in its card.
+    cards: Vec<(i32, i32, i32, i32)>,
 }
 
 fn blend(dst: u32, src: u32, a: f32) -> u32 {
@@ -363,6 +370,7 @@ impl Canvas {
             clip: (0, 0, w as i32, h as i32),
             clips: Vec::new(),
             see_through: false,
+            cards: Vec::new(),
         }
     }
 
@@ -510,6 +518,7 @@ impl Canvas {
 
     /// Copies the cached blurred backdrop to the canvas, or clears to window_col().
     pub fn draw_backdrop(&mut self) {
+        self.cards.clear();
         if self.see_through {
             // Fully transparent: the window's blur shows the desktop here.
             self.buf.fill(0);
@@ -778,6 +787,9 @@ impl Canvas {
 
     /// A translucent card with a faint lit edge.
     pub fn glass_card(&mut self, x: i32, y: i32, w: i32, h: i32, r: i32) {
+        if lang::active() {
+            self.cards.push((x, y, x + w, y + h));
+        }
         let a = if self.see_through { SEE_CARD_ALPHA } else { CARD_ALPHA };
         self.round_rect_a(x, y, w, h, r, card(), a);
         self.border_impl(x, y, w, h, r, EDGE_ALPHA, |_| edge());
@@ -934,26 +946,68 @@ impl Canvas {
     }
 
     pub fn text_width(&self, size: f32, s: &str, bold: bool) -> i32 {
-        let font = if bold { &self.bold } else { &self.regular };
-        let scale = Scale::uniform(size);
-        let w = font
-            .layout(s, scale, point(0.0, 0.0))
-            .last()
-            .map(|g| g.position().x + g.unpositioned().h_metrics().advance_width)
-            .unwrap_or(0.0);
-        w.ceil() as i32
+        self.raw_width(size, &lang::tr(s), bold)
     }
 
-    /// Splits `s` into lines no wider than `w` (breaking at spaces).
+    /// The width of text that is not translated.
+    pub fn raw_width(&self, size: f32, s: &str, bold: bool) -> i32 {
+        let font = if bold { &self.bold } else { &self.regular };
+        lang::width(font, s, Scale::uniform(size)).ceil() as i32
+    }
+
+    /// `s` translated, in a size and length that fit in `max` pixels. English
+    /// stays as it is. Draw the result with `text_raw`.
+    fn fit<'a>(&self, size: f32, s: &'a str, bold: bool, max: i32) -> (Cow<'a, str>, f32) {
+        let t = lang::tr(s);
+        if matches!(t, Cow::Borrowed(_)) {
+            return (t, size);
+        }
+        let w = self.raw_width(size, &t, bold);
+        if w <= max || max <= 0 {
+            return (t, size);
+        }
+        // Up to a sixth smaller, then cut off.
+        let size = (size * max as f32 / w as f32).max(size * 0.84);
+        let mut t = t.into_owned();
+        if self.raw_width(size, &t, bold) > max {
+            while t.pop().is_some() {
+                let cut = format!("{}\u{2026}", t.trim_end());
+                if self.raw_width(size, &cut, bold) <= max {
+                    t = cut;
+                    break;
+                }
+            }
+        }
+        (Cow::Owned(t), size)
+    }
+
+    /// How much room a translation has at (x, y): to the edge of its card, or
+    /// of what can be drawn on.
+    fn room(&self, x: i32, y: i32) -> i32 {
+        let card = self
+            .cards
+            .iter()
+            .filter(|c| x >= c.0 && x < c.2 && y >= c.1 && y < c.3)
+            .map(|c| c.2)
+            .min();
+        card.unwrap_or(i32::MAX).min(self.clip.2) - 8 - x
+    }
+
+    /// Splits `s` into lines no wider than `w` (breaking at spaces, or
+    /// between the letters of a script that has none).
     pub fn wrap_lines(&self, size: f32, s: &str, w: i32) -> Vec<String> {
+        let s = lang::tr(s);
         let mut lines: Vec<String> = Vec::new();
         let mut cur = String::new();
         for word in s.split(' ') {
-            let next = if cur.is_empty() { word.to_string() } else { format!("{cur} {word}") };
-            if !cur.is_empty() && self.text_width(size, &next, false) > w {
-                lines.push(std::mem::replace(&mut cur, word.to_string()));
-            } else {
-                cur = next;
+            for (i, part) in wrap_parts(word).into_iter().enumerate() {
+                let space = if i == 0 && !cur.is_empty() { " " } else { "" };
+                let next = format!("{cur}{space}{part}");
+                if !cur.is_empty() && self.raw_width(size, &next, false) > w {
+                    lines.push(std::mem::replace(&mut cur, part.to_string()));
+                } else {
+                    cur = next;
+                }
             }
         }
         if !cur.is_empty() {
@@ -967,7 +1021,7 @@ impl Canvas {
     pub fn text_wrapped(&mut self, x: i32, y: i32, w: i32, size: f32, c: u32, s: &str, line_h: i32) -> i32 {
         let lines = self.wrap_lines(size, s, w);
         for (i, l) in lines.iter().enumerate() {
-            self.text(x, y + i as i32 * line_h, size, c, l, false);
+            self.text_raw(x, y + i as i32 * line_h, size, c, l, false);
         }
         lines.len() as i32 * line_h
     }
@@ -975,20 +1029,19 @@ impl Canvas {
     /// The x of every caret position in `s` (one per char, then the end),
     /// for placing the caret and the selection in a text box.
     pub fn caret_stops(&self, size: f32, s: &str) -> Vec<i32> {
-        let scale = Scale::uniform(size);
-        let mut stops: Vec<i32> = self
-            .regular
-            .layout(s, scale, point(0.0, 0.0))
-            .map(|g| g.position().x.round() as i32)
-            .collect();
+        let mut stops: Vec<i32> =
+            lang::layout(&self.regular, s, Scale::uniform(size), point(0.0, 0.0))
+                .iter()
+                .map(|g| g.position().x.round() as i32)
+                .collect();
         if stops.len() != s.chars().count() {
             // One glyph per char is expected; measure the slow way if not.
             stops = s
                 .char_indices()
-                .map(|(b, _)| self.text_width(size, &s[..b], false))
+                .map(|(b, _)| self.raw_width(size, &s[..b], false))
                 .collect();
         }
-        stops.push(self.text_width(size, s, false));
+        stops.push(self.raw_width(size, s, false));
         stops
     }
 
@@ -997,9 +1050,41 @@ impl Canvas {
         self.text_a(x, y, size, c, s, bold, 1.0)
     }
 
-    /// Text with an overall opacity. Coverage gets a light gamma lift so
-    /// light text on dark glass looks smooth rather than thin.
+    /// Text that is never translated: names, file names, logs, typed text.
+    pub fn text_raw(&mut self, x: i32, y: i32, size: f32, c: u32, s: &str, bold: bool) -> i32 {
+        self.raw_text_a(x, y, size, c, s, bold, 1.0)
+    }
+
+    /// Text in at most `max` pixels, if it is a translation.
+    #[allow(clippy::too_many_arguments)]
+    fn text_fit(&mut self, x: i32, y: i32, max: i32, size: f32, c: u32, s: &str, bold: bool) -> i32 {
+        let (t, small) = self.fit(size, s, bold, max);
+        self.text_raw(x, y + ((size - small) / 2.0) as i32, small, c, &t, bold)
+    }
+
+    /// Text with an overall opacity.
+    #[allow(clippy::too_many_arguments)]
     pub fn text_a(
+        &mut self,
+        x: i32,
+        y: i32,
+        size: f32,
+        c: u32,
+        s: &str,
+        bold: bool,
+        alpha: f32,
+    ) -> i32 {
+        if !lang::active() {
+            return self.raw_text_a(x, y, size, c, s, bold, alpha);
+        }
+        let (t, size) = self.fit(size, s, bold, self.room(x, y));
+        self.raw_text_a(x, y, size, c, &t, bold, alpha)
+    }
+
+    /// The drawing of all text. Coverage gets a light gamma lift so
+    /// light text on dark glass looks smooth rather than thin.
+    #[allow(clippy::too_many_arguments)]
+    fn raw_text_a(
         &mut self,
         x: i32,
         y: i32,
@@ -1021,7 +1106,7 @@ impl Canvas {
             let ascent = font.v_metrics(scale).ascent.round();
             // Sub-pixel x start keeps kerning; y snapped to the pixel grid
             // keeps baselines crisp.
-            for g in font.layout(s, scale, point(x as f32, y as f32 + ascent)) {
+            for g in lang::layout(&font, s, scale, point(x as f32, y as f32 + ascent)) {
                 if let Some(bb) = g.pixel_bounding_box() {
                     g.draw(|gx, gy, v| {
                         if v > 0.0 {
@@ -1032,7 +1117,7 @@ impl Canvas {
                 }
             }
         }
-        self.text_width(size, s, bold)
+        self.raw_width(size, s, bold)
     }
 
     /// Text vertically centred in a row starting at y.
@@ -1044,6 +1129,29 @@ impl Canvas {
         let w = self.text_width(size, s, bold);
         self.text(cx - w / 2, y, size, c, s, bold);
     }
+}
+
+/// Splits a word where a line may break inside it: after each letter of a
+/// script without spaces, but not before a closing mark.
+fn wrap_parts(word: &str) -> Vec<&str> {
+    let mut parts = Vec::new();
+    let mut from = 0;
+    let mut wide = false;
+    for (i, c) in word.char_indices() {
+        let closing = "\u{3001}\u{3002}\u{ff0c}\u{ff0e}\u{ff01}\u{ff1f}\u{ff09}\u{ff1a}\u{300d}\u{30fc}".contains(c);
+        if i > from && (wide || lang::is_wide(c)) && !closing && !is_hangul(c) {
+            parts.push(&word[from..i]);
+            from = i;
+        }
+        wide = lang::is_wide(c) && !is_hangul(c);
+    }
+    parts.push(&word[from..]);
+    parts
+}
+
+/// Korean has spaces between its words.
+fn is_hangul(c: char) -> bool {
+    ('\u{ac00}'..='\u{d7a3}').contains(&c)
 }
 
 /// A drop-down that is open; its list is drawn on top at the end of a frame.
@@ -1136,6 +1244,9 @@ pub struct Ui {
     /// Eased values and the frame they were last used (stale ones are
     /// pruned so scrolling lists don't grow the map forever).
     anims: HashMap<u64, (f32, u32)>,
+    /// Where the control in a row starts, and the frame it was drawn in, so
+    /// that a translated label stops before it.
+    row_ends: HashMap<u64, (i32, u32)>,
     frame: u32,
     scrolls: HashMap<u32, Scroll>,
     scroll_stack: Vec<ScrollFrame>,
@@ -1178,6 +1289,7 @@ impl Ui {
             drag: None,
             wheel: 0,
             anims: HashMap::new(),
+            row_ends: HashMap::new(),
             frame: 0,
             scrolls: HashMap::new(),
             scroll_stack: Vec::new(),
@@ -1317,8 +1429,9 @@ impl Ui {
 
     /// Small grey uppercase heading above a card.
     pub fn section(&mut self, x: i32, y: i32, title: &str) {
+        let title = lang::raw(&lang::upper(&lang::tr(title)));
         self.canvas
-            .text(x + 2, y, 11.0, section_col(), &title.to_uppercase(), true);
+            .text(x + 2, y, 11.0, section_col(), &title, true);
     }
 
     /// A card holding `rows` rows. Returns the y of the first row.
@@ -1359,21 +1472,37 @@ impl Ui {
         let st = self.anims.get(&self.pos_key(3, x, y)).map(|e| e.0).unwrap_or(0.0);
         let idle = mix(muted(), text_col(), 0.4);
         let col = mix(if hov { text_col() } else { idle }, text_col(), st);
-        self.canvas.row_text(x + 40, y, h, col, label, active);
+        let ty = y + (h - FONT as i32) / 2;
+        self.canvas
+            .text_fit(x + 40, ty, w - 46, FONT, col, label, active);
         self.clicked(x, y, w, h)
     }
 
     /// A row label; returns true if the whole row was clicked.
     pub fn row(&mut self, x: i32, y: i32, w: i32, label: &str, enabled: bool) -> bool {
-        self.canvas.row_text(
+        // The control comes after the label: use where it was last frame.
+        let end = match self.row_ends.get(&self.pos_key(40, x, y)) {
+            Some(e) if self.frame.wrapping_sub(e.1) < 2 => e.0 - 8,
+            _ => x + w - 14,
+        };
+        self.canvas.text_fit(
             x + 18,
-            y,
-            ROW,
+            y + (ROW - FONT as i32) / 2,
+            end - x - 18,
+            FONT,
             if enabled { text_col() } else { dim() },
             label,
             false,
         );
         enabled && self.clicked(x, y, w, ROW)
+    }
+
+    /// Notes that the control in the row at (x, y) starts at `start`.
+    fn row_end(&mut self, x: i32, y: i32, start: i32) {
+        if lang::active() {
+            let k = self.pos_key(40, x, y);
+            self.row_ends.insert(k, (start, self.frame));
+        }
     }
 
     /// A clickable row with a ">" on the right (an action).
@@ -1387,10 +1516,11 @@ impl Ui {
             self.canvas
                 .round_rect_a(x + 4, y + 1, w - 8, ROW - 2, 7, card_hover(), 0.85 * t);
         }
-        self.canvas.row_text(
+        self.canvas.text_fit(
             x + 18,
-            y,
-            ROW,
+            y + (ROW - FONT as i32) / 2,
+            w - 18 - 32,
+            FONT,
             if !enabled { dim() } else { text_col() },
             label,
             false,
@@ -1413,6 +1543,7 @@ impl Ui {
         let (tw, th) = (34, 18);
         let tx = x + w - tw - 18;
         let ty = y + (ROW - th) / 2;
+        self.row_end(x, y, tx);
         let t = smooth(self.anim(self.pos_key(4, tx, ty), on as u8 as f32, 16.0));
         let hov = self.hover_t(x, y, w, ROW);
         let c = &mut self.canvas;
@@ -1448,6 +1579,7 @@ impl Ui {
     ) -> Option<usize> {
         let (sw, bw) = (120, 52);
         let sx = x + w - 18 - bw - 12 - sw;
+        self.row_end(x, y, sx);
         let cy = y + ROW / 2;
         let (mx, _) = self.mouse;
         if self.clicked(sx - 8, y, sw + 16, ROW) {
@@ -1511,6 +1643,7 @@ impl Ui {
         };
         let cw = 180;
         let cx = x + w - 18 - cw;
+        self.row_end(x, y, cx);
         let open = self.combo.as_ref().is_some_and(|c| c.id == id);
         let ht = self.hover_t(cx, y + 4, cw, ROW - 8);
         let t = if open { 1.0 } else { ht };
@@ -1525,7 +1658,7 @@ impl Ui {
             .get(picked.unwrap_or(current))
             .map(|s| s.as_str())
             .unwrap_or("");
-        c.row_text(cx + 11, y, ROW, text_col(), shown, false);
+        c.text_fit(cx + 11, y + (ROW - FONT as i32) / 2, cw - 34, FONT, text_col(), shown, false);
         c.chevron(
             (cx + cw - 14) as f32,
             y as f32 + ROW as f32 / 2.0,
@@ -1648,6 +1781,7 @@ impl Ui {
         let fh = 30;
         let fy = y + (ROW - fh) / 2;
         let set_x = fx - 50;
+        self.row_end(x, y, fx);
         let focused = self.focus == Some(id) && enabled;
         let max = if digits { 9 } else { 24 };
         let allow = move |c: char| if digits { c.is_ascii_digit() } else { !c.is_control() };
@@ -1699,8 +1833,8 @@ impl Ui {
         if focused {
             self.draw_edit(left, avail, ty, fy, fh, FONT, true);
         } else {
-            let vw = c.text_width(FONT, value, false);
-            c.text(
+            let vw = c.raw_width(FONT, value, false);
+            c.text_raw(
                 fx + fw - 12 - vw,
                 ty,
                 FONT,
@@ -1717,13 +1851,14 @@ impl Ui {
                 accent()
             };
             c.round_rect_a(set_x, fy, 42, fh, fh / 2, col, set_t);
-            let sw = c.text_width(12.0, "Set", true);
-            c.text_a(
+            let (set, size) = c.fit(12.0, "Set", true, 38);
+            let sw = c.raw_width(size, &set, true);
+            c.raw_text_a(
                 set_x + (42 - sw) / 2,
                 fy + (fh - 12) / 2 - 1,
-                12.0,
+                size,
                 on_color(accent()),
-                "Set",
+                &set,
                 true,
                 set_t,
             );
@@ -1832,7 +1967,7 @@ impl Ui {
             let (sa, sb) = (origin + stops[a], origin + stops[b]);
             c.fill_rect_a(sa, top + 6, sb - sa, h - 12, accent(), 0.4);
         }
-        c.text(origin, ty, size, text_col(), &self.buffer, false);
+        c.text_raw(origin, ty, size, text_col(), &self.buffer, false);
         c.fill_rect(origin + stops[pos], top + 7, 1, h - 14, text_col());
         c.pop_clip();
     }
@@ -1874,7 +2009,7 @@ impl Ui {
         if focused {
             self.draw_edit(left, avail, y + 8, y, h, 13.0, false);
         } else {
-            c.text(x + 10, y + 8, 13.0, dim(), placeholder, false);
+            c.text_fit(x + 10, y + 8, avail, 13.0, dim(), placeholder, false);
         }
         submit
     }
@@ -1907,13 +2042,14 @@ impl Ui {
         c.border_impl(x, y, w, h, r, 0.35, |dy| {
             mix(mix(color, 0xffffff, 0.45), color, dy as f32 / 8.0)
         });
-        let tw = c.text_width(FONT, label, true);
-        c.text(
+        let (label, size) = c.fit(FONT, label, true, w - 12);
+        let tw = c.raw_width(size, &label, true);
+        c.text_raw(
             x + (w - tw) / 2,
-            y + (h - FONT as i32) / 2,
-            FONT,
+            y + (h - size as i32) / 2,
+            size,
             on_color(color),
-            label,
+            &label,
             true,
         );
         self.clicked(x, y, w, h)
@@ -2128,9 +2264,9 @@ impl Ui {
         } else {
             c.push_clip(tx - 1, y, avail + 2, h);
             if text.is_empty() {
-                c.text(tx, ty, 13.0, dim(), placeholder, false);
+                c.text_fit(tx, ty, avail, 13.0, dim(), placeholder, false);
             } else {
-                c.text(tx, ty, 13.0, text_col(), &text, false);
+                c.text_raw(tx, ty, 13.0, text_col(), &text, false);
             }
             c.pop_clip();
         }
@@ -2212,9 +2348,9 @@ impl Ui {
         } else {
             c.push_clip(tx - 1, y, avail + 2, h);
             if text.is_empty() {
-                c.text(tx, y + 8, 13.0, dim(), placeholder, false);
+                c.text_fit(tx, y + 8, avail, 13.0, dim(), placeholder, false);
             } else {
-                c.text(tx, y + 8, 13.0, text_col(), &text, false);
+                c.text_raw(tx, y + 8, 13.0, text_col(), &text, false);
             }
             c.pop_clip();
         }
@@ -2483,6 +2619,9 @@ impl Ui {
         while self.scroll_stack.pop().is_some() {
             self.canvas.pop_clip();
         }
+        if self.frame % 120 == 0 && self.row_ends.len() > 512 {
+            self.row_ends.clear();
+        }
         if self.frame % 120 == 0 && self.anims.len() > 512 {
             let f = self.frame;
             self.anims.retain(|_, e| f.wrapping_sub(e.1) < 60);
@@ -2511,12 +2650,13 @@ impl Ui {
             if selected {
                 c.circle_a((x + w - 16) as f32, oy as f32 + 14.0, 3.0, accent(), t);
             }
-            c.text_a(
+            let (o, size) = c.fit(13.0, o, selected, w - 38);
+            c.raw_text_a(
                 x + 14,
                 oy + 7,
-                13.0,
+                size,
                 if selected { accent() } else { text_col() },
-                o,
+                &o,
                 selected,
                 t,
             );

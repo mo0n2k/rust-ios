@@ -353,6 +353,29 @@ pub const CLASSES: ClassExports = objc_classes! {
     let mut font = font;
     let mut text = text;
 
+    // Translated here (not only when drawing), so that it can be made to fit.
+    let translation = crate::lang::game(&to_rust_string(env, text));
+    let (adjusts_font_size, minimum_scale_factor) = if translation.is_some() {
+        (true, 0.6)
+    } else {
+        (adjusts_font_size, minimum_scale_factor)
+    };
+    if let Some(t) = &translation {
+        text = from_rust_string(env, t.to_string());
+        autorelease(env, text);
+        let point_size: CGFloat = msg![env; font pointSize];
+        let mut size = point_size;
+        while !single_line && size > point_size * 0.6 {
+            let limit = CGSize { width: bounds.size.width, height: 100000.0 };
+            let needed: CGSize = msg![env; text sizeWithFont:font constrainedToSize:limit];
+            if needed.height <= bounds.size.height {
+                break;
+            }
+            size -= 0.5;
+            font = msg![env; font fontWithSize:size];
+        }
+    }
+
     if single_line {
         let size: CGSize = msg![env; text sizeWithFont:font];
         // Shrink to fit, as UIKit does for adjustsFontSizeToFitWidth.

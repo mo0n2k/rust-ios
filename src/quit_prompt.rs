@@ -142,12 +142,8 @@ struct Picture {
 static PICTURE: Mutex<Option<Picture>> = Mutex::new(None);
 
 fn text_w(t: &str, px: f32) -> f32 {
-    use rusttype::{point, Scale};
-    font()
-        .layout(t, Scale::uniform(px), point(0.0, 0.0))
-        .last()
-        .map(|g| g.position().x + g.unpositioned().h_metrics().advance_width)
-        .unwrap_or(0.0)
+    use rusttype::Scale;
+    crate::lang::width(font(), &crate::lang::tr(t), Scale::uniform(px))
 }
 
 /// The panel as premultiplied RGBA, with its button boxes.
@@ -210,7 +206,7 @@ fn render(kind: Kind, px: f32) -> Picture {
     let mut text = |t: &str, x: f32, top: f32, size: f32, c: [f32; 3], a: f32| {
         let scale = Scale::uniform(size);
         let base = top + font.v_metrics(scale).ascent;
-        for g in font.layout(t, scale, point(x, base)) {
+        for g in crate::lang::layout(font, &crate::lang::tr(t), scale, point(x, base)) {
             let Some(bb) = g.pixel_bounding_box() else {
                 continue;
             };

@@ -25,6 +25,7 @@ mod first_save;
 mod friends_page;
 mod help;
 mod keybinds;
+mod language;
 mod multiplayer;
 mod news;
 mod picker;
@@ -131,6 +132,8 @@ struct Settings {
     save_note: bool,
     /// The optional features on the Extras page.
     extras: extras::Choices,
+    /// A code from [touchHLE::lang::LANGUAGES], or "" for the system's.
+    language: String,
     /// Original mode: play without any extras. The switches keep their values;
     /// see [Settings::for_play].
     original: bool,
@@ -198,6 +201,7 @@ impl Default for Settings {
             news: true,
             save_note: true,
             extras: extras::Choices::default(),
+            language: String::new(),
             original: false,
             discord: false,
         }
@@ -297,6 +301,7 @@ impl Settings {
                 "news" => s.news = b,
                 "save_note" => s.save_note = b,
                 k if s.extras.load_line(k, &v) => (),
+                "language" => s.language = v,
                 "original" => s.original = b,
                 "discord" => s.discord = b,
                 k if s.keys.load_line(k, &v) => (),
@@ -365,6 +370,7 @@ impl Settings {
         let text = format!("{text}news={}\n", b(self.news));
         let text = format!("{text}save_note={}\n", b(self.save_note));
         let text = format!("{text}{}", self.extras.save_lines());
+        let text = format!("{text}language={}\n", self.language);
         let text = format!("{text}original={}\n", b(self.original));
         let text = format!("{text}discord={}\n", b(self.discord));
         let _ = fs::write(Self::path(base), text);
@@ -1144,6 +1150,7 @@ impl App {
             cmd.env("TOUCHHLE_SAVE_NOTE", "0");
         }
         cmd.envs(s.extras.env());
+        cmd.env(touchHLE::lang::ENV, touchHLE::lang::code());
         if s.discord {
             cmd.env(discord::ENV, "1");
         }
@@ -1593,7 +1600,12 @@ impl App {
         let area = (x0, 92, cw, h - 92 - 56);
         match self.tab {
             Tab::Library => self.draw_library(ui, area),
-            Tab::Settings => self.draw_settings(ui, area),
+            Tab::Settings => {
+                let (x, y, w, h) = area;
+                let off = ui.scroll_area(1992, x, y, w + 12, h, 730);
+                self.draw_settings(ui, (x, y - off, w, h));
+                ui.end_scroll_area();
+            }
             Tab::Customise => self.draw_customise(ui, area),
             Tab::Debug => self.draw_debug(ui, area, running),
             Tab::Friends => self.draw_friends(ui, area),
@@ -2062,6 +2074,7 @@ impl App {
             self.settings.save_note = !self.settings.save_note;
             changed = true;
         }
+        self.draw_language(ui, x0, gy + 18 + ROW + 4 + 26, colw);
         {
             let s = &mut self.settings;
             ui.row(x0, r, colw, "Display", true);
@@ -3035,6 +3048,7 @@ fn main() {
     let base = dirs::data_dir();
     let first_run = setup::first_run(&Settings::path(&base));
     let settings = Settings::load(&base);
+    touchHLE::lang::set(&settings.language);
     for (i, c) in settings.theme.iter().enumerate() {
         set_theme_color(i, *c);
     }

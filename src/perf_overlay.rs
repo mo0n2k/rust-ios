@@ -463,7 +463,7 @@ impl Canvas {
 
     fn text(&mut self, text: &str, x: f32, baseline: f32, px: f32, c: [f32; 3], a: f32) {
         let scale = rusttype::Scale::uniform(px);
-        for g in font().layout(text, scale, rusttype::point(x, baseline)) {
+        for g in crate::lang::layout(font(), text, scale, rusttype::point(x, baseline)) {
             let Some(bb) = g.pixel_bounding_box() else {
                 continue;
             };
@@ -490,11 +490,7 @@ impl Canvas {
 
 fn text_width(text: &str, px: f32) -> f32 {
     let scale = rusttype::Scale::uniform(px);
-    font()
-        .layout(text, scale, rusttype::point(0.0, 0.0))
-        .last()
-        .map(|g| g.position().x + g.unpositioned().h_metrics().advance_width)
-        .unwrap_or(0.0)
+    crate::lang::width(font(), text, scale)
 }
 
 /// The rate alone, in a small rounded box (the classic counter).
@@ -517,6 +513,7 @@ fn render_compact(o: &FpsOverlay, s: &Snapshot) -> Picture {
 /// nothing to say.
 pub fn save_note(o: &FpsOverlay) -> Option<Picture> {
     let (text, warning, opacity) = crate::save_status::note()?;
+    let text = &*crate::lang::tr(text);
     let px = (o.scale.max(1.0) * 5.0).round();
     let vm = font().v_metrics(rusttype::Scale::uniform(px));
     let (pad_x, pad_y, dot) = ((px * 0.7).round(), (px * 0.4).round(), px * 0.42);

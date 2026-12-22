@@ -46,6 +46,7 @@ pub mod hotkey_actions; // Also used by the launcher (Keybinds page).
 mod hotkeys;
 #[doc(hidden)]
 pub mod image; // Also used by the launcher (game icons).
+pub mod lang; // Also used by the launcher (translations).
 mod libc;
 mod licenses;
 mod mach_o;

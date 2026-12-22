@@ -264,6 +264,7 @@ impl App {
             "It takes about two minutes. You can skip it and change everything later.",
             false,
         );
+        self.draw_language(ui, x0, y0 + 330 + 22, w);
     }
 
     /// Returns whether a game is ready (Next is highlighted).

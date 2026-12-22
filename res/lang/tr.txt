@@ -1,0 +1,1078 @@
+# tr: the launcher, then (after [game]) the game. How it works: src/lang.rs
+Profile == Profil
+Medals == Madalyalar
+Records == Rekorlar
+Friends == Arkadaşlar
+{n} of {n} medals == {1} / {2} madalya
+{n} of {n} levels beaten, {n} {t} == {1} / {2} seviye geçildi, {3} {4}
+Modified save: it can't record new results or export a score card. == Değiştirilmiş kayıt: yeni skor kaydedemez ve kart dışa aktaramaz.
+The records file was changed by hand, so it isn't used. New results start a new one. == Rekor dosyası elle değiştirildiği için kullanılmıyor. Yeni sonuçlar yenisini oluşturur.
+All == Tümü
+Earned == Kazanılan
+Not yet == Eksik
+No medals yet. == Henüz madalya yok.
+Every medal is earned. == Tüm madalyalar sende.
+Bronze == Bronz
+Silver == Gümüş
+Gold == Altın
+Special == Özel
+Earned {s} == Kazanıldı: {1}
+{n} times == {1} kez
+{n} of {n} == {1} / {2}
+Export my card == Kartımı dışa aktar
+Your score card is in the folder that just opened. Send it to a friend. == Kartın az önce açılan klasörde. Bir arkadaşına gönder.
+Friends' cards folder == Arkadaş kartları
+Refresh == Yenile
+Read the friends' score cards again. == Arkadaş kartları yeniden okundu.
+Put friends' cards in the folder, then press Refresh. Cards are unverified: anyone determined can fake one. == Arkadaş kartlarını klasöre koy, sonra Yenile'ye bas. Kontrol edilmezler: kararlı biri sahtesini yapabilir.
+You == Sen
+No friends' cards yet. == Henüz arkadaş kartı yok.
+Not used: {s} ({t}) == Kullanılmadı: {1} ({2})
+Win a level and it shows up here. == Bir seviye kazan, burada görünür.
+Star == Yıldız
+Best score {n} == En iyi skor: {1}
+1 win == 1 galibiyet
+{n} wins == {1} galibiyet
+{s}, {t} recorded == {1}, {2}
+Beaten, no score recorded == Geçildi, kayıtlı skor yok
+That path has no file name. == Bu yolda dosya adı yok.
+Could not make the games folder {s}: {t} == Oyun klasörü {1} oluşturulamadı: {2}
+Could not copy it into {s}: {t} == {1} konumuna kopyalanamadı: {2}
+Could not finish the copy: {t} == Kopyalama bitirilemedi: {1}
+Still copying the last game. == Son oyun hâlâ kopyalanıyor.
+Copying the game... == Oyun kopyalanıyor...
+Added {s} to the library. == {1} kitaplığa eklendi.
+Copied, but that file is not a readable game. == Kopyalandı, ama bu dosya okunabilir bir oyun değil.
+Could not open the game: {t} == Oyun açılamadı: {1}
+The .ipa is not readable: {t} == .ipa okunamıyor: {1}
+Could not read the file list: {t} == Dosya listesi okunamadı: {1}
+The game's data names no server files. == Oyunun verileri sunucu dosyası belirtmiyor.
+Stopped. == Durduruldu.
+No tditems or tdlevels files were found there. == Orada tditems veya tdlevels dosyası bulunamadı.
+Could not open it: {t} == Açılamadı: {1}
+That file is not a zip. Pick a folder or a .zip. == Bu dosya zip değil. Bir klasör veya .zip seç.
+Nothing is at that path. == Bu yolda hiçbir şey yok.
+Port {n} is not free ({s}). == {1} numaralı port boş değil ({2}).
+Add the game first: its data lists the files. == Önce oyunu ekle: dosya listesi onun verilerinde.
+Checking the server files... == Sunucu dosyaları kontrol ediliyor...
+You have all the server files ({s}) == Tüm sunucu dosyaları sende ({1})
+No server files yet == Henüz sunucu dosyası yok
+{n} of {n} server files are damaged == {1} / {2} sunucu dosyası bozuk
+{n} of {n} server files are missing, {n} damaged == {1} / {2} sunucu dosyası eksik, {3} bozuk
+{n} of {n} server files are missing == {1} / {2} sunucu dosyası eksik
+A download or import is already running. == Bir indirme veya içe aktarma zaten sürüyor.
+Add Spice Bandits to the library first: its data lists the files. == Önce Spice Bandits'i kitaplığa ekle: dosya listesi onun verilerinde.
+Downloading {n} files... == {1} dosya indiriliyor...
+Importing server files... == Sunucu dosyaları içe aktarılıyor...
+{n} of {n} files ok{s} == {1} / {2} dosya tamam{3}
+{n} of {n} files == {1} / {2} dosya
+Every file the game lists is here. == Oyunun listelediği tüm dosyalar burada.
+{n} files the game lists are still missing. == Oyunun listelediği {1} dosya hâlâ eksik.
+Stop == Durdur
+Clear == Temizle
+Nothing running == Çalışan bir şey yok
+Files that are already here and whole are kept. == Zaten burada ve sağlam olan dosyalar korunur.
+Zips are checked entry by entry, pictures by == Zipler tek tek, resimler başlıklarına bakılarak
+their header. Failed files are retried. == kontrol edilir. Başarısız dosyalar yeniden denenir.
+Game server files == Oyun sunucusu dosyaları
+Downloading... {n}% == İndiriliyor... %{1}
+Download game assets (about 120 MB) == Oyun dosyalarını indir (yaklaşık 120 MB)
+Download game assets == Oyun dosyalarını indir
+Check == Kontrol et
+Download == İndir
+Open server files folder == Sunucu dosyaları klasörünü aç
+Import == İçe aktar
+Use local folder or zip == Yerel klasör veya zip kullan
+Zip... == Zip...
+Folder... == Klasör...
+Download sources == İndirme kaynakları
+1. The game's own servers == 1. Oyunun kendi sunucuları
+{n}. Your mirror == {1}. Yansın
+Add == Ekle
+Up to four mirrors: remove one first. == En fazla dört yansı: önce birini kaldır.
+A mirror address starts with http:// or https:// == Yansı adresi http:// veya https:// ile başlar
+Host asset mirror == Dosya yansısı sun
+Share my files == Dosyalarımı paylaş
+Stopped sharing the server files. == Sunucu dosyalarının paylaşımı durdu.
+Reach == Erişim
+Home network == Ev ağı
+Internet == İnternet
+Port == Port
+Pick a port from 1024 to 65535. == 1024 ile 65535 arasında bir port seç.
+Sharing the server files. == Sunucu dosyaları paylaşılıyor.
+this computer's address == bu bilgisayarın adresi
+Friends at home: http://{t}:{n} == Evdeki arkadaşlar: http://{1}:{2}
+once port {n} is forwarded on your router. == {1} numaralı port yönlendiricide açıldığında.
+{n} files sent so far. == Şimdiye dek {1} dosya gönderildi.
+Off. Friends add your address as a mirror. == Kapalı. Arkadaşlar adresini yansı olarak ekler.
+Internet mode shows your IP address to whoever == İnternet modu IP adresini bağlanan herkese gösterir
+connects and shares the game developer's files. == ve oyun geliştiricisinin dosyalarını paylaşır.
+The launcher never opens router or firewall ports. == Launcher hiçbir zaman port açmaz.
+Only devices on your home network can connect. == Yalnızca ev ağındaki cihazlar bağlanabilir.
+Sharing hands out the game developer's files. == Paylaşım, oyun geliştiricisinin dosyalarını dağıtır.
+Original {s} server == Asıl {1} sunucusu
+Costume items and previews: the game's own URLs == Kostümler ve önizlemeler: oyunun kendi adresleri
+Level ZIPs: the game's own URLs == Seviye ZIP'leri: oyunun kendi adresleri
+Costume items and previews; {n} game URLs point here == Kostümler ve önizlemeler; {1} oyun adresi burayı gösteriyor
+Level ZIPs (same names as the level server) == Seviye ZIP'leri (sunucudakiyle aynı adlar)
+Your mirror == Yansın
+Added by you: tditems/ and tdlevels/ == Senin eklediğin: tditems/ ve tdlevels/
+Your local mirror == Yerel yansın
+Sharing == Paylaşılıyor
+2017 menu art == 2017 menü görselleri
+Art from a later game version; you supply it, no download == Daha sonraki sürümün görselleri; sen sağlarsın, indirilmez
+Not on the list == Listede yok
+Sources == Kaynaklar
+Opened {t} == {1} açıldı
+Opened the 2017 art folder. == 2017 görselleri klasörü açıldı.
+{n} files in the folder == Klasörde {1} dosya
+No folder yet == Henüz klasör yok
+{n} listed, {n} installed == {1} listede, {2} yüklü
+Add the game to count files == Dosyaları saymak için oyunu ekle
+Checking == Kontrol ediliyor
+Online == Çevrimiçi
+No answer == Yanıt yok
+The game files and art are not part of this launcher or its source code. == Oyun dosyaları ve görselleri bu launcher'ın veya kaynak kodunun parçası değildir.
+The game's data names the original servers; the launcher tries them, then S3, then mirrors. == Oyunun verileri asıl sunucuları belirtir; launcher önce onları, sonra S3'ü, sonra yansıları dener.
+Could not read it: {t} == Okunamadı: {1}
+Not a picture this can read (use PNG or JPG). == Bu resim okunamıyor (PNG veya JPG kullan).
+The picture is empty. == Resim boş.
+The computer ran out of memory for the game. == Bilgisayarda oyun için bellek kalmadı.
+The emulator hit a serious error and shut itself down. == Emülatörde ciddi bir hata oldu ve kendini kapattı.
+The emulator itself crashed. == Emülatörün kendisi çöktü.
+The system stopped the game, usually because memory ran out. == Sistem oyunu durdurdu, genellikle bellek bittiği için.
+The game could not start: a system file it needs is missing. == Oyun başlayamadı: gereken bir sistem dosyası eksik.
+The emulator hit an error it could not recover from. == Emülatör, kurtulamadığı bir hatayla karşılaştı.
+The game could not start. == Oyun başlayamadı.
+The game closed by itself with error {s}. == Oyun {1} hatasıyla kendi kendine kapandı.
+The game file is missing or damaged. Copy your Spice Bandits 1.14 IPA into the games folder again. == Oyun dosyası eksik veya bozuk. Spice Bandits 1.14 IPA dosyanı oyun klasörüne yeniden kopyala.
+The graphics driver is too old: the game needs OpenGL 2.1. Install the newest driver for your graphics card. == Ekran kartı sürücüsü çok eski: oyuna OpenGL 2.1 gerekiyor. Kartın için en yeni sürücüyü yükle.
+Close other programs, or lower HD rendering and Texture upscaling on the Settings page. == Diğer programları kapat veya Ayarlar'da HD çizimi ve Doku büyütmeyi düşür.
+The game filled its own memory, which can happen after a long session. Start it again. == Oyun kendi belleğini doldurdu, uzun bir oturumdan sonra olabilir. Yeniden başlat.
+No sound output was found. Connect or switch on speakers or headphones, then start the game again. == Ses çıkışı bulunamadı. Hoparlör veya kulaklık bağla ya da aç, sonra oyunu yeniden başlat.
+Some of the launcher's files are missing or damaged. Unpack the whole download again into the same folder. == Launcher'ın bazı dosyaları eksik veya bozuk. İndirdiğin dosyanın tamamını aynı klasöre yeniden çıkar.
+The launcher's folder can't be written to. Move it somewhere like your Documents folder, and check the disk isn't full. == Launcher klasörüne yazılamıyor. Onu örneğin Belgeler'e taşı ve diskin dolu olmadığına bak.
+Unpack the whole download again, and install your system's updates. == İndirdiğin dosyanın tamamını yeniden çıkar ve sistem güncellemelerini yükle.
+This is a bug in the launcher, not your PC. Please send a report with Report on GitHub. == Bu launcher'daki bir hata, bilgisayarındaki değil. Lütfen GitHub'da bildir ile rapor gönder.
+Turn off overlays such as RivaTuner, Steam or Discord, and update your graphics driver. == RivaTuner, Steam veya Discord gibi kaplamaları kapat ve ekran kartı sürücünü güncelle.
+{t} crashed == {1} çöktü
+The launcher == Launcher
+It hit an error last time and had to close. == Geçen sefer bir hata oldu ve kapanmak zorunda kaldı.
+Could not copy it. The report is also in the logs folder, as the newest crash file. == Kopyalanamadı. Rapor günlük klasöründe de var: en yeni crash dosyası.
+Likely fix: {t} == Olası çözüm: {1}
+There is no known fix for this yet. A report helps to get it fixed. == Bunun henüz bilinen bir çözümü yok. Rapor, düzeltmeye yardım eder.
+The report == Rapor
+Names, folders and addresses are taken out. Nothing is sent unless you do it. == Adlar, klasörler ve adresler çıkarıldı. Sen göndermedikçe hiçbir şey gönderilmez.
+Report on GitHub == GitHub'da bildir
+The report is copied. Paste it into the page that opened, then submit it there. == Rapor kopyalandı. Açılan sayfaya yapıştır ve orada gönder.
+Copy report == Raporu kopyala
+Copied. == Kopyalandı.
+Open logs folder == Günlük klasörünü aç
+Close == Kapat
+Show what I'm playing == Ne oynadığımı göster
+Other people on Discord can see your level and wave. == Discord'daki diğer kişiler seviyeni ve dalganı görebilir.
+Not available in this version yet. == Bu sürümde henüz yok.
+Locked == Kilitli
+Unlocked == Açık
+Beaten == Geçildi
+Player == Oyuncu
+Levels == Seviyeler
+Upgrades yard == Geliştirme avlusu
+Towers == Kuleler
+Outfits and items == Kıyafetler ve eşyalar
+Stats == İstatistikler
+Everything else == Diğer her şey
+No save yet: play the game once first. == Henüz kayıt yok: önce oyunu bir kez oyna.
+The save file is not in the expected format. == Kayıt dosyası beklenen biçimde değil.
+Could not write the save: {t} == Kayıt yazılamadı: {1}
+The save has no player data yet. == Kayıtta henüz oyuncu verisi yok.
+"{s}" is not a number. == "{1}" bir sayı değil.
+This field needs a number. == Bu alana sayı gerekiyor.
+This field is an on/off switch. == Bu alan bir aç/kapa anahtarı.
+Normal == Normal
+Multiplayer == Çok oyunculu
+Sudden death == Ani ölüm
+Co-op == Birlikte
+Camps == Kamplar
+Air attack == Hava saldırısı
+Other == Diğer
+Location {n} == Konum {1}
+Shop price: {n} spice. == Dükkân fiyatı: {1} baharat.
+Needs player level {n}. == Oyuncu seviyesi {1} gerekir.
+Body == Beden
+Hat == Şapka
+Slot {n} == Yuva {1}
+whole number == tam sayı
+Tutorial tip {n} already shown == Öğretici ipucu {1} gösterildi
+Map location {s} visited == Haritadaki {1} konumu ziyaret edildi
+Last use time of {s} magic == {1} büyüsünün son kullanımı
+Last location played == Son oynanan konum
+Gift spice amount == Hediye baharat
+Special ability == Özel yetenek
+Special ability since == Özel yetenek başlangıcı
+Last game score == Son oyunun skoru
+Active == Etkin
+Server timestamp == Sunucu saati
+Save slot == Kayıt yuvası
+XP multiplier == XP çarpanı
+Multiplayer room == Çok oyunculu odası
+Show ads == Reklamları göster
+First start == İlk başlangıç
+Guest player (built-in server logic off) == Misafir oyuncu (sunucu mantığı kapalı)
+Guest ping sent == Misafir pingi gönderildi
+Rate the game prompt shown == Oylama isteği gösterildi
+Version rated == Oylanan sürüm
+Last user id == Son kullanıcı kimliği
+Login token == Giriş anahtarı
+Device id == Cihaz kimliği
+User id == Kullanıcı kimliği
+Game Center id == Game Center kimliği
+Facebook id == Facebook kimliği
+Crystal id == Crystal kimliği
+{s} can't take that kind of value. == {1} bu tür bir değer alamaz.
+Player name == Oyuncu adı
+Shown in the career screen. == Kariyer ekranında görünür.
+Player level == Oyuncu seviyesi
+1 to 999. Also sets XP to the start of that level and the rank (a new rank every 5 levels). Going up adds one upgrade point per level. == 1 ile 999 arası. XP'yi o seviyenin başına ve rütbeyi de ayarlar (her 5 seviyede yeni rütbe). Yükselmek seviye başına bir geliştirme puanı ekler.
+Experience points (XP) == Deneyim puanı (XP)
+Total XP. The level and rank follow it. == Toplam XP. Seviye ve rütbe buna bağlıdır.
+Rank == Rütbe
+The rank title only; normally it follows the level. == Yalnızca rütbe adı; normalde seviyeye bağlıdır.
+Spice == Baharat
+The premium currency, spent in the shop. == Dükkânda harcanan özel para.
+Upgrade points == Geliştirme puanları
+Points to spend in the Upgrades yard. == Geliştirme avlusunda harcanacak puanlar.
+Money == Para
+Stored money value. == Kayıtlı para miktarı.
+XP into this level == Bu seviyedeki XP
+XP to the next level == Sonraki seviyeye XP
+Worked out from XP. == XP'den hesaplanır.
+Worth {n} XP. == {1} XP değerinde.
+Secret medal. == Gizli madalya.
+Number of times earned (0 = not earned). == Kaç kez kazanıldı (0 = kazanılmadı).
+Bronze for all == Tümüne bronz
+Silver and below for all == Tümüne gümüş ve altı
+Every medal (max) == Tüm madalyalar (en çok)
+Clear all medals == Tüm madalyaları sil
+Modes: {s}. Unlocked opens it (marking the level before it beaten if needed); Beaten wins every mode. == Modlar: {1}. Açık, seviyeyi açar (gerekirse öncekini geçilmiş sayar); Geçildi, tüm modları kazanır.
+Unlock all (unbeaten) == Tümünü aç (geçilmemiş)
+Beat all == Tümünü geç
+Lock all but the first == İlki dışında tümünü kilitle
+Opens at player level {n}. == Oyuncu seviyesi {1} olunca açılır.
+Level 0 to {n}; stored as {n} points. == Seviye 0 ile {1} arası; {2} puan olarak kaydedilir.
+Set by the number of active friends, read only. == Etkin arkadaş sayısına bağlı, yalnızca okunur.
+Max all == Tümünü en yükseğe çıkar
+Reset all == Tümünü sıfırla
+Unlock all == Tümünün kilidini aç
+Lock all == Tümünü kilitle
+Career stat {s}. Some medals check these counts. == Kariyer istatistiği {1}. Bazı madalyalar bu sayılara bakar.
+A medal count can't be negative. == Madalya sayısı eksi olamaz.
+Medal {s} earned {n} time(s). == {1} madalyası {2} kez kazanıldı.
+Medal {s} removed. == {1} madalyası kaldırıldı.
+Unknown level {s}. == Bilinmeyen seviye: {1}.
+Pick Locked, Unlocked or Beaten. == Kilitli, Açık veya Geçildi seç.
+Level {n} == Seviye {1}
+{s}: unbeaten, but it stays open because its unlock also opens other content. == {1}: geçilmedi, ama başka içerikleri de açtığı için açık kalıyor.
+{s} is now locked. == {1} artık kilitli.
+{s} is now open and not beaten. == {1} artık açık ve geçilmemiş.
+{s} is now beaten in every mode. == {1} artık tüm modlarda geçildi.
+Friend Power depends on friends and can't be changed. == Arkadaş gücü arkadaşlara bağlıdır, değiştirilemez.
+{s} is now level {n} ({n} points). == {1} artık seviye {2} ({3} puan).
+{s} can't be changed here. == {1} burada değiştirilemez.
+The player name must be text. == Oyuncu adı metin olmalı.
+The player name can't be empty. == Oyuncu adı boş olamaz.
+Player name is now {s}. == Oyuncu adı artık {1}.
+You are now level {n}. == Artık {1}. seviyedesin.
+XP is now {n} (level {n}). == XP artık {1} (seviye {2}).
+Unknown rank. == Bilinmeyen rütbe.
+Pick a rank. == Bir rütbe seç.
+Rank is now {s}. == Rütbe artık {1}.
+This is worked out from XP; change XP instead. == Bu XP'den hesaplanır; XP'yi değiştir.
+Every medal family is now at bronze. == Tüm madalyalar artık bronz.
+Every medal family now has bronze and silver. == Tüm madalyalar artık bronz ve gümüş.
+Every medal is now awarded, every tier. == Tüm madalyalar her derecede verildi.
+All medals removed. == Tüm madalyalar kaldırıldı.
+Every level is now beaten in every mode. == Tüm seviyeler her modda geçildi.
+Every level is open. A level opens when the one before it is beaten, so those count as beaten. == Tüm seviyeler açık. Bir seviye, önceki geçilince açılır; bu yüzden onlar geçilmiş sayılır.
+Every level is locked except the first. == İlki dışında tüm seviyeler kilitli.
+Every Upgrades yard skill is now level {n}. == Geliştirme avlusundaki tüm beceriler artık seviye {1}.
+Every Upgrades yard skill is back to level 0. == Geliştirme avlusundaki tüm beceriler seviye 0'a döndü.
+Every {t} is unlocked. == Tümü açıldı: {1}.
+Every {t} is locked. == Tümü kilitlendi: {1}.
+Upgrades == Geliştirmeler
+Outfits == Kıyafetler
+The save editor only knows Spice Bandits saves. == Kayıt düzenleyici yalnızca Spice Bandits kayıtlarını tanır.
+Search every value == Tüm değerlerde ara
+Apply == Uygula
+Revert == Geri al
+1 change == 1 değişiklik
+{n} changes == {1} değişiklik
+No changes == Değişiklik yok
+Quick actions == Hızlı işlemler
+Nothing matches that search. == Aramaya uyan bir şey yok.
+This save has nothing in this section. == Bu kayıtta bu bölüm için bir şey yok.
+Changes dropped. The save was not touched. == Değişiklikler bırakıldı. Kayda dokunulmadı.
+On == Açık
+Off == Kapalı
+read only == salt okunur
+That is not a number. == Bu bir sayı değil.
+Close the game first: it would write over these changes. == Önce oyunu kapat: bu değişikliklerin üzerine yazar.
+Saved {n} of {n}; one failed: {t} == {1} / {2} kaydedildi; biri başarısız: {3}
+{t} A backup was made first. == {1} Önce yedek alındı.
+Saved {n} changes. A backup was made first. == {1} değişiklik kaydedildi. Önce yedek alındı.
+In a level == Seviyede
+Show what is in the next waves == Sonraki dalgalarda ne olduğunu göster
+Language == Dil
+Translate the game == Oyunu çevir
+Menus, towers and hints, in the launcher's language == Menüler, kuleler ve ipuçları launcher'ın dilinde
+More == Daha fazla
+The game's new player data was not found. == Oyunun yeni oyuncu verileri bulunamadı.
+The game's new player data is not in the expected format. == Oyunun yeni oyuncu verileri beklenen biçimde değil.
+Could not make the save: {t} == Kayıt oluşturulamadı: {1}
+Outfit == Kıyafet
+Skills == Beceriler
+Eyes == Gözler
+Costume == Kostüm
+Pants == Pantolon
+Coat == Ceket
+Left hand == Sol el
+Right hand == Sağ el
+Belt == Kemer
+Tie == Kravat
+Extra == Ek
+Max == En çok
+Min == En az
+Randomise == Rastgele
+Random name == Rastgele ad
+Randomise names == Rastgele adlar
+Could not save the friends: {t} == Arkadaşlar kaydedilemedi: {1}
+Back == Geri
+Show in game == Oyunda göster
+Undo == Geri al
+Undone. == Geri alındı.
+Everyone == Herkes
+No friends yet. Add one on the left. == Henüz arkadaş yok. Soldan bir tane ekle.
+Level {n}, {t} == Seviye {1}, {2}
+Add friend ({n} of {n}) == Arkadaş ekle ({1} / {2})
+{n} friends is the most. == En fazla {1} arkadaş.
+Name == Ad
+Duplicate == Çoğalt
+Remove == Kaldır
+Removed {s}. == {1} kaldırıldı.
+Shows as {n}%. == %{1} olarak görünür.
+Shown as online in the friends lists. == Arkadaş listelerinde çevrimiçi görünür.
+1 to {n}. Rank: {s}. == 1 ile {1} arası. Rütbe: {2}.
+Level == Seviye
+Shown on the main menu. Sets the level too. == Ana menüde görünür. Seviyeyi de ayarlar.
+Towers built == Yapılan kuleler
+Career total. == Kariyer toplamı.
+Creeps killed == Öldürülen düşmanlar
+Money spent == Harcanan para
+Tower development == Kule gelişimi
+Location progress == Konum ilerlemesi
+Play the game once first: these come from the save. == Önce oyunu bir kez oyna: bunlar kayıttan gelir.
+None == Yok
+Search help == Yardımda ara
+{n} topics == {1} konu
+No matches == Sonuç yok
+1 topic matches == 1 konu uyuyor
+{n} topics match == {1} konu uyuyor
+Collapse all == Tümünü daralt
+Expand all == Tümünü genişlet
+Nothing in the guide matches that search. == Rehberde aramaya uyan bir şey yok.
+Building == İnşa
+Selected tower == Seçili kule
+Game == Oyun
+Magic == Büyü
+Overlays (every game) == Kaplamalar (tüm oyunlar)
+Return == Enter
+Enter == Enter
+Shortcuts work while a level is being played. Click a key, then press the new one. == Kısayollar seviye oynanırken çalışır. Bir tuşa tıkla, sonra yenisine bas.
+Esc cancels · right-click a key to clear it · changed keys are highlighted == Esc iptal eder · tuşu silmek için sağ tıkla · değişen tuşlar vurgulanır
+Reset to defaults == Varsayılana dön
+All keys are back to their defaults. == Tüm tuşlar varsayılana döndü.
+Cmd+Q quits the game, like closing its window. In a level it asks first. == Cmd+Q, pencereyi kapatmak gibi oyundan çıkar. Seviyedeyken önce sorar.
+Ctrl+Q (or Alt+F4) quits the game, like closing its window. In a level it asks first. == Ctrl+Q (veya Alt+F4), pencereyi kapatmak gibi oyundan çıkar. Seviyedeyken önce sorar.
+Press a key... == Bir tuşa bas...
+{t} has no key now. == {1} artık tuşsuz.
+Default: {s} == Varsayılan: {1}
+{s} was already used by {t}, which now has no key. == {1} zaten {2} için kullanılıyordu, onun artık tuşu yok.
+Automatic == Otomatik
+Madagascar's 15:00 clock normally ends the level before the last waves. With this on, the level ends when all waves are cleared. == Madagaskar'ın 15:00 saati genellikle son dalgalardan önce seviyeyi bitirir. Bu açıkken seviye tüm dalgalar bitince sona erer.
+Infinite tower range on: every tower hits bandits anywhere on the map. The range circle keeps its normal size. == Sınırsız kule menzili açık: her kule haydutları haritanın her yerinde vurur. Menzil dairesi aynı kalır.
+Intro movies on. They can play a bit glitchy in the emulator, which is why they are skipped by default. == Giriş videoları açık. Emülatörde takılabilirler, bu yüzden normalde atlanırlar.
+Full screen == Tam ekran
+Letterboxed == Siyah bantlı
+Window == Pencere
+Full screen stretches the game to fill the monitor. == Tam ekran, oyunu ekranı dolduracak şekilde esnetir.
+Letterboxed is full screen in 4:3 with black bars. == Siyah bantlı, 4:3 tam ekrandır.
+Mixed == Karışık
+Normal names == Normal adlar
+First names only == Yalnızca ilk adlar
+Gamer usernames == Oyuncu adları
+HvH-style tags == HvH tarzı etiketler
+Geometry Dash-style == Geometry Dash tarzı
+Furry-style == Furry tarzı
+Pirate crew == Korsan mürettebatı
+Fit the screen == Ekrana sığdır
+Default == Varsayılan
+Ocean == Okyanus
+Ember == Köz
+Forest == Orman
+Rose == Gül
+Violet == Menekşe
+Light == Açık
+{s} crashed. Its log is in the logs folder. == {1} çöktü. Günlüğü günlük klasöründe.
+{s} closed. == {1} kapandı.
+Profile picture saved. == Profil resmi kaydedildi.
+Could not save it: {t} == Kaydedilemedi: {1}
+Close the game before backing up. == Yedek almadan önce oyunu kapat.
+Backed up the save. == Kayıt yedeklendi.
+Close the game before restoring a backup. == Yedeği geri yüklemeden önce oyunu kapat.
+The emulator (touchHLE) was not found next to the launcher. == Emülatör (touchHLE) launcher'ın yanında bulunamadı.
+Could not prepare the save: {t} == Kayıt hazırlanamadı: {1}
+Could not create the log file. == Günlük dosyası oluşturulamadı.
+{s} is running. == {1} çalışıyor.
+Could not start touchHLE: {t} == touchHLE başlatılamadı: {1}
+This marks your save as modified == Bu, kaydını değiştirilmiş olarak işaretler
+You won’t be able to join legit-only multiplayer rooms. == Yalnızca dürüst oyunculara açık odalara giremezsin.
+Restoring a backup won’t remove the mark. == Yedeği geri yüklemek işareti kaldırmaz.
+Cancel == İptal
+Continue == Devam
+Close the game first. == Önce oyunu kapat.
+Wait for the server files to finish first. == Önce sunucu dosyalarının bitmesini bekle.
+Apply or undo your changes in the save editor first. == Önce kayıt düzenleyicideki değişiklikleri uygula veya geri al.
+Games == Oyunlar
+Library == Kitaplık
+Achievements == Başarılar
+Emulator == Emülatör
+Settings == Ayarlar
+Hotkeys == Kısayollar
+Extras == Ekstralar
+Look == Görünüm
+Customise == Özelleştir
+Tools == Araçlar
+Debug == Hata ayıklama
+Save editor == Kayıt düzenleyici
+Server files == Sunucu dosyaları
+Help == Yardım
+{s} · running == {1} · çalışıyor
+Save: {s} == Kayıt: {1}
+Your games == Oyunların
+Profiles, medals, records and friends == Profiller, madalyalar, rekorlar ve arkadaşlar
+How games run == Oyunların çalışma şekli
+Colours and profile picture == Renkler ve profil resmi
+Patches and quick save changes == Yamalar ve hızlı kayıt değişiklikleri
+Fake friends == Sahte arkadaşlar
+Display only, never in multiplayer == Yalnızca görüntü, çok oyunculuda asla
+Every value in the save == Kayıttaki her değer
+Item and level downloads == Eşya ve seviye indirmeleri
+Guides and how-tos == Rehberler ve nasıl yapılır
+Keyboard shortcuts in game == Oyundaki klavye kısayolları
+Optional features, each with its own switch == İsteğe bağlı özellikler, her birinin anahtarı var
+Play online with friends, peer to peer == Arkadaşlarla çevrimiçi, doğrudan oyna
+Stopping... == Durduruluyor...
+Stop game == Oyunu durdur
+Play == Oyna
+Save games == Oyun kayıtları
+Playing == Kullanımda
+Close the game before deleting saves. == Kayıtları silmeden önce oyunu kapat.
+Close the game before switching saves. == Kayıt değiştirmeden önce oyunu kapat.
+New save (fresh start) == Yeni kayıt (baştan)
+Copy this save == Bu kaydı kopyala
+Rename this save == Bu kaydı yeniden adlandır
+Pre-made saves... == Hazır kayıtlar...
+Name for the new save == Yeni kaydın adı
+e.g. Story == örn. Hikâye
+Name for the copy == Kopyanın adı
+e.g. Max level == örn. En yüksek seviye
+New name == Yeni ad
+Installed games == Yüklü oyunlar
+No games yet: drop an .ipa here. == Henüz oyun yok: buraya bir .ipa bırak.
+Version {s} == Sürüm {1}
+Selected game == Seçili oyun
+no limit == sınır yok
+{n}x HD  ·  {t} == {1}x HD  ·  {2}
+Add a game (.ipa), or drop one here == Oyun (.ipa) ekle veya buraya bırak
+Refresh library == Kitaplığı yenile
+Found {n} game(s). == {1} oyun bulundu.
+Open games folder == Oyun klasörünü aç
+How to play == Nasıl oynanır
+Original mode == Orijinal mod
+On: no hacks or extras, only the offline fixes and no ads. == Açık: hile ve ekstra yok, yalnızca çevrimdışı düzeltmeler ve reklamsız.
+The game as it was, with only the offline fixes and no ads. == Oyunun eski hâli, yalnızca çevrimdışı düzeltmelerle ve reklamsız.
+About this version == Bu sürüm hakkında
+Get the other maps (Server files) == Diğer haritaları al
+Display == Görüntü
+HD rendering == HD çizim
+Texture upscaling == Doku büyütme
+Frame rate limit == Kare hızı sınırı
+No limit == Sınır yok
+Performance overlay == Performans paneli
+Simple == Basit
+Watermark == Filigran
+Detailed == Ayrıntılı
+Full == Tam
+In the game == Oyunda
+Say when the game has saved == Oyun kaydedince haber ver
+Monitor == Monitör
+Window position == Pencere konumu
+Centred == Ortada
+Bottom half == Alt yarı
+Window size == Pencere boyutu
+Folders == Klasörler
+Open save backups == Kayıt yedeklerini aç
+Changes apply the next time a game starts. == Değişiklikler bir sonraki oyun başlangıcında geçerli olur.
+Launcher == Launcher
+News on the Library page == Kitaplıkta haberler
+Run setup again == Kurulumu yeniden çalıştır
+Launcher size == Launcher boyutu
+Restart the launcher to change its size. == Boyutu değiştirmek için launcher'ı yeniden başlat.
+Sound == Ses
+Game volume == Oyun sesi
+Updates == Güncellemeler
+See-through glass == Saydam cam
+Restart the launcher to switch the glass. == Camı değiştirmek için launcher'ı yeniden başlat.
+Corner == Köşe
+Size == Boyut
+Colour == Renk
+Background == Arka plan
+Reset watermark position == Filigran konumunu sıfırla
+F1 in game cycles Off, Simple, Watermark, Detailed, Full. == Oyunda F1: Kapalı, Basit, Filigran, Ayrıntılı ve Tam arasında geçer.
+Volume == Ses düzeyi
+Master == Genel
+Music == Müzik
+Sound effects == Ses efektleri
+Online player counts == Çevrimiçi oyuncu sayıları
+Randomize per stage == Her seviyede rastgele
+Players per mode == Mod başına oyuncu
+Each mode: its last real count, ±30%. == Her mod: son gerçek sayısı, ±%30.
+Every mode shows this number. == Her mod bu sayıyı gösterir.
+Friends (3 to 20) == Arkadaşlar (3 ile 20)
+Name style == Ad tarzı
+Reroll names, outfits and stats == Adları, kıyafetleri ve istatistikleri yenile
+Use my edited friends == Düzenlediğim arkadaşları kullan
+Edit friends == Arkadaşları düzenle
+Display only. Applies on the next launch. == Yalnızca görüntü. Sonraki başlatmada geçerli.
+New fake friends on the next launch. == Sonraki başlatmada yeni sahte arkadaşlar.
+Profile picture == Profil resmi
+That picture is gone. == O resim artık yok.
+Path to a PNG or JPG == PNG veya JPG yolu
+Browse... == Gözat...
+Upload == Yükle
+Profile picture removed. == Profil resmi kaldırıldı.
+Crop to a square == Kare olarak kırp
+Zoom == Yakınlaştır
+Save == Kaydet
+Accent == Vurgu
+Panel == Panel
+Sidebar == Kenar çubuğu
+Cards == Kartlar
+Presets == Hazır temalar
+There are no debug options for this game yet. == Bu oyun için henüz hata ayıklama seçeneği yok.
+Game patches (Original mode is on) == Oyun yamaları (Orijinal mod açık)
+Game patches == Oyun yamaları
+No ads == Reklamsız
+Skip intro movies == Giriş videolarını atla
+Unlimited money == Sınırsız para
+Unlimited spells == Sınırsız büyü
+Play every wave on timed levels == Süreli seviyelerde tüm dalgaları oyna
+Infinite tower range == Sınırsız kule menzili
+Offline fix (shops, fitting room) == Çevrimdışı düzeltme (dükkânlar, deneme odası)
+Offline levelling == Çevrimdışı seviye atlama
+Diagnostics logging == Tanılama günlüğü
+Fake online player counts == Sahte çevrimiçi oyuncu sayıları
+Save file == Kayıt dosyası
+Restore newest backup == En yeni yedeği geri yükle
+Open save folder == Kayıt klasörünü aç
+Open backups folder == Yedek klasörünü aç
+Backups · {s} == Yedekler · {1}
+Back up now == Şimdi yedekle
+No backups of this save yet. == Bu kaydın henüz yedeği yok.
+Delete == Sil
+Restore == Geri yükle
+Restore it == Geri yükle
+Delete it == Sil
+Rank and XP == Rütbe ve XP
+Unlocks == Kilit açma
+{n} of {n} map locations open. A backup is made first. == {1} / {2} harita konumu açık. Önce yedek alınır.
+No save yet: a change here makes the first save. == Henüz kayıt yok: buradaki bir değişiklik ilkini oluşturur.
+All levels open (unbeaten) == Tüm seviyeler açık (geçilmemiş)
+All towers, items and outfits == Tüm kuleler, eşyalar ve kıyafetler
+Upgrades yard skills maxed == Geliştirme avlusu en yükseğe
+Friend Power maxed == Arkadaş gücü en yükseğe
+Stars on every beaten level == Geçilen her seviyeye yıldız
+That's already done. To undo it, use Restore newest backup. == Bu zaten yapıldı. Geri almak için En yeni yedeği geri yükle'yi kullan.
+Close the game to change the save. == Kaydı değiştirmek için oyunu kapat.
+Version 1.14 includes 8 of the 54 levels. == Sürüm 1.14, 54 seviyenin 8'ini içerir.
+Playable: Tutorial, Desert Freighter, Silver mine, == Oynanabilir: Tutorial, Desert Freighter, Silver mine,
+Barricade, Buenos Aires Airport, Line, The Cave, == Barricade, Buenos Aires Airport, Line, The Cave,
+Pillar Garden. == Pillar Garden.
+The other 46 maps were downloads from the old == Diğer 46 harita, artık olmayan eski sunucudan
+server, which is gone. Their waves are still in == indiriliyordu. Dalgaları hâlâ oyunda; yalnızca
+the game, so they only need the map and its picture. == harita ve resmi gerekiyor.
+You can get all of them back: Server files downloads == Hepsini geri alabilirsin: Sunucu dosyaları her
+every map, preview and costume from the original == haritayı, önizlemeyi ve kostümü asıl sunucuların
+servers' archive, and the levels become playable. == arşivinden indirir, seviyeler oynanabilir olur.
+Same as the launcher == Launcher ile aynı
+Escape == Escape
+"{s}" is not an address. Use IP or IP:port. == "{1}" bir adres değil. IP veya IP:port kullan.
+Joining {s}... == {1} oyununa giriliyor...
+Hosting on port {n}... == {1} portunda oyun kuruluyor...
+Different version ({s}); update both to the same build == Farklı sürüm ({1}); ikisini de aynı sürüme güncelleyin
+Different game file; both need the stock 1.14 IPA == Farklı oyun dosyası; ikinize de orijinal 1.14 IPA gerekiyor
+Only legit players; your save is marked as modified == Yalnızca dürüst oyuncular; kaydın değiştirilmiş olarak işaretli
+Match in progress == Maç sürüyor
+Lobby is full == Oda dolu
+Host == Oyun kur
+Friends ({n}) == Arkadaşlar ({1})
+Join a game == Oyuna katıl
+Address == Adres
+IP or IP:port, {s} pastes == IP veya IP:port, {1} yapıştırır
+Join == Katıl
+Type the host's address first. == Önce kurucunun adresini yaz.
+Keep it in Saved servers == Kayıtlı sunucularda tut
+Server {n} == Sunucu {1}
+Saved. Click the name to rename it. == Kaydedildi. Adını değiştirmek için ada tıkla.
+That address is already saved or not valid. == Bu adres zaten kayıtlı veya geçersiz.
+On your network == Ağında
+Searching... games hosted on this network show up here. == Aranıyor... bu ağdaki oyunlar burada görünür.
+Saved servers == Kayıtlı sunucular
+Type an address above and press Save. == Yukarıya bir adres yaz ve Kaydet'e bas.
+Recent == Son oyunlar
+Games you join are listed here. == Katıldığın oyunlar burada listelenir.
+{t} · {n}/{n} players · {s} == {1} · {2}/{3} oyuncu · {4}
+Lobby not open yet == Oda henüz açık değil
+LEGIT ONLY == YALNIZCA DÜRÜST
+Host a game == Oyun kur
+Port (TCP) == Port (TCP)
+A port is a number from 1 to 65535. == Port, 1 ile 65535 arasında bir sayıdır.
+Who joins == Kim katılır
+Only legit players == Yalnızca dürüst oyuncular
+A game is already open == Zaten açık bir oyun var
+Start hosting == Oyun kur
+this PC's IP == bu bilgisayarın IP'si
+On your router, forward TCP port {n} to {t} (this PC). == Yönlendiricide TCP {1} portunu {2} adresine yönlendir (bu bilgisayar).
+Friends join with your public IP and the port, e.g. 203.0.113.7: == Arkadaşlar genel IP'n ve portla katılır, örn. 203.0.113.7:
+Your public IP is visible to everyone you give it to. Only share it == Genel IP'ni verdiğin herkes görür. Yalnızca güvendiğin
+with people you trust. touchHLE never changes router or firewall settings. == kişilerle paylaş. touchHLE yönlendirici veya güvenlik duvarını değiştirmez.
+Friends on the same network join with {t}:{n}, == Aynı ağdaki arkadaşlar {1}:{2} ile katılır
+or find your game under On your network. == veya oyununu Ağında bölümünde bulur.
+Connection stats == Bağlantı bilgileri
+In-game panel == Oyun içi panel
+Hidden until you press the hotkey (F2 by default) == Kısayola basana dek gizli (normalde F2)
+Ping only == Yalnızca ping
+Ping, jitter, loss, traffic, sync and desyncs == Ping, dalgalanma, kayıp, trafik, eşleme ve kopmalar
+Everything, with a ping graph and every player == Her şey, ping grafiği ve tüm oyuncularla
+Status == Durum
+No online game yet == Henüz çevrimiçi oyun yok
+Unedited save: Only legit players lobbies let you in == Değiştirilmemiş kayıt: dürüst oyuncu odaları seni alır
+Save marked as modified: Only legit lobbies refuse it == Değiştirilmiş kayıt: dürüst oyuncu odaları reddeder
+It's not working == Çalışmıyor
+Check again == Yeniden kontrol et
+Checking your connection... == Bağlantın kontrol ediliyor...
+The host runs a different version == Kurucuda farklı sürüm var
+The game files differ == Oyun dosyaları farklı
+Both players need the stock Spice Bandits HD 1.14 IPA. Re-import the original IPA in the Library. == İki oyuncuya da orijinal Spice Bandits HD 1.14 IPA gerekiyor. Onu Kitaplık'tan yeniden içe aktar.
+The lobby is for legit players only == Oda yalnızca dürüst oyunculara açık
+Your save is marked as modified (save editor or cheats). Join a lobby without Only legit players, or ask the host to turn it off. == Kaydın değiştirilmiş olarak işaretli (düzenleyici veya hile). Yalnızca dürüst oyuncular seçili olmayan bir odaya katıl veya kurucudan kapatmasını iste.
+The lobby was full == Oda doluydu
+Wait for a free place or ask the host to open a bigger level. == Boş yer bekle veya kurucudan daha büyük bir seviye açmasını iste.
+The match had already started == Maç çoktan başlamıştı
+Join before the host presses READY, or wait for the next match. == Kurucu READY'ye basmadan katıl veya sonraki maçı bekle.
+The last join could not reach the host == Son denemede kurucuya ulaşılamadı
+Port {n} is free on this PC == {1} portu bu bilgisayarda boş
+Nothing is hosting here right now. Press Host to start; the game listens on this port. == Şu anda burada oyun yok. Başlamak için Oyun kur'a bas; oyun bu portu dinler.
+Something is listening on port {n} == {1} portunu bir şey dinliyor
+If that is your game, hosting works locally. If not, another program has the port: pick another port, or close it and restart hosting. == Senin oyununsa yerel olarak çalışıyor. Değilse portu başka program kullanıyor: başka port seç ya da onu kapatıp oyunu yeniden kur.
+Port {n} is in use == {1} portu kullanımda
+Another program holds this port. Choose another port (for example 8520), or restart the PC, then restart hosting. == Bu portu başka bir program tutuyor. Başka port seç (örneğin 8520) veya bilgisayarı yeniden başlat, sonra oyunu yeniden kur.
+Reachable on your network at {s}:{n} == Ağında şu adresten ulaşılır: {1}:{2}
+Friends on the same Wi-Fi or LAN can join with that address. == Aynı Wi-Fi veya LAN'daki arkadaşlar bu adresle katılabilir.
+The firewall is probably blocking the game == Güvenlik duvarı büyük olasılıkla oyunu engelliyor
+Internet hosting needs a port forward == İnternetten oyun kurmak için port yönlendirmek gerekir
+On your router, forward TCP port {n} to {t} (this PC). Friends then use your public IP and port {n}. Some providers block incoming connections (CGNAT); then use a VPN-style LAN tool both players trust. == Yönlendiricide TCP {1} portunu {2} adresine yönlendir (bu bilgisayar). Arkadaşlar genel IP'ni ve {3} portunu kullanır. Bazı sağlayıcılar gelen bağlantıları engeller (CGNAT); o zaman ikinizin de güvendiği VPN tarzı bir LAN aracı kullanın.
+Home network mode == Ev ağı modu
+Only players on your network can join. For friends elsewhere switch Who joins to Internet and forward the port. == Yalnızca ağındaki oyuncular katılabilir. Başka yerdeki arkadaşlar için Kim katılır'ı İnternet yap ve portu yönlendir.
+{s}:{n} answers == {1}:{2} yanıt veriyor
+The host is reachable. If joining still fails, check the version and game file messages above. == Kurucuya ulaşılıyor. Yine de katılamıyorsan yukarıdaki sürüm ve oyun dosyası iletilerine bak.
+{s}:{n} does not answer == {1}:{2} yanıt vermiyor
+Make sure the host has pressed Host and is in the menus, both PCs are on the same network, and the host allowed touchHLE through their firewall. Then try again. == Kurucunun Oyun kur'a bastığından ve menülerde olduğundan, iki bilgisayarın aynı ağda olduğundan ve güvenlik duvarının touchHLE'ye izin verdiğinden emin ol. Sonra yeniden dene.
+{s}:{n} does not answer from the internet == {1}:{2} İnternet'ten yanıt vermiyor
+The host must forward the TCP port to their PC and allow touchHLE through their firewall. If you are on the same network as the host, use their LAN IP (like 192.168.x.x) instead of the public IP. == Kurucu, TCP portunu kendi bilgisayarına yönlendirmeli ve güvenlik duvarında touchHLE'ye izin vermeli. Aynı ağdaysanız genel IP yerine yerel IP'sini (192.168.x.x gibi) kullan.
+The address is not valid == Adres geçersiz
+Use IP or IP:port, for example 192.168.1.20 or 192.168.1.20:8518. == IP veya IP:port kullan, örneğin 192.168.1.20 veya 192.168.1.20:8518.
+Still stuck? == Hâlâ olmuyor mu?
+News == Haberler
+Checking for news... == Haberlere bakılıyor...
+The news could not be loaded. == Haberler yüklenemedi.
+No news yet. == Henüz haber yok.
+Open {s} == {1} aç
+Choose the game (.ipa) == Oyunu seç (.ipa)
+Choose a picture == Resim seç
+Choose the server files (.zip) == Sunucu dosyalarını seç (.zip)
+Choose the server files folder == Sunucu dosyaları klasörünü seç
+No file window is available here: type or paste the path. == Burada dosya penceresi yok: yolu yaz veya yapıştır.
+Or right-click the file and choose Copy as path, then paste here (Windows 10: hold Shift while right-clicking). == Ya da dosyaya sağ tıkla, Yol olarak kopyala'yı seç ve buraya yapıştır (Windows 10: sağ tıklarken Shift'i basılı tut).
+Or select the file in Finder, press Option + Command + C, then paste here with Command + V. == Ya da dosyayı Finder'da seç, Option + Command + C'ye bas ve buraya Command + V ile yapıştır.
+Or copy the file in your file manager and paste it here. == Ya da dosyayı dosya yöneticinde kopyala ve buraya yapıştır.
+Choose the .ipa file first. == Önce .ipa dosyasını seç.
+The launcher isn't allowed to read {s}. Check the file's permissions. == Launcher {1} dosyasını okuyamıyor. Dosya izinlerini kontrol et.
+No file at {s}. == Dosya yok: {1}.
+{s} is a folder. Choose the .ipa file itself. == {1} bir klasör. .ipa dosyasının kendisini seç.
+{s} ends in .ipa.zip. Rename it to end in .ipa, then add it again. == {1} .ipa.zip ile bitiyor. Adını .ipa ile bitecek şekilde değiştir ve yeniden ekle.
+{s} is not an .ipa file. == {1} bir .ipa dosyası değil.
+{s} is not a zip, so it is not a working .ipa. Download it again. == {1} zip değil, yani çalışan bir .ipa değil. Yeniden indir.
+Tutorial skipped == Öğretici atlandı
+A new player with the tutorial level beaten, so Desert Freighter is open. == Öğretici seviyesi geçilmiş yeni oyuncu, yani Desert Freighter açık.
+Maxed out == Her şey en yüksekte
+Level 50 admiral, every level beaten, every tower, outfit and upgrade, lots of spice. == 50. seviye amiral, tüm seviyeler geçilmiş, tüm kuleler, kıyafetler ve geliştirmeler, bol baharat.
+The new save could not be read back. == Yeni kayıt geri okunamadı.
+Made "{s}": a fresh start. == "{1}" oluşturuldu: baştan başlar.
+Could not mark the save: {t} == Kayıt işaretlenemedi: {1}
+Made "{s}" from the {s} save. == "{1}" oluşturuldu, kaynak kayıt: {2}.
+Pre-made saves == Hazır kayıtlar
+Add new save == Yeni kayıt ekle
+Each one makes a new save. Your other saves are not changed. == Her biri yeni bir kayıt oluşturur. Diğer kayıtların değişmez.
+A fresh start: the game makes a new player in it. == Baştan başlar: oyun içinde yeni bir oyuncu oluşturur.
+Modified == Değiştirilmiş
+Name of the new save == Yeni kaydın adı
+It is marked as modified: it can't join legit-only multiplayer rooms. == Değiştirilmiş olarak işaretlidir: dürüst oyuncu odalarına giremez.
+You switch to it straight away. The game must be closed. == Hemen ona geçersin. Oyun kapalı olmalı.
+Create == Oluştur
+Type a name for the save first. == Önce kayda bir ad yaz.
+Add Spice Bandits to the library first. == Önce Spice Bandits'i kitaplığa ekle.
+{t} You play on it now. == {1} Artık onda oynuyorsun.
+Standard == Standart
+"{s}" has no player data yet. == "{1}" kaydında henüz oyuncu verisi yok.
+It is filled in the first time the game plays on it. == Oyun ilk kez onda oynandığında dolar.
+Saves == Kayıtlar
+Friends' cards == Arkadaş kartları
+None yet == Henüz yok
+No name yet == Henüz ad yok
+Legit == Dürüst
+{n} XP to level {n} == {1} XP, sonraki seviye {2}
+{n} XP in all == Toplam {1} XP
+Top level reached == En yüksek seviyeye ulaşıldı
+Games won == Kazanılan oyunlar
+Games won by mode == Moda göre kazanılan oyunlar
+Medals and stars == Madalyalar ve yıldızlar
+{n} {t}, {n} of {n} levels beaten == {1} {2}, {3} / {4} seviye geçildi
+Best scores == En iyi skorlar
+The records file was changed by hand, so it isn't used. == Rekor dosyası elle değiştirildiği için kullanılmıyor.
+No scores recorded yet. == Henüz kayıtlı skor yok.
+The save names no outfit. == Kayıtta kıyafet belirtilmemiş.
+Get the server files to see it drawn. == Çizilmiş hâlini görmek için sunucu dosyalarını al.
+Unverified == Doğrulanmadı
+From a friend's score card == Bir arkadaşın kartından
+A card holds only a name and totals, and anyone determined can fake one. == Kartta yalnızca ad ve toplamlar vardır; kararlı biri sahtesini yapabilir.
+Totals == Toplamlar
+Level setup {n} == Seviye düzeni {1}
+No scores on this card. == Bu kartta skor yok.
+No rank == Rütbe yok
+Main == Ana
+Copy failed, nothing changed: {t} == Kopyalama başarısız, hiçbir şey değişmedi: {1}
+Could not move the old save: {t} == Eski kayıt taşınamadı: {1}
+Could not swap saves: {t} == Kayıtlar değiştirilemedi: {1}
+Already playing on "{s}". == Zaten "{1}" kaydında oynuyorsun.
+Now playing on "{s}". == Artık "{1}" kaydında oynuyorsun.
+There is already a save called "{s}". == "{1}" adlı bir kayıt zaten var.
+Made "{s}" as a copy of this save. == "{1}" bu kaydın kopyası olarak oluşturuldu.
+Made "{s}": a fresh start. Switch to it to play. == "{1}" baştan oluşturuldu. Oynamak için ona geç.
+Made "{s}" from a backup. == "{1}" bir yedekten oluşturuldu.
+Type the new name first. == Önce yeni adı yaz.
+Renamed "{s}" to "{s}". == "{1}" artık "{2}" adında.
+Switch to another save before deleting this one. == Bunu silmeden önce başka bir kayda geç.
+Deleted "{s}" (a copy is in the save backups). == "{1}" silindi (bir kopyası kayıt yedeklerinde).
+This code is incomplete or changed. Ask for it again. == Bu kod eksik veya değişmiş. Yeniden iste.
+That is not a friend code. Codes start with SPICE- == Bu bir arkadaş kodu değil. Kodlar SPICE- ile başlar
+This code is from a different launcher version. Update both. == Bu kod farklı bir launcher sürümünden. İkisini de güncelleyin.
+This code has no valid key in it. == Bu kodda geçerli bir anahtar yok.
+Use an IP or a name, like 203.0.113.7 or 203.0.113.7:8521 == IP veya ad kullan, örneğin 203.0.113.7 veya 203.0.113.7:8521
+The port in the address must be 1024 or higher. == Adresteki port 1024 veya üstü olmalı.
+Could not save the friends list: {t}. == Arkadaş listesi kaydedilemedi: {1}.
+That is your own code. Send it to your friend. == Bu senin kendi kodun. Onu arkadaşına gönder.
+This is {s}, who is blocked. == Bu {1}, engellediğin kişi.
+{s}'s address is updated. == {1} adresi güncellendi.
+This code is already in your list: {t}. == Bu kod zaten listende: {1}.
+Give this friend a name first. == Önce bu arkadaşa bir ad ver.
+{s} is added. They must add your code too. == {1} eklendi. O da senin kodunu eklemeli.
+You already have a {s} with another code. == Listende başka kodlu bir {1} zaten var.
+Could not make your key: {t}. == Anahtarın oluşturulamadı: {1}.
+Could not save your key: {t}. == Anahtarın kaydedilemedi: {1}.
+Cooperative == Birlikte
+Competition == Yarışma
+Port {n} is in use, maybe by another launcher. Pick another port. == {1} portu kullanımda, belki başka bir launcher tarafından. Başka port seç.
+Could not start the friends list: {t}. == Arkadaş listesi başlatılamadı: {1}.
+Different version: update both launchers == Farklı sürüm: iki launcher'ı da güncelleyin
+Only legit players; your save is modified == Yalnızca dürüst oyuncular; kaydın değiştirilmiş
+Hosting {s} · {n}/{n} players == {1} açık · {2}/{3} oyuncu
+Hosting a game == Oyun kurdu
+Hosting, lobby not open yet == Oyun kurdu, oda henüz açık değil
+Blocked == Engelli
+Looking for them... == Aranıyor...
+Can't be reached right now == Şu anda ulaşılamıyor
+Launcher open == Launcher açık
+Launcher open, but this PC can't reach theirs == Launcher açık, ama bu bilgisayar ona ulaşamıyor
+Invite delivered == Davet ulaştı
+Invite waiting for their launcher... == Davet, launcher'ının açılmasını bekliyor...
+Add people you know, see who is around and invite them to your games. == Tanıdığın kişileri ekle, kimlerin olduğunu gör ve oyunlarına davet et.
+There is no server and no account: your launcher talks straight to theirs. These are real people, apart from the game's fake friends on the Debug page. == Sunucu da hesap da yok: launcher'ın doğrudan onlarınkiyle konuşur. Bunlar gerçek kişiler; Hata ayıklama sayfasındaki sahte arkadaşlar değil.
+Before you turn it on: == Açmadan önce:
+Your friends can see your IP address, because your PCs connect to each other. A friend code can contain your address too, if you choose to put it in; then everyone who gets the code can see it. == Arkadaşların IP adresini görebilir, çünkü bilgisayarlarınız birbirine bağlanır. Arkadaş koduna istersen adresin de eklenir; o zaman kodu alan herkes görür.
+While it is on, the launcher listens on port {n} (TCP, and UDP {n} to find friends at home), and your system's firewall may ask about it. The launcher never changes your firewall or router. == Açıkken launcher {1} portunu dinler (TCP, evdeki arkadaşları bulmak için UDP {2}) ve güvenlik duvarın sorabilir. Launcher güvenlik duvarını veya yönlendiriciyi asla değiştirmez.
+Only people you added are told anything about you. Strangers and people you block get no answer, though others on your network could tell that a launcher is running. == Yalnızca eklediğin kişilere hakkında bilgi verilir. Yabancılar ve engellediklerin yanıt almaz, ama ağındaki başkaları bir launcher'ın çalıştığını anlayabilir.
+Messages are signed, so nobody can pose as a friend, but not encrypted yet: someone on the same network could see who you talk to and which game you host. == İletiler imzalıdır, yani kimse arkadaşın gibi davranamaz, ama henüz şifreli değil: aynı ağdaki biri kiminle konuştuğunu ve hangi oyunu kurduğunu görebilir.
+A friend can show you an invite and nothing else. Nothing starts unless you press Join. == Bir arkadaş sana yalnızca davet gösterebilir. Katıl'a basmadıkça hiçbir şey başlamaz.
+Turn on == Aç
+Pick a port from 1024 to 65535, but not 8518 or 8519. == 1024 ile 65535 arasında bir port seç, 8518 ve 8519 hariç.
+Your friends == Arkadaşların
+Nobody yet. Send a friend your code, and add theirs. You both have to add each other. == Henüz kimse yok. Bir arkadaşına kodunu gönder ve onunkini ekle. İkiniz de birbirinizi eklemelisiniz.
+Invite == Davet et
+Their launcher may be closed or its friends list off, they may not have added your code, or a router or firewall is in the way. == Launcher'ı kapalı veya arkadaş listesi kapalı olabilir, kodunu eklememiş olabilir ya da yönlendirici veya güvenlik duvarı engelliyordur.
+Remove them? == Kaldırılsın mı?
+Keep == Kalsın
+Rename == Yeniden adlandır
+Unblock == Engeli kaldır
+Block == Engelle
+Your game is up: press Invite next to a friend. == Oyunun açık: bir arkadaşın yanındaki Davet et'e bas.
+To invite friends, host a game on the Games side first. == Arkadaş davet etmek için önce Oyunlar bölümünde oyun kur.
+On one network friends find each other. Over the Internet, two players who are both behind home routers can't reach each other unless one of them has forwarded a port, the same as for joining a game. == Aynı ağdaki arkadaşlar birbirini kendiliğinden bulur. İnternet'te, ev yönlendiricisi arkasındaki iki oyuncu, biri port yönlendirmezse birbirine ulaşamaz; oyuna katılırken olduğu gibi.
+A friend needs a name. == Arkadaşın bir adı olmalı.
+Your friend code == Arkadaş kodun
+this PC's address == bu bilgisayarın adresi
+Copy == Kopyala
+Copied. Send it only to people you trust. == Kopyalandı. Yalnızca güvendiğin kişilere gönder.
+Address in it == İçindeki adres
+Home == Ev
+Your public IP or name == Genel IP'n veya adın
+Friends on your home network find you by themselves. == Ev ağındaki arkadaşlar seni kendiliğinden bulur.
+Holds {s}, for friends on your home network. == {1} içerir, ev ağındaki arkadaşlar için.
+Everyone who gets this code can see the address. == Bu kodu alan herkes adresi görebilir.
+On your router, forward TCP port {n} to {t}, and port {n} to host games. == Yönlendiricide TCP {1} portunu {2} adresine, oyun kurmak için {3} portunu da yönlendir.
+Not in the code yet. {t} == Henüz kodda değil. {1}
+Add a friend == Arkadaş ekle
+Their code, {s} pastes == Arkadaşının kodu, {1} yapıştırır
+Your name for them == Ona verdiğin ad
+A good code, with no address in it. == Kod geçerli, içinde adres yok.
+A good code. Your launcher will connect to {s} == Kod geçerli. Launcher'ın şuraya bağlanacak: {1}
+Get the code from them directly. It is how your launcher knows it is really them. == Kodu doğrudan arkadaşından al. Launcher'ın onun gerçekten o olduğunu böyle bilir.
+Friends list == Arkadaş listesi
+Friends list on == Arkadaş listesi açık
+{s} invites you == {1} seni davet ediyor
+Add Spice Bandits to the library first == Önce Spice Bandits'i kitaplığa ekle
+Close your game to join == Katılmak için oyununu kapat
+Not now == Şimdi değil
+Backup failed, nothing changed: {t} == Yedekleme başarısız, hiçbir şey değişmedi: {1}
+Could not bring over your old save: {t} == Eski kaydın taşınamadı: {1}
+Your save from the old folder is in the backups (Saves page), ready to restore. == Eski klasördeki kaydın yedeklerde (Kayıtlar sayfası), geri yüklenebilir.
+Brought over your save from the version before. == Önceki sürümdeki kaydın taşındı.
+Made by you == Senin aldığın
+Before a Debug page change == Hata ayıklama değişikliğinden önce
+Before a save editor change == Düzenleyici değişikliğinden önce
+Before a restore == Geri yüklemeden önce
+Your save from beta 3 == Beta 3'teki kaydın
+Before an in-game reset == Oyun içi sıfırlamadan önce
+Deleted save "{s}" == Silinen kayıt "{1}"
+That backup is gone. == O yedek artık yok.
+Restore failed: {t} == Geri yükleme başarısız: {1}
+Restored the backup from {s}. Your save from before is in the backups too. == {1} tarihli yedek geri yüklendi. Önceki kaydın da yedeklerde.
+That is not a save backup. == Bu bir kayıt yedeği değil.
+Could not delete the backup: {t} == Yedek silinemedi: {1}
+Deleted the backup. == Yedek silindi.
+Opened the save folder. == Kayıt klasörü açıldı.
+Opened the logs folder. == Günlük klasörü açıldı.
+Backed up to {s} == Yedeklendi: {1}
+There are no backups yet. == Henüz yedek yok.
+Restored the backup from {s}. == {1} tarihli yedek geri yüklendi.
+The name can't be empty. == Ad boş olamaz.
+Your name is now {s}. == Adın artık {1}.
+Spice is now {s}. == Baharat artık {1}.
+Upgrade points are now {n}. == Geliştirme puanları artık {1}.
+Every Upgrades yard skill is now at its top level. == Geliştirme avlusundaki tüm beceriler en yüksekte.
+Friend Power is now at its top level. == Arkadaş gücü en yüksekte.
+Stars added to {n} beaten levels. == Geçilen {1} seviyeye yıldız eklendi.
+Unlocked every level, tower, item and outfit. == Tüm seviyeler, kuleler, eşyalar ve kıyafetler açıldı.
+Unlocked every level (none marked as beaten). == Tüm seviyeler açıldı (hiçbiri geçilmiş sayılmadı).
+Medals earned == Kazanılan madalyalar
+Stars == Yıldızlar
+it has values no card has == hiçbir kartta olmayan değerler içeriyor
+not a score card == skor kartı değil
+made by another launcher version == başka bir launcher sürümüyle yapılmış
+changed or damaged since it was exported == dışa aktarıldıktan sonra değişmiş veya bozulmuş
+This save is marked as modified, so it can't export a score card. == Bu kayıt değiştirilmiş olarak işaretli, bu yüzden kart dışa aktaramaz.
+The records file was changed by hand, so there is no card to export. == Rekor dosyası elle değiştirilmiş, bu yüzden dışa aktarılacak kart yok.
+Could not write the score card: {t} == Kart yazılamadı: {1}
+can't be read == okunamıyor
+not a normal file == normal bir dosya değil
+too big for a score card == kart için fazla büyük
+only 50 cards fit == yalnızca 50 kart sığar
+Welcome == Hoş geldin
+Your game == Oyunun
+Basic settings == Temel ayarlar
+Game tweaks == Oyun ayarları
+Your save == Kaydın
+All set == Her şey hazır
+First-time setup == İlk kurulum
+Step {n} of {n} == Adım {1} / {2}
+Skip setup == Atla
+Start == Başla
+Finish == Bitir
+Next == İleri
+Setup done. Press Play to start the game. == Kurulum bitti. Oyunu başlatmak için Oyna'ya bas.
+Welcome to Rust iOS == Rust iOS'a hoş geldin
+This launcher runs Spice Bandits 1.14 with touchHLE. == Bu launcher, Spice Bandits 1.14'ü touchHLE ile çalıştırır.
+Add your own copy of the game and check it is the stock 1.14. == Kendi oyun kopyanı ekle ve orijinal 1.14 olduğunu kontrol et.
+Get the level and costume files the game used to download. == Oyunun eskiden indirdiği seviye ve kostüm dosyalarını al.
+Pick a window size, volume and colours. == Pencere boyutu, ses ve renkleri seç.
+Name your first save. == İlk kaydına ad ver.
+It takes about two minutes. You can skip it and change everything later. == Yaklaşık iki dakika sürer. Atlayabilir ve her şeyi sonra değiştirebilirsin.
+Added to the library. == Kitaplığa eklendi.
+That game is not Spice Bandits. == O oyun Spice Bandits değil.
+That file is not a readable .ipa. == O dosya okunabilir bir .ipa değil.
+Spice Bandits in your library == Kitaplığındaki Spice Bandits
+Not found yet. Add your .ipa below. == Henüz bulunamadı. .ipa dosyanı aşağıdan ekle.
+Stock 1.14 check (SHA-1) == Orijinal 1.14 kontrolü (SHA-1)
+No game chosen yet. == Henüz oyun seçilmedi.
+A folder (.app) can't be checked. == Klasör (.app) kontrol edilemez.
+The check needs the original .ipa file. == Kontrol için orijinal .ipa dosyası gerekir.
+Checking... == Kontrol ediliyor...
+Reading the whole file. == Dosyanın tamamı okunuyor.
+Matches the stock Spice Bandits 1.14 IPA. == Orijinal Spice Bandits 1.14 IPA ile aynı.
+Not the stock 1.14 IPA{s}. It may still run. == Orijinal 1.14 IPA değil{1}. Yine de çalışabilir.
+Fixes are made in memory, so your IPA is never changed. == Düzeltmeler bellekte yapılır, IPA dosyan asla değişmez.
+Copying... == Kopyalanıyor...
+Add to library == Ekle
+It is copied into the games folder. You can also drop the .ipa on this window. == Oyun klasörüne kopyalanır. .ipa'yı bu pencereye de bırakabilirsin.
+The game downloads levels and costumes from servers that no longer run. == Oyun, seviyeleri ve kostümleri artık çalışmayan sunuculardan indirir.
+The launcher keeps them in a folder and serves them to the game instead. == Launcher onları bir klasörde tutar ve oyuna kendisi verir.
+Downloading the server files... == Sunucu dosyaları indiriliyor...
+Keep the launcher open until it finishes. The progress is below. == Bitene kadar launcher'ı açık tut. İlerleme aşağıda.
+Every level, map and costume the game uses is here and whole. == Oyunun kullandığı tüm seviye, harita ve kostümler burada.
+Go back a step and add Spice Bandits. == Bir adım geri dön ve Spice Bandits'i ekle.
+Without them, most levels, maps and costumes are missing in the game. == Onlar olmadan oyundaki çoğu seviye, harita ve kostüm eksiktir.
+The folder is empty. == Klasör boş.
+In the folder: {n} files, {n} MB. == Klasörde: {1} dosya, {2} MB.
+Download (about 120 MB) == İndir (yaklaşık 120 MB)
+Download the rest == Kalanını indir
+Progress == İlerleme
+Or use a local folder or zip == Veya yerel klasör ya da zip kullan
+Folder or .zip with tditems and tdlevels == tditems ve tdlevels içeren klasör veya .zip
+You can skip this: the game runs without them, and the Server files page can get them later. == Bunu atlayabilirsin: oyun onlarsız çalışır, Sunucu dosyaları sayfası sonra alabilir.
+Removes the game's ad banners and pop-up offers. == Oyunun reklamlarını ve açılan tekliflerini kaldırır.
+The intro movie plays a bit glitchy in the emulator, so it is skipped by default. == Giriş videosu emülatörde takılır, bu yüzden normalde atlanır.
+Shops, the fitting room, lobbies and recovered levels work without the old servers. == Dükkânlar, deneme odası, odalar ve kurtarılan seviyeler eski sunucular olmadan çalışır.
+XP, levels, ranks, stars and upgrade points work offline. == XP, seviyeler, rütbeler, yıldızlar ve geliştirme puanları çevrimdışı çalışır.
+Game window == Oyun penceresi
+HD rendering (sharper 3D and text) == HD çizim (daha net 3D ve yazı)
+Full screen (stretched) == Tam ekran (esnetilmiş)
+Full screen (letterboxed) == Tam ekran (siyah bantlı)
+Launcher colours == Launcher renkleri
+Custom == Özel
+{t}. More in the Customise page. == {1}. Fazlası Özelleştir sayfasında.
+Monitor, frame rate and the rest are in Settings. == Monitör, kare hızı ve diğerleri Ayarlar'da.
+Add the game first. == Önce oyunu ekle.
+Saves belong to a game. Go back a step, or name saves later from the bottom-left corner. == Kayıtlar bir oyuna aittir. Bir adım geri dön veya sonra sol alt köşeden ad ver.
+Each save is a separate game: progress, coins and unlocks. You can have several. == Her kayıt ayrı bir oyundur: ilerleme, paralar ve açılanlar. Birden çok kaydın olabilir.
+To skip the tutorial, pick Pre-made saves, then Tutorial skipped. == Öğreticiyi atlamak için Hazır kayıtlar'ı, sonra Öğretici atlandı'yı seç.
+Your saves == Kayıtların
+Name the save you play on == Oynadığın kayda ad ver
+You play on "{s}". == "{1}" kaydında oynuyorsun.
+Later: the game at the bottom left switches, copies and renames saves. Backups are kept. == Sonra: sol alttaki oyun kayıtları değiştirir, kopyalar ve adlandırır. Yedekler tutulur.
+You're ready. Press Play at the top right to start the game. Here is where things are: == Hazırsın. Başlamak için sağ üstteki Oyna'ya bas. Neyin nerede olduğu:
+Your games. Double-click one to play it. == Oyunların. Oynamak için birine çift tıkla.
+HD rendering, window size, frame rate, sound. == HD çizim, pencere boyutu, kare hızı, ses.
+The launcher's colours, with presets. == Launcher'ın renkleri, hazır temalarla.
+Patches (no ads, skip intro...) and quick save changes. == Yamalar (reklamsız, giriş atla...) ve hızlı kayıt değişiklikleri.
+Every value in the save, with Apply and Revert. == Kayıttaki her değer, Uygula ve Geri al ile.
+Level and costume files, and sharing them with friends. == Seviye ve kostüm dosyaları, arkadaşlarla paylaşma.
+The first time you host a multiplayer game, your firewall may ask about it: allow it, or friends can't join. == İlk kez çok oyunculu oyun kurduğunda güvenlik duvarın sorabilir: izin ver, yoksa arkadaşlar katılamaz.
+Set == Tamam
+GitHub's answer couldn't be read. Try again later. == GitHub'ın yanıtı okunamadı. Sonra yeniden dene.
+The system's curl is missing. == Sistemin curl programı eksik.
+The download was cut off. == İndirme yarıda kesildi.
+The download couldn't be saved. Is the disk full? == İndirme kaydedilemedi. Disk dolu mu?
+Couldn't make a secure connection to GitHub. == GitHub ile güvenli bağlantı kurulamadı.
+Couldn't reach GitHub. Check your internet connection. == GitHub'a ulaşılamadı. İnternet bağlantını kontrol et.
+The answer came from somewhere other than GitHub. == Yanıt GitHub'dan gelmedi.
+GitHub is limiting checks from your network. Try again in an hour. == GitHub ağından gelen istekleri sınırlıyor. Bir saat sonra dene.
+GitHub doesn't have that file. == GitHub'da o dosya yok.
+GitHub answered with an error ({s}). == GitHub bir hatayla yanıt verdi ({1}).
+The update was stopped. == Güncelleme durduruldu.
+The download is bigger than it should be. == İndirilen dosya olması gerekenden büyük.
+The download has a file with a bad path: {t} == İndirilende yolu bozuk bir dosya var: {1}
+The download has an unexpected file: {t} == İndirilende beklenmeyen bir dosya var: {1}
+The download has a file twice: {t} == İndirilende aynı dosya iki kez var: {1}
+Couldn't unpack {s}: {s} == {1} çıkarılamadı: {2}
+The download unpacks to far too much. == İndirilen dosya açılınca çok büyük oluyor.
+The download is broken: {t} == İndirilen dosya bozuk: {1}
+The download has a link in it: {t} == İndirilende bir bağlantı var: {1}
+The download is broken. == İndirilen dosya bozuk.
+The download has no {s}. == İndirilende {1} yok.
+The launcher can't update this copy by itself. == Launcher bu kopyayı kendisi güncelleyemez.
+The launcher isn't allowed to change the files in {s}. == Launcher {1} içindeki dosyaları değiştiremez.
+Another launcher window is updating already. == Başka bir launcher penceresi zaten güncelliyor.
+The last update has to be undone first. Restart the launcher. == Önce son güncelleme geri alınmalı. Launcher'ı yeniden başlat.
+Couldn't clear the last update: {t} == Son güncelleme temizlenemedi: {1}
+This release has no checksum for the file. == Bu sürümde dosya için sağlama toplamı yok.
+Downloading == İndiriliyor
+The download doesn't match its checksum, so it wasn't used. == İndirilen dosya sağlama toplamına uymuyor, bu yüzden kullanılmadı.
+Unpacking == Çıkarılıyor
+Testing == Deneniyor
+The new version doesn't start on this computer, so it wasn't installed. == Yeni sürüm bu bilgisayarda başlamıyor, bu yüzden yüklenmedi.
+The new app's signature is broken, so it wasn't installed. == Yeni uygulamanın imzası bozuk, bu yüzden yüklenmedi.
+The download is a different version than it says. == İndirilen dosya söylediğinden farklı bir sürüm.
+Couldn't start the update: {t} == Güncelleme başlatılamadı: {1}
+Couldn't replace {s} ({s}). == {1} değiştirilemedi ({2}).
+{t} Putting the old files back failed too ({s}). They are in {s} == {1} Eski dosyalar da geri konulamadı ({2}). Şurada: {3}
+{t} The old version is still in place. == {1} Eski sürüm hâlâ yerinde.
+The last update didn't finish, so the old version was put back. == Son güncelleme bitmedi, bu yüzden eski sürüm geri getirildi.
+You have the newest version ({s}). == En yeni sürüme sahipsin ({1}).
+Check for updates == Güncellemeleri denetle
+Updates are only installed when you say so. == Güncellemeler yalnızca sen isteyince yüklenir.
+Look for updates once a day == Günde bir kez güncelleme ara
+Offer betas == Betaları öner
+On while you use a beta == Beta kullanırken açık
+·  {s} download == ·  indirme {1}
+Version {s} is available == Sürüm {1} hazır
+You have {s} == Sende {1} var
+There is no download for this system. == Bu sistem için indirme yok.
+The launcher restarts. Multiplayer needs the same version on every computer. == Launcher yeniden başlar. Çok oyunculu için her bilgisayarda aynı sürüm gerekir.
+Later == Sonra
+Open download page == İndirme sayfasını aç
+Update == Güncelle
+Updating to {s} == {1} sürümüne güncelleniyor
+The version you have stays in place until the new one is checked. == Yenisi kontrol edilene dek mevcut sürümün yerinde kalır.
+Version {s} is ready == Sürüm {1} hazır
+Close the game, then choose Install. == Oyunu kapat, sonra Yükle'yi seç.
+Install == Yükle
+The update wasn't installed == Güncelleme yüklenmedi
+Try again == Yeniden dene
+Updated to {s} == {1} sürümüne güncellendi
+What changed == Neler değişti
+Move Spice Launcher to your Applications folder and try again. Or download the new version and replace the app yourself. Your saves and settings are kept somewhere else, so they stay. == Spice Launcher'ı Uygulamalar klasörüne taşı ve yeniden dene. Ya da yeni sürümü indir ve uygulamayı kendin değiştir. Kayıtların ve ayarların başka yerde durur, yani kalırlar.
+To update by hand, download the new version, unpack it, close the launcher and copy the new files over the old ones. Your saves and settings aren't in the download, so they stay. == Elle güncellemek için yeni sürümü indir, çıkar, launcher'ı kapat ve yeni dosyaları eskilerin üzerine kopyala. Kayıtların ve ayarların indirilende yoktur, yani kalırlar.
+AIR == HAVA
+Couldn't save == Kaydedilemedi
+Saved == Kaydedildi
+Quit now? == Şimdi çıkılsın mı?
+Progress in this level will be lost. == Bu seviyedeki ilerleme kaybolacak.
+Quit == Çık
+The last save failed, so recent progress may be lost. == Son kayıt başarısız oldu, son ilerlemen kaybolabilir.
+Quit anyway == Yine de çık
+Enter quits · Esc keeps playing == Enter çıkar · Esc oyuna döner
+Keep playing == Oynamaya devam et
+star == yıldız
+stars == yıldız
+tower == kuleler
+outfit and item == kıyafetler ve eşyalar
+everyone == herkes
+{n} of {n} files ok == {1} / {2} dosya tamam
+Highest stats for {t}. Applies on the next launch. == En yüksek istatistikler: {1}. Sonraki başlatmada geçerli.
+Lowest stats for {t}. Applies on the next launch. == En düşük istatistikler: {1}. Sonraki başlatmada geçerli.
+New stats and outfit for {t}. Applies on the next launch. == Yeni istatistikler ve kıyafet: {1}. Sonraki başlatmada geçerli.
+New name for {t}. Applies on the next launch. == Yeni ad: {1}. Sonraki başlatmada geçerli.
+Spice is now {n}. == Baharat artık {1}.
+Upgrade points is now {n}. == Geliştirme puanları artık {1}.
+Money is now {n}. == Para artık {1}.
+Not the stock 1.14 IPA (this is {s}). It may still run. == Orijinal 1.14 IPA değil (bu {1}). Yine de çalışabilir.

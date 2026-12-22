@@ -1,0 +1,204 @@
+{}.part
+Amazon S3
+Amazon S3 {}
+OK
+Bad Request
+Not Found
+Method Not Allowed
+Service Unavailable
+Allow: GET, HEAD\r\n
+HEAD
+GET
+text/plain; charset=utf-8
+{} MB
+{} ({}), {} already there, {} failed
+{} {} ({}), {} already there, {} failed
+items / levels.tower.on-5.com
+signal {}
+Could not open app bundle
+Application bundle error
+is not a directory or an IPA file
+The executable is encrypted
+Executable is not for an ARM CPU
+Executable is not 32-bit
+No supported architecture in the fat binary
+patch: unexpected code, not applied
+Couldn't create OpenGL ES 1.1 context
+memory allocation of
+exit code signal 9
+Could not find large enough chunk to
+Could not open OpenAL device
+Could not open OpenAL context
+bundled font file
+This might indicate that files needed by touchHLE are missing
+Could not create documents
+Could not create cache
+exit code 127
+exit code 0xc0000135
+exit code 0xc0000139
+exit code 0xc000007b
+exit code 0xc0000005
+exit code signal 11
+Terminating app due to uncaught exception
+exit code {}
+Spice Launcher
+Discord
+{}.plist
+AnonymousUserData
+LastLocationVisited
+AnonymousUser
+AnonymousPing
+GameRatedAlertShown
+{} {}. (tag {})
+{} {}
+{}: {} of {}
+URL
+XP
+Comma ,
+Period .
+Slash /
+Semicolon ;
+Quote '
+Minus -
+Equals =
+Backquote `
+Backslash \
+Bracket [
+Bracket ]
+Payload/{}.app/
+Info.plist
+CFBundleDisplayName
+CFBundleName
+CFBundleIdentifier
+CFBundleShortVersionString
+RI
+Rust iOS
+30 fps
+60 fps
+120 fps
+{} fps
+TL
+TR
+BL
+BR
+XL
+HEX
+Mono
+{} ms
+{}\0{}\0All files\0*.*\0\0
+choose folder with prompt {}
+choose file with prompt {} of type {{{}}}
+POSIX path of ({})
+OldUnlockedLocations
+YES
+TotalTowersBuild
+TotalCreepsKilled
+MoneySpent
+GamesWon
+{}-deleted-{}
+{}-old-folder@{}
+SPICE-
+wrong signature
+too long
+not JSON
+bad field
+no body
+no port
+no longer a friend
+passed along
+no random numbers
+Tester
+Far
+Near
+FFFFFF
+Command+{}
+Ctrl+{}
+Spice Launcher.app
+Windows-x64
+Linux-x64
+SpiceLauncher
+SpiceLauncher-v{}-{}
+{}/{}/releases/download/v{}/{}
+{}/Contents/MacOS/
+Backspace
+Win 60 games
+Kill 20 in a chain
+Win 10 games
+Use mines 25 times
+Co-op, 3 players
+Error
+, may be out of reach
+, {} players
+too short to be a PNG
+not a PNG picture
+broken zip: {}
+broken zip entry: {}
+empty file
+could not save it: {}
+curl could not start: {}
+download failed
+could not make the folder: {}
+no source has it
+could not copy it: {}
+damaged in the zip: {}
+lieutenant colonel
+lieutenant general
+{} line, tier {}.
+{} (tag {})
+Outfit, {}: {}. {} (tag {})
+Opens these shop items: {} (tag {})
+Unlocked by buying
+Needed to buy
+{} items
+Game setting outside the player data. {}
+Unknown field {}.
+Unknown medal {}.
+There is no medal number {}.
+Unknown player field {}.
+Unknown action "{}" for {}.
+There is no upgrade {}.
+There is no stat called {} in this save.
+{} has no level setups.
+The save has no field {}.
+Jan
+Feb
+Mar
+Apr
+May
+Jun
+Jul
+Aug
+Sep
+Oct
+Nov
+Dec
+outfit and item
+Highest stats for
+Lowest stats for
+New stats and outfit for
+New name for
+{} {}. Applies on the next launch.
+(the game gives it at {})
+(vertical)
+(this is {})
+its folder is a link
+iOS game (*.ipa)
+Pictures (*.png, *.jpg)
+Zip files (*.zip)
+{} is now {}.
+You have {}{}
++ You have {s}
++ star
++ stars
++ tower
++ outfit and item
++ everyone
++ {n} of {n} files ok
++ Highest stats for {t}. Applies on the next launch.
++ Lowest stats for {t}. Applies on the next launch.
++ New stats and outfit for {t}. Applies on the next launch.
++ New name for {t}. Applies on the next launch.
++ Spice is now {n}.
++ Upgrade points is now {n}.
++ Money is now {n}.
++ Not the stock 1.14 IPA (this is {s}). It may still run.

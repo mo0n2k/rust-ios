@@ -340,6 +340,19 @@ fn get_font<'a>(state: &'a mut State, kind: FontKind, text: &str) -> &'a Font {
         }
     }
 
+    // A translation can have letters the game's own font lacks.
+    if let FontKind::Bundle(_) = kind {
+        if crate::lang::game_can_draw() && !text.is_ascii() {
+            let font = state.get_font_by_kind(kind);
+            let missing = |c: char| {
+                c.is_alphabetic() && (c as u32) < 0x1_0000 && font.glyph_id_for_char(c as u16).0 == 0
+            };
+            if text.chars().any(missing) {
+                return state.get_font_by_kind(FontKind::SansBold);
+            }
+        }
+    }
+
     state.get_font_by_kind(kind)
 }
 
@@ -350,6 +363,8 @@ pub fn size_with_font(
     text: &str,
     constrained: Option<(CGSize, UILineBreakMode)>,
 ) -> CGSize {
+    let translated = crate::lang::game(text);
+    let text = translated.as_deref().unwrap_or(text);
     let host_object = env.objc.borrow::<UIFontHostObject>(font);
 
     let font = get_font(
@@ -459,6 +474,8 @@ pub fn draw_at_point(
     point: CGPoint,
     width_and_line_break_mode: Option<(CGFloat, UILineBreakMode)>,
 ) -> CGSize {
+    let translated = crate::lang::game(text);
+    let text = translated.as_deref().unwrap_or(text);
     let context = UIGraphicsGetCurrentContext(env);
 
     let host_object = env.objc.borrow::<UIFontHostObject>(font);
@@ -511,6 +528,8 @@ pub fn draw_in_rect(
     line_break_mode: UILineBreakMode,
     alignment: UITextAlignment,
 ) -> CGSize {
+    let translated = crate::lang::game(text);
+    let text = translated.as_deref().unwrap_or(text);
     let context = UIGraphicsGetCurrentContext(env);
 
     let text_size = size_with_font(env, font, text, Some((rect.size, line_break_mode)));

@@ -1,0 +1,1078 @@
+# ru: the launcher, then (after [game]) the game. How it works: src/lang.rs
+Profile == Профиль
+Medals == Медали
+Records == Рекорды
+Friends == Друзья
+{n} of {n} medals == Медали: {1} из {2}
+{n} of {n} levels beaten, {n} {t} == Пройдено уровней: {1} из {2}, {3} {4}
+Modified save: it can't record new results or export a score card. == Изменённое сохранение: оно не может записывать новые результаты и экспортировать карточку.
+The records file was changed by hand, so it isn't used. New results start a new one. == Файл рекордов изменён вручную, поэтому не используется. Новые результаты создадут новый.
+All == Все
+Earned == Получены
+Not yet == Не хватает
+No medals yet. == Медалей пока нет.
+Every medal is earned. == У тебя все медали.
+Bronze == Бронза
+Silver == Серебро
+Gold == Золото
+Special == Особые
+Earned {s} == Получена {1}
+{n} times == Раз: {1}
+{n} of {n} == {1} из {2}
+Export my card == Экспортировать мою карточку
+Your score card is in the folder that just opened. Send it to a friend. == Твоя карточка в папке, которая только что открылась. Отправь её другу.
+Friends' cards folder == Карточки друзей
+Refresh == Обновить
+Read the friends' score cards again. == Карточки друзей прочитаны заново.
+Put friends' cards in the folder, then press Refresh. Cards are unverified: anyone determined can fake one. == Положи карточки друзей в папку и нажми Обновить. Они не проверяются: при желании их можно подделать.
+You == Ты
+No friends' cards yet. == Карточек друзей пока нет.
+Not used: {s} ({t}) == Не используется: {1} ({2})
+Win a level and it shows up here. == Выиграй уровень, и он появится здесь.
+Star == Звезда
+Best score {n} == Лучший результат: {1}
+1 win == 1 победа
+{n} wins == Побед: {1}
+{s}, {t} recorded == {1}, {2}
+Beaten, no score recorded == Пройден, результат не записан
+That path has no file name. == В этом пути нет имени файла.
+Could not make the games folder {s}: {t} == Не удалось создать папку игр {1}: {2}
+Could not copy it into {s}: {t} == Не удалось скопировать в {1}: {2}
+Could not finish the copy: {t} == Не удалось завершить копирование: {1}
+Still copying the last game. == Прошлая игра ещё копируется.
+Copying the game... == Копирование игры...
+Added {s} to the library. == {1} добавлена в библиотеку.
+Copied, but that file is not a readable game. == Скопировано, но этот файл не читается как игра.
+Could not open the game: {t} == Не удалось открыть игру: {1}
+The .ipa is not readable: {t} == Файл .ipa не читается: {1}
+Could not read the file list: {t} == Не удалось прочитать список файлов: {1}
+The game's data names no server files. == В данных игры нет файлов сервера.
+Stopped. == Остановлено.
+No tditems or tdlevels files were found there. == Там нет файлов tditems или tdlevels.
+Could not open it: {t} == Не удалось открыть: {1}
+That file is not a zip. Pick a folder or a .zip. == Этот файл не zip. Выбери папку или .zip.
+Nothing is at that path. == По этому пути ничего нет.
+Port {n} is not free ({s}). == Порт {1} занят ({2}).
+Add the game first: its data lists the files. == Сначала добавь игру: список файлов есть в её данных.
+Checking the server files... == Проверка файлов сервера...
+You have all the server files ({s}) == У тебя все файлы сервера ({1})
+No server files yet == Файлов сервера пока нет
+{n} of {n} server files are damaged == Повреждено файлов сервера: {1} из {2}
+{n} of {n} server files are missing, {n} damaged == Не хватает файлов сервера: {1} из {2}, повреждено: {3}
+{n} of {n} server files are missing == Не хватает файлов сервера: {1} из {2}
+A download or import is already running. == Загрузка или импорт уже идёт.
+Add Spice Bandits to the library first: its data lists the files. == Сначала добавь Spice Bandits в библиотеку: список файлов есть в данных игры.
+Downloading {n} files... == Загрузка файлов: {1}...
+Importing server files... == Импорт файлов сервера...
+{n} of {n} files ok{s} == Файлов в порядке: {1} из {2}{3}
+{n} of {n} files == Файлов: {1} из {2}
+Every file the game lists is here. == Все файлы из списка игры на месте.
+{n} files the game lists are still missing. == Ещё не хватает файлов из списка игры: {1}.
+Stop == Стоп
+Clear == Очистить
+Nothing running == Ничего не выполняется
+Files that are already here and whole are kept. == Файлы, которые уже есть и целы, остаются.
+Zips are checked entry by entry, pictures by == Zip проверяются по одной записи, картинки по
+their header. Failed files are retried. == заголовку. Неудачные файлы загружаются снова.
+Game server files == Файлы сервера игры
+Downloading... {n}% == Загрузка... {1}%
+Download game assets (about 120 MB) == Скачать файлы игры (около 120 МБ)
+Download game assets == Скачать файлы игры
+Check == Проверить
+Download == Скачать
+Open server files folder == Открыть папку файлов сервера
+Import == Импорт
+Use local folder or zip == Взять из папки или zip
+Zip... == Zip...
+Folder... == Папка...
+Download sources == Источники загрузки
+1. The game's own servers == 1. Серверы самой игры
+{n}. Your mirror == {1}. Твоё зеркало
+Add == Добавить
+Up to four mirrors: remove one first. == Не больше четырёх зеркал: сначала удали одно.
+A mirror address starts with http:// or https:// == Адрес зеркала начинается с http:// или https://
+Host asset mirror == Своё зеркало
+Share my files == Раздавать мои файлы
+Stopped sharing the server files. == Файлы сервера больше не раздаются.
+Reach == Доступ
+Home network == Домашняя сеть
+Internet == Интернет
+Port == Порт
+Pick a port from 1024 to 65535. == Выбери порт от 1024 до 65535.
+Sharing the server files. == Файлы сервера раздаются.
+this computer's address == адрес этого компьютера
+Friends at home: http://{t}:{n} == Друзья дома: http://{1}:{2}
+once port {n} is forwarded on your router. == когда порт {1} проброшен на роутере.
+{n} files sent so far. == Отправлено файлов: {1}.
+Off. Friends add your address as a mirror. == Выключено. Друзья добавляют твой адрес как зеркало.
+Internet mode shows your IP address to whoever == Режим Интернет показывает твой IP-адрес всем, кто
+connects and shares the game developer's files. == подключается, и раздаёт файлы разработчика игры.
+The launcher never opens router or firewall ports. == Лаунчер никогда не открывает порты роутера и брандмауэра.
+Only devices on your home network can connect. == Подключиться могут только устройства домашней сети.
+Sharing hands out the game developer's files. == При раздаче передаются файлы разработчика игры.
+Original {s} server == Исходный сервер {1}
+Costume items and previews: the game's own URLs == Костюмы и превью: адреса самой игры
+Level ZIPs: the game's own URLs == ZIP уровней: адреса самой игры
+Costume items and previews; {n} game URLs point here == Костюмы и превью; сюда ведут адреса игры: {1}
+Level ZIPs (same names as the level server) == ZIP уровней (те же имена, что на сервере)
+Your mirror == Твоё зеркало
+Added by you: tditems/ and tdlevels/ == Добавлено тобой: tditems/ и tdlevels/
+Your local mirror == Твоё локальное зеркало
+Sharing == Раздача
+2017 menu art == Графика меню 2017 года
+Art from a later game version; you supply it, no download == Графика из более поздней версии; добавляешь сам
+Not on the list == Не в списке
+Sources == Источники
+Opened {t} == Открыто: {1}
+Opened the 2017 art folder. == Папка с графикой 2017 года открыта.
+{n} files in the folder == Файлов в папке: {1}
+No folder yet == Папки пока нет
+{n} listed, {n} installed == В списке: {1}, установлено: {2}
+Add the game to count files == Добавь игру, чтобы посчитать файлы
+Checking == Проверка
+Online == В сети
+No answer == Нет ответа
+The game files and art are not part of this launcher or its source code. == Файлы и графика игры не входят в этот лаунчер и его исходный код.
+The game's data names the original servers; the launcher tries them, then S3, then mirrors. == В данных игры указаны исходные серверы; лаунчер пробует их, затем S3, затем зеркала.
+Could not read it: {t} == Не удалось прочитать: {1}
+Not a picture this can read (use PNG or JPG). == Эта картинка не читается (нужен PNG или JPG).
+The picture is empty. == Картинка пустая.
+The computer ran out of memory for the game. == Компьютеру не хватило памяти для игры.
+The emulator hit a serious error and shut itself down. == В эмуляторе произошла серьёзная ошибка, и он закрылся.
+The emulator itself crashed. == Сбой произошёл в самом эмуляторе.
+The system stopped the game, usually because memory ran out. == Система остановила игру, обычно из-за нехватки памяти.
+The game could not start: a system file it needs is missing. == Игра не запустилась: нет нужного системного файла.
+The emulator hit an error it could not recover from. == В эмуляторе произошла ошибка, после которой он не смог продолжить.
+The game could not start. == Игра не запустилась.
+The game closed by itself with error {s}. == Игра закрылась сама с ошибкой {1}.
+The game file is missing or damaged. Copy your Spice Bandits 1.14 IPA into the games folder again. == Файл игры отсутствует или повреждён. Скопируй свой IPA Spice Bandits 1.14 в папку игр ещё раз.
+The graphics driver is too old: the game needs OpenGL 2.1. Install the newest driver for your graphics card. == Драйвер видеокарты слишком старый: игре нужен OpenGL 2.1. Установи новейший для своей видеокарты.
+Close other programs, or lower HD rendering and Texture upscaling on the Settings page. == Закрой другие программы или уменьши HD-графику и увеличение текстур в Настройках.
+The game filled its own memory, which can happen after a long session. Start it again. == Игра заполнила свою память, так бывает после долгой игры. Запусти её снова.
+No sound output was found. Connect or switch on speakers or headphones, then start the game again. == Не найден вывод звука. Подключи или включи колонки либо наушники и запусти игру снова.
+Some of the launcher's files are missing or damaged. Unpack the whole download again into the same folder. == Часть файлов лаунчера отсутствует или повреждена. Распакуй всю загрузку заново в ту же папку.
+The launcher's folder can't be written to. Move it somewhere like your Documents folder, and check the disk isn't full. == В папку лаунчера нельзя писать. Перенеси её, например, в Документы и проверь, не заполнен ли диск.
+Unpack the whole download again, and install your system's updates. == Распакуй всю загрузку заново и установи обновления системы.
+This is a bug in the launcher, not your PC. Please send a report with Report on GitHub. == Это ошибка лаунчера, а не твоего ПК. Отправь отчёт кнопкой Сообщить на GitHub.
+Turn off overlays such as RivaTuner, Steam or Discord, and update your graphics driver. == Выключи оверлеи вроде RivaTuner, Steam или Discord и обнови драйвер видеокарты.
+{t} crashed == Сбой: {1}
+The launcher == Лаунчер
+It hit an error last time and had to close. == В прошлый раз произошла ошибка, и он закрылся.
+Could not copy it. The report is also in the logs folder, as the newest crash file. == Не удалось скопировать. Отчёт есть и в папке логов: самый новый файл crash.
+Likely fix: {t} == Вероятное решение: {1}
+There is no known fix for this yet. A report helps to get it fixed. == Решение пока неизвестно. Отчёт поможет это исправить.
+The report == Отчёт
+Names, folders and addresses are taken out. Nothing is sent unless you do it. == Имена, папки и адреса убраны. Без тебя ничего не отправляется.
+Report on GitHub == Сообщить на GitHub
+The report is copied. Paste it into the page that opened, then submit it there. == Отчёт скопирован. Вставь его на открывшейся странице и отправь там.
+Copy report == Скопировать отчёт
+Copied. == Скопировано.
+Open logs folder == Открыть папку логов
+Close == Закрыть
+Show what I'm playing == Показывать, во что я играю
+Other people on Discord can see your level and wave. == Другие в Discord увидят твой уровень и волну.
+Not available in this version yet. == В этой версии пока недоступно.
+Locked == Закрыто
+Unlocked == Открыто
+Beaten == Пройдено
+Player == Игрок
+Levels == Уровни
+Upgrades yard == Двор улучшений
+Towers == Башни
+Outfits and items == Наряды и предметы
+Stats == Статистика
+Everything else == Всё остальное
+No save yet: play the game once first. == Сохранения пока нет: сначала сыграй один раз.
+The save file is not in the expected format. == Файл сохранения не в том формате.
+Could not write the save: {t} == Не удалось записать сохранение: {1}
+The save has no player data yet. == В сохранении пока нет данных игрока.
+"{s}" is not a number. == "{1}" не число.
+This field needs a number. == Здесь нужно число.
+This field is an on/off switch. == Это поле - переключатель.
+Normal == Обычный
+Multiplayer == Сетевая игра
+Sudden death == Внезапная смерть
+Co-op == Вместе
+Camps == Лагеря
+Air attack == Воздушная атака
+Other == Другое
+Location {n} == Место {1}
+Shop price: {n} spice. == Цена в магазине: {1} пряностей.
+Needs player level {n}. == Нужен уровень игрока {1}.
+Body == Тело
+Hat == Шляпа
+Slot {n} == Место {1}
+whole number == целое число
+Tutorial tip {n} already shown == Подсказка обучения {1} уже показана
+Map location {s} visited == Посещено место {1} на карте
+Last use time of {s} magic == Последнее применение магии {1}
+Last location played == Последнее место игры
+Gift spice amount == Пряности в подарок
+Special ability == Особая способность
+Special ability since == Особая способность с
+Last game score == Счёт прошлой игры
+Active == Активно
+Server timestamp == Время сервера
+Save slot == Место сохранения
+XP multiplier == Множитель XP
+Multiplayer room == Сетевая комната
+Show ads == Показывать рекламу
+First start == Первый запуск
+Guest player (built-in server logic off) == Гость (без логики сервера)
+Guest ping sent == Пинг гостя отправлен
+Rate the game prompt shown == Просьба об оценке показана
+Version rated == Оценённая версия
+Last user id == Последний id пользователя
+Login token == Токен входа
+Device id == Id устройства
+User id == Id пользователя
+Game Center id == Id Game Center
+Facebook id == Id Facebook
+Crystal id == Id Crystal
+{s} can't take that kind of value. == {1} не принимает такое значение.
+Player name == Имя игрока
+Shown in the career screen. == Видно на экране карьеры.
+Player level == Уровень игрока
+1 to 999. Also sets XP to the start of that level and the rank (a new rank every 5 levels). Going up adds one upgrade point per level. == От 1 до 999. Также ставит XP на начало уровня и звание (новое каждые 5 уровней). Повышение даёт одно очко улучшений за уровень.
+Experience points (XP) == Очки опыта (XP)
+Total XP. The level and rank follow it. == Всего XP. От них зависят уровень и звание.
+Rank == Звание
+The rank title only; normally it follows the level. == Только название; обычно зависит от уровня.
+Spice == Пряности
+The premium currency, spent in the shop. == Премиум-валюта, тратится в магазине.
+Upgrade points == Очки улучшений
+Points to spend in the Upgrades yard. == Очки для Двора улучшений.
+Money == Деньги
+Stored money value. == Сохранённая сумма денег.
+XP into this level == XP на этом уровне
+XP to the next level == XP до следующего уровня
+Worked out from XP. == Считается по XP.
+Worth {n} XP. == Даёт {1} XP.
+Secret medal. == Секретная медаль.
+Number of times earned (0 = not earned). == Сколько раз получена (0 = не получена).
+Bronze for all == Бронза для всех
+Silver and below for all == Серебро и ниже для всех
+Every medal (max) == Все медали (макс.)
+Clear all medals == Убрать все медали
+Modes: {s}. Unlocked opens it (marking the level before it beaten if needed); Beaten wins every mode. == Режимы: {1}. Открыто открывает уровень (и при нужде засчитывает предыдущий); Пройдено выигрывает все режимы.
+Unlock all (unbeaten) == Открыть все (не пройдены)
+Beat all == Пройти все
+Lock all but the first == Закрыть все, кроме первого
+Opens at player level {n}. == Открывается на уровне игрока {1}.
+Level 0 to {n}; stored as {n} points. == Уровень от 0 до {1}; записано очков: {2}.
+Set by the number of active friends, read only. == Зависит от числа активных друзей, только чтение.
+Max all == Всё на максимум
+Reset all == Сбросить всё
+Unlock all == Открыть всё
+Lock all == Закрыть всё
+Career stat {s}. Some medals check these counts. == Статистика карьеры {1}. Её проверяют некоторые медали.
+A medal count can't be negative. == Число медалей не может быть отрицательным.
+Medal {s} earned {n} time(s). == Медаль {1}, получена раз: {2}.
+Medal {s} removed. == Медаль {1} убрана.
+Unknown level {s}. == Неизвестный уровень: {1}.
+Pick Locked, Unlocked or Beaten. == Выбери Закрыто, Открыто или Пройдено.
+Level {n} == Уровень {1}
+{s}: unbeaten, but it stays open because its unlock also opens other content. == {1}: не пройден, но остаётся открытым, потому что открывает и другое содержимое.
+{s} is now locked. == {1}: теперь закрыт.
+{s} is now open and not beaten. == {1}: теперь открыт и не пройден.
+{s} is now beaten in every mode. == {1}: теперь пройден во всех режимах.
+Friend Power depends on friends and can't be changed. == Сила друзей зависит от друзей, её нельзя изменить.
+{s} is now level {n} ({n} points). == {1}: теперь уровень {2} (очков: {3}).
+{s} can't be changed here. == {1}: здесь изменить нельзя.
+The player name must be text. == Имя игрока должно быть текстом.
+The player name can't be empty. == Имя игрока не может быть пустым.
+Player name is now {s}. == Имя игрока теперь {1}.
+You are now level {n}. == Твой уровень теперь {1}.
+XP is now {n} (level {n}). == XP теперь {1} (уровень {2}).
+Unknown rank. == Неизвестное звание.
+Pick a rank. == Выбери звание.
+Rank is now {s}. == Звание теперь {1}.
+This is worked out from XP; change XP instead. == Это считается по XP; измени XP.
+Every medal family is now at bronze. == Все медали теперь бронзовые.
+Every medal family now has bronze and silver. == У всех медалей теперь бронза и серебро.
+Every medal is now awarded, every tier. == Выданы все медали всех ступеней.
+All medals removed. == Все медали убраны.
+Every level is now beaten in every mode. == Все уровни пройдены во всех режимах.
+Every level is open. A level opens when the one before it is beaten, so those count as beaten. == Все уровни открыты. Уровень открывается после прохождения предыдущего, поэтому те считаются пройденными.
+Every level is locked except the first. == Все уровни закрыты, кроме первого.
+Every Upgrades yard skill is now level {n}. == Все навыки Двора улучшений теперь уровня {1}.
+Every Upgrades yard skill is back to level 0. == Все навыки Двора улучшений снова на уровне 0.
+Every {t} is unlocked. == Всё открыто: {1}.
+Every {t} is locked. == Всё закрыто: {1}.
+Upgrades == Улучшения
+Outfits == Наряды
+The save editor only knows Spice Bandits saves. == Редактор знает только сохранения Spice Bandits.
+Search every value == Искать по всем значениям
+Apply == Применить
+Revert == Вернуть
+1 change == 1 изменение
+{n} changes == Изменений: {1}
+No changes == Без изменений
+Quick actions == Быстрые действия
+Nothing matches that search. == По этому запросу ничего нет.
+This save has nothing in this section. == В этом разделе сохранения пусто.
+Changes dropped. The save was not touched. == Изменения отброшены. Сохранение не тронуто.
+On == Вкл.
+Off == Выкл.
+read only == только чтение
+That is not a number. == Это не число.
+Close the game first: it would write over these changes. == Сначала закрой игру: она запишет поверх этих изменений.
+Saved {n} of {n}; one failed: {t} == Сохранено {1} из {2}; одно не удалось: {3}
+{t} A backup was made first. == {1} Перед этим сделана копия.
+Saved {n} changes. A backup was made first. == Сохранено изменений: {1}. Перед этим сделана копия.
+In a level == На уровне
+Show what is in the next waves == Показывать, что будет в следующих волнах
+Language == Язык
+Translate the game == Переводить игру
+Menus, towers and hints, in the launcher's language == Меню, башни и подсказки на языке лаунчера
+More == Ещё
+The game's new player data was not found. == Не найдены данные нового игрока из игры.
+The game's new player data is not in the expected format. == Данные нового игрока не в том формате.
+Could not make the save: {t} == Не удалось создать сохранение: {1}
+Outfit == Наряд
+Skills == Навыки
+Eyes == Глаза
+Costume == Костюм
+Pants == Штаны
+Coat == Пальто
+Left hand == Левая рука
+Right hand == Правая рука
+Belt == Пояс
+Tie == Галстук
+Extra == Дополнительно
+Max == Макс.
+Min == Мин.
+Randomise == Случайно
+Random name == Случайное имя
+Randomise names == Случайные имена
+Could not save the friends: {t} == Не удалось сохранить друзей: {1}
+Back == Назад
+Show in game == Показывать в игре
+Undo == Отменить
+Undone. == Отменено.
+Everyone == Все
+No friends yet. Add one on the left. == Друзей пока нет. Добавь слева.
+Level {n}, {t} == Уровень {1}, {2}
+Add friend ({n} of {n}) == Добавить друга ({1} из {2})
+{n} friends is the most. == Больше друзей нельзя: {1}.
+Name == Имя
+Duplicate == Дублировать
+Remove == Удалить
+Removed {s}. == Удалено: {1}.
+Shows as {n}%. == Видно как {1}%.
+Shown as online in the friends lists. == Показывается в сети в списках друзей.
+1 to {n}. Rank: {s}. == От 1 до {1}. Звание: {2}.
+Level == Уровень
+Shown on the main menu. Sets the level too. == Видно в главном меню. Меняет и уровень.
+Towers built == Построено башен
+Career total. == Всего за карьеру.
+Creeps killed == Убито врагов
+Money spent == Потрачено денег
+Tower development == Развитие башен
+Location progress == Прогресс мест
+Play the game once first: these come from the save. == Сначала сыграй один раз: это берётся из сохранения.
+None == Нет
+Search help == Искать в справке
+{n} topics == Тем: {1}
+No matches == Ничего не найдено
+1 topic matches == Подходит 1 тема
+{n} topics match == Подходит тем: {1}
+Collapse all == Свернуть всё
+Expand all == Развернуть всё
+Nothing in the guide matches that search. == В справке нет ничего по этому запросу.
+Building == Строительство
+Selected tower == Выбранная башня
+Game == Игра
+Magic == Магия
+Overlays (every game) == Оверлеи (все игры)
+Return == Enter
+Enter == Enter
+Shortcuts work while a level is being played. Click a key, then press the new one. == Клавиши работают во время уровня. Щёлкни по клавише и нажми новую.
+Esc cancels · right-click a key to clear it · changed keys are highlighted == Esc отменяет · правый щелчок убирает клавишу · изменённые клавиши выделены
+Reset to defaults == По умолчанию
+All keys are back to their defaults. == Все клавиши снова по умолчанию.
+Cmd+Q quits the game, like closing its window. In a level it asks first. == Cmd+Q выходит из игры, как закрытие окна. На уровне сначала спросит.
+Ctrl+Q (or Alt+F4) quits the game, like closing its window. In a level it asks first. == Ctrl+Q (или Alt+F4) выходит из игры, как закрытие окна. На уровне сначала спросит.
+Press a key... == Нажми клавишу...
+{t} has no key now. == {1}: теперь без клавиши.
+Default: {s} == По умолчанию: {1}
+{s} was already used by {t}, which now has no key. == {1} уже была занята: {2}. Теперь там нет клавиши.
+Automatic == Автоматически
+Madagascar's 15:00 clock normally ends the level before the last waves. With this on, the level ends when all waves are cleared. == Часы 15:00 на Мадагаскаре обычно завершают уровень раньше последних волн. С этой опцией он кончится, когда все волны отбиты.
+Infinite tower range on: every tower hits bandits anywhere on the map. The range circle keeps its normal size. == Бесконечная дальность включена: каждая башня бьёт бандитов по всей карте. Круг дальности не меняется.
+Intro movies on. They can play a bit glitchy in the emulator, which is why they are skipped by default. == Заставки включены. В эмуляторе они могут глючить, поэтому обычно пропускаются.
+Full screen == Полный экран
+Letterboxed == С полосами
+Window == Окно
+Full screen stretches the game to fill the monitor. == Полный экран растягивает игру на весь монитор.
+Letterboxed is full screen in 4:3 with black bars. == С полосами: полный экран 4:3 с чёрными краями.
+Mixed == Вперемешку
+Normal names == Обычные имена
+First names only == Только имена
+Gamer usernames == Ники геймеров
+HvH-style tags == Теги в стиле HvH
+Geometry Dash-style == В стиле Geometry Dash
+Furry-style == В стиле фурри
+Pirate crew == Пиратская команда
+Fit the screen == По размеру экрана
+Default == Обычная
+Ocean == Океан
+Ember == Угли
+Forest == Лес
+Rose == Роза
+Violet == Фиолет
+Light == Светлая
+{s} crashed. Its log is in the logs folder. == Сбой: {1}. Лог в папке логов.
+{s} closed. == Закрыто: {1}.
+Profile picture saved. == Фото профиля сохранено.
+Could not save it: {t} == Не удалось сохранить: {1}
+Close the game before backing up. == Закрой игру перед созданием копии.
+Backed up the save. == Копия сохранения сделана.
+Close the game before restoring a backup. == Закрой игру перед восстановлением копии.
+The emulator (touchHLE) was not found next to the launcher. == Эмулятор (touchHLE) не найден рядом с лаунчером.
+Could not prepare the save: {t} == Не удалось подготовить сохранение: {1}
+Could not create the log file. == Не удалось создать файл лога.
+{s} is running. == Запущено: {1}.
+Could not start touchHLE: {t} == Не удалось запустить touchHLE: {1}
+This marks your save as modified == Это пометит сохранение как изменённое
+You won’t be able to join legit-only multiplayer rooms. == Ты не сможешь входить в комнаты только для честных игроков.
+Restoring a backup won’t remove the mark. == Восстановление копии не снимет пометку.
+Cancel == Отмена
+Continue == Продолжить
+Close the game first. == Сначала закрой игру.
+Wait for the server files to finish first. == Сначала дождись файлов сервера.
+Apply or undo your changes in the save editor first. == Сначала примени или отмени изменения в редакторе.
+Games == Игры
+Library == Библиотека
+Achievements == Достижения
+Emulator == Эмулятор
+Settings == Настройки
+Hotkeys == Клавиши
+Extras == Дополнения
+Look == Вид
+Customise == Оформление
+Tools == Инструменты
+Debug == Отладка
+Save editor == Редактор
+Server files == Файлы сервера
+Help == Справка
+{s} · running == {1} · запущено
+Save: {s} == Сохранение: {1}
+Your games == Твои игры
+Profiles, medals, records and friends == Профили, медали, рекорды и друзья
+How games run == Как работают игры
+Colours and profile picture == Цвета и фото профиля
+Patches and quick save changes == Патчи и быстрые изменения сохранения
+Fake friends == Ненастоящие друзья
+Display only, never in multiplayer == Только вид, никогда в сетевой игре
+Every value in the save == Все значения сохранения
+Item and level downloads == Загрузка предметов и уровней
+Guides and how-tos == Руководства и советы
+Keyboard shortcuts in game == Клавиши в игре
+Optional features, each with its own switch == Дополнительные функции, у каждой свой переключатель
+Play online with friends, peer to peer == Играй с друзьями по сети напрямую
+Stopping... == Остановка...
+Stop game == Остановить игру
+Play == Играть
+Save games == Сохранения
+Playing == Активно
+Close the game before deleting saves. == Закрой игру, чтобы удалять сохранения.
+Close the game before switching saves. == Закрой игру, чтобы сменить сохранение.
+New save (fresh start) == Новое сохранение (с нуля)
+Copy this save == Копировать сохранение
+Rename this save == Переименовать сохранение
+Pre-made saves... == Готовые сохранения...
+Name for the new save == Имя нового сохранения
+e.g. Story == напр. История
+Name for the copy == Имя копии
+e.g. Max level == напр. Макс. уровень
+New name == Новое имя
+Installed games == Установленные игры
+No games yet: drop an .ipa here. == Игр пока нет: перетащи сюда .ipa.
+Version {s} == Версия {1}
+Selected game == Выбранная игра
+no limit == без ограничения
+{n}x HD  ·  {t} == {1}x HD  ·  {2}
+Add a game (.ipa), or drop one here == Добавь игру (.ipa) или перетащи её сюда
+Refresh library == Обновить библиотеку
+Found {n} game(s). == Найдено игр: {1}.
+Open games folder == Открыть папку игр
+How to play == Как играть
+Original mode == Оригинальный режим
+On: no hacks or extras, only the offline fixes and no ads. == Включён: без читов и дополнений, только исправления для офлайна и без рекламы.
+The game as it was, with only the offline fixes and no ads. == Игра, какой она была, только с исправлениями для офлайна и без рекламы.
+About this version == Об этой версии
+Get the other maps (Server files) == Получить остальные карты
+Display == Экран
+HD rendering == HD-графика
+Texture upscaling == Увеличение текстур
+Frame rate limit == Ограничение кадров
+No limit == Без ограничения
+Performance overlay == Панель производительности
+Simple == Простая
+Watermark == Водяной знак
+Detailed == Подробная
+Full == Полная
+In the game == В игре
+Say when the game has saved == Сообщать, когда игра сохранилась
+Monitor == Монитор
+Window position == Положение окна
+Centred == По центру
+Bottom half == Нижняя половина
+Window size == Размер окна
+Folders == Папки
+Open save backups == Открыть копии сохранений
+Changes apply the next time a game starts. == Изменения сработают при следующем запуске игры.
+Launcher == Лаунчер
+News on the Library page == Новости в Библиотеке
+Run setup again == Повторить настройку
+Launcher size == Размер лаунчера
+Restart the launcher to change its size. == Перезапусти лаунчер, чтобы изменить размер.
+Sound == Звук
+Game volume == Громкость игры
+Updates == Обновления
+See-through glass == Прозрачное стекло
+Restart the launcher to switch the glass. == Перезапусти лаунчер, чтобы сменить стекло.
+Corner == Угол
+Size == Размер
+Colour == Цвет
+Background == Фон
+Reset watermark position == Сбросить место водяного знака
+F1 in game cycles Off, Simple, Watermark, Detailed, Full. == F1 в игре переключает: Выкл., Простая, Водяной знак, Подробная, Полная.
+Volume == Громкость
+Master == Общая
+Music == Музыка
+Sound effects == Звуковые эффекты
+Online player counts == Число игроков в сети
+Randomize per stage == Случайно на каждом уровне
+Players per mode == Игроков в режиме
+Each mode: its last real count, ±30%. == Каждый режим: последнее настоящее число, ±30%.
+Every mode shows this number. == Все режимы показывают это число.
+Friends (3 to 20) == Друзья (от 3 до 20)
+Name style == Стиль имён
+Reroll names, outfits and stats == Сменить имена, наряды и статистику
+Use my edited friends == Использовать моих друзей
+Edit friends == Изменить друзей
+Display only. Applies on the next launch. == Только вид. Сработает при следующем запуске.
+New fake friends on the next launch. == Новые ненастоящие друзья при следующем запуске.
+Profile picture == Фото профиля
+That picture is gone. == Этой картинки больше нет.
+Path to a PNG or JPG == Путь к PNG или JPG
+Browse... == Обзор...
+Upload == Загрузить
+Profile picture removed. == Фото профиля удалено.
+Crop to a square == Обрезать до квадрата
+Zoom == Масштаб
+Save == Сохранить
+Accent == Акцент
+Panel == Панель
+Sidebar == Боковая панель
+Cards == Карточки
+Presets == Готовые темы
+There are no debug options for this game yet. == Для этой игры пока нет параметров отладки.
+Game patches (Original mode is on) == Патчи игры (Оригинальный режим включён)
+Game patches == Патчи игры
+No ads == Без рекламы
+Skip intro movies == Пропускать заставки
+Unlimited money == Бесконечные деньги
+Unlimited spells == Бесконечные заклинания
+Play every wave on timed levels == Все волны на уровнях с таймером
+Infinite tower range == Бесконечная дальность башен
+Offline fix (shops, fitting room) == Офлайн-исправление (магазины, примерочная)
+Offline levelling == Рост уровня офлайн
+Diagnostics logging == Журнал диагностики
+Fake online player counts == Ненастоящее число игроков
+Save file == Файл сохранения
+Restore newest backup == Вернуть последнюю копию
+Open save folder == Открыть папку сохранения
+Open backups folder == Открыть папку копий
+Backups · {s} == Копии · {1}
+Back up now == Сделать копию
+No backups of this save yet. == Копий этого сохранения пока нет.
+Delete == Удалить
+Restore == Восстановить
+Restore it == Восстановить
+Delete it == Удалить
+Rank and XP == Звание и XP
+Unlocks == Открытия
+{n} of {n} map locations open. A backup is made first. == Открыто мест на карте: {1} из {2}. Перед этим делается копия.
+No save yet: a change here makes the first save. == Сохранения пока нет: изменение здесь создаст первое.
+All levels open (unbeaten) == Все уровни открыты (не пройдены)
+All towers, items and outfits == Все башни, предметы и наряды
+Upgrades yard skills maxed == Двор улучшений на максимум
+Friend Power maxed == Сила друзей на максимум
+Stars on every beaten level == Звёзды на каждом пройденном уровне
+That's already done. To undo it, use Restore newest backup. == Это уже сделано. Отменить можно через Вернуть последнюю копию.
+Close the game to change the save. == Закрой игру, чтобы изменить сохранение.
+Version 1.14 includes 8 of the 54 levels. == В версии 1.14 есть 8 из 54 уровней.
+Playable: Tutorial, Desert Freighter, Silver mine, == Доступны: Tutorial, Desert Freighter, Silver mine,
+Barricade, Buenos Aires Airport, Line, The Cave, == Barricade, Buenos Aires Airport, Line, The Cave,
+Pillar Garden. == Pillar Garden.
+The other 46 maps were downloads from the old == Остальные 46 карт загружались со старого сервера,
+server, which is gone. Their waves are still in == которого больше нет. Их волны остались в игре, не
+the game, so they only need the map and its picture. == хватает только карты и её картинки.
+You can get all of them back: Server files downloads == Можно вернуть все: Файлы сервера скачивает каждую
+every map, preview and costume from the original == карту, превью и костюм из архива исходных серверов,
+servers' archive, and the levels become playable. == и в уровни можно играть.
+Same as the launcher == Как у лаунчера
+Escape == Escape
+"{s}" is not an address. Use IP or IP:port. == "{1}" не адрес. Нужен IP или IP:порт.
+Joining {s}... == Вход: {1}...
+Hosting on port {n}... == Создание игры на порту {1}...
+Different version ({s}); update both to the same build == Другая версия ({1}); обновите обе до одной
+Different game file; both need the stock 1.14 IPA == Другой файл игры; обоим нужен оригинальный IPA 1.14
+Only legit players; your save is marked as modified == Только честные игроки; твоё сохранение помечено как изменённое
+Match in progress == Матч уже идёт
+Lobby is full == Комната заполнена
+Host == Создать
+Friends ({n}) == Друзья ({1})
+Join a game == Войти в игру
+Address == Адрес
+IP or IP:port, {s} pastes == IP или IP:порт, {1} вставляет
+Join == Войти
+Type the host's address first. == Сначала введи адрес хоста.
+Keep it in Saved servers == Держать в Сохранённых серверах
+Server {n} == Сервер {1}
+Saved. Click the name to rename it. == Сохранено. Щёлкни по имени, чтобы сменить его.
+That address is already saved or not valid. == Этот адрес уже сохранён или неверен.
+On your network == В твоей сети
+Searching... games hosted on this network show up here. == Поиск... здесь появятся игры в этой сети.
+Saved servers == Сохранённые серверы
+Type an address above and press Save. == Введи адрес выше и нажми Сохранить.
+Recent == Недавние
+Games you join are listed here. == Здесь будут игры, в которые ты входишь.
+{t} · {n}/{n} players · {s} == {1} · игроков {2}/{3} · {4}
+Lobby not open yet == Комната ещё не открыта
+LEGIT ONLY == ТОЛЬКО ЧЕСТНЫЕ
+Host a game == Создать игру
+Port (TCP) == Порт (TCP)
+A port is a number from 1 to 65535. == Порт - это число от 1 до 65535.
+Who joins == Кто входит
+Only legit players == Только честные игроки
+A game is already open == Игра уже открыта
+Start hosting == Создать игру
+this PC's IP == IP этого ПК
+On your router, forward TCP port {n} to {t} (this PC). == На роутере пробрось TCP-порт {1} на {2} (этот ПК).
+Friends join with your public IP and the port, e.g. 203.0.113.7: == Друзья входят по внешнему IP и порту, напр. 203.0.113.7:
+Your public IP is visible to everyone you give it to. Only share it == Внешний IP видят все, кому ты его дашь. Давай его только
+with people you trust. touchHLE never changes router or firewall settings. == тем, кому доверяешь. touchHLE не меняет роутер и брандмауэр.
+Friends on the same network join with {t}:{n}, == Друзья в той же сети входят через {1}:{2}
+or find your game under On your network. == или находят игру в разделе В твоей сети.
+Connection stats == Данные соединения
+In-game panel == Панель в игре
+Hidden until you press the hotkey (F2 by default) == Скрыта, пока не нажмёшь клавишу (обычно F2)
+Ping only == Только пинг
+Ping, jitter, loss, traffic, sync and desyncs == Пинг, скачки, потери, трафик, синхронизация и сбои
+Everything, with a ping graph and every player == Всё, с графиком пинга и каждым игроком
+Status == Состояние
+No online game yet == Сетевых игр пока не было
+Unedited save: Only legit players lobbies let you in == Сохранение без изменений: в комнаты для честных пустят
+Save marked as modified: Only legit lobbies refuse it == Сохранение изменено: в комнаты для честных не пустят
+It's not working == Не работает
+Check again == Проверить снова
+Checking your connection... == Проверка соединения...
+The host runs a different version == У хоста другая версия
+The game files differ == Файлы игры разные
+Both players need the stock Spice Bandits HD 1.14 IPA. Re-import the original IPA in the Library. == Обоим нужен оригинальный IPA Spice Bandits HD 1.14. Импортируй его заново в Библиотеке.
+The lobby is for legit players only == Комната только для честных игроков
+Your save is marked as modified (save editor or cheats). Join a lobby without Only legit players, or ask the host to turn it off. == Твоё сохранение помечено как изменённое (редактор или читы). Войди в комнату без Только честные игроки или попроси хоста выключить это.
+The lobby was full == Комната была заполнена
+Wait for a free place or ask the host to open a bigger level. == Подожди места или попроси хоста взять уровень побольше.
+The match had already started == Матч уже начался
+Join before the host presses READY, or wait for the next match. == Войди до того, как хост нажмёт READY, или жди следующего матча.
+The last join could not reach the host == В прошлый раз до хоста не удалось достучаться
+Port {n} is free on this PC == Порт {1} на этом ПК свободен
+Nothing is hosting here right now. Press Host to start; the game listens on this port. == Сейчас здесь нет игры. Нажми Создать; игра будет слушать этот порт.
+Something is listening on port {n} == Кто-то слушает порт {1}
+If that is your game, hosting works locally. If not, another program has the port: pick another port, or close it and restart hosting. == Если это твоя игра, локально всё работает. Если нет, порт занят другой программой: выбери другой или закрой её и создай игру заново.
+Port {n} is in use == Порт {1} занят
+Another program holds this port. Choose another port (for example 8520), or restart the PC, then restart hosting. == Этот порт держит другая программа. Выбери другой (например, 8520) или перезагрузи ПК и создай игру заново.
+Reachable on your network at {s}:{n} == Доступно в твоей сети: {1}:{2}
+Friends on the same Wi-Fi or LAN can join with that address. == Друзья в том же Wi-Fi или LAN могут войти по этому адресу.
+The firewall is probably blocking the game == Похоже, брандмауэр блокирует игру
+Internet hosting needs a port forward == Для игры через Интернет нужен проброс порта
+On your router, forward TCP port {n} to {t} (this PC). Friends then use your public IP and port {n}. Some providers block incoming connections (CGNAT); then use a VPN-style LAN tool both players trust. == На роутере пробрось TCP-порт {1} на {2} (этот ПК). Друзья используют твой внешний IP и порт {3}. Некоторые провайдеры блокируют входящие соединения (CGNAT); тогда возьмите LAN-программу вроде VPN, которой оба доверяете.
+Home network mode == Режим домашней сети
+Only players on your network can join. For friends elsewhere switch Who joins to Internet and forward the port. == Войти могут только игроки твоей сети. Для остальных поставь Кто входит на Интернет и пробрось порт.
+{s}:{n} answers == {1}:{2} отвечает
+The host is reachable. If joining still fails, check the version and game file messages above. == Хост доступен. Если войти всё равно не удаётся, смотри выше сообщения о версии и файле игры.
+{s}:{n} does not answer == {1}:{2} не отвечает
+Make sure the host has pressed Host and is in the menus, both PCs are on the same network, and the host allowed touchHLE through their firewall. Then try again. == Проверь, что хост нажал Создать и находится в меню, что оба ПК в одной сети и что его брандмауэр разрешает touchHLE. Затем попробуй снова.
+{s}:{n} does not answer from the internet == {1}:{2} не отвечает из Интернета
+The host must forward the TCP port to their PC and allow touchHLE through their firewall. If you are on the same network as the host, use their LAN IP (like 192.168.x.x) instead of the public IP. == Хост должен пробросить TCP-порт на свой ПК и разрешить touchHLE в брандмауэре. Если вы в одной сети, используй его локальный IP (вроде 192.168.x.x), а не внешний.
+The address is not valid == Адрес неверен
+Use IP or IP:port, for example 192.168.1.20 or 192.168.1.20:8518. == Нужен IP или IP:порт, например 192.168.1.20 или 192.168.1.20:8518.
+Still stuck? == Всё ещё не выходит?
+News == Новости
+Checking for news... == Проверка новостей...
+The news could not be loaded. == Не удалось загрузить новости.
+No news yet. == Новостей пока нет.
+Open {s} == Открыть {1}
+Choose the game (.ipa) == Выбери игру (.ipa)
+Choose a picture == Выбери картинку
+Choose the server files (.zip) == Выбери файлы сервера (.zip)
+Choose the server files folder == Выбери папку файлов сервера
+No file window is available here: type or paste the path. == Окна выбора файлов здесь нет: введи или вставь путь.
+Or right-click the file and choose Copy as path, then paste here (Windows 10: hold Shift while right-clicking). == Или щёлкни по файлу правой кнопкой, выбери Копировать как путь и вставь сюда (Windows 10: удерживай Shift).
+Or select the file in Finder, press Option + Command + C, then paste here with Command + V. == Или выбери файл в Finder, нажми Option + Command + C и вставь сюда через Command + V.
+Or copy the file in your file manager and paste it here. == Или скопируй файл в файловом менеджере и вставь сюда.
+Choose the .ipa file first. == Сначала выбери файл .ipa.
+The launcher isn't allowed to read {s}. Check the file's permissions. == Лаунчеру нельзя читать {1}. Проверь права на файл.
+No file at {s}. == Нет файла: {1}.
+{s} is a folder. Choose the .ipa file itself. == {1} - это папка. Выбери сам файл .ipa.
+{s} ends in .ipa.zip. Rename it to end in .ipa, then add it again. == {1} кончается на .ipa.zip. Переименуй, чтобы кончалось на .ipa, и добавь снова.
+{s} is not an .ipa file. == {1} не файл .ipa.
+{s} is not a zip, so it is not a working .ipa. Download it again. == {1} не zip, значит, это не рабочий .ipa. Скачай его заново.
+Tutorial skipped == Обучение пропущено
+A new player with the tutorial level beaten, so Desert Freighter is open. == Новый игрок с пройденным обучением, поэтому Desert Freighter открыт.
+Maxed out == Всё на максимум
+Level 50 admiral, every level beaten, every tower, outfit and upgrade, lots of spice. == Адмирал 50 уровня, пройдены все уровни, есть все башни, наряды и улучшения, много пряностей.
+The new save could not be read back. == Не удалось прочитать новое сохранение.
+Made "{s}": a fresh start. == Создано "{1}": с нуля.
+Could not mark the save: {t} == Не удалось пометить сохранение: {1}
+Made "{s}" from the {s} save. == Создано "{1}" из сохранения {2}.
+Pre-made saves == Готовые сохранения
+Add new save == Добавить сохранение
+Each one makes a new save. Your other saves are not changed. == Каждое создаёт новое сохранение. Остальные не меняются.
+A fresh start: the game makes a new player in it. == С нуля: игра создаст в нём нового игрока.
+Modified == Изменено
+Name of the new save == Имя нового сохранения
+It is marked as modified: it can't join legit-only multiplayer rooms. == Помечено как изменённое: в комнаты только для честных не пустят.
+You switch to it straight away. The game must be closed. == Ты сразу перейдёшь на него. Игра должна быть закрыта.
+Create == Создать
+Type a name for the save first. == Сначала введи имя сохранения.
+Add Spice Bandits to the library first. == Сначала добавь Spice Bandits в библиотеку.
+{t} You play on it now. == {1} Теперь ты играешь на нём.
+Standard == Обычное
+"{s}" has no player data yet. == В "{1}" пока нет данных игрока.
+It is filled in the first time the game plays on it. == Они появятся после первой игры на нём.
+Saves == Сохранения
+Friends' cards == Карточки друзей
+None yet == Пока нет
+No name yet == Имени пока нет
+Legit == Честное
+{n} XP to level {n} == {1} XP до уровня {2}
+{n} XP in all == Всего {1} XP
+Top level reached == Достигнут высший уровень
+Games won == Выиграно игр
+Games won by mode == Выиграно игр по режимам
+Medals and stars == Медали и звёзды
+{n} {t}, {n} of {n} levels beaten == {1} {2}, пройдено уровней: {3} из {4}
+Best scores == Лучшие результаты
+The records file was changed by hand, so it isn't used. == Файл рекордов изменён вручную, поэтому не используется.
+No scores recorded yet. == Результатов пока нет.
+The save names no outfit. == В сохранении не указан наряд.
+Get the server files to see it drawn. == Скачай файлы сервера, чтобы увидеть его.
+Unverified == Не проверено
+From a friend's score card == Из карточки друга
+A card holds only a name and totals, and anyone determined can fake one. == В карточке только имя и итоги, и её можно подделать.
+Totals == Итоги
+Level setup {n} == Расстановка уровня {1}
+No scores on this card. == В этой карточке нет результатов.
+No rank == Без звания
+Main == Основное
+Copy failed, nothing changed: {t} == Копирование не удалось, ничего не изменилось: {1}
+Could not move the old save: {t} == Не удалось переместить старое сохранение: {1}
+Could not swap saves: {t} == Не удалось поменять сохранения: {1}
+Already playing on "{s}". == Ты уже играешь на "{1}".
+Now playing on "{s}". == Теперь ты играешь на "{1}".
+There is already a save called "{s}". == Сохранение с именем "{1}" уже есть.
+Made "{s}" as a copy of this save. == Создано "{1}", копия этого сохранения.
+Made "{s}": a fresh start. Switch to it to play. == Создано "{1}" с нуля. Перейди на него, чтобы играть.
+Made "{s}" from a backup. == Создано "{1}" из копии.
+Type the new name first. == Сначала введи новое имя.
+Renamed "{s}" to "{s}". == "{1}" теперь называется "{2}".
+Switch to another save before deleting this one. == Перейди на другое сохранение, прежде чем удалять это.
+Deleted "{s}" (a copy is in the save backups). == Удалено "{1}" (копия есть среди копий сохранений).
+This code is incomplete or changed. Ask for it again. == Код неполный или изменён. Попроси его ещё раз.
+That is not a friend code. Codes start with SPICE- == Это не код друга. Коды начинаются с SPICE-
+This code is from a different launcher version. Update both. == Этот код из другой версии лаунчера. Обновите оба.
+This code has no valid key in it. == В этом коде нет верного ключа.
+Use an IP or a name, like 203.0.113.7 or 203.0.113.7:8521 == Нужен IP или имя, например 203.0.113.7 или 203.0.113.7:8521
+The port in the address must be 1024 or higher. == Порт в адресе должен быть 1024 или больше.
+Could not save the friends list: {t}. == Не удалось сохранить список друзей: {1}.
+That is your own code. Send it to your friend. == Это твой собственный код. Отправь его другу.
+This is {s}, who is blocked. == Это {1}, в списке заблокированных.
+{s}'s address is updated. == Адрес обновлён: {1}.
+This code is already in your list: {t}. == Этот код уже есть в списке: {1}.
+Give this friend a name first. == Сначала дай другу имя.
+{s} is added. They must add your code too. == Добавлено: {1}. Твой код тоже должны добавить.
+You already have a {s} with another code. == У тебя уже есть {1} с другим кодом.
+Could not make your key: {t}. == Не удалось создать твой ключ: {1}.
+Could not save your key: {t}. == Не удалось сохранить твой ключ: {1}.
+Cooperative == Вместе
+Competition == Соревнование
+Port {n} is in use, maybe by another launcher. Pick another port. == Порт {1} занят, возможно, другим лаунчером. Выбери другой.
+Could not start the friends list: {t}. == Не удалось запустить список друзей: {1}.
+Different version: update both launchers == Другая версия: обновите оба лаунчера
+Only legit players; your save is modified == Только честные игроки; твоё сохранение изменено
+Hosting {s} · {n}/{n} players == Создана игра {1} · игроков {2}/{3}
+Hosting a game == Создана игра
+Hosting, lobby not open yet == Создана игра, комната ещё не открыта
+Blocked == Заблокирован
+Looking for them... == Поиск...
+Can't be reached right now == Сейчас недоступен
+Launcher open == Лаунчер открыт
+Launcher open, but this PC can't reach theirs == Лаунчер открыт, но этот ПК до него не достаёт
+Invite delivered == Приглашение доставлено
+Invite waiting for their launcher... == Приглашение ждёт лаунчер друга...
+Add people you know, see who is around and invite them to your games. == Добавь знакомых, смотри, кто в сети, и приглашай их в свои игры.
+There is no server and no account: your launcher talks straight to theirs. These are real people, apart from the game's fake friends on the Debug page. == Нет ни сервера, ни аккаунта: твой лаунчер общается с их лаунчером напрямую. Это настоящие люди, а не ненастоящие друзья со страницы Отладка.
+Before you turn it on: == Прежде чем включить:
+Your friends can see your IP address, because your PCs connect to each other. A friend code can contain your address too, if you choose to put it in; then everyone who gets the code can see it. == Друзья видят твой IP-адрес, потому что ПК соединяются друг с другом. В код друга тоже можно вложить адрес; тогда его увидят все, у кого есть код.
+While it is on, the launcher listens on port {n} (TCP, and UDP {n} to find friends at home), and your system's firewall may ask about it. The launcher never changes your firewall or router. == Пока это включено, лаунчер слушает порт {1} (TCP, и UDP {2}, чтобы находить друзей дома), и брандмауэр может спросить об этом. Лаунчер никогда не меняет брандмауэр и роутер.
+Only people you added are told anything about you. Strangers and people you block get no answer, though others on your network could tell that a launcher is running. == Данные о тебе получают только добавленные люди. Чужим и заблокированным ответа нет, хотя другие в сети могут заметить, что лаунчер запущен.
+Messages are signed, so nobody can pose as a friend, but not encrypted yet: someone on the same network could see who you talk to and which game you host. == Сообщения подписаны, так что никто не выдаст себя за друга, но пока не шифруются: кто-то в той же сети может увидеть, с кем ты общаешься и какую игру создаёшь.
+A friend can show you an invite and nothing else. Nothing starts unless you press Join. == Друг может только показать приглашение. Ничего не начнётся, пока ты не нажмёшь Войти.
+Turn on == Включить
+Pick a port from 1024 to 65535, but not 8518 or 8519. == Выбери порт от 1024 до 65535, кроме 8518 и 8519.
+Your friends == Твои друзья
+Nobody yet. Send a friend your code, and add theirs. You both have to add each other. == Пока никого. Отправь другу свой код и добавь его код. Добавить друг друга нужно обоим.
+Invite == Пригласить
+Their launcher may be closed or its friends list off, they may not have added your code, or a router or firewall is in the way. == Лаунчер друга может быть закрыт или список там выключен, там может не быть твоего кода, либо мешает роутер или брандмауэр.
+Remove them? == Удалить?
+Keep == Оставить
+Rename == Переименовать
+Unblock == Разблокировать
+Block == Заблокировать
+Your game is up: press Invite next to a friend. == Игра открыта: нажми Пригласить рядом с другом.
+To invite friends, host a game on the Games side first. == Чтобы звать друзей, сначала создай игру в разделе Игры.
+On one network friends find each other. Over the Internet, two players who are both behind home routers can't reach each other unless one of them has forwarded a port, the same as for joining a game. == В одной сети друзья находят друг друга сами. Через Интернет два игрока за домашними роутерами не соединятся, если один не пробросит порт, как и при входе в игру.
+A friend needs a name. == Другу нужно имя.
+Your friend code == Твой код друга
+this PC's address == адрес этого ПК
+Copy == Копировать
+Copied. Send it only to people you trust. == Скопировано. Отправляй только тем, кому доверяешь.
+Address in it == Адрес в коде
+Home == Дом
+Your public IP or name == Твой внешний IP или имя
+Friends on your home network find you by themselves. == Друзья в домашней сети найдут тебя сами.
+Holds {s}, for friends on your home network. == Содержит {1}, для друзей в домашней сети.
+Everyone who gets this code can see the address. == Адрес увидят все, кто получит этот код.
+On your router, forward TCP port {n} to {t}, and port {n} to host games. == На роутере пробрось TCP-порт {1} на {2}, а для создания игр порт {3}.
+Not in the code yet. {t} == Пока не в коде. {1}
+Add a friend == Добавить друга
+Their code, {s} pastes == Код друга, {1} вставляет
+Your name for them == Как ты его зовёшь
+A good code, with no address in it. == Код верный, без адреса.
+A good code. Your launcher will connect to {s} == Код верный. Лаунчер подключится к {1}
+Get the code from them directly. It is how your launcher knows it is really them. == Возьми код прямо у друга. Так лаунчер знает, что это точно он.
+Friends list == Список друзей
+Friends list on == Список друзей включён
+{s} invites you == {1} зовёт тебя
+Add Spice Bandits to the library first == Сначала добавь Spice Bandits в библиотеку
+Close your game to join == Закрой игру, чтобы войти
+Not now == Не сейчас
+Backup failed, nothing changed: {t} == Копия не удалась, ничего не изменилось: {1}
+Could not bring over your old save: {t} == Не удалось перенести старое сохранение: {1}
+Your save from the old folder is in the backups (Saves page), ready to restore. == Сохранение из старой папки есть среди копий (страница Сохранения), его можно вернуть.
+Brought over your save from the version before. == Перенесено сохранение из прошлой версии.
+Made by you == Сделана тобой
+Before a Debug page change == До изменения в Отладке
+Before a save editor change == До изменения в редакторе
+Before a restore == До восстановления
+Your save from beta 3 == Твоё сохранение из беты 3
+Before an in-game reset == До сброса в игре
+Deleted save "{s}" == Удалённое сохранение "{1}"
+That backup is gone. == Этой копии больше нет.
+Restore failed: {t} == Восстановить не удалось: {1}
+Restored the backup from {s}. Your save from before is in the backups too. == Восстановлена копия от {1}. Прошлое сохранение тоже есть среди копий.
+That is not a save backup. == Это не копия сохранения.
+Could not delete the backup: {t} == Не удалось удалить копию: {1}
+Deleted the backup. == Копия удалена.
+Opened the save folder. == Папка сохранения открыта.
+Opened the logs folder. == Папка логов открыта.
+Backed up to {s} == Копия записана в {1}
+There are no backups yet. == Копий пока нет.
+Restored the backup from {s}. == Восстановлена копия от {1}.
+The name can't be empty. == Имя не может быть пустым.
+Your name is now {s}. == Теперь тебя зовут {1}.
+Spice is now {s}. == Пряностей теперь: {1}.
+Upgrade points are now {n}. == Очков улучшений теперь: {1}.
+Every Upgrades yard skill is now at its top level. == Все навыки Двора улучшений теперь на максимуме.
+Friend Power is now at its top level. == Сила друзей теперь на максимуме.
+Stars added to {n} beaten levels. == Звёзды добавлены, пройденных уровней: {1}.
+Unlocked every level, tower, item and outfit. == Открыты все уровни, башни, предметы и наряды.
+Unlocked every level (none marked as beaten). == Открыты все уровни (ни один не отмечен пройденным).
+Medals earned == Получено медалей
+Stars == Звёзды
+it has values no card has == есть значения, которых не бывает в карточках
+not a score card == это не карточка
+made by another launcher version == из другой версии лаунчера
+changed or damaged since it was exported == изменена или повреждена после экспорта
+This save is marked as modified, so it can't export a score card. == Это сохранение помечено как изменённое, поэтому карточку экспортировать нельзя.
+The records file was changed by hand, so there is no card to export. == Файл рекордов изменён вручную, поэтому экспортировать нечего.
+Could not write the score card: {t} == Не удалось записать карточку: {1}
+can't be read == не читается
+not a normal file == не обычный файл
+too big for a score card == слишком велик для карточки
+only 50 cards fit == помещается только 50 карточек
+Welcome == Привет
+Your game == Твоя игра
+Basic settings == Основные настройки
+Game tweaks == Настройка игры
+Your save == Твоё сохранение
+All set == Всё готово
+First-time setup == Первая настройка
+Step {n} of {n} == Шаг {1} из {2}
+Skip setup == Пропустить
+Start == Начать
+Finish == Готово
+Next == Далее
+Setup done. Press Play to start the game. == Настройка завершена. Нажми Играть, чтобы запустить игру.
+Welcome to Rust iOS == Добро пожаловать в Rust iOS
+This launcher runs Spice Bandits 1.14 with touchHLE. == Этот лаунчер запускает Spice Bandits 1.14 через touchHLE.
+Add your own copy of the game and check it is the stock 1.14. == Добавь свою копию игры и проверь, что это оригинальная 1.14.
+Get the level and costume files the game used to download. == Получи файлы уровней и костюмов, которые раньше скачивала игра.
+Pick a window size, volume and colours. == Выбери размер окна, громкость и цвета.
+Name your first save. == Назови первое сохранение.
+It takes about two minutes. You can skip it and change everything later. == Это займёт около двух минут. Можно пропустить и изменить всё позже.
+Added to the library. == Добавлено в библиотеку.
+That game is not Spice Bandits. == Эта игра не Spice Bandits.
+That file is not a readable .ipa. == Этот файл не читается как .ipa.
+Spice Bandits in your library == Spice Bandits в твоей библиотеке
+Not found yet. Add your .ipa below. == Пока не найдено. Добавь свой .ipa ниже.
+Stock 1.14 check (SHA-1) == Проверка оригинала 1.14 (SHA-1)
+No game chosen yet. == Игра пока не выбрана.
+A folder (.app) can't be checked. == Папку (.app) проверить нельзя.
+The check needs the original .ipa file. == Для проверки нужен оригинальный файл .ipa.
+Checking... == Проверка...
+Reading the whole file. == Чтение всего файла.
+Matches the stock Spice Bandits 1.14 IPA. == Совпадает с оригинальным IPA Spice Bandits 1.14.
+Not the stock 1.14 IPA{s}. It may still run. == Не оригинальный IPA 1.14{1}. Всё равно может работать.
+Fixes are made in memory, so your IPA is never changed. == Исправления делаются в памяти, твой IPA никогда не меняется.
+Copying... == Копирование...
+Add to library == Добавить
+It is copied into the games folder. You can also drop the .ipa on this window. == Он копируется в папку игр. Можно и перетащить .ipa в это окно.
+The game downloads levels and costumes from servers that no longer run. == Игра скачивает уровни и костюмы с серверов, которых больше нет.
+The launcher keeps them in a folder and serves them to the game instead. == Лаунчер хранит их в папке и сам отдаёт игре.
+Downloading the server files... == Загрузка файлов сервера...
+Keep the launcher open until it finishes. The progress is below. == Не закрывай лаунчер до конца загрузки. Прогресс ниже.
+Every level, map and costume the game uses is here and whole. == Все уровни, карты и костюмы игры на месте и целы.
+Go back a step and add Spice Bandits. == Вернись на шаг и добавь Spice Bandits.
+Without them, most levels, maps and costumes are missing in the game. == Без них в игре нет большинства уровней, карт и костюмов.
+The folder is empty. == Папка пуста.
+In the folder: {n} files, {n} MB. == В папке: файлов {1}, {2} МБ.
+Download (about 120 MB) == Скачать (около 120 МБ)
+Download the rest == Скачать остальное
+Progress == Прогресс
+Or use a local folder or zip == Или взять из папки или zip
+Folder or .zip with tditems and tdlevels == Папка или .zip с tditems и tdlevels
+You can skip this: the game runs without them, and the Server files page can get them later. == Можно пропустить: игра работает и без них, а страница Файлы сервера скачает их позже.
+Removes the game's ad banners and pop-up offers. == Убирает рекламу и всплывающие предложения игры.
+The intro movie plays a bit glitchy in the emulator, so it is skipped by default. == Заставка глючит в эмуляторе, поэтому обычно пропускается.
+Shops, the fitting room, lobbies and recovered levels work without the old servers. == Магазины, примерочная, комнаты и возвращённые уровни работают без старых серверов.
+XP, levels, ranks, stars and upgrade points work offline. == XP, уровни, звания, звёзды и очки улучшений работают офлайн.
+Game window == Окно игры
+HD rendering (sharper 3D and text) == HD-графика (чётче 3D и текст)
+Full screen (stretched) == Полный экран (растянутый)
+Full screen (letterboxed) == Полный экран (с полосами)
+Launcher colours == Цвета лаунчера
+Custom == Свои
+{t}. More in the Customise page. == {1}. Больше на странице Оформление.
+Monitor, frame rate and the rest are in Settings. == Монитор, кадры и остальное есть в Настройках.
+Add the game first. == Сначала добавь игру.
+Saves belong to a game. Go back a step, or name saves later from the bottom-left corner. == Сохранения относятся к игре. Вернись на шаг или назови их позже в левом нижнем углу.
+Each save is a separate game: progress, coins and unlocks. You can have several. == Каждое сохранение - отдельная игра: прогресс, монеты и открытия. Их может быть несколько.
+To skip the tutorial, pick Pre-made saves, then Tutorial skipped. == Чтобы пропустить обучение, выбери Готовые сохранения, затем Обучение пропущено.
+Your saves == Твои сохранения
+Name the save you play on == Назови сохранение, на котором играешь
+You play on "{s}". == Ты играешь на "{1}".
+Later: the game at the bottom left switches, copies and renames saves. Backups are kept. == Потом: игра слева внизу меняет, копирует и переименовывает сохранения. Копии хранятся.
+You're ready. Press Play at the top right to start the game. Here is where things are: == Готово. Нажми Играть справа вверху, чтобы начать. Вот где что находится:
+Your games. Double-click one to play it. == Твои игры. Двойной щелчок запускает игру.
+HD rendering, window size, frame rate, sound. == HD-графика, размер окна, кадры, звук.
+The launcher's colours, with presets. == Цвета лаунчера и готовые темы.
+Patches (no ads, skip intro...) and quick save changes. == Патчи (без рекламы, без заставки...) и быстрые изменения.
+Every value in the save, with Apply and Revert. == Все значения сохранения, с кнопками Применить и Вернуть.
+Level and costume files, and sharing them with friends. == Файлы уровней и костюмов, раздача друзьям.
+The first time you host a multiplayer game, your firewall may ask about it: allow it, or friends can't join. == Когда впервые создашь сетевую игру, брандмауэр может спросить: разреши, иначе друзья не смогут войти.
+Set == ОК
+GitHub's answer couldn't be read. Try again later. == Не удалось прочитать ответ GitHub. Попробуй позже.
+The system's curl is missing. == Нет системной программы curl.
+The download was cut off. == Загрузка прервалась.
+The download couldn't be saved. Is the disk full? == Не удалось сохранить загрузку. Диск заполнен?
+Couldn't make a secure connection to GitHub. == Не удалось безопасно подключиться к GitHub.
+Couldn't reach GitHub. Check your internet connection. == GitHub недоступен. Проверь подключение к Интернету.
+The answer came from somewhere other than GitHub. == Ответ пришёл не от GitHub.
+GitHub is limiting checks from your network. Try again in an hour. == GitHub ограничивает запросы из твоей сети. Попробуй через час.
+GitHub doesn't have that file. == На GitHub нет этого файла.
+GitHub answered with an error ({s}). == GitHub ответил ошибкой ({1}).
+The update was stopped. == Обновление остановлено.
+The download is bigger than it should be. == Загрузка больше, чем должна быть.
+The download has a file with a bad path: {t} == В загрузке файл с неверным путём: {1}
+The download has an unexpected file: {t} == В загрузке неожиданный файл: {1}
+The download has a file twice: {t} == В загрузке файл повторяется: {1}
+Couldn't unpack {s}: {s} == Не удалось распаковать {1}: {2}
+The download unpacks to far too much. == После распаковки загрузка слишком велика.
+The download is broken: {t} == Загрузка повреждена: {1}
+The download has a link in it: {t} == В загрузке есть ссылка: {1}
+The download is broken. == Загрузка повреждена.
+The download has no {s}. == В загрузке нет {1}.
+The launcher can't update this copy by itself. == Лаунчер не может сам обновить эту копию.
+The launcher isn't allowed to change the files in {s}. == Лаунчеру нельзя менять файлы в {1}.
+Another launcher window is updating already. == Другое окно лаунчера уже обновляется.
+The last update has to be undone first. Restart the launcher. == Сначала нужно отменить прошлое обновление. Перезапусти лаунчер.
+Couldn't clear the last update: {t} == Не удалось убрать прошлое обновление: {1}
+This release has no checksum for the file. == У этого выпуска нет контрольной суммы файла.
+Downloading == Загрузка
+The download doesn't match its checksum, so it wasn't used. == Загрузка не совпала с контрольной суммой, поэтому не использована.
+Unpacking == Распаковка
+Testing == Проверка
+The new version doesn't start on this computer, so it wasn't installed. == Новая версия не запускается на этом компьютере, поэтому не установлена.
+The new app's signature is broken, so it wasn't installed. == Подпись нового приложения повреждена, поэтому оно не установлено.
+The download is a different version than it says. == Загрузка не той версии, что указана.
+Couldn't start the update: {t} == Не удалось начать обновление: {1}
+Couldn't replace {s} ({s}). == Не удалось заменить {1} ({2}).
+{t} Putting the old files back failed too ({s}). They are in {s} == {1} Вернуть старые файлы тоже не удалось ({2}). Они в {3}
+{t} The old version is still in place. == {1} Старая версия на месте.
+The last update didn't finish, so the old version was put back. == Прошлое обновление не завершилось, поэтому возвращена старая версия.
+You have the newest version ({s}). == У тебя новейшая версия ({1}).
+Check for updates == Проверить обновления
+Updates are only installed when you say so. == Обновления ставятся только с твоего согласия.
+Look for updates once a day == Проверять обновления раз в день
+Offer betas == Предлагать бета-версии
+On while you use a beta == Включено, пока у тебя бета
+·  {s} download == ·  загрузка {1}
+Version {s} is available == Доступна версия {1}
+You have {s} == У тебя {1}
+There is no download for this system. == Для этой системы загрузки нет.
+The launcher restarts. Multiplayer needs the same version on every computer. == Лаунчер перезапустится. Для сетевой игры нужна одна версия на всех компьютерах.
+Later == Позже
+Open download page == Открыть страницу загрузки
+Update == Обновить
+Updating to {s} == Обновление до {1}
+The version you have stays in place until the new one is checked. == Твоя версия остаётся, пока новая не проверена.
+Version {s} is ready == Версия {1} готова
+Close the game, then choose Install. == Закрой игру и выбери Установить.
+Install == Установить
+The update wasn't installed == Обновление не установлено
+Try again == Ещё раз
+Updated to {s} == Обновлено до {1}
+What changed == Что нового
+Move Spice Launcher to your Applications folder and try again. Or download the new version and replace the app yourself. Your saves and settings are kept somewhere else, so they stay. == Перенеси Spice Launcher в папку Программы и попробуй снова. Или скачай новую версию и замени приложение сам. Сохранения и настройки лежат в другом месте и останутся.
+To update by hand, download the new version, unpack it, close the launcher and copy the new files over the old ones. Your saves and settings aren't in the download, so they stay. == Чтобы обновить вручную, скачай новую версию, распакуй, закрой лаунчер и скопируй новые файлы поверх старых. Сохранений и настроек в загрузке нет, они останутся.
+AIR == ВОЗДУХ
+Couldn't save == Не сохранено
+Saved == Сохранено
+Quit now? == Выйти сейчас?
+Progress in this level will be lost. == Прогресс на этом уровне пропадёт.
+Quit == Выйти
+The last save failed, so recent progress may be lost. == Последнее сохранение не удалось, недавний прогресс может пропасть.
+Quit anyway == Всё равно выйти
+Enter quits · Esc keeps playing == Enter выходит · Esc возвращает в игру
+Keep playing == Играть дальше
+star == звезда
+stars == звёзды
+tower == башни
+outfit and item == наряды и предметы
+everyone == все
+{n} of {n} files ok == Файлов в порядке: {1} из {2}
+Highest stats for {t}. Applies on the next launch. == Лучшая статистика: {1}. Сработает при следующем запуске.
+Lowest stats for {t}. Applies on the next launch. == Худшая статистика: {1}. Сработает при следующем запуске.
+New stats and outfit for {t}. Applies on the next launch. == Новая статистика и наряд: {1}. Сработает при следующем запуске.
+New name for {t}. Applies on the next launch. == Новое имя: {1}. Сработает при следующем запуске.
+Spice is now {n}. == Пряностей теперь: {1}.
+Upgrade points is now {n}. == Очков улучшений теперь: {1}.
+Money is now {n}. == Денег теперь: {1}.
+Not the stock 1.14 IPA (this is {s}). It may still run. == Не оригинальный IPA 1.14 (это {1}). Всё равно может работать.
