@@ -625,6 +625,9 @@ impl Environment {
                         (0xd2844, &[0xdc1e], &[0xbf00]),
                         // bne past the speed -> nop
                         (0xd2b28, &[0xd112], &[0xbf00]),
+                        // CRoom::RenderInfoBar: always the 1x icon, as a
+                        // match has no others. ldr r0, [r4, #0x3f8] -> movs r0, #0
+                        (0xd72d8, &[0xf8d4, 0x03f8], &[0x2000, 0xbf00]),
                     ],
                 );
             }

@@ -1321,7 +1321,7 @@ impl Session {
         }
     }
 
-    /// Launcher joins: tap Play, the online tab, Multiplayer, then the host's
+    /// Launcher joins: tap Play, the Map tab, the location in the middle, then the host's
     /// mode, until the game opens a lobby (its joinGame request). Tried up
     /// to three times, in case the menus were still loading.
     fn auto_lobby_step(&mut self, now: f64) {
@@ -1335,13 +1335,15 @@ impl Session {
         if now < next {
             return;
         }
-        // The mode is tapped twice: the list may still be sliding in.
-        const STEPS: [((f32, f32), f64); 5] = [
-            ((0.84, 0.48), 8000.0),
+        // The mode is tapped a few times: the list may still be loading.
+        const STEPS: [((f32, f32), f64); 7] = [
+            ((0.84, 0.355), 8000.0),
             ((0.25, 0.05), 6000.0),
             ((0.5, 0.49), 5000.0),
             ((0.48, 0.0), 4000.0),
-            ((0.48, 0.0), 15000.0),
+            ((0.48, 0.0), 4000.0),
+            ((0.48, 0.0), 4000.0),
+            ((0.48, 0.0), 10000.0),
         ];
         let ((x, y), wait) = STEPS[step];
         let tap = if step >= 3 { (x, row) } else { (x, y) };
