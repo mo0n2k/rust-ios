@@ -53,7 +53,7 @@ jobs:
         env:
           TARGETS: ${{ inputs.targets || 'all' }}
         run: |
-          all='[{"name":"Windows-x64","os":"windows-2022"},{"name":"macOS-arm64","os":"macos-15"},{"name":"macOS-x64","os":"macos-15-intel"},{"name":"Linux-x64","os":"ubuntu-22.04"}]'
+          all='[{"name":"Windows-x64","os":"windows-2022"},{"name":"macOS-arm64","os":"macos-15-intel"},{"name":"macOS-x64","os":"macos-15-intel"},{"name":"Linux-x64","os":"ubuntu-22.04"}]'
           echo "matrix=$(jq -c --arg t "$TARGETS" '{include: map(select($t == "all" or .name == $t))}' <<< "$all")" >> "$GITHUB_OUTPUT"
 
   build:
@@ -126,9 +126,25 @@ jobs:
       - name: Build
         run: cargo build --release --locked --bin touchHLE --bin touchHLE-launcher
       - name: Test the launcher
-        run: cargo test --release --locked --bin touchHLE-launcher
+        # One at a time: a test starting a program can briefly hold on to the
+        # update lock of another test.
+        run: cargo test --release --locked --bin touchHLE-launcher -- --test-threads=1
       - name: Test the emulator
         run: cargo test --release --locked --lib
+
+      # GitHub often has no Apple Silicon machine free, so an Intel one builds
+      # that download too, with both kinds of program in it. The Mac picks its
+      # own, and the checks below can run the Intel one.
+      - name: Build for Apple Silicon and join both
+        if: matrix.name == 'macOS-arm64'
+        run: |
+          rustup target add aarch64-apple-darwin
+          CMAKE_OSX_ARCHITECTURES=arm64 cargo build --release --locked --target aarch64-apple-darwin --bin touchHLE --bin touchHLE-launcher
+          for b in touchHLE touchHLE-launcher; do
+            lipo -create -output $b.both target/release/$b target/aarch64-apple-darwin/release/$b
+            mv $b.both target/release/$b
+            lipo target/release/$b -verify_arch arm64 x86_64
+          done
 
       - name: Package
         run: dev-scripts/package-release.sh "${{ matrix.name }}" "$VERSION" target/release dist
