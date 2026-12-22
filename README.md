@@ -192,6 +192,7 @@ Shortcuts work while a level of Spice Bandits is being played (F1 and F2 work in
 | `Esc` | Cancel / back | Drop the tower being placed, close the tower panel, or pause |
 | `F1` | Performance overlay | Cycle the overlay: off, simple, detailed, full |
 | `F2` | Connection stats | Cycle the multiplayer connection stats |
+| `Ctrl+Q` (`Cmd+Q` on a Mac) | Quit | Save and close the game; in a level it asks first. Not rebindable |
 
 While the pause menu is open, only `P` and `Esc` act. Shortcuts are ignored while you type in a text box.
 

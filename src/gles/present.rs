@@ -109,6 +109,7 @@ pub unsafe fn present_frame(
 
     draw_fps_overlay(gles, viewport);
     crate::p2p::overlay::draw(gles, viewport);
+    crate::quit_prompt::draw(gles, viewport);
 }
 
 /// Settings for the on-screen frame rate counter (`--show-fps`).

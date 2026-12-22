@@ -54,6 +54,7 @@ mod objc;
 mod options;
 pub mod p2p;
 mod perf_overlay;
+mod quit_prompt;
 mod paths;
 #[doc(hidden)]
 pub mod records; // Also used by the launcher (Achievements page).

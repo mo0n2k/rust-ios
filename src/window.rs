@@ -819,6 +819,63 @@ impl Window {
                 _ => {}
             }
 
+            // Ctrl+Q quits like closing the window (Windows, Linux). On a Mac
+            // Cmd+Q already arrives as a Quit event.
+            if let E::KeyDown {
+                keycode: Some(sdl2::keyboard::Keycode::Q),
+                keymod,
+                repeat: false,
+                ..
+            } = event
+            {
+                use sdl2::keyboard::Mod;
+                if cfg!(not(target_os = "macos"))
+                    && keymod.intersects(Mod::LCTRLMOD | Mod::RCTRLMOD)
+                {
+                    self.event_queue.push_back(Event::Quit);
+                    continue;
+                }
+            }
+            // While the quit question shows, it takes the left mouse button,
+            // Enter (quit) and Esc (keep playing); the game gets no keys.
+            if crate::quit_prompt::showing() {
+                use sdl2::keyboard::Keycode;
+                match event {
+                    E::KeyDown {
+                        keycode: Some(Keycode::Return | Keycode::KpEnter),
+                        ..
+                    } => {
+                        self.event_queue.push_back(Event::Quit);
+                        continue;
+                    }
+                    E::KeyDown {
+                        keycode: Some(Keycode::Escape),
+                        ..
+                    } => {
+                        crate::quit_prompt::hide();
+                        continue;
+                    }
+                    E::KeyDown { .. } | E::TextInput { .. } => continue,
+                    E::MouseButtonDown {
+                        x,
+                        y,
+                        mouse_btn: MouseButton::Left,
+                        ..
+                    } => {
+                        let (vx, vy, _, _) = self.viewport();
+                        match crate::quit_prompt::hit(x as f32 - vx as f32, y as f32 - vy as f32) {
+                            Some(true) => self.event_queue.push_back(Event::Quit),
+                            Some(false) => crate::quit_prompt::hide(),
+                            None => (),
+                        }
+                        // Its drag and release are not touches either.
+                        self.mouse_in_bar = true;
+                        continue;
+                    }
+                    _ => (),
+                }
+            }
+
             match &event {
                 E::KeyDown {
                     keycode: Some(k), ..

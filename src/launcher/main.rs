@@ -139,7 +139,8 @@ impl Default for Settings {
             log_dir: "logs".into(),
             render_scale: 2,
             texture_upscale: "2x".into(),
-            display: 0,
+            // -1: the monitor the launcher is on.
+            display: -1,
             window_pos: "center".into(),
             // New installs play full screen, stretched. A settings file
             // always has both lines, so existing players keep their choice.
@@ -224,7 +225,7 @@ impl Settings {
                 "log_dir" => s.log_dir = v,
                 "render_scale" => s.render_scale = v.parse().unwrap_or(2).clamp(1, 4),
                 "texture_upscale" => s.texture_upscale = v,
-                "display" => s.display = v.parse().unwrap_or(0),
+                "display" => s.display = v.parse().unwrap_or(-1).max(-1),
                 "window_pos" => s.window_pos = v,
                 "fullscreen" => s.fullscreen = b,
                 "stretch" => s.stretch = b,
@@ -665,7 +666,10 @@ struct App {
     status: String,
     status_ok: bool,
     status_at: Instant,
+    /// Monitor choices: "Same as the launcher", then each display.
     displays: Vec<String>,
+    /// The display the launcher window is on, for "Same as the launcher".
+    launcher_display: i32,
     save_info: Option<save::Info>,
     /// Backups card (Debug page): this profile's backups, newest first,
     /// and the one waiting for a second click (true: restore, false: delete).
@@ -1036,7 +1040,10 @@ impl App {
             cmd.env(k, v);
         }
         cmd.env("RUST_BACKTRACE", "full")
-            .env("TOUCHHLE_WINDOW_DISPLAY", s.display.to_string())
+            .env(
+                "TOUCHHLE_WINDOW_DISPLAY",
+                if s.display < 0 { self.launcher_display } else { s.display }.to_string(),
+            )
             .env("TOUCHHLE_PERF_LEVEL", s.fps_level.to_string())
             .env("TOUCHHLE_ACCENT", format!("{:06x}", s.theme[0]));
         // The watermark shows the player's name.
@@ -1902,9 +1909,9 @@ impl App {
                 changed = true;
             }
             ui.row(x0, r + ROW, colw, "Monitor", true);
-            let cur = (s.display.max(0) as usize).min(self.displays.len().saturating_sub(1));
+            let cur = ((s.display + 1).max(0) as usize).min(self.displays.len().saturating_sub(1));
             if let Some(v) = ui.combo(4, x0, r + ROW, colw, &self.displays, cur) {
-                s.display = v as i32;
+                s.display = v as i32 - 1;
                 changed = true;
             }
             ui.row(x0, r + 2 * ROW, colw, "Window position", !s.fullscreen);
@@ -2865,6 +2872,10 @@ fn main() {
                 Err(_) => name,
             }
         })
+        .collect::<Vec<_>>();
+    // Settings > Monitor: the first choice follows the launcher.
+    let displays: Vec<String> = std::iter::once("Same as the launcher".to_string())
+        .chain(displays)
         .collect();
     // Testing hooks (same names as touchHLE's): TOUCHHLE_WINDOW_DISPLAY and
     // TOUCHHLE_WINDOW_POS=bottom place the window, TOUCHHLE_TAP_FILE takes
@@ -2942,6 +2953,7 @@ fn main() {
         status_ok: true,
         status_at: Instant::now(),
         displays,
+        launcher_display: 0,
         save_info: None,
         backups: Vec::new(),
         backup_ask: None,
@@ -2979,6 +2991,7 @@ fn main() {
     let mut scale = (1.0 / ui_scale(), 1.0 / ui_scale());
     loop {
         ui.begin_frame();
+        app.launcher_display = window.display_index().unwrap_or(0);
         if let Some(f) = &tap_file {
             if let Some(k) = fs::read_to_string(f)
                 .ok()
@@ -3334,6 +3347,10 @@ mod display_tests {
         let _ = fs::remove_file(&f);
         let s = Settings::load(&dir);
         assert_eq!((s.fullscreen, s.stretch, s.display_mode()), (true, true, 0));
+        // ...on the launcher's monitor; an older file keeps its monitor.
+        assert_eq!(s.display, -1);
+        fs::write(&f, "display=0\n").unwrap();
+        assert_eq!(Settings::load(&dir).display, 0);
         // An older file keeps what it had.
         fs::write(&f, "fullscreen=0\nstretch=0\n").unwrap();
         assert_eq!(Settings::load(&dir).display_mode(), 2);
