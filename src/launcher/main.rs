@@ -12,6 +12,7 @@
 #![windows_subsystem = "windows"]
 
 mod achievements;
+mod add_ipa;
 mod assets;
 mod avatar;
 mod crash;
@@ -25,6 +26,7 @@ mod help;
 mod keybinds;
 mod multiplayer;
 mod news;
+mod picker;
 mod premade;
 mod profile;
 mod profiles;
@@ -34,6 +36,7 @@ mod save;
 mod scorecard;
 mod setup;
 mod stats;
+mod textedit;
 mod ui;
 mod updater;
 mod updater_page;
@@ -647,6 +650,8 @@ struct App {
     logo: Option<Img>,
     settings: Settings,
     games: Vec<Game>,
+    /// An .ipa being copied in from the Library page or a drop.
+    adder: add_ipa::Adder,
     tab: Tab,
     child: Option<(Child, String)>,
     /// When Stop game asked the game to quit. It is only killed if it hasn't
@@ -1739,7 +1744,7 @@ impl App {
                 cy + 18,
                 30,
                 muted(),
-                "No games yet: add .ipa files.",
+                "No games yet: drop an .ipa here.",
                 false,
             );
         }
@@ -1811,12 +1816,26 @@ impl App {
                 false,
             );
         }
-        // Two plain buttons under the selected game, shown even when the
-        // library is empty: that's when a new player needs them.
+        // Plain buttons under the selected game, shown even when the library is
+        // empty: that's when a new player needs them.
+        // Add a game: the system's file window (or drop an .ipa anywhere).
+        const ID_ADD: u32 = 7390;
         let by = y0 + 18 + 132 + 10;
+        let label = if self.adder.busy() {
+            "Copying the game..."
+        } else {
+            "Add a game (.ipa), or drop one here"
+        };
+        let add = if self.games.is_empty() { accent() } else { control() };
+        if ui.pill(rx, by, colw, 34, label, add) && !self.adder.busy() {
+            ui.open_picker(ID_ADD, picker::Kind::Ipa);
+        }
+        if let Some(p) = ui.picked(ID_ADD) {
+            self.add_game(&p);
+        }
+        let by = by + 44;
         let bw = (colw - 10) / 2;
-        let refresh = if self.games.is_empty() { accent() } else { control() };
-        if ui.pill(rx, by, bw, 34, "Refresh library", refresh) {
+        if ui.pill(rx, by, bw, 34, "Refresh library", control()) {
             self.games = scan_games(&self.base, &self.settings.apps_dir);
             self.backdrop_for = None;
             self.set_status(true, format!("Found {} game(s).", self.games.len()));
@@ -2249,8 +2268,10 @@ impl App {
         let content_h = 10 + rows * (TILE + GAP) - GAP + 10;
         let grid_h = view_h + 6;
         let top = y0 + 18;
+        let hint = crate::picker::path_hint();
+        let hint_h = ui.canvas.wrap_lines(12.0, hint, colw - 36).len() as i32 * 16;
         ui.canvas
-            .glass_card(x0, top, colw, grid_h + 30 + 8 + 18 + 6, CARD_R);
+            .glass_card(x0, top, colw, grid_h + 30 + 8 + 2 + 6 + hint_h, CARD_R);
         let gx = x0 + (colw - (PER * TILE + (PER - 1) * GAP)) / 2;
         let off = ui.scroll_area(ID_SCROLL, x0 + 2, top + 2, colw - 4, view_h, content_h);
         let mut pick = None;
@@ -2279,12 +2300,14 @@ impl App {
             }
         }
 
-        // Upload: a path (Ctrl+V pastes one), then the crop step.
+        // Upload: Browse, or a path (pasted or typed), then the crop step.
         let ry = top + grid_h;
         let bw = 76;
         let set = !self.settings.avatar.is_empty();
-        let fw = colw - 28 - (bw + 8) * if set { 2 } else { 1 };
-        let (path, entered) = ui.path_field(ID_PATH, x0 + 14, ry, fw, "Your own picture: path to a PNG or JPG");
+        let fw = colw - 28 - (bw + 8) * if set { 3 } else { 2 };
+        let (path, entered) = ui.path_field(ID_PATH, x0 + 14, ry, fw, "Path to a PNG or JPG");
+        let picked = ui.browse(ID_PATH, x0 + 14 + fw + 8, ry, bw, 30, "Browse...", crate::picker::Kind::Image);
+        let fw = fw + bw + 8;
         let upload = ui.pill(x0 + 14 + fw + 8, ry, bw, 30, "Upload", accent());
         if set && ui.pill(x0 + colw - 14 - bw, ry, bw, 30, "Remove", control()) {
             self.settings.avatar.clear();
@@ -2292,8 +2315,10 @@ impl App {
             self.avatar_img = None;
             self.avatar_msg = Some((true, "Profile picture removed.".into()));
         }
-        if (upload || entered) && !path.trim().is_empty() {
-            match avatar::load(Path::new(path.trim().trim_matches('"'))) {
+        let go = upload || entered || picked.is_some();
+        let path = crate::picker::clean_path(&picked.unwrap_or(path));
+        if go && !path.is_empty() {
+            match avatar::load(Path::new(&path)) {
                 Ok(p) => {
                     self.crop = Some(avatar::Crop::new(avatar::shrink(p, 1024)));
                     self.crop_drag = None;
@@ -2303,18 +2328,17 @@ impl App {
                 Err(e) => self.avatar_msg = Some((false, e)),
             }
         }
-        let (ok, msg) = self.avatar_msg.clone().unwrap_or((
-            true,
-            "Also shown in the game's watermark. Uploads are cropped square.".into(),
-        ));
-        ui.canvas.text(
-            x0 + 18,
-            ry + 38,
-            12.0,
-            if ok { section_col() } else { BAD },
-            &msg,
-            false,
-        );
+        // A message from the last upload, or how to copy a path.
+        match self.avatar_msg.clone() {
+            Some((ok, msg)) => {
+                let col = if ok { section_col() } else { BAD };
+                ui.canvas.text_wrapped(x0 + 18, ry + 38, colw - 36, 12.0, col, &msg, 16);
+            }
+            None => {
+                ui.canvas
+                    .text_wrapped(x0 + 18, ry + 38, colw - 36, 12.0, section_col(), hint, 16);
+            }
+        }
     }
 
     /// The crop step for an uploaded picture: drag it to place it in the
@@ -3024,6 +3048,7 @@ fn main() {
         assets: Default::default(),
         achievements: Default::default(),
         setup: first_run.then(Default::default),
+        adder: Default::default(),
     };
     app.load_avatar();
     app.refresh_profiles();
@@ -3049,9 +3074,13 @@ fn main() {
                 .ok()
                 .and_then(|t| t.trim().strip_prefix("key:").map(String::from))
             {
-                // Test hook: "key:F5" presses a key (Escape also sets escape).
+                // Test hook: "key:F5" presses a key (Escape also sets escape);
+                // "key:ctrl+a" or "key:shift+Left" edits the focused text box.
                 ui.escape = k == "Escape";
-                ui.key = Some(k);
+                ui.edits.push(textedit::EditEv::parse_key(&k));
+                if !k.contains('+') {
+                    ui.key = Some(k);
+                }
                 let _ = fs::write(f, "");
             } else if let Some(text) = fs::read_to_string(f)
                 .ok()
@@ -3141,12 +3170,24 @@ fn main() {
                     ..
                 } => ui.mouse_down = false,
                 Event::MouseWheel { y, .. } => ui.wheel += y,
-                Event::TextInput { text, .. } => ui.typed.push_str(&text),
+                // A file dropped on the window: an .ipa to add.
+                Event::DropFile { filename, .. } => ui.dropped = Some(filename),
+                Event::TextInput { text, .. } => {
+                    ui.typed.push_str(&text);
+                    ui.edits.push(textedit::EditEv::Text(text));
+                }
                 Event::KeyDown {
                     keycode: Some(k),
                     keymod,
                     ..
                 } => match {
+                    // Editing keys for the focused text box; Cmd works like Ctrl.
+                    use sdl2::keyboard::Mod;
+                    ui.edits.push(textedit::EditEv::Key {
+                        name: k.name(),
+                        shift: keymod.intersects(Mod::LSHIFTMOD | Mod::RSHIFTMOD),
+                        cmd: keymod.intersects(Mod::LCTRLMOD | Mod::RCTRLMOD | Mod::LGUIMOD | Mod::RGUIMOD),
+                    });
                     // Ctrl with another key is a launcher shortcut; Ctrl alone is a key.
                     let ctrl = matches!(k, Keycode::LCtrl | Keycode::RCtrl);
                     if ctrl || !keymod.intersects(sdl2::keyboard::Mod::LCTRLMOD | sdl2::keyboard::Mod::RCTRLMOD | sdl2::keyboard::Mod::LGUIMOD | sdl2::keyboard::Mod::RGUIMOD) {
@@ -3161,6 +3202,7 @@ fn main() {
                     Keycode::V if keymod.intersects(sdl2::keyboard::Mod::LCTRLMOD | sdl2::keyboard::Mod::RCTRLMOD | sdl2::keyboard::Mod::LGUIMOD | sdl2::keyboard::Mod::RGUIMOD) => {
                         if let Ok(t) = video.clipboard().clipboard_text() {
                             ui.typed.push_str(t.trim());
+                            ui.edits.push(textedit::EditEv::Text(t.trim().to_string()));
                         }
                     }
                     _ => (),
@@ -3181,6 +3223,14 @@ fn main() {
         }
         crash::test_hook();
         app.draw(&mut ui);
+        // A drop the page did not take (the setup guide takes its own).
+        if let Some(f) = ui.dropped.take() {
+            app.add_game(&f);
+        }
+        app.poll_add_game();
+        if let Some(n) = ui.notice.take() {
+            app.set_status(false, n);
+        }
         if std::mem::take(&mut app.crash.raise) && window.is_minimized() {
             window.restore();
         }

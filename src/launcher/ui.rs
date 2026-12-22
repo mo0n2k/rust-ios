@@ -24,6 +24,8 @@
 //!   `ui.animating()` is true, redraw every ~16 ms instead of waiting 250 ms
 //!   for the next event.
 
+use crate::picker::{self, Picked, Picker};
+use crate::textedit::{self, Caret, EditEv, Rules};
 use rusttype::{point, Font, Scale};
 use std::collections::HashMap;
 use std::time::Instant;
@@ -942,6 +944,54 @@ impl Canvas {
         w.ceil() as i32
     }
 
+    /// Splits `s` into lines no wider than `w` (breaking at spaces).
+    pub fn wrap_lines(&self, size: f32, s: &str, w: i32) -> Vec<String> {
+        let mut lines: Vec<String> = Vec::new();
+        let mut cur = String::new();
+        for word in s.split(' ') {
+            let next = if cur.is_empty() { word.to_string() } else { format!("{cur} {word}") };
+            if !cur.is_empty() && self.text_width(size, &next, false) > w {
+                lines.push(std::mem::replace(&mut cur, word.to_string()));
+            } else {
+                cur = next;
+            }
+        }
+        if !cur.is_empty() {
+            lines.push(cur);
+        }
+        lines
+    }
+
+    /// Draws `s` wrapped to `w`, `line_h` apart. Returns the height used.
+    #[allow(clippy::too_many_arguments)]
+    pub fn text_wrapped(&mut self, x: i32, y: i32, w: i32, size: f32, c: u32, s: &str, line_h: i32) -> i32 {
+        let lines = self.wrap_lines(size, s, w);
+        for (i, l) in lines.iter().enumerate() {
+            self.text(x, y + i as i32 * line_h, size, c, l, false);
+        }
+        lines.len() as i32 * line_h
+    }
+
+    /// The x of every caret position in `s` (one per char, then the end),
+    /// for placing the caret and the selection in a text box.
+    pub fn caret_stops(&self, size: f32, s: &str) -> Vec<i32> {
+        let scale = Scale::uniform(size);
+        let mut stops: Vec<i32> = self
+            .regular
+            .layout(s, scale, point(0.0, 0.0))
+            .map(|g| g.position().x.round() as i32)
+            .collect();
+        if stops.len() != s.chars().count() {
+            // One glyph per char is expected; measure the slow way if not.
+            stops = s
+                .char_indices()
+                .map(|(b, _)| self.text_width(size, &s[..b], false))
+                .collect();
+        }
+        stops.push(self.text_width(size, s, false));
+        stops
+    }
+
     /// Draws text with its top at y. Returns the width.
     pub fn text(&mut self, x: i32, y: i32, size: f32, c: u32, s: &str, bold: bool) -> i32 {
         self.text_a(x, y, size, c, s, bold, 1.0)
@@ -1062,6 +1112,19 @@ pub struct Ui {
     pub key: Option<String>,
     /// Text to put on the clipboard after this frame.
     pub copy: Option<String>,
+    /// Editing keys and text for the focused box, in order (see textedit.rs).
+    pub edits: Vec<EditEv>,
+    /// A message for the status line (e.g. no file window on this system).
+    pub notice: Option<String>,
+    /// A file dropped on the window this frame (a page may take it).
+    pub dropped: Option<String>,
+    /// Caret and selection in the focused box, its horizontal scroll, and
+    /// the box a mouse drag is selecting in.
+    caret: Caret,
+    edit_off: i32,
+    text_drag: Option<u32>,
+    /// The Browse buttons' file window.
+    picker: Picker,
     focus: Option<u32>,
     buffer: String,
     combo: Option<OpenCombo>,
@@ -1101,6 +1164,13 @@ impl Ui {
             escape: false,
             key: None,
             copy: None,
+            edits: Vec::new(),
+            notice: None,
+            dropped: None,
+            caret: Caret::default(),
+            edit_off: 0,
+            text_drag: None,
+            picker: Picker::default(),
             focus: None,
             buffer: String::new(),
             combo: None,
@@ -1129,6 +1199,7 @@ impl Ui {
         self.enter = false;
         self.escape = false;
         self.key = None;
+        self.edits.clear();
         self.wheel = 0;
         self.frame = self.frame.wrapping_add(1);
         let now = Instant::now();
@@ -1202,6 +1273,7 @@ impl Ui {
         if !self.mouse_down {
             self.drag = None;
             self.scroll_drag = None;
+            self.text_drag = None;
         }
         let canvas_h = self.canvas.h;
         if let (Some(c), Some((mx, my))) = (&self.combo, self.click) {
@@ -1500,10 +1572,12 @@ impl Ui {
         let hx = tx - 4 - self.canvas.text_width(FONT, "#", false);
         let sx = hx - 10 - 16;
         let hit = (sx, y + 6, x + w - 12 - sx, ROW - 12);
+        let mut just = false;
         if self.clicked(hit.0, hit.1, hit.2, hit.3) {
             if !focused {
-                self.focus = Some(id);
-                self.buffer.clear();
+                // The code starts selected, so typing replaces it.
+                self.focus_on(id, shown.clone(), true);
+                just = true;
             }
         } else if focused && self.click.is_some() {
             self.focus = None;
@@ -1511,14 +1585,9 @@ impl Ui {
         let focused = self.focus == Some(id);
         let mut out = None;
         if focused {
-            for ch in self.typed.chars().filter(|c| c.is_ascii_hexdigit()) {
-                if self.buffer.len() < 6 {
-                    self.buffer.push(ch.to_ascii_uppercase());
-                }
-            }
-            if self.backspace {
-                self.buffer.pop();
-            }
+            let (origin, stops) = self.edit_layout(tx, tw + 4, FONT, false);
+            self.edit_mouse(id, hit, origin, &stops, just);
+            self.edit_keys(6, &|c| c.is_ascii_hexdigit(), |c| c.to_ascii_uppercase());
             if self.escape {
                 self.focus = None;
             }
@@ -1533,15 +1602,12 @@ impl Ui {
         c.border_impl(sx, y + (ROW - 16) / 2, 16, 16, 4, 0.4, |_| edge());
         c.row_text(hx, y, ROW, section_col(), "#", false);
         let col = mix(muted(), text_col(), t);
-        let end = tx + c.row_text(tx, y, ROW, col, &shown, false);
         if focused {
-            // Caret, and a thin accent line under the code.
-            let blink = (self.frame / 30) % 2 == 0;
-            if blink {
-                c.fill_rect(end + 1, y + 13, 1, ROW - 26, text_col());
-            }
+            // The code with its caret, and a thin accent line under it.
             c.fill_rect_a(tx, y + ROW - 11, tw, 1, accent(), 0.8);
-            self.moving = true;
+            self.draw_edit(tx, tw + 4, y + (ROW - FONT as i32) / 2, y + 6, ROW - 12, FONT, false);
+        } else {
+            c.row_text(tx, y, ROW, col, &shown, false);
         }
         out
     }
@@ -1583,30 +1649,27 @@ impl Ui {
         let fy = y + (ROW - fh) / 2;
         let set_x = fx - 50;
         let focused = self.focus == Some(id) && enabled;
+        let max = if digits { 9 } else { 24 };
+        let allow = move |c: char| if digits { c.is_ascii_digit() } else { !c.is_control() };
+        // The current value, as the box would hold it.
+        let start: String = value.chars().filter(|c| allow(*c)).take(max).collect();
+        let mut just = false;
         if enabled && self.clicked(fx, fy, fw, fh) {
             if !focused {
-                self.focus = Some(id);
-                self.buffer.clear();
+                // The value starts selected, so typing replaces it.
+                self.focus_on(id, start.clone(), true);
+                just = true;
             }
         } else if focused && self.click.is_some() && !self.clicked(set_x, fy, 42, fh) {
             self.focus = None;
         }
         let focused = self.focus == Some(id) && enabled;
+        let (left, avail) = (fx + 12, fw - 24);
         let mut submit = None;
         if focused {
-            let max = if digits { 9 } else { 24 };
-            for ch in self
-                .typed
-                .chars()
-                .filter(|c| if digits { c.is_ascii_digit() } else { !c.is_control() })
-            {
-                if self.buffer.chars().count() < max {
-                    self.buffer.push(ch);
-                }
-            }
-            if self.backspace {
-                self.buffer.pop();
-            }
+            let (origin, stops) = self.edit_layout(left, avail, FONT, true);
+            self.edit_mouse(id, (fx, fy, fw, fh), origin, &stops, just);
+            self.edit_keys(max, &allow, same);
             if self.enter && !self.buffer.is_empty() {
                 submit = Some(self.buffer.clone());
             }
@@ -1622,7 +1685,7 @@ impl Ui {
         let ft = self.anim(key(7, id as i32, 0), focused as u8 as f32, 18.0);
         let set_t = self.anim(
             key(8, id as i32, 0),
-            (focused && !self.buffer.is_empty()) as u8 as f32,
+            (focused && !self.buffer.is_empty() && self.buffer != start) as u8 as f32,
             18.0,
         );
         let set_hov = self.hover(set_x, fy, 42, fh);
@@ -1632,22 +1695,21 @@ impl Ui {
         if ft > 0.0 {
             c.round_border_a(fx, fy, fw, fh, 6, accent(), ft);
         }
+        let ty = fy + (fh - FONT as i32) / 2 - 1;
         if focused {
-            let ty = fy + (fh - FONT as i32) / 2 - 1;
-            let tw = c.text_width(FONT, &self.buffer, false);
-            c.text(fx + fw - 12 - tw, ty, FONT, text_col(), &self.buffer, false);
-            c.fill_rect(fx + fw - 11, fy + 7, 1, fh - 14, text_col());
+            self.draw_edit(left, avail, ty, fy, fh, FONT, true);
         } else {
             let vw = c.text_width(FONT, value, false);
             c.text(
                 fx + fw - 12 - vw,
-                fy + (fh - FONT as i32) / 2 - 1,
+                ty,
                 FONT,
                 if enabled { text_col() } else { dim() },
                 value,
                 false,
             );
         }
+        let c = &mut self.canvas;
         if set_t > 0.0 {
             let col = if set_hov {
                 mix(accent(), 0xffffff, 0.12)
@@ -1673,9 +1735,106 @@ impl Ui {
     }
 
     /// Focuses a text field and fills it with `text` (e.g. for renaming).
+    /// The text starts selected, so typing replaces it.
     pub fn focus_text(&mut self, id: u32, text: &str) {
+        self.focus_on(id, text.to_string(), true);
+    }
+
+    /// Gives box `id` the keyboard holding `text`, with the caret at the end
+    /// or the whole text selected.
+    fn focus_on(&mut self, id: u32, text: String, select_all: bool) {
+        let n = text.chars().count();
         self.focus = Some(id);
-        self.buffer = text.to_string();
+        self.buffer = text;
+        self.caret = Caret {
+            pos: n,
+            anchor: if select_all { 0 } else { n },
+        };
+        self.edit_off = 0;
+        self.text_drag = None;
+    }
+
+    /// Lays out the focused box's text in an area `avail` wide from `left`,
+    /// scrolled so the caret stays in view (short text sits at the right if
+    /// `right`). Returns where the text starts and its caret stops.
+    fn edit_layout(&mut self, left: i32, avail: i32, size: f32, right: bool) -> (i32, Vec<i32>) {
+        let stops = self.canvas.caret_stops(size, &self.buffer);
+        let tw = *stops.last().unwrap_or(&0);
+        self.edit_off = textedit::scroll_for(&stops, self.caret.pos, self.edit_off, avail);
+        let origin = if right && tw <= avail - 3 {
+            left + avail - 1 - tw
+        } else {
+            left - self.edit_off
+        };
+        (origin, stops)
+    }
+
+    /// The mouse in the focused box `bx`: a click places the caret, a
+    /// double click selects a word, and a drag selects. `just_focused` keeps
+    /// the selection made by the click that focused the box.
+    fn edit_mouse(
+        &mut self,
+        id: u32,
+        bx: (i32, i32, i32, i32),
+        origin: i32,
+        stops: &[i32],
+        just_focused: bool,
+    ) {
+        if self.focus != Some(id) {
+            return;
+        }
+        let at = |mx: i32| textedit::index_at(stops, mx - origin);
+        if self.clicked(bx.0, bx.1, bx.2, bx.3) {
+            if just_focused {
+                return;
+            }
+            let i = at(self.mouse.0);
+            if self.double {
+                let (a, b) = textedit::word_at(&self.buffer, i);
+                self.caret = Caret { pos: b, anchor: a };
+            } else {
+                self.caret = Caret::at(i);
+                self.text_drag = Some(id);
+            }
+        } else if self.text_drag == Some(id) && self.mouse_down {
+            self.caret.pos = at(self.mouse.0);
+            self.moving = true;
+        }
+    }
+
+    /// Applies this frame's typing and editing keys to the focused box.
+    fn edit_keys(&mut self, max: usize, allow: &dyn Fn(char) -> bool, map: fn(char) -> char) {
+        let rules = Rules { max, allow, map };
+        let copied = textedit::apply(
+            &mut self.buffer,
+            &mut self.caret,
+            &self.edits,
+            &self.typed,
+            self.backspace,
+            &rules,
+        );
+        if copied.is_some() {
+            self.copy = copied;
+        }
+    }
+
+    /// Draws the focused box's text with its selection and caret, clipped
+    /// to the text area. `ty` is the text's top; `top` and `h` the box's.
+    #[allow(clippy::too_many_arguments)]
+    fn draw_edit(&mut self, left: i32, avail: i32, ty: i32, top: i32, h: i32, size: f32, right: bool) {
+        let (origin, stops) = self.edit_layout(left, avail, size, right);
+        let last = stops.len() - 1;
+        let (a, b) = self.caret.range();
+        let (a, b, pos) = (a.min(last), b.min(last), self.caret.pos.min(last));
+        let c = &mut self.canvas;
+        c.push_clip(left - 1, top, avail + 3, h);
+        if a != b {
+            let (sa, sb) = (origin + stops[a], origin + stops[b]);
+            c.fill_rect_a(sa, top + 6, sb - sa, h - 12, accent(), 0.4);
+        }
+        c.text(origin, ty, size, text_col(), &self.buffer, false);
+        c.fill_rect(origin + stops[pos], top + 7, 1, h - 14, text_col());
+        c.pop_clip();
     }
 
     /// A free text box (names). Click to type; Enter submits and returns
@@ -1690,23 +1849,16 @@ impl Ui {
     ) -> Option<String> {
         let h = 30;
         let focused = self.focus == Some(id);
-        if self.clicked(x, y, w, h) {
-            if !focused {
-                self.focus = Some(id);
-                self.buffer.clear();
-            }
+        if self.clicked(x, y, w, h) && !focused {
+            self.focus_on(id, String::new(), false);
         }
         let focused = self.focus == Some(id);
+        let (left, avail) = (x + 10, w - 20);
         let mut submit = None;
         if focused {
-            for ch in self.typed.chars().filter(|c| !c.is_control()) {
-                if self.buffer.chars().count() < 24 {
-                    self.buffer.push(ch);
-                }
-            }
-            if self.backspace {
-                self.buffer.pop();
-            }
+            let (origin, stops) = self.edit_layout(left, avail, 13.0, false);
+            self.edit_mouse(id, (x, y, w, h), origin, &stops, false);
+            self.edit_keys(24, &|_| true, same);
             if self.enter && !self.buffer.trim().is_empty() {
                 submit = Some(self.buffer.trim().to_string());
                 self.focus = None;
@@ -1720,8 +1872,7 @@ impl Ui {
             c.round_border_a(x, y, w, h, 7, accent(), ft);
         }
         if focused {
-            let tw = c.text(x + 10, y + 8, 13.0, text_col(), &self.buffer, false);
-            c.fill_rect(x + 11 + tw, y + 7, 1, h - 14, text_col());
+            self.draw_edit(left, avail, y + 8, y, h, 13.0, false);
         } else {
             c.text(x + 10, y + 8, 13.0, dim(), placeholder, false);
         }
@@ -1933,28 +2084,25 @@ impl Ui {
         let has_text = self.searches.get(&id).is_some_and(|s| !s.is_empty());
         let clear_x = x + w - 26;
         if has_text && self.clicked(clear_x, y, 26, h) {
-            self.searches.insert(id, String::new());
-            if focused {
-                self.buffer.clear();
-            }
+            self.set_search_text(id, "");
         } else if self.clicked(x, y, w, h) {
             if !focused {
-                self.focus = Some(id);
-                self.buffer = self.searches.get(&id).cloned().unwrap_or_default();
+                let t = self.searches.get(&id).cloned().unwrap_or_default();
+                self.focus_on(id, t, false);
             }
         } else if focused && self.click.is_some() {
             self.focus = None;
         }
         let focused = self.focus == Some(id);
+        // Text area: clipped to the box and scrolled so the caret stays visible.
+        let (tx, avail) = (x + 28, w - 28 - 28);
+        let ty = y + (h - 13) / 2 - 1;
         if focused {
-            for ch in self.typed.chars().filter(|c| !c.is_control()) {
-                if self.buffer.chars().count() < 48 {
-                    self.buffer.push(ch);
-                }
+            let (origin, stops) = self.edit_layout(tx, avail, 13.0, false);
+            if !self.clicked(clear_x, y, 26, h) {
+                self.edit_mouse(id, (x, y, clear_x - x, h), origin, &stops, false);
             }
-            if self.backspace {
-                self.buffer.pop();
-            }
+            self.edit_keys(48, &|_| true, same);
             if self.enter {
                 self.focus = None;
             }
@@ -1975,21 +2123,18 @@ impl Ui {
         let (ix, iy) = (x as f32 + 15.0, y as f32 + h as f32 / 2.0 - 1.0);
         c.ring(ix, iy, 5.5, 1.6, icon);
         c.line(ix + 4.0, iy + 4.0, ix + 7.5, iy + 7.5, 1.8, icon);
-        // Text, clipped to the box and scrolled so the caret stays visible.
-        let (tx, avail) = (x + 28, w - 28 - 28);
-        let ty = y + (h - 13) / 2 - 1;
-        c.push_clip(tx - 1, y, avail + 2, h);
         if focused {
-            let tw = c.text_width(13.0, &text, false);
-            let off = (tw - avail + 4).max(0);
-            c.text(tx - off, ty, 13.0, text_col(), &text, false);
-            c.fill_rect(tx - off + tw + 1, y + 7, 1, h - 14, text_col());
-        } else if text.is_empty() {
-            c.text(tx, ty, 13.0, dim(), placeholder, false);
+            self.draw_edit(tx, avail, ty, y, h, 13.0, false);
         } else {
-            c.text(tx, ty, 13.0, text_col(), &text, false);
+            c.push_clip(tx - 1, y, avail + 2, h);
+            if text.is_empty() {
+                c.text(tx, ty, 13.0, dim(), placeholder, false);
+            } else {
+                c.text(tx, ty, 13.0, text_col(), &text, false);
+            }
+            c.pop_clip();
         }
-        c.pop_clip();
+        let c = &mut self.canvas;
         if !text.is_empty() {
             let (cx, cy) = ((x + w - 18) as f32, y as f32 + h as f32 / 2.0);
             c.circle_a(
@@ -2015,6 +2160,7 @@ impl Ui {
     pub fn set_search_text(&mut self, id: u32, text: &str) {
         if self.focus == Some(id) {
             self.buffer = text.to_string();
+            self.caret = Caret::at(text.chars().count());
         }
         self.searches.insert(id, text.to_string());
     }
@@ -2034,23 +2180,19 @@ impl Ui {
         let focused = self.focus == Some(id);
         if self.clicked(x, y, w, h) {
             if !focused {
-                self.focus = Some(id);
-                self.buffer = self.searches.get(&id).cloned().unwrap_or_default();
+                let t = self.searches.get(&id).cloned().unwrap_or_default();
+                self.focus_on(id, t, false);
             }
         } else if focused && self.click.is_some() {
             self.focus = None;
         }
         let focused = self.focus == Some(id);
+        let (tx, avail) = (x + 10, w - 20);
         let mut entered = false;
         if focused {
-            for ch in self.typed.chars().filter(|c| !c.is_control()) {
-                if self.buffer.chars().count() < 400 {
-                    self.buffer.push(ch);
-                }
-            }
-            if self.backspace {
-                self.buffer.pop();
-            }
+            let (origin, stops) = self.edit_layout(tx, avail, 13.0, false);
+            self.edit_mouse(id, (x, y, w, h), origin, &stops, false);
+            self.edit_keys(400, &|_| true, same);
             if self.enter {
                 self.focus = None;
                 entered = true;
@@ -2065,20 +2207,58 @@ impl Ui {
         if ft > 0.0 {
             c.round_border_a(x, y, w, h, 7, accent(), ft);
         }
-        let (tx, avail) = (x + 10, w - 20);
-        c.push_clip(tx - 1, y, avail + 2, h);
         if focused {
-            let tw = c.text_width(13.0, &text, false);
-            let off = (tw - avail + 4).max(0);
-            c.text(tx - off, y + 8, 13.0, text_col(), &text, false);
-            c.fill_rect(tx - off + tw + 1, y + 7, 1, h - 14, text_col());
-        } else if text.is_empty() {
-            c.text(tx, y + 8, 13.0, dim(), placeholder, false);
+            self.draw_edit(tx, avail, y + 8, y, h, 13.0, false);
         } else {
-            c.text(tx, y + 8, 13.0, text_col(), &text, false);
+            c.push_clip(tx - 1, y, avail + 2, h);
+            if text.is_empty() {
+                c.text(tx, y + 8, 13.0, dim(), placeholder, false);
+            } else {
+                c.text(tx, y + 8, 13.0, text_col(), &text, false);
+            }
+            c.pop_clip();
         }
-        c.pop_clip();
         (text, entered)
+    }
+
+    /// A Browse button for path box `id`: opens the system's file window,
+    /// filtered to `kind`, and puts the chosen path in the box. Returns the
+    /// path on the frame it arrives. A cancelled window changes nothing.
+    #[allow(clippy::too_many_arguments)]
+    pub fn browse(
+        &mut self,
+        id: u32,
+        x: i32,
+        y: i32,
+        w: i32,
+        h: i32,
+        label: &str,
+        kind: picker::Kind,
+    ) -> Option<String> {
+        if self.pill(x, y, w, h, label, control()) {
+            self.picker.open(id, kind);
+        }
+        let p = self.picked(id)?;
+        self.set_search_text(id, &p);
+        Some(p)
+    }
+
+    /// Opens the file window for `id` without a button of its own (a row
+    /// can do it); [Self::picked] gives the result. Ignored while one is open.
+    pub fn open_picker(&mut self, id: u32, kind: picker::Kind) {
+        self.picker.open(id, kind);
+    }
+
+    /// The path picked for `id`, on the frame it arrives.
+    pub fn picked(&mut self, id: u32) -> Option<String> {
+        match self.picker.poll(id)? {
+            Picked::Path(p) => Some(p),
+            Picked::Unavailable(m) => {
+                self.notice = Some(m);
+                None
+            }
+            Picked::Cancelled => None,
+        }
     }
 
     /// Total width a `segmented` control with these options will take.
@@ -2341,5 +2521,20 @@ impl Ui {
                 t,
             );
         }
+    }
+}
+
+/// Keeps a typed character as it is.
+fn same(c: char) -> char {
+    c
+}
+
+/// A keyboard shortcut as this system writes it: "Ctrl+V", or "Command+V"
+/// on a Mac (where Command does the same job).
+pub fn shortcut(key: &str) -> String {
+    if cfg!(target_os = "macos") {
+        format!("Command+{key}")
+    } else {
+        format!("Ctrl+{key}")
     }
 }
