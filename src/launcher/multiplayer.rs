@@ -135,6 +135,19 @@ fn probe(host: &str, port: u16, timeout: Duration) -> bool {
     proto::connect(host, port, timeout).is_ok()
 }
 
+/// Names and addresses of the player's saved and recent servers, for the
+/// crash reporter to take out of its reports.
+pub fn private_words(base: &Path) -> Vec<String> {
+    let mut page = Page::default();
+    page.load(base);
+    let saved = page.saved.into_iter().flat_map(|s| [s.name, s.addr]);
+    saved
+        .chain(page.recent)
+        .chain([page.direct])
+        .chain(page.lan_ip)
+        .collect()
+}
+
 impl Page {
     fn path(base: &Path) -> PathBuf {
         base.join(FILE)

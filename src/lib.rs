@@ -31,6 +31,7 @@ mod abi;
 mod audio;
 mod bundle;
 mod cpu;
+mod crash_test;
 mod debug;
 mod dyld;
 mod environment;
@@ -145,6 +146,7 @@ pub fn main<T: Iterator<Item = String>>(mut args: T) -> Result<(), String> {
     {
         let base_path = paths::user_data_base_path();
         log!("Base path for touchHLE files: {}", base_path.display());
+        echo!("Code address: {}", code_address());
         paths::prepopulate_user_data_dir();
     }
 
@@ -378,6 +380,14 @@ pub fn main<T: Iterator<Item = String>>(mut args: T) -> Result<(), String> {
     };
     env.run();
     Ok(())
+}
+
+/// Where this function is in memory. A crash report from a build without
+/// symbols only has addresses: with this one and the build's symbol file they
+/// can be turned back into function names.
+#[inline(never)]
+pub fn code_address() -> String {
+    format!("{:p} = touchHLE::code_address", code_address as fn() -> String)
 }
 
 /// With `TOUCHHLE_STRICT=1`, calls to things touchHLE doesn't implement
