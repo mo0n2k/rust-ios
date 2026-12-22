@@ -29,6 +29,21 @@ static STATUS: Mutex<Status> = Mutex::new(Status {
     failed: false,
 });
 
+/// Keeps the file `TOUCHHLE_SAVE_LOCK` locked for as long as the game runs, so
+/// the launcher's save sync never replaces a save that is in use.
+pub fn hold_lock() {
+    let Some(path) = std::env::var_os("TOUCHHLE_SAVE_LOCK") else {
+        return;
+    };
+    match std::fs::File::create(&path).and_then(|f| Ok(f.try_lock().map(|()| f)?)) {
+        // The system unlocks it when the process ends, however it ends.
+        Ok(f) => std::mem::forget(f),
+        Err(e) => {
+            log!("Could not lock the save: {}", e);
+        }
+    }
+}
+
 /// The save was written, or could not be.
 pub fn written(ok: bool) {
     let mut s = STATUS.lock().unwrap();

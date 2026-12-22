@@ -95,7 +95,7 @@ fn saved_name() -> Option<String> {
 
 /// Text size for a view this high: about 13 px in a 950 px high window.
 pub fn text_px(view_h: f32) -> f32 {
-    (view_h * 0.0137).clamp(9.0, 40.0).round()
+    ((view_h * 0.0137).clamp(9.0, 40.0) * crate::access::text_scale()).round()
 }
 
 pub fn bar_h(px: f32) -> u32 {

@@ -28,6 +28,7 @@ use crate::picker::{self, Picked, Picker};
 use crate::textedit::{self, Caret, EditEv, Rules};
 use rusttype::{point, Font, Scale};
 use std::collections::HashMap;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Instant;
 
 /// The colours the Customise tab can change: accent, content panel,
@@ -59,6 +60,19 @@ pub fn set_theme_color(i: usize, c: u32) {
 }
 pub fn theme_color(i: usize) -> u32 {
     theme(i)
+}
+
+/// Extras > Accessibility.
+static HIGH_CONTRAST: AtomicBool = AtomicBool::new(false);
+static LESS_MOTION: AtomicBool = AtomicBool::new(false);
+pub fn set_high_contrast(on: bool) {
+    HIGH_CONTRAST.store(on, Ordering::Relaxed);
+}
+pub fn set_less_motion(on: bool) {
+    LESS_MOTION.store(on, Ordering::Relaxed);
+}
+fn less_motion() -> bool {
+    LESS_MOTION.load(Ordering::Relaxed)
 }
 
 /// HSV (all 0..1) to 0xRRGGBB.
@@ -126,6 +140,14 @@ fn pick(dark: u32, light: u32) -> u32 {
         dark
     }
 }
+/// Like [pick], with its own colours for high contrast.
+fn pick_contrast(dark: u32, light: u32, high_dark: u32, high_light: u32) -> u32 {
+    if HIGH_CONTRAST.load(Ordering::Relaxed) {
+        pick(high_dark, high_light)
+    } else {
+        pick(dark, light)
+    }
+}
 pub fn window_col() -> u32 {
     pick(0x05080f, 0xe8eaee)
 }
@@ -142,25 +164,25 @@ pub fn nav_sel() -> u32 {
     pick(mix(sidebar(), accent(), 0.22), 0xd6d9df)
 }
 pub fn edge() -> u32 {
-    pick(tinted(0x2c2c30, 0.08), 0x9aa0aa)
+    pick_contrast(tinted(0x2c2c30, 0.08), 0x9aa0aa, 0x9aa6b5, 0x3f454e)
 }
 pub fn field() -> u32 {
     pick(tinted(0x06080c, 0.0), 0xf1f2f5)
 }
 pub fn line_col() -> u32 {
-    pick(tinted(0x1a1d24, 0.04), 0xd8dbe1)
+    pick_contrast(tinted(0x1a1d24, 0.04), 0xd8dbe1, 0x56616f, 0x7c838e)
 }
 pub fn text_col() -> u32 {
-    pick(0xe2e6ec, 0x1c1f25)
+    pick_contrast(0xe2e6ec, 0x1c1f25, 0xffffff, 0x000000)
 }
 pub fn muted() -> u32 {
-    pick(0x8a93a1, 0x5d636e)
+    pick_contrast(0x8a93a1, 0x5d636e, 0xdde3ea, 0x23272e)
 }
 pub fn section_col() -> u32 {
-    pick(0x4e5866, 0x8a909b)
+    pick_contrast(0x4e5866, 0x8a909b, 0xc3ccd8, 0x30353d)
 }
 pub fn dim() -> u32 {
-    pick(0x3a424e, 0xb3b8c0)
+    pick_contrast(0x3a424e, 0xb3b8c0, 0x9aa5b4, 0x565d68)
 }
 /// Off toggles, slider tracks and control outlines.
 pub fn toggle_off() -> u32 {
@@ -1233,7 +1255,7 @@ impl Ui {
         e.1 = frame;
         let v = &mut e.0;
         let diff = target - *v;
-        if diff.abs() < 0.002 {
+        if diff.abs() < 0.002 || less_motion() {
             *v = target;
         } else {
             *v += diff * (1.0 - (-speed * dt).exp());
@@ -1989,7 +2011,7 @@ impl Ui {
         s.target = s.target.clamp(0.0, max);
         s.pos = s.pos.clamp(0.0, max);
         let diff = s.target - s.pos;
-        if diff.abs() < 0.5 {
+        if diff.abs() < 0.5 || less_motion() {
             s.pos = s.target;
         } else {
             s.pos += diff * (1.0 - (-16.0 * self.dt).exp());

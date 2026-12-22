@@ -215,7 +215,7 @@ pub unsafe fn draw(gles: &mut dyn GLES, viewport: (u32, u32, u32, u32)) {
     };
     let (vw, vh) = (viewport.2 as f32, viewport.3 as f32);
     // Text size follows the window so tiled or small windows stay readable.
-    let px = (vh * 0.019).clamp(9.0, 24.0).round();
+    let px = ((vh * 0.019).clamp(9.0, 24.0) * crate::access::text_scale()).round();
     let mut pic = PICTURE.lock().unwrap();
     // Text changes a few times a second at most.
     let stale = pic.as_ref().is_none_or(|p| p.made.elapsed().as_millis() > 250);

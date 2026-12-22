@@ -33,19 +33,84 @@ pub struct Extra {
     pub original: Option<u8>,
 }
 
-pub const EXTRAS: &[Extra] = &[Extra {
-    key: "wave_preview",
-    group: "In a level",
-    label: "Show what is in the next waves",
-    note: "",
-    env: "TOUCHHLE_WAVE_PREVIEW",
-    choices: &[],
-    default: 1,
-    original: Some(0),
-}];
+pub const EXTRAS: &[Extra] = &[
+    Extra {
+        key: "wave_preview",
+        group: "In a level",
+        label: "Show what is in the next waves",
+        note: "",
+        env: "TOUCHHLE_WAVE_PREVIEW",
+        choices: &[],
+        default: 1,
+        original: Some(0),
+    },
+    // Accessibility is about the player, not the game: Original mode keeps
+    // it, but for the one that changes how the game moves.
+    Extra {
+        key: "colors",
+        group: "Accessibility",
+        label: "Game colours",
+        note: "Easier to tell apart if you are colour blind.",
+        env: "TOUCHHLE_COLORS",
+        choices: &["Normal", "Deuteranopia", "Protanopia", "Tritanopia"],
+        default: 0,
+        original: None,
+    },
+    Extra {
+        key: "text_size",
+        group: "Accessibility",
+        label: "Overlay text",
+        note: "The text the launcher adds on top of the game.",
+        env: "TOUCHHLE_TEXT_SIZE",
+        choices: &["Normal", "Large", "Extra large"],
+        default: 0,
+        original: None,
+    },
+    Extra {
+        key: "cursor",
+        group: "Accessibility",
+        label: "Mouse cursor",
+        note: "In the game and here.",
+        env: "TOUCHHLE_CURSOR",
+        choices: &["Normal", "Large", "Extra large"],
+        default: 0,
+        original: None,
+    },
+    Extra {
+        key: "high_contrast",
+        group: "Accessibility",
+        label: "High contrast launcher",
+        note: "Stronger text and lines.",
+        env: "",
+        choices: &[],
+        default: 0,
+        original: None,
+    },
+    Extra {
+        key: "less_motion",
+        group: "Accessibility",
+        label: "Less motion",
+        note: "No launcher animations, and bases don't shake when hit.",
+        env: "TOUCHHLE_LESS_MOTION",
+        choices: &[],
+        default: 0,
+        original: Some(0),
+    },
+];
+
+/// Uses the choices that change the launcher itself. SDL must be running.
+pub fn apply_here(c: &Choices) {
+    set_high_contrast(c.get("high_contrast") == 1);
+    set_less_motion(c.get("less_motion") == 1);
+    static CURSOR: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
+    let size = c.get("cursor");
+    if CURSOR.swap(size, std::sync::atomic::Ordering::Relaxed) != size {
+        touchHLE::access::set_cursor(size);
+    }
+}
 
 /// Features with a page of their own: (name, page).
-pub const PAGES: &[(&str, Tab)] = &[];
+pub const PAGES: &[(&str, Tab)] = &[("Sync saves between computers", Tab::Sync)];
 
 /// The choice for every extra, in [EXTRAS] order.
 #[derive(Clone, PartialEq, Debug)]
@@ -146,6 +211,7 @@ impl App {
         ui.end_scroll_area();
         if let Some((i, v)) = picked {
             self.settings.extras.0[i] = v;
+            apply_here(&self.settings.extras);
             self.settings.save(&self.base);
         }
         if !PAGES.is_empty() {

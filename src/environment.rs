@@ -612,6 +612,16 @@ impl Environment {
                     ],
                 );
             }
+            // Less motion (TOUCHHLE_LESS_MOTION=1): CBase::StartShakeAnimation
+            // no longer sets the flag that makes a base shake when it is hit.
+            if std::env::var("TOUCHHLE_LESS_MOTION").is_ok_and(|v| v == "1") {
+                patch(
+                    &mut mem,
+                    "no base shaking",
+                    // movs r0, #1 -> movs r0, #0
+                    &[(0x7668c, &[0x2001, 0xaf01], &[0x2000, 0xaf01])],
+                );
+            }
             // Unlimited money (TOUCHHLE_UNLIMITED_MONEY=1): the level's cash
             // (CRoom +0x4bc) starts at 50000 instead of the saved "money"
             // (CRoom::GameStart), and building a tower

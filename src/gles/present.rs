@@ -79,7 +79,11 @@ pub unsafe fn present_frame(
     gles.MatrixMode(gles11::TEXTURE);
     gles.LoadMatrixf(matrix.columns().as_ptr() as *const _);
     gles.Enable(gles11::TEXTURE_2D);
+    let colors = crate::access::begin_colors();
     gles.DrawArrays(gles11::TRIANGLES, 0, 6);
+    if colors {
+        crate::access::end_colors();
+    }
     // clean this up so we don't need to worry about it in e.g. Core Animation
     gles.LoadIdentity();
 
@@ -132,12 +136,13 @@ pub static FPS_OVERLAY: std::sync::Mutex<Option<FpsOverlay>> = std::sync::Mutex:
 unsafe fn draw_fps_overlay(gles: &mut dyn GLES, viewport: (u32, u32, u32, u32)) {
     // Without --show-fps the overlay can still be toggled on (F1), with the
     // default look.
-    let o = FPS_OVERLAY.lock().unwrap().unwrap_or(FpsOverlay {
+    let mut o = FPS_OVERLAY.lock().unwrap().unwrap_or(FpsOverlay {
         corner: 0,
         scale: 3.0,
         color: 0xffffff,
         background: 0.75,
     });
+    o.scale *= crate::access::text_scale();
     let view = (viewport.2 as f32, viewport.3 as f32);
     crate::perf_overlay::waves::picture(view, |pic, at| {
         draw_picture(gles, viewport, &o, pic, Some(at))

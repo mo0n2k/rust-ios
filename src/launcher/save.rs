@@ -33,7 +33,7 @@ pub fn xp_for_level(n: i64) -> f64 {
     (1..n).map(|k| (10.0 * (k as f64).powf(1.5)).round()).sum()
 }
 
-fn plist_path(sandbox: &Path) -> PathBuf {
+pub fn plist_path(sandbox: &Path) -> PathBuf {
     sandbox
         .join("Library")
         .join("Preferences")
@@ -395,6 +395,8 @@ fn parse_backup_name(name: &str) -> Option<(String, String, Option<String>)> {
         "auto" => "Before a Debug page change".to_string(),
         "editor" => "Before a save editor change".to_string(),
         "before-restore" => "Before a restore".to_string(),
+        "before-sync" => "Before taking a synced save".to_string(),
+        "other-computer" => "Not kept: from your other computer".to_string(),
         "old-folder" => "Your save from beta 3".to_string(),
         "auto-before-reset" => "Before an in-game reset".to_string(),
         w => match w.strip_prefix("deleted-") {
@@ -663,6 +665,11 @@ pub fn local_stamp() -> String {
             .duration_since(std::time::UNIX_EPOCH)
             .map_or(0, |d| d.as_secs()),
     )
+}
+
+/// A Unix time as the local HHMMSS.
+pub fn local_time(unix: u64) -> String {
+    stamp_at(unix)[9..].to_string()
 }
 
 /// A Unix time as a local date, e.g. "21 Dec 2026".

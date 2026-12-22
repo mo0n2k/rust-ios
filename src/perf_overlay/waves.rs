@@ -281,7 +281,7 @@ impl Canvas {
 }
 
 fn render(waves: &[Wave], sprites: &HashMap<String, Option<Sprite>>, view_h: u32) -> Picture {
-    let px = (view_h as f32 * 0.021).round().max(11.0);
+    let px = (view_h as f32 * 0.021 * crate::access::text_scale()).round().max(11.0);
     let small = (px * 0.72).round();
     let (icon, row, pad) = ((px * 1.7).round(), (px * 2.05).round(), (px * 0.55).round());
     let label_w = waves
