@@ -2,6 +2,13 @@
   "version": 1,
   "posts": [
     {
+      "id": "v1.0.0-beta.4",
+      "date": "2026-12-22",
+      "title": "v1.0.0-beta.4: Original mode and an easier start",
+      "body": "Beta 4 is out for **Windows, Mac and Linux**.\n\n- Original mode: the game as it was, with one switch\n- Easier setup, with a Browse button and ready-made saves\n- A \"Saved\" note, and a question before you quit mid-level\n- Buttons work again after you win a level\n- **On a Mac:** your progress is kept when you reopen the game",
+      "link": "https://github.com/mo0n2k/rust-ios/releases/tag/v1.0.0-beta.4"
+    },
+    {
       "id": "v1.0.0-beta.3",
       "date": "2026-12-22",
       "title": "v1.0.0-beta.3: faster, with updates and achievements",

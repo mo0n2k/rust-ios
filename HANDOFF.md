@@ -5,7 +5,7 @@ modified version of [touchHLE](https://github.com/touchHLE/touchHLE). Rules and 
 
 ## Status
 
-_Updated 2026-12-21. Update this after every merge._
+_Updated 2026-12-22. Update this after every merge._
 
 The whole game is playable offline. Working: every level mode, the launcher (setup guide, save
 profiles and backups, save editor, themes, server files, help), HD rendering, hotkeys, the
@@ -15,7 +15,8 @@ performance overlay and watermark, optional cheats, and peer-to-peer multiplayer
 
 | Work | State | Next |
 | --- | --- | --- |
-| v1.0.0-beta.3 | Draft built from branch `next`: faster loading, updater, achievements and profiles, friends list, Shift placing, fake friends editor, news, crash window, Discord status (off until an app ID is set), fair Competition | Owner publishes; then fast-forward `main` to the tag |
+| v1.0.0-beta.4 | Draft built from branch `next`: Original mode, easier setup, ready-made saves, safe quit and the Saved note, display choices, achievement popup fix, Mac save folder, Mac tower safeguards | Owner tries the Mac build, then publishes; then fast-forward `main` to the tag |
+| Mac towers | On an M4 only the bases showed in beta 3, so the big tower sheet is lost or not drawn. Beta 4 flushes between GL contexts, waits for big uploads, sends a lost one again and logs it (`GL big texture` lines) | Read the owner's log; if the driver holds the picture, look at the corners and colour in the same lines |
 | Discord status | Built, unverified against real Discord | Owner creates the Discord application (dev-docs/discord-presence.md), then set `APP_ID` in `src/presence.rs` |
 | Multiplayer | 2 to 4 players tested live, see `docs/MULTIPLAYER_COMPAT.md` | Internet play, mixed systems, the walk to the lobby when joining from the launcher, both players "won" on a same-moment finish |
 | Mac and Linux | Automated tests pass and the launcher opens | A full play-through on real machines |
