@@ -53,7 +53,7 @@ jobs:
         env:
           TARGETS: ${{ inputs.targets || 'all' }}
         run: |
-          all='[{"name":"Windows-x64","os":"windows-2022"},{"name":"macOS-arm64","os":"macos-26"},{"name":"macOS-x64","os":"macos-15-intel"},{"name":"Linux-x64","os":"ubuntu-22.04"}]'
+          all='[{"name":"Windows-x64","os":"windows-2022"},{"name":"macOS-arm64","os":"macos-15"},{"name":"macOS-x64","os":"macos-15-intel"},{"name":"Linux-x64","os":"ubuntu-22.04"}]'
           echo "matrix=$(jq -c --arg t "$TARGETS" '{include: map(select($t == "all" or .name == $t))}' <<< "$all")" >> "$GITHUB_OUTPUT"
 
   build:

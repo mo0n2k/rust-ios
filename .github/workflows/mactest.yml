@@ -1,0 +1,61 @@
+name: MacBook test build
+on:
+  push:
+    branches: [mac-test-build]
+permissions:
+  contents: read
+env:
+  CMAKE_POLICY_VERSION_MINIMUM: "3.5"
+  MACOSX_DEPLOYMENT_TARGET: "11.0"
+  BOOST: "1_81_0"
+  VERSION: v1.0.0-beta.4
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15-intel, macos-14, macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: git fetch --tags --force origin && git submodule update --init && git describe --always
+      - uses: actions/cache@v4
+        id: boost
+        with:
+          path: vendor/boost
+          key: boost-headers-${{ env.BOOST }}
+          enableCrossOsArchive: true
+      - name: Download Boost headers
+        if: steps.boost.outputs.cache-hit != 'true'
+        run: |
+          v=${BOOST//_/.}
+          curl -fsSL --retry 3 -o boost.tar.gz "https://archives.boost.io/release/$v/source/boost_$BOOST.tar.gz"
+          echo "205666dea9f6a7cfed87c7a6dfbeb52a2c1b9de55712c9c1a87735d7181452b6  boost.tar.gz" | shasum -a 256 -c
+          mkdir -p vendor/boost
+          tar xzf boost.tar.gz -C vendor/boost --strip-components=1 "boost_$BOOST/boost" "boost_$BOOST/LICENSE_1_0.txt"
+      - run: rustup toolchain install stable --profile minimal && rustup default stable && rustup target add aarch64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.os == 'macos-15-intel' && 'macOS-x64' || 'macOS-arm64' }}
+      - name: Build
+        run: cargo build --release --locked --bin touchHLE --bin touchHLE-launcher
+      - name: Build for Apple Silicon and join both
+        if: matrix.os == 'macos-15-intel'
+        run: |
+          CMAKE_OSX_ARCHITECTURES=arm64 cargo build --release --locked --target aarch64-apple-darwin --bin touchHLE --bin touchHLE-launcher
+          for b in touchHLE touchHLE-launcher; do
+            lipo -create -output $b.both target/release/$b target/aarch64-apple-darwin/release/$b
+            mv $b.both target/release/$b
+            lipo -info target/release/$b
+          done
+      - run: dev-scripts/package-release.sh macOS-arm64 "$VERSION" target/release dist
+      - run: dev-scripts/check-release.sh macOS-arm64 "$VERSION" dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SpiceLauncher-MacBook-test-${{ matrix.os }}
+          path: dist/SpiceLauncher-*
+          if-no-files-found: error
+          compression-level: 0
