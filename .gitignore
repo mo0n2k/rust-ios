@@ -38,3 +38,7 @@ DUMP.txt
 /run.out
 /run.err
 /launcher_friends*.txt
+/mods/
+/spice_seasons.json*
+/friend_seasons.json
+/season_choices.txt
