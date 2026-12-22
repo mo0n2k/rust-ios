@@ -453,6 +453,17 @@ fn put_pixel(
     }
 }
 
+/// What [put_pixel] stores for each value of a premultiplied colour and alpha
+/// channel, when drawn with normal blending on a transparent black pixel.
+static DRAWN_ON_NOTHING: std::sync::LazyLock<([u8; 256], [u8; 256])> =
+    std::sync::LazyLock::new(|| {
+        let value = |i: usize| i as f32 / 255.0;
+        (
+            std::array::from_fn(|i| (gamma_encode(gamma_decode(value(i))) * 255.0) as u8),
+            std::array::from_fn(|i| (value(i) * 255.0) as u8),
+        )
+    });
+
 /// Abstract interface for use by host code that wants to draw in a bitmap
 /// context.
 pub struct CGBitmapContextDrawer<'a> {
@@ -585,6 +596,53 @@ impl CGBitmapContextDrawer<'_> {
         true
     }
 
+    /// Clears `rect` like the generic loop in [fill_rect], but a row at a time,
+    /// for a transform without rotation or shear. Returns false (doing
+    /// nothing) if the case doesn't apply.
+    fn clear_rect_axis_aligned(&mut self, rect: CGRect) -> bool {
+        let inv = self.transform.invert();
+        let data = self.bitmap_info;
+        if inv.b != 0.0
+            || inv.c != 0.0
+            || data.color_space != kCGColorSpaceGenericRGB
+            || !matches!(
+                data.alpha_info,
+                kCGImageAlphaPremultipliedLast
+                    | kCGImageAlphaPremultipliedFirst
+                    | kCGImageAlphaLast
+                    | kCGImageAlphaFirst
+            )
+        {
+            return false;
+        }
+        let bounding_rect = self.transform.apply_to_rect(rect);
+        // The pixels along one axis whose centre is inside, as in
+        // [Self::iter_transformed_pixels]. They are always contiguous.
+        let inside = |start: f32, size: f32, limit: GuestUSize, a: f32, t: f32, from: f32, to: f32| {
+            let pixels = start.round().max(0.0) as GuestUSize
+                ..(start + size).round().min(limit as f32) as GuestUSize;
+            let mut inside = pixels.filter(|&i| {
+                let untransformed = a * (i as f32 + 0.5) + t;
+                (0.0..1.0).contains(&((untransformed - from) / to))
+            });
+            let first = inside.next()?;
+            Some(first as usize..inside.last().unwrap_or(first) as usize + 1)
+        };
+        let (at, size) = (bounding_rect.origin, bounding_rect.size);
+        let (from, to) = (rect.origin, rect.size);
+        let (Some(xs), Some(ys)) = (
+            inside(at.x, size.width, data.width, inv.a, inv.tx, from.x, to.width),
+            inside(at.y, size.height, data.height, inv.d, inv.ty, from.y, to.height),
+        ) else {
+            return true;
+        };
+        for y in ys {
+            let row = (data.height as usize - 1 - y) * data.bytes_per_row as usize;
+            self.pixels[row + xs.start * 4..row + xs.end * 4].fill(0);
+        }
+        true
+    }
+
     /// Draws `image` into `rect` like the generic loop in [draw_image], but
     /// row by row for the common case of a transform without rotation or
     /// shear. Returns false (drawing nothing) if the case doesn't apply.
@@ -614,6 +672,11 @@ impl CGBitmapContextDrawer<'_> {
                     .then(|| ((iw as f32 * xw) as i32).clamp(0, iw as i32 - 1) as usize)
             })
             .collect();
+        // The usual context can be written to directly: opaque pixels are copied,
+        // and pixels drawn on nothing only go through the colour conversion.
+        let direct = self.blend_mode == kCGBlendModeNormal
+            && self.bitmap_info.color_space == kCGColorSpaceGenericRGB
+            && self.bitmap_info.alpha_info == kCGImageAlphaPremultipliedLast;
         for y in y_start..y_end {
             let uy = inv.d * (y as f32 + 0.5) + inv.ty;
             let yw = (uy - rect.origin.y) / rect.size.height;
@@ -625,6 +688,33 @@ impl CGBitmapContextDrawer<'_> {
                 continue;
             }
             let row = &pixels[ty as usize * iw as usize * 4..][..iw as usize * 4];
+            if direct {
+                let data = self.bitmap_info;
+                let to = (data.height - 1 - y) as usize * data.bytes_per_row as usize
+                    + x_start as usize * 4;
+                let to = &mut self.pixels[to..][..cols.len() * 4];
+                let mut slow = Vec::new();
+                for (i, (to, tx)) in to.chunks_exact_mut(4).zip(&cols).enumerate() {
+                    let Some(tx) = *tx else { continue };
+                    let from: [u8; 4] = row[tx * 4..tx * 4 + 4].try_into().unwrap();
+                    if from[3] == 255 {
+                        to.copy_from_slice(&from);
+                    } else if *to == [0; 4] {
+                        let [r, g, b, a] = from.map(usize::from);
+                        let (colour, alpha) = &*DRAWN_ON_NOTHING;
+                        to.copy_from_slice(&[colour[r], colour[g], colour[b], alpha[a]]);
+                    } else {
+                        slow.push((i, tx));
+                    }
+                }
+                for (i, tx) in slow {
+                    if let Some(color) = image.get_pixel((tx as i32, ty)) {
+                        let coords = (x_start as i32 + i as i32, y as i32);
+                        self.put_pixel(coords, color, /* blend: */ true);
+                    }
+                }
+                continue;
+            }
             for (x, tx) in (x_start..x_end).zip(cols.iter()) {
                 let Some(tx) = *tx else { continue };
                 let rgba: [u8; 4] = row[tx * 4..tx * 4 + 4].try_into().unwrap();
@@ -681,6 +771,75 @@ impl CGBitmapContextDrawer<'_> {
                 }
             })
         })
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn fast_paths_match_generic_code() {
+    use super::CGSize;
+    let (w, h) = (23u32, 17u32);
+    let info = CGBitmapContextData {
+        data: crate::mem::Ptr::null(),
+        data_is_owned: false,
+        width: w,
+        height: h,
+        bits_per_component: 8,
+        bytes_per_row: w * 4,
+        color_space: kCGColorSpaceGenericRGB,
+        alpha_info: kCGImageAlphaPremultipliedLast,
+    };
+    // Every value of alpha, on an empty and on a used background.
+    let image: Vec<u8> = (0..w * h)
+        .flat_map(|i| {
+            let a = i % 256;
+            [a * (i % 7) / 6, a * (i % 5) / 4, a, a].map(|c| c as u8)
+        })
+        .collect();
+    let image = Image::from_pixel_vec(image, (w, h));
+    let used: Vec<u8> = (0..w * h * 4).map(|i| (i % 3 * 60) as u8).collect();
+    let scale = CGAffineTransform::make_scale(1.7, 1.3);
+    for transform in [CGAffineTransformIdentity, scale, scale.translate(2.3, -4.6)] {
+        for background in [vec![0; used.len()], used.clone()] {
+            for rect in [(0.0, 0.0, 23.0, 17.0), (2.2, 3.7, 8.5, 6.1), (-3.0, 5.0, 60.0, 2.0)] {
+                let rect = CGRect {
+                    origin: CGPoint { x: rect.0, y: rect.1 },
+                    size: CGSize { width: rect.2, height: rect.3 },
+                };
+                let draw = |f: &dyn Fn(&mut CGBitmapContextDrawer)| {
+                    let mut pixels = background.clone();
+                    f(&mut CGBitmapContextDrawer {
+                        bitmap_info: info,
+                        rgb_fill_color: (0.0, 0.0, 0.0, 0.0),
+                        blend_mode: kCGBlendModeNormal,
+                        transform,
+                        pixels: &mut pixels,
+                    });
+                    pixels
+                };
+                let cleared = draw(&|d| assert!(d.clear_rect_axis_aligned(rect)));
+                let generic = draw(&|d| {
+                    for (at, _) in d.iter_transformed_pixels(rect) {
+                        d.put_pixel(at, (0.0, 0.0, 0.0, 0.0), false);
+                    }
+                });
+                assert!(cleared == generic, "clear {rect:?}");
+                let drawn = draw(&|d| assert!(d.draw_image_axis_aligned(rect, &image)));
+                let generic = draw(&|d| {
+                    for (at, (u, v)) in d.iter_transformed_pixels(rect) {
+                        let texel = ((w as f32 * u) as i32, (h as f32 * (1.0 - v)) as i32);
+                        let i = (texel.1 as usize * w as usize + texel.0 as usize) * 4;
+                        let Some(rgba) = image.pixels().get(i..i + 4) else {
+                            continue;
+                        };
+                        if !d.put_opaque_rgba8(at, rgba.try_into().unwrap()) {
+                            d.put_pixel(at, image.get_pixel(texel).unwrap(), true);
+                        }
+                    }
+                });
+                assert!(drawn == generic, "draw {rect:?}");
+            }
+        }
     }
 }
 
@@ -815,6 +974,9 @@ pub(super) fn fill_rect(env: &mut Environment, context: CGContextRef, rect: CGRe
     } else {
         drawer.rgb_fill_color()
     };
+    if clear && drawer.clear_rect_axis_aligned(rect) {
+        return;
+    }
     // TODO: correct anti-aliasing
     for ((x, y), _) in drawer.iter_transformed_pixels(rect) {
         drawer.put_pixel((x, y), color, /* blend: */ !clear)

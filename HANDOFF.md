@@ -109,7 +109,8 @@ Options (all settable per app in `touchHLE_options.txt`; documented in `OPTIONS_
   (pure, unit-tested) and stored larger (`src/frameworks/opengles/texture_upscale.rs`). Sub-image
   updates are upscaled to match; app-supplied mip levels are replaced by generated ones; textures
   without data (render targets) and very large results (> 4096x4096) are left alone. A 2048x2048
-  texture takes about 0.1 s to upscale 2x.
+  texture takes about 0.03 s to upscale 2x (AVX2, 8 threads), so there is no disk cache: reading the
+  64 MB result back would not be faster.
 
 Presentation: app contexts now share objects with the compositor's context, so when the game draws a
 CAEAGLLayer that isn't the single fullscreen layer (Spice Bandits always does, because of its UIKit

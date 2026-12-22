@@ -430,8 +430,13 @@ impl GLESContext for GLES1OnGL2Context {
         unsafe {
             window.make_gl_context_current(&self.gl_ctx);
         }
-        gl21::load_with(|s| window.gl_get_proc_address(s));
-        self.is_loaded = true;
+        // Only once: this looks up hundreds of names, and switching between the
+        // app's and the compositor's contexts happens twice per frame. They use
+        // the same window and driver, so the addresses stay the same.
+        if !self.is_loaded {
+            gl21::load_with(|s| window.gl_get_proc_address(s));
+            self.is_loaded = true;
+        }
 
         Box::new(GLES1OnGL2 {
             state: &mut self.state,
@@ -450,8 +455,11 @@ impl GLESContext for GLES1OnGL2Context {
         }
 
         make_current_fn(&self.gl_ctx);
-        gl21::load_with(loader_fn);
-        self.is_loaded = true;
+        // Only once, see above.
+        if !self.is_loaded {
+            gl21::load_with(loader_fn);
+            self.is_loaded = true;
+        }
 
         Box::new(GLES1OnGL2 {
             state: &mut self.state,

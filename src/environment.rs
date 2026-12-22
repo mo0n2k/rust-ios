@@ -1250,6 +1250,19 @@ impl Environment {
         new_thread_id
     }
 
+    /// Whether a guest thread other than the current one has work to do now.
+    pub fn other_thread_is_ready(&self) -> bool {
+        self.threads.iter().enumerate().any(|(id, thread)| {
+            id != self.current_thread
+                && thread.is_running()
+                && match thread.blocked_by {
+                    ThreadBlock::NotBlocked => true,
+                    ThreadBlock::Sleeping(until) => until <= Instant::now(),
+                    _ => false,
+                }
+        })
+    }
+
     #[allow(unused)]
     pub fn get_tl_framework_state(&mut self) -> &mut frameworks::ThreadLocalState {
         &mut self.threads[self.current_thread].framework_state
@@ -1560,7 +1573,9 @@ impl Environment {
                 // this until after we've done some amount of work on the guest
                 // thread, lest every single callback call pay this cost.
                 if let Some(ref mut window) = self.window {
-                    window.poll_for_events(&self.options);
+                    crate::profile::scope("poll events", || {
+                        window.poll_for_events(&self.options)
+                    });
                 }
                 let curr_thread_block = self.threads[self.current_thread].blocked_by.clone();
                 if matches!(
@@ -1741,7 +1756,9 @@ impl Environment {
                             svc_pc,
                             svc,
                         ) {
+                            let label = crate::profile::switch(self.dyld.svc_name(svc));
                             f.call_from_guest(self);
+                            crate::profile::switch(label);
                             if let Some(len) = self.options.zero_stack_after_guest_to_host_call {
                                 log_once!("Applying zeroing of stack after guest to host call.");
                                 let start = self.cpu.regs()[cpu::Cpu::SP] - len;
@@ -1780,9 +1797,11 @@ impl Environment {
                 .remaining_ticks
                 .is_none_or(|remaining_ticks| remaining_ticks > 0)
             {
+                let label = crate::profile::switch("guest");
                 let state = self
                     .cpu
                     .run_or_step(&mut self.mem, self.remaining_ticks.as_mut());
+                crate::profile::switch(label);
 
                 match self.handle_cpu_state(state) {
                     ThreadNextAction::Continue => {
@@ -1839,6 +1858,7 @@ impl Environment {
             self.current_thread,
             thread_block
         );
+        let label = crate::profile::switch("scheduler");
         unsafe {
             self.threads[self.current_thread].blocked_by = thread_block;
             let yielder = self.yielder.as_ref().unwrap();
@@ -1864,6 +1884,7 @@ impl Environment {
                 }
             }
         }
+        crate::profile::switch(label);
         assert!(!self.threads[self.current_thread].is_blocked());
     }
 
@@ -2024,7 +2045,7 @@ impl Environment {
                     echo!("[trace] idle: sleeping {:?}", duration);
                 }
                 let before = Instant::now();
-                std::thread::sleep(duration);
+                crate::profile::scope("idle", || std::thread::sleep(duration));
                 crate::perf_overlay::add_idle(before.elapsed());
                 // Try again, there should be some thread awake now (or
                 // there will be soon, since timing is approximate).

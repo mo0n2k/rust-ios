@@ -73,6 +73,10 @@ static LOGGED_IN_CHECK_SEL: AtomicU32 = AtomicU32::new(0);
 /// 0: nothing to do, 1: logged out, waiting for the ping, 2: waiting for
 /// logInOffline, 3: waiting for -setPlayerLoggedIn.
 static RELOGIN: AtomicU32 = AtomicU32::new(0);
+/// The game's servers are gone, so the ping at startup never gets an answer,
+/// and the loading screen used to wait 5 seconds for the ping's failsafe timer.
+/// Set until that ping, which gets its failsafe answer straight away too.
+static FIRST_PING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
 const CRYSTAL_OPENERS: &[&str] = &[
     "activateCrystalUI",
     "activateCrystalUIAtProfile",
@@ -256,20 +260,24 @@ pub fn on_message(env: &mut Environment, receiver: id, selector: SEL) -> SEL {
         return selector;
     }
     let relogin = RELOGIN.load(Ordering::Relaxed);
-    if relogin == 1
-        && bits == PING_SEL.load(Ordering::Relaxed)
+    if bits == PING_SEL.load(Ordering::Relaxed)
         && is_td_player(env, receiver)
+        && (FIRST_PING.swap(false, Ordering::Relaxed) || relogin == 1)
     {
         // On the next run-loop pass, once the ping has been sent and its
         // failsafe armed: answer it as if the timer had run out, then disarm
         // the timer.
-        log!("Spice Bandits: logging in offline again after a log-out");
-        RELOGIN.store(2, Ordering::Relaxed);
         let regs = *env.cpu.regs();
-        // "Reset progress": the old player is logged out now, so nothing
-        // writes its data back. Without a cached save the failsafe below
-        // starts a brand-new player from the app's offline data.
-        reset::wipe_if_pending(env);
+        if relogin == 1 {
+            log!("Spice Bandits: logging in offline again after a log-out");
+            RELOGIN.store(2, Ordering::Relaxed);
+            // "Reset progress": the old player is logged out now, so nothing
+            // writes its data back. Without a cached save the failsafe below
+            // starts a brand-new player from the app's offline data.
+            reset::wipe_if_pending(env);
+        } else {
+            log!("Spice Bandits: logging in offline without waiting for the servers");
+        }
         let tag = get_static_str(env, "ping");
         for slot in [&FAILSAFE_SEL, &DISARM_SEL] {
             let sel: SEL = crate::abi::GuestArg::from_regs(&[slot.load(Ordering::Relaxed)]);

@@ -231,6 +231,7 @@ impl IpaFileRef {
         // be OK as early iOS IPA files are relatively small in size.
         let mut archive_cache = (*self.archive_files_cache).borrow_mut();
         archive_cache.entry(self.index).or_insert_with(|| {
+            let label = crate::profile::switch("unzip");
             let mut archive = (*self.archive).borrow_mut();
             let mut file = match archive.by_index(self.index) {
                 Ok(file) => file,
@@ -267,6 +268,8 @@ impl IpaFileRef {
             );
             let mut buf = Vec::new();
             file.read_to_end(&mut buf).unwrap();
+            crate::profile::event(|| format!("unzip {} {}", file.name(), buf.len()));
+            crate::profile::switch(label);
             Rc::from(buf)
         });
         let cached_file = Rc::clone(archive_cache.get(&self.index).unwrap());

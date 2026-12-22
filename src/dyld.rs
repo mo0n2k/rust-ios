@@ -659,6 +659,14 @@ impl Dyld {
         }
     }
 
+    /// Name of the host function behind an SVC, for [crate::profile].
+    pub fn svc_name(&self, svc: u32) -> &'static str {
+        (svc & !Self::SVC_LAZY_LINK_RET_FLAG)
+            .checked_sub(Self::SVC_LINKED_FUNCTIONS_BASE)
+            .and_then(|i| self.linked_host_functions.get(i as usize))
+            .map_or("lazy link", |f| f.0)
+    }
+
     fn do_lazy_link(
         &mut self,
         bins: &[MachO],

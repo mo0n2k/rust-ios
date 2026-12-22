@@ -308,6 +308,13 @@ Type mismatch when sending message {} to {:?}!
                                 }
                             }
                         }
+                        if crate::profile::messages() {
+                            let name = format!("[{} {}]", name, selector.as_str(&env.mem));
+                            let label = crate::profile::switch(crate::profile::intern(&name));
+                            host_imp.call_from_guest(env);
+                            crate::profile::switch(label);
+                            return;
+                        }
                         host_imp.call_from_guest(env)
                     }
                     // We can't create a new stack frame, because that would

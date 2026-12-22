@@ -58,6 +58,7 @@ mod paths;
 #[doc(hidden)]
 pub mod records; // Also used by the launcher (Achievements page).
 pub mod presence; // Also used by the launcher (is it available?).
+mod profile;
 mod spice_levels;
 mod stack;
 mod window;
@@ -128,6 +129,7 @@ Special options:
 ";
 
 pub fn main<T: Iterator<Item = String>>(mut args: T) -> Result<(), String> {
+    profile::enabled(); // starts its clock
     echo!(
         "touchHLE {}{}{} — https://touchhle.org/",
         branding(),

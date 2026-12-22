@@ -290,6 +290,8 @@ pub struct Window {
     stretch: bool,
     scale_hack: NonZeroU32,
     window_scale: Option<WindowScale>,
+    /// The interval to go back to, while [Self::set_swap_immediately] is on.
+    normal_swap_interval: Option<i32>,
     internal_gl_ins: Option<Box<dyn GLESContext>>,
     splash_image: Option<Image>,
     device_family: DeviceFamily,
@@ -522,6 +524,7 @@ impl Window {
             scale_hack,
             window_scale: options.window_scale,
             internal_gl_ins: None,
+            normal_swap_interval: None,
             splash_image: launch_image,
             device_family,
             device_orientation,
@@ -585,6 +588,7 @@ impl Window {
                     let _ = std::fs::write(&path, "");
                     let (vx, vy, vw, vh) = self.viewport();
                     for line in text.lines() {
+                        crate::profile::event(|| format!("tap {line}"));
                         // "key:<SDL key name>" presses a key (for hotkeys).
                         if let Some(k) = line.strip_prefix("key:") {
                             if let Some(a) = crate::hotkeys::action_for_key(k.trim()) {
@@ -1604,11 +1608,33 @@ impl Window {
         // onto image so we can rotate later if necessary
     }
 
+    /// Whether the next [Self::swap_window] should return at once rather than
+    /// wait for the display (if it does that, see v-sync). The context that is
+    /// used for presenting must be current.
+    pub fn set_swap_immediately(&mut self, immediately: bool) {
+        if immediately == self.normal_swap_interval.is_some() {
+            return;
+        }
+        // SAFETY: a context is current. (rust-sdl2's wrapper panics for
+        // intervals it doesn't know.)
+        unsafe {
+            if immediately {
+                let normal = sdl2_sys::SDL_GL_GetSwapInterval();
+                if sdl2_sys::SDL_GL_SetSwapInterval(0) == 0 {
+                    self.normal_swap_interval = Some(normal);
+                }
+            } else if let Some(normal) = self.normal_swap_interval.take() {
+                sdl2_sys::SDL_GL_SetSwapInterval(normal);
+            }
+        }
+    }
+
     /// Swap front-buffer and back-buffer so the result of OpenGL rendering is
     /// presented.
     pub fn swap_window(&self) {
         self.debug_dump_frame_if_enabled();
-        self.window.gl_swap_window();
+        crate::profile::scope("swap", || self.window.gl_swap_window());
+        crate::profile::frame();
     }
 
     /// Debug aid: with `TOUCHHLE_FRAME_DUMP` set to a file path, write the

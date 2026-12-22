@@ -197,8 +197,11 @@ unsafe fn upload_upscaled(
 ) {
     let f = settings.factor;
     let start = std::time::Instant::now();
-    let up = upscale_rgba8(&rgba, width as u32, height as u32, f, settings.filter);
+    let up = crate::profile::scope("texture upscale", || {
+        upscale_rgba8(&rgba, width as u32, height as u32, f, settings.filter)
+    });
     let took = start.elapsed();
+    crate::profile::event(|| format!("upscale {width}x{height} {took:?} sub={sub_offset:?}"));
     if took.as_millis() >= 30 {
         log!("Upscaling a {}x{} texture by {}x took {:?}", width, height, f, took);
     }

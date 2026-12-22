@@ -22,7 +22,7 @@ use crate::libc::stdlib::qsort::qsort_generic;
 use crate::mem::{ConstPtr, MutPtr, MutVoidPtr, Ptr};
 use crate::objc::{
     autorelease, id, msg, msg_class, msg_send, nil, objc_classes, release, retain, Class,
-    ClassExports, HostObject, NSZonePtr, SEL,
+    ClassExports, HostObject, NSZonePtr, ObjC, SEL,
 };
 use crate::Environment;
 
@@ -40,6 +40,14 @@ pub(super) struct ArrayHostObject {
     pub(super) array: Vec<id>,
 }
 impl HostObject for ArrayHostObject {}
+
+/// Whether `array` is of one of our classes rather than the app's own subclass
+/// of `NSArray`, which may override methods.
+fn is_own_array(env: &Environment, array: id) -> bool {
+    let class = ObjC::read_isa(array, &env.mem);
+    let name = env.objc.try_get_class_name(class);
+    name.is_some_and(|name| name.starts_with("_touchHLE_NS"))
+}
 
 pub const CLASSES: ClassExports = objc_classes! {
 
@@ -160,6 +168,13 @@ pub const CLASSES: ClassExports = objc_classes! {
 }
 
 - (NSUInteger)indexOfObject:(id)object {
+    // Spice Bandits looks up names in long lists many times per frame.
+    if object != nil && is_own_array(env, this) {
+        let array = &env.objc.borrow::<ArrayHostObject>(this).array;
+        if let Some(index) = ns_string::index_of_string(env, array, object) {
+            return index.map_or(NSNotFound as NSUInteger, |index| index as NSUInteger);
+        }
+    }
     let count: NSUInteger = msg![env; this count];
     for i in 0..count {
         let curr_object: id = msg![env; this objectAtIndex:i];

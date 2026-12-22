@@ -17,6 +17,7 @@ use super::{
 use crate::libc::string::strdup;
 use crate::mach_o::MachO;
 use crate::mem::{guest_size_of, ConstPtr, ConstVoidPtr, GuestUSize, Mem, MutPtr, Ptr, SafeRead};
+use crate::objc::fast_map::FastMap;
 use crate::Environment;
 use std::collections::hash_map::Entry;
 use std::collections::{HashMap, VecDeque};
@@ -38,7 +39,7 @@ pub(super) struct ClassHostObject {
     pub(super) name: String,
     pub(super) is_metaclass: bool,
     pub(super) superclass: Class,
-    pub(super) methods: HashMap<SEL, IMP>,
+    pub(super) methods: FastMap<SEL, IMP>,
     pub(super) guest_method_signatures: HashMap<SEL, ConstPtr<u8>>,
     /// Maps ivar name to a tuple of an offset (as pointer) and an alignment.
     /// (Alignment is used during ivar reconciliation.)
@@ -375,7 +376,7 @@ impl ClassHostObject {
             name: template.name.to_string(),
             is_metaclass,
             superclass,
-            methods: HashMap::from_iter(
+            methods: FastMap::from_iter(
                 (if is_metaclass {
                     template.class_methods
                 } else {
@@ -417,7 +418,7 @@ impl ClassHostObject {
             name,
             is_metaclass,
             superclass,
-            methods: HashMap::new(),
+            methods: FastMap::default(),
             guest_method_signatures: HashMap::new(),
             instance_start,
             instance_size,
