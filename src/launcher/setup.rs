@@ -84,9 +84,11 @@ pub struct Setup {
 }
 
 impl Setup {
-    /// A save was made from the menu: show its name in the name box.
-    pub(crate) fn saved_name(&mut self) {
+    /// A save was made from the menu: show its name in the name box, and
+    /// the result under the step.
+    pub(crate) fn saved_name(&mut self, msg: String) {
         self.save_filled = false;
+        self.msg = Some((true, msg));
     }
 }
 

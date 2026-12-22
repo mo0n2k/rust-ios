@@ -5,11 +5,10 @@
  */
 //! Pre-made saves: new save profiles that start from a ready-made player.
 //!
-//! Each one is built in code, never copied from anyone's game: first a new
-//! player exactly as the game makes one (the `userData` of the app's own
-//! `offline_data.dat`, stored the way the game stores it on its first
-//! start), then the entry's `apply` changes it with the save editor's
-//! functions. To add one, add a [Premade] to [PREMADE].
+//! Each one is built in code, never copied from anyone's game: first the
+//! save the game makes on its first start (first_save.rs, from the app's
+//! own `offline_data.dat`), then the entry's `apply` changes it with the
+//! save editor's functions. To add one, add a [Premade] to [PREMADE].
 //!
 //! The menu also makes plain new saves ("Add new save"), which the game
 //! fills in itself on its first start.
@@ -45,7 +44,8 @@ pub const PREMADE: &[Premade] = &[
     },
     Premade {
         name: "Maxed out",
-        about: "Level 50 admiral, every level beaten, every tower, outfit and upgrade, lots of spice.",
+        about:
+            "Level 50 admiral, every level beaten, every tower, outfit and upgrade, lots of spice.",
         modified: true,
         apply: maxed_out,
     },
@@ -94,9 +94,9 @@ fn maxed_out(dir: &Path) -> Result<(), String> {
     // "new location" animation for each one.
     edit(dir, |d| {
         let ids: Vec<Value> = d
-            .get("AnonymousUserData")
-            .and_then(|u| u.as_dictionary())
-            .and_then(|u| u.get("tower_locations"))
+            .iter()
+            .filter(|(k, _)| is_user_key(k))
+            .find_map(|(_, u)| u.as_dictionary()?.get("tower_locations"))
             .and_then(|v| v.as_array())
             .into_iter()
             .flatten()
@@ -146,52 +146,10 @@ fn edit(dir: &Path, f: impl FnOnce(&mut Dictionary) -> Result<(), String>) -> Re
         .map_err(|e| format!("Could not write the save: {e}"))
 }
 
-/// JSON as the game stores it in its save: every number becomes a real.
-fn to_plist(v: &serde_json::Value) -> Value {
-    use serde_json::Value as J;
-    match v {
-        J::Null => Value::String(String::new()),
-        J::Bool(b) => Value::Boolean(*b),
-        J::Number(n) => Value::Real(n.as_f64().unwrap_or(0.0)),
-        J::String(s) => Value::String(s.clone()),
-        J::Array(a) => Value::Array(a.iter().map(to_plist).collect()),
-        J::Object(o) => Value::Dictionary(o.iter().map(|(k, v)| (k.clone(), to_plist(v))).collect()),
-    }
-}
-
-/// The save a new player has after the game's first start: the app's own
-/// new-player data under the key the game reads and its two backup keys.
-pub fn fresh_save(offline_data: &str) -> Result<Dictionary, String> {
-    let json: serde_json::Value = serde_json::from_str(offline_data)
-        .map_err(|e| format!("The game's new player data is not readable: {e}"))?;
-    let Some(Value::Dictionary(mut user)) = json.get("userData").map(to_plist) else {
-        return Err("The game has no new player data.".into());
-    };
-    // The game numbers the save slot itself.
-    user.insert("slot".into(), Value::Integer(1.into()));
-    let mut d = Dictionary::new();
-    d.insert("AnonymousUser".into(), Value::Boolean(true));
-    d.insert("AnonymousPing".into(), Value::Boolean(true));
-    d.insert("firstLoad".into(), Value::Boolean(true));
-    d.insert("lastUserId".into(), Value::String("::unknown".into()));
-    d.insert(
-        "OldUnlockedLocations".into(),
-        Value::Array(vec![Value::Integer(1.into())]),
-    );
-    for k in ["AnonymousUserData", "userData-backup-", "userData-backup-::unknown"] {
-        d.insert(k.into(), Value::Dictionary(user.clone()));
-    }
-    Ok(d)
-}
-
-/// Writes a pre-made save into an empty save folder.
-pub fn build(offline_data: &str, dir: &Path, which: &Premade) -> Result<(), String> {
-    let d = fresh_save(offline_data)?;
-    let path = plist_path(dir);
-    fs::create_dir_all(path.parent().unwrap()).map_err(|e| e.to_string())?;
-    Value::Dictionary(d)
-        .to_file_binary(&path)
-        .map_err(|e| format!("Could not write the save: {e}"))?;
+/// Writes a pre-made save into an empty save folder: the save the game makes
+/// on its first start (first_save.rs), then the entry's changes.
+pub fn build(game: &Path, dir: &Path, which: &Premade) -> Result<(), String> {
+    crate::first_save::create(dir, game)?;
     (which.apply)(dir)
 }
 
@@ -204,17 +162,16 @@ pub fn create(
     which: Option<&Premade>,
 ) -> Result<String, String> {
     // Read the game's data first, so a missing game makes no empty profile.
-    let data = match which {
-        Some(_) => Some(crate::assets::offline_data(game)?),
-        None => None,
-    };
+    if which.is_some() {
+        crate::first_save::new_player(game)?;
+    }
     p.create(name, false)?;
     let name = clean_name(name);
-    let (Some(which), Some(data)) = (which, data) else {
+    let Some(which) = which else {
         return Ok(format!("Made \"{name}\": a fresh start."));
     };
     let dir = p.save_folder(&name);
-    let built = build(&data, &dir, which).and_then(|_| {
+    let built = build(game, &dir, which).and_then(|_| {
         if which.modified {
             touchHLE::p2p::legit::mark(&dir).map_err(|e| format!("Could not mark the save: {e}"))
         } else {
@@ -280,8 +237,13 @@ impl App {
         let (x, y) = (w / 2 - mw / 2, h / 2 - mh / 2);
         ui.canvas.glass_window(0, 0, w, h, 14, 0);
         ui.canvas.round_rect(x, y, mw, mh, 14, popup_bg());
-        let title = if m.list { "Pre-made saves" } else { "Add new save" };
-        ui.canvas.text(x + 24, y + 22, 18.0, text_col(), title, true);
+        let title = if m.list {
+            "Pre-made saves"
+        } else {
+            "Add new save"
+        };
+        ui.canvas
+            .text(x + 24, y + 22, 18.0, text_col(), title, true);
         let sub = if m.list {
             "Each one makes a new save. Your other saves are not changed."
         } else {
@@ -327,8 +289,14 @@ impl App {
             let p = if m.list { PREMADE[m.pick].name } else { "" };
             ui.set_search_text(ID_NAME, p);
         }
-        ui.canvas
-            .text(x + 24, ry, 12.0, section_col(), "Name of the new save", false);
+        ui.canvas.text(
+            x + 24,
+            ry,
+            12.0,
+            section_col(),
+            "Name of the new save",
+            false,
+        );
         let (name, entered) = ui.path_field(ID_NAME, x + 24, ry + 18, mw - 48, "e.g. Story");
         ry += 18 + 30 + 14;
         let warn = m.list && PREMADE[m.pick].modified;
@@ -338,14 +306,25 @@ impl App {
                 BAD,
                 "It is marked as modified: it can't join legit-only multiplayer rooms.".into(),
             ),
-            None => (muted(), "You switch to it straight away. The game must be closed.".into()),
+            None => (
+                muted(),
+                "You switch to it straight away. The game must be closed.".into(),
+            ),
         };
         ui.canvas.push_clip(x + 20, ry, mw - 40, 20);
         ui.canvas.text(x + 24, ry, 12.0, col, &line, false);
         ui.canvas.pop_clip();
 
         let by = y + mh - 52;
-        let cancel = ui.escape || ui.pill(x + mw - 24 - 130 - 12 - 100, by, 100, 34, "Cancel", control());
+        let cancel = ui.escape
+            || ui.pill(
+                x + mw - 24 - 130 - 12 - 100,
+                by,
+                100,
+                34,
+                "Cancel",
+                control(),
+            );
         let go = ui.pill(x + mw - 24 - 130, by, 130, 34, "Create", accent());
         if cancel {
             ui.escape = true;
@@ -354,9 +333,9 @@ impl App {
         if go || entered {
             let which = m.list.then(|| &PREMADE[m.pick]);
             match self.make_save(&name, which) {
-                Ok(_) => {
+                Ok(msg) => {
                     if let Some(st) = self.setup.as_mut() {
-                        st.saved_name();
+                        st.saved_name(msg);
                     }
                     return;
                 }
@@ -374,8 +353,12 @@ impl App {
         if name.trim().is_empty() {
             return Err("Type a name for the save first.".into());
         }
-        let game = self.spice_game().ok_or("Add Spice Bandits to the library first.")?;
-        let p = self.profiles().ok_or("Add Spice Bandits to the library first.")?;
+        let game = self
+            .spice_game()
+            .ok_or("Add Spice Bandits to the library first.")?;
+        let p = self
+            .profiles()
+            .ok_or("Add Spice Bandits to the library first.")?;
         let made = create(&game, &p, name, which)?;
         let to = clean_name(name);
         let r = p.switch(&to).map(|_| format!("{made} You play on it now."));
@@ -402,68 +385,71 @@ mod tests {
             {"configid":"8","location":"2","gametype":"1","needsunlock":"tut","grantsunlock":"mo1_sp"}
         ]}}"#;
 
-    fn folder(name: &str) -> PathBuf {
+    /// A test folder with a game (.app folder) holding DATA.
+    fn folder(name: &str) -> (PathBuf, PathBuf) {
         let d = std::env::temp_dir().join(format!("rios-premade-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&d);
-        d
+        let game = d.join("Game.app");
+        fs::create_dir_all(&game).unwrap();
+        fs::write(game.join("offline_data.dat"), DATA).unwrap();
+        (d, game)
     }
 
     fn user(dir: &Path) -> Dictionary {
-        Value::from_file(plist_path(dir))
+        let d = Value::from_file(plist_path(dir))
             .unwrap()
             .into_dictionary()
-            .unwrap()
-            .get("userData-backup-::unknown")
-            .unwrap()
-            .as_dictionary()
+            .unwrap();
+        d.iter()
+            .find(|(k, _)| is_user_key(k))
+            .and_then(|(_, v)| v.as_dictionary())
             .unwrap()
             .clone()
     }
 
     #[test]
-    fn fresh_save_is_stored_like_the_game_does() {
-        let d = fresh_save(DATA).unwrap();
-        let u = d.get("AnonymousUserData").unwrap().as_dictionary().unwrap();
-        assert_eq!(u.get("slot"), Some(&Value::Integer(1.into())));
-        assert_eq!(u.get("lastlocation"), Some(&Value::Real(54.0)));
-        assert_eq!(u.get("level"), Some(&Value::String("1".into())));
-        assert_eq!(d.get("userData-backup-"), d.get("AnonymousUserData"));
-    }
-
-    #[test]
     fn tutorial_skipped_only_adds_the_tag() {
-        let dir = folder("tut");
-        build(DATA, &dir, &PREMADE[0]).unwrap();
+        let (d, game) = folder("tut");
+        let dir = d.join("save");
+        build(&game, &dir, &PREMADE[0]).unwrap();
         let u = user(&dir);
         assert_eq!(
             u.get("unlocks"),
             Some(&Value::Array(vec![Value::String("tut".into())]))
         );
         assert_eq!(u.get("level"), Some(&Value::String("1".into())));
-        let _ = fs::remove_dir_all(&dir);
+        let _ = fs::remove_dir_all(&d);
     }
 
     #[test]
     fn maxed_out() {
-        let dir = folder("max");
-        build(DATA, &dir, &PREMADE[1]).unwrap();
+        let (d, game) = folder("max");
+        let dir = d.join("save");
+        build(&game, &dir, &PREMADE[1]).unwrap();
         let u = user(&dir);
         assert_eq!(num(u.get("level").unwrap()), Some(50.0));
         assert_eq!(num(u.get("spice").unwrap()), Some(99_999.0));
-        let tags: Vec<_> = u.get("unlocks").unwrap().as_array().unwrap().iter().filter_map(|v| v.as_string()).collect();
-        assert!(tags.contains(&"tut") && tags.contains(&"mo1_sp"), "{tags:?}");
-        let _ = fs::remove_dir_all(&dir);
+        let tags: Vec<_> = u
+            .get("unlocks")
+            .unwrap()
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|v| v.as_string())
+            .collect();
+        assert!(
+            tags.contains(&"tut") && tags.contains(&"mo1_sp"),
+            "{tags:?}"
+        );
+        let _ = fs::remove_dir_all(&d);
     }
 
     #[test]
     fn never_overwrites_a_save() {
-        let base = folder("prof");
+        let (base, game) = folder("prof");
         let sandbox = base.join("sandbox");
         fs::create_dir_all(&sandbox).unwrap();
         let p = Profiles::new(&base, ID, sandbox);
-        let game = base.join("Game.app");
-        fs::create_dir_all(&game).unwrap();
-        fs::write(game.join("offline_data.dat"), DATA).unwrap();
         create(&game, &p, "Skip", Some(&PREMADE[0])).unwrap();
         assert!(create(&game, &p, "skip", Some(&PREMADE[0])).is_err());
         assert!(create(&game, &p, "Main", None).is_err());
