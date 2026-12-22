@@ -63,34 +63,46 @@ fn route(grid: &Grid, own: &[Tile], others: &[Tile], spawns: &[(Tile, i64)]) -> 
     (count > 0).then(|| (sum as f64 / count as f64, shortest))
 }
 
-/// The average walk to each player's bases (`bases[i]` belongs to player
-/// i % players), or None if someone's can't be reached.
+/// The average and shortest walk to each player's bases (`bases[i]` belongs
+/// to player i % players), or None if someone's can't be reached.
 pub fn routes(
     grid: &Grid,
     bases: &[Tile],
     players: usize,
     spawns: &[(Tile, i64)],
-) -> Option<Vec<f64>> {
+) -> Option<Vec<(f64, i64)>> {
     (0..players)
         .map(|p| {
             let (own, others): (Vec<_>, Vec<_>) = (0..bases.len()).partition(|i| i % players == p);
             let at = |list: Vec<usize>| list.into_iter().map(|i| bases[i]).collect::<Vec<_>>();
-            route(grid, &at(own), &at(others), spawns).map(|r| r.0)
+            route(grid, &at(own), &at(others), spawns)
         })
         .collect()
 }
 
-/// Whether nobody's route is much longer than another's: a quarter, or two
-/// steps on the maps where the bases are close to the spawns.
-pub fn fair(routes: &[f64]) -> bool {
-    let long = routes.iter().copied().fold(0.0, f64::max);
-    let short = routes.iter().copied().fold(f64::MAX, f64::min);
-    long <= short * 1.25 || long - short <= 2.0
+/// Whether nobody's route is much longer than another's: on average by a
+/// quarter, or two steps on the maps where the bases are close to the
+/// spawns; and from the closest spawn by half, or four steps.
+pub fn fair(routes: &[(f64, i64)]) -> bool {
+    let similar = |walks: &dyn Fn(&(f64, i64)) -> f64, times: f64, steps: f64| {
+        let long = routes.iter().map(walks).fold(0.0, f64::max);
+        let short = routes.iter().map(walks).fold(f64::MAX, f64::min);
+        long <= short * times || long - short <= steps
+    };
+    similar(&|r| r.0, 1.25, 2.0) && similar(&|r| r.1 as f64, 1.5, 4.0)
 }
 
 /// One base for each player: `first`, and free tiles the bandits walk about
 /// as far to, with about as much room for towers, and not side by side.
-fn place(grid: &Grid, first: Tile, players: usize, room: &Map<String, Value>) -> Option<Vec<Tile>> {
+/// `spread` is how much being less than four tiles apart counts against a
+/// tile.
+fn place(
+    grid: &Grid,
+    first: Tile,
+    players: usize,
+    room: &Map<String, Value>,
+    spread: i64,
+) -> Option<Vec<Tile>> {
     let spawns = spawn_use(room);
     let all_spawns: Vec<Tile> = json_list(room.get("sources")).iter().map(tile).collect();
     let (walk, near) = route(grid, &[first], &[], &spawns)?;
@@ -117,7 +129,7 @@ fn place(grid: &Grid, first: Tile, players: usize, room: &Map<String, Value>) ->
             let shortest = walks.iter().map(|w| w.0).min()?;
             (room >= space * 0.6).then(|| {
                 let longer = 8.0 * (average - walk).abs();
-                let closer = 20.0 * ((shortest - near).abs() as f64) / near.max(1) as f64;
+                let closer = 4.0 * (shortest - near).abs() as f64;
                 let cramped = 20.0 * (1.0 - room / space.max(1.0)).max(0.0);
                 (longer + closer + cramped, t)
             })
@@ -131,17 +143,19 @@ fn place(grid: &Grid, first: Tile, players: usize, room: &Map<String, Value>) ->
             .iter()
             .filter_map(|&(cost, t)| {
                 let apart = picked.iter().map(|&p| hexes(p, t)).min()?;
-                (apart >= 2).then(|| (cost - 3.0 * apart.min(8) as f64, t))
+                // Closer than four tiles, most towers reach both bases.
+                let own_ground = 3 * apart.min(8) + spread * apart.min(4);
+                (apart >= 2).then(|| (cost - own_ground as f64, t))
             })
             .collect();
         ranked.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
         // Bases block the way, so check that this one leaves everybody a
         // route, and no big detour.
-        let next = ranked.into_iter().take(200).find(|&(_, t)| {
+        let next = ranked.into_iter().find(|&(_, t)| {
             let mut tiles = picked.clone();
             tiles.push(t);
             routes(grid, &tiles, tiles.len(), &spawns)
-                .is_some_and(|r| r[..picked.len()].iter().all(|&l| l <= walk * 1.1 + 1.0))
+                .is_some_and(|r| r[..picked.len()].iter().all(|l| l.0 <= walk * 1.1 + 1.0))
         })?;
         picked.push(next.1);
     }
@@ -164,7 +178,14 @@ pub fn set_up(room: &mut Map<String, Value>, players: usize) {
         let good =
             dealt > 0 && routes(grid, &own, players, &spawn_use(room)).is_some_and(|r| fair(&r));
         if !good {
-            if let Some(tiles) = place(grid, tile(&bases[0]), players, room) {
+            let spawns = spawn_use(room);
+            let place = |spread| place(grid, tile(&bases[0]), players, room, spread);
+            // Well apart if the routes stay similar; small maps with short
+            // routes don't have the space.
+            let apart = place(6).filter(|tiles| {
+                routes(grid, tiles, players, &spawns).is_some_and(|r| fair(&r))
+            });
+            if let Some(tiles) = apart.or_else(|| place(0)) {
                 bases = tiles
                     .into_iter()
                     .map(|(x, y)| {
@@ -184,9 +205,9 @@ pub fn set_up(room: &mut Map<String, Value>, players: usize) {
 }
 
 /// Checks a finished room for the level-data test: what's unfair in it, and
-/// the average walk to each player's bases.
+/// the average and shortest walk to each player's bases.
 #[cfg(test)]
-pub fn check(room: &Value, grid: &Grid, players: usize) -> (Vec<String>, Vec<f64>) {
+pub fn check(room: &Value, grid: &Grid, players: usize) -> (Vec<String>, Vec<(f64, i64)>) {
     let mut notes = Vec::new();
     let spawns = spawn_use(room.as_object().unwrap());
     let owned = |p: usize, own: bool| -> Vec<Tile> {
@@ -197,7 +218,7 @@ pub fn check(room: &Value, grid: &Grid, players: usize) -> (Vec<String>, Vec<f64
     let mut walks = Vec::new();
     for p in 1..=players {
         match route(grid, &owned(p, true), &owned(p, false), &spawns) {
-            Some((walk, _)) => walks.push(walk),
+            Some(walk) => walks.push(walk),
             None => notes.push(format!("no way to player {p}'s bases")),
         }
         if owned(p, true).len() != owned(1, true).len() {

@@ -70,7 +70,7 @@ Any config not in this table has only had the data check.
 
 Every multiplayer config in the game (146 on 56 maps) is built for each player count it allows, 276 setups in all, and checked against the map: every player has a base, every spawn is on a tile bandits can walk on, no spawn sits on a base, no two camps are side by side, every wave uses a spawn that exists, and no base starts almost dead.
 
-For Competition it also checks that no two bases share a tile, that everyone has as many bases as the others with a way in and room for towers, and that nobody's route is much longer (over a quarter and over two steps). It prints the average walk to each player's bases.
+For Competition it also checks that no two bases share a tile, that everyone has as many bases as the others with a way in and room for towers, and that nobody's route is much longer, on average or from the closest spawn. It prints the average and shortest walk to each player's bases.
 
 - Before the fixes: 61 setups had problems.
 - Before the Competition fix: 65 of the 95 Competition setups had several players on one tile.
