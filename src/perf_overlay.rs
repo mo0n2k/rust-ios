@@ -19,6 +19,7 @@
 //! [crate::gles::present], which puts it on screen.
 
 mod watermark;
+pub mod waves;
 
 // The ping and address sources are set by multiplayer once it is merged.
 #[allow(unused_imports)]

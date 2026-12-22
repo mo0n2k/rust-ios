@@ -128,6 +128,8 @@ struct Settings {
     news: bool,
     /// Show "Saved" in the game after each save.
     save_note: bool,
+    /// Show what is in the next waves during a level.
+    wave_preview: bool,
     /// Original mode: play without any extras. The switches keep their values;
     /// see [Settings::for_play].
     original: bool,
@@ -194,6 +196,7 @@ impl Default for Settings {
             avatar: String::new(),
             news: true,
             save_note: true,
+            wave_preview: true,
             original: false,
             discord: false,
         }
@@ -292,6 +295,7 @@ impl Settings {
                 "avatar" => s.avatar = v,
                 "news" => s.news = b,
                 "save_note" => s.save_note = b,
+                "wave_preview" => s.wave_preview = b,
                 "original" => s.original = b,
                 "discord" => s.discord = b,
                 k if s.keys.load_line(k, &v) => (),
@@ -359,6 +363,7 @@ impl Settings {
         let text = format!("{text}{}", self.keys.save_lines());
         let text = format!("{text}news={}\n", b(self.news));
         let text = format!("{text}save_note={}\n", b(self.save_note));
+        let text = format!("{text}wave_preview={}\n", b(self.wave_preview));
         let text = format!("{text}original={}\n", b(self.original));
         let text = format!("{text}discord={}\n", b(self.discord));
         let _ = fs::write(Self::path(base), text);
@@ -690,6 +695,7 @@ impl Settings {
             art_2017: false,
             texture_upscale: "off".into(),
             fps_level: 0,
+            wave_preview: false,
             ..s
         }
     }
@@ -1134,6 +1140,9 @@ impl App {
         }
         if !s.save_note {
             cmd.env("TOUCHHLE_SAVE_NOTE", "0");
+        }
+        if !s.wave_preview {
+            cmd.env("TOUCHHLE_WAVE_PREVIEW", "0");
         }
         if s.discord {
             cmd.env(discord::ENV, "1");
@@ -2042,7 +2051,12 @@ impl App {
         // In the game: under the Window card and its note.
         let gy = r + 4 * ROW + 10 + 2 * 17 + 18;
         ui.section(x0, gy, "In the game");
-        let rg = ui.card(x0, gy + 18, colw, 1);
+        let rg = ui.card(x0, gy + 18, colw, 2);
+        ui.row(x0, rg + ROW, colw, "Show what is in the next waves", true);
+        if ui.toggle(x0, rg + ROW, colw, self.settings.wave_preview) {
+            self.settings.wave_preview = !self.settings.wave_preview;
+            changed = true;
+        }
         ui.row(x0, rg, colw, "Say when the game has saved", true);
         if ui.toggle(x0, rg, colw, self.settings.save_note) {
             self.settings.save_note = !self.settings.save_note;
@@ -3586,6 +3600,7 @@ mod original_mode_tests {
         s.original = true;
         let p = s.for_play();
         assert!(!p.affects_progress() && !p.fake_friends && !p.art_2017 && !p.skip_intro);
+        assert!(!p.wave_preview && s.wave_preview);
         assert!(p.offline_fix && p.local_server && p.no_ads);
         assert_eq!((p.fps_level, p.texture_upscale.as_str()), (0, "off"));
         assert_eq!((p.render_scale, p.volume), (3, [40, 50, 60]));
