@@ -212,6 +212,19 @@ The **Save editor** page shows every value in the Spice Bandits save. Close the 
 * Changes wait until you press **Apply**, which makes one backup and then writes them all. **Revert** drops them without touching the save.
 * Private ids and login tokens are shown but can't be edited.
 
+## Custom levels
+
+Build your own levels on the game's maps: **Extras > Custom levels**.
+
+* Press **New level** and pick a map. The level starts with that map's entrances and bases, and three simple waves.
+* **Map** tab: pick a tool and click a hex, or drag to paint. **Block** puts an obstacle there. A right click takes things away.
+* **Waves** tab: up to 50 waves of up to 100 enemies. Click an enemy to add it, then set how many come and from which entrance.
+* **Level** tab: name, starting money, time between waves and enemy health.
+* The line at the bottom says what is missing before you can play. Undo and redo with the buttons or Ctrl + Z and Ctrl + Y.
+* **Play** starts the game and opens the level by itself after loading. When you leave the level you are on the normal map again.
+* Custom levels never change your story progress, medals or XP. Items you use in one are used up.
+* To share a level, send its `.spicelevel` file. It holds no game files, only the map's number. To add one, use **Import** or drop it on the page.
+
 ## Give yourself spice
 
 Spice is the game's premium currency, used in the Tech shop, the Spicery, the fitting room and for spells.
@@ -485,6 +498,7 @@ All paths are next to the launcher.
 * `touchHLE_art_2017`: the optional 2017 menu art (you provide it).
 * `launcher_settings.txt`: the launcher's settings and colours.
 * `launcher_news.json`: the last news and which posts you have opened.
+* `custom_levels`: the levels you made or added, one `.spicelevel` file each.
 * `fake_friends.txt`: the fake friends you edited.
 * `launcher_update.txt`: the update options and when it last looked.
 * `launcher-update`: only there during an update and until the second start after it.

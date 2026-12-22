@@ -336,18 +336,20 @@ fn read_cstr(env: &Environment, addr: u32) -> String {
     s
 }
 
-/// The CRoom of the level that is open, even before it starts or after it
-/// ends.
-fn open_room(env: &Environment) -> Option<u32> {
+/// The game's CScene.
+pub(crate) fn scene(env: &Environment) -> Option<u32> {
     let view = VIEW.load(Ordering::Relaxed);
     if view == 0 {
         return None;
     }
     let offset = read_u32(env, SCENE_IVAR_OFFSET);
-    if offset == 0 || offset > 0x1000 {
-        return None;
-    }
-    let room = read_u32(env, view + offset + 0x10);
+    (offset != 0 && offset <= 0x1000).then_some(view + offset)
+}
+
+/// The CRoom of the level that is open, even before it starts or after it
+/// ends.
+fn open_room(env: &Environment) -> Option<u32> {
+    let room = read_u32(env, scene(env)? + 0x10);
     (room != 0).then_some(room)
 }
 

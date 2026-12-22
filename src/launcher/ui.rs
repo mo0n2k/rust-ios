@@ -206,6 +206,10 @@ impl Img {
         Img { w, h, px }
     }
 
+    pub fn size(&self) -> (u32, u32) {
+        (self.w, self.h)
+    }
+
     pub fn from_premultiplied((w, h): (u32, u32), bytes: &[u8]) -> Img {
         let px = bytes
             .chunks_exact(4)

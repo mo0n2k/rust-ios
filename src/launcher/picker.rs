@@ -17,6 +17,8 @@ pub enum Kind {
     Ipa,
     Image,
     Zip,
+    /// A custom level.
+    Level,
     Folder,
 }
 
@@ -26,6 +28,7 @@ impl Kind {
             Kind::Ipa => "Choose the game (.ipa)",
             Kind::Image => "Choose a picture",
             Kind::Zip => "Choose the server files (.zip)",
+            Kind::Level => "Choose a custom level",
             Kind::Folder => "Choose the server files folder",
         }
     }
@@ -35,6 +38,7 @@ impl Kind {
             Kind::Ipa => ("iOS game (*.ipa)", &["ipa"]),
             Kind::Image => ("Pictures (*.png, *.jpg)", &["png", "jpg", "jpeg"]),
             Kind::Zip => ("Zip files (*.zip)", &["zip"]),
+            Kind::Level => ("Custom levels (*.spicelevel)", &["spicelevel"]),
             Kind::Folder => ("Folders", &[]),
         }
     }

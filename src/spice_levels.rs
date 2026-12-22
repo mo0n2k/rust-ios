@@ -183,6 +183,7 @@ pub fn install(objc: &crate::objc::ObjC) {
         LOAD_NEW_PLAYER_SEL.store(sel_bits(b), Ordering::Relaxed);
     }
     change_name::install(objc);
+    crate::custom_play::install(objc);
     online_counts::install(objc);
     fake_friends::install(objc);
     let relogin = [
@@ -230,6 +231,9 @@ pub fn on_message(env: &mut Environment, receiver: id, selector: SEL) -> SEL {
     let bits = sel_bits(selector);
     if bits == 0 {
         return selector;
+    }
+    if let Some(sel) = crate::custom_play::on_message(env, receiver, bits) {
+        return sel;
     }
     let load = LOAD_NEW_PLAYER_SEL.load(Ordering::Relaxed);
     if load != 0
@@ -658,7 +662,7 @@ fn level_up(env: &mut Environment, player: id) {
     }
 }
 
-fn class_is(env: &mut Environment, receiver: id, name: &str) -> bool {
+pub(crate) fn class_is(env: &mut Environment, receiver: id, name: &str) -> bool {
     if receiver == nil {
         return false;
     }

@@ -45,7 +45,7 @@ pub const EXTRAS: &[Extra] = &[Extra {
 }];
 
 /// Features with a page of their own: (name, page).
-pub const PAGES: &[(&str, Tab)] = &[];
+pub const PAGES: &[(&str, Tab)] = &[("Custom levels", Tab::Levels)];
 
 /// The choice for every extra, in [EXTRAS] order.
 #[derive(Clone, PartialEq, Debug)]

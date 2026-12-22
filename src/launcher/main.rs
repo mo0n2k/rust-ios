@@ -25,6 +25,8 @@ mod first_save;
 mod friends_page;
 mod help;
 mod keybinds;
+mod level_editor;
+mod level_files;
 mod multiplayer;
 mod news;
 mod picker;
@@ -665,6 +667,8 @@ enum Tab {
     Keybinds,
     Multiplayer,
     Extras,
+    /// Custom levels, opened from the Extras page.
+    Levels,
 }
 
 enum Modification {
@@ -766,6 +770,8 @@ struct App {
     editor: editor_page::EditorState,
     /// Fake friends editor.
     friends: friends_page::Page,
+    /// Custom levels and their editor.
+    levels: level_editor::Page,
     /// Server files page (download, import, mirror).
     assets: assets::Page,
     /// First-time setup guide, while it is open.
@@ -1110,6 +1116,7 @@ impl App {
             "TOUCHHLE_PLAYER_NAME",
             "TOUCHHLE_AVATAR",
             discord::ENV,
+            touchHLE::custom_levels::ENV,
         ]
         .into_iter()
         .chain(multiplayer::ENV_VARS)
@@ -1517,6 +1524,7 @@ impl App {
             Tab::Help => ("Help", "Guides and how-tos"),
             Tab::Keybinds => ("Hotkeys", "Keyboard shortcuts in game"),
             Tab::Extras => ("Extras", "Optional features, each with its own switch"),
+            Tab::Levels => ("Custom levels", "Build your own and play them"),
             Tab::Multiplayer => ("Multiplayer", "Play online with friends, peer to peer"),
         };
         ui.canvas.text(x0, 28, 17.0, text_col(), title, true);
@@ -1622,6 +1630,7 @@ impl App {
             }
             Tab::Help => help::draw(ui, area),
             Tab::Extras => self.draw_extras(ui, area),
+            Tab::Levels => self.draw_levels(ui, area, running),
             Tab::Multiplayer => {
                 let game = self.games.iter().find(|g| g.bundle_id == SPICE).map(|g| g.path.clone());
                 let sandbox = self.sandbox(SPICE);
@@ -2957,7 +2966,7 @@ fn draw_icon(c: &mut Canvas, tab: Tab, cx: f32, cy: f32, col: u32) {
             c.ring(cx + 3.5, cy - 3.5, 3.8, 1.8, col);
             c.line(cx + 0.8, cy - 0.8, cx - 6.5, cy + 6.5, 3.0, col);
         }
-        Tab::Friends => (), // Not in the sidebar.
+        Tab::Friends | Tab::Levels => (), // Not in the sidebar.
         Tab::Extras => {
             // A plus.
             c.line(cx - 6.5, cy, cx + 6.5, cy, 2.6, col);
@@ -3163,6 +3172,7 @@ fn main() {
         avatar_msg: None,
         editor: Default::default(),
         friends: Default::default(),
+        levels: Default::default(),
         assets: Default::default(),
         achievements: Default::default(),
         setup: first_run.then(Default::default),
