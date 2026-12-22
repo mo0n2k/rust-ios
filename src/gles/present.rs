@@ -142,6 +142,9 @@ unsafe fn draw_fps_overlay(gles: &mut dyn GLES, viewport: (u32, u32, u32, u32)) 
     crate::perf_overlay::waves::picture(view, |pic, at| {
         draw_picture(gles, viewport, &o, pic, Some(at))
     });
+    crate::perf_overlay::combat::pictures(view, |pic, at| {
+        draw_picture(gles, viewport, &o, pic, Some(at))
+    });
     let _ = crate::perf_overlay::frame(&o, view, |pic, at| {
         draw_picture(gles, viewport, &o, pic, at)
     });

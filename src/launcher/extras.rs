@@ -33,16 +33,48 @@ pub struct Extra {
     pub original: Option<u8>,
 }
 
-pub const EXTRAS: &[Extra] = &[Extra {
-    key: "wave_preview",
-    group: "In a level",
-    label: "Show what is in the next waves",
-    note: "",
-    env: "TOUCHHLE_WAVE_PREVIEW",
-    choices: &[],
-    default: 1,
-    original: Some(0),
-}];
+pub const EXTRAS: &[Extra] = &[
+    Extra {
+        key: "wave_preview",
+        group: "In a level",
+        label: "Show what is in the next waves",
+        note: "",
+        env: "TOUCHHLE_WAVE_PREVIEW",
+        choices: &[],
+        default: 1,
+        original: Some(0),
+    },
+    Extra {
+        key: "damage_numbers",
+        group: "In a level",
+        label: "Show damage numbers over enemies",
+        note: "",
+        env: "TOUCHHLE_DAMAGE_NUMBERS",
+        choices: &[],
+        default: 0,
+        original: Some(0),
+    },
+    Extra {
+        key: "tower_stats",
+        group: "In a level",
+        label: "Show what each tower has done",
+        note: "Select a tower for its damage and kills. Pause for all towers.",
+        env: "TOUCHHLE_TOWER_STATS",
+        choices: &[],
+        default: 0,
+        original: Some(0),
+    },
+    Extra {
+        key: "endless",
+        group: "In a level",
+        label: "Endless mode",
+        note: "Single player. After you win, waves keep coming until you lose.",
+        env: "TOUCHHLE_ENDLESS",
+        choices: &[],
+        default: 0,
+        original: Some(0),
+    },
+];
 
 /// Features with a page of their own: (name, page).
 pub const PAGES: &[(&str, Tab)] = &[];

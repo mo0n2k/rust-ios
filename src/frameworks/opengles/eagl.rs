@@ -292,6 +292,7 @@ pub const CLASSES: ClassExports = objc_classes! {
     crate::profile::app_present();
     crate::p2p::enemies::frame(env);
     crate::perf_overlay::waves::update(env);
+    crate::perf_overlay::combat::update(env);
     assert!(target == gles11::RENDERBUFFER_OES);
 
     // The presented frame should be displayed ASAP, but the next one must be
