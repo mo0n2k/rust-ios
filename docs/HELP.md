@@ -233,18 +233,20 @@ Open it with **Extras > Workshop**. It has themes for the launcher, and files ma
 * Click a theme to try it. **Use** keeps it, **Cancel** goes back. Leaving the page also goes back.
 * **Back to last theme** returns to the colours you had before.
 * Type a name and press **Save my colours** to keep your own colours as a theme. **Open folder** shows the `.spicetheme` files, which you can send to a friend.
-* To add a file, press **Import file** or drop it on the launcher's window. To remove one of your themes, click its **x**, then **Remove**.
+* To add a file, press **Import file** or drop it on the launcher's window. This works for themes, looks, levels and saves. To remove one of your themes, click its **x**, then **Remove**.
 
 **Community**
 
 * A list of items that were looked at before they were added. Search it, or show one kind, and press **Add**.
 * The launcher only downloads from this project's own folder on GitHub, and checks every file before using it.
+* A **look** goes to the Cosmetics page and is put on, and a **level** goes to the Custom levels page. Change or delete them there.
 * A **save** is someone else's progress. It becomes a new save, marked as modified, so it can't join legit-only multiplayer rooms. Your own saves are never changed.
 * The list is checked at most once an hour, and only while you are on the page. **Extras > Online workshop catalogue** turns it off; then nothing is downloaded.
 
 **Share**
 
-* Share your colours or your progress. Type a name, a nickname and a short description, then press **Share**. The launcher makes a `.zip` and opens a page on GitHub with the form filled in. Drag the `.zip` into the **File** box and press **Create**. You need a GitHub account.
+* Share your colours, a look, a level or your progress. Type a name, a nickname and a short description, then press **Share**. The launcher makes a `.zip` and opens a page on GitHub with the form filled in. Drag the `.zip` into the **File** box and press **Create**. You need a GitHub account.
+* Only share pictures you made yourself, never pictures from a game.
 * Nothing is sent by itself, and the page is public. A shared save leaves out your player name and IDs.
 * **Only make the file** makes it without opening GitHub.
 

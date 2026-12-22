@@ -235,7 +235,7 @@ impl Page {
     }
 
     /// Adds a level to the folder and picks it.
-    fn add(&mut self, base: &Path, mut level: Level) -> Result<PathBuf, String> {
+    pub(crate) fn add(&mut self, base: &Path, mut level: Level) -> Result<PathBuf, String> {
         level.name = files::free_name(&level.name, self.levels(base));
         let path = files::add(base, &level)?;
         self.levels = None;

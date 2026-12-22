@@ -25,13 +25,17 @@
 //! accepts it. Sharing never uploads anything: it makes the file and opens a
 //! filled-in GitHub page, and the owner adds it (docs/workshop/README.md).
 //!
+//! Looks (`.spicelook`, src/looks.rs) and levels (`.spicelevel`,
+//! src/custom_levels.rs) have formats and checks of their own; adding one puts
+//! it with the player's others.
+//!
 //! To add a kind of file, add a [Kind] to [KINDS], its ending to [EXTS] and
 //! its check to dev-scripts/workshop-add.py.
 
 use crate::news::{clean, download, drawable, fit, unix_now, wait_left};
 use crate::shared_save::{self, Shared};
 use crate::themes::{self, Saved, Theme};
-use crate::{assets, crash, picker, premade, profiles, save, ui::*, updater};
+use crate::{assets, crash, level_files, picker, premade, profiles, save, ui::*, updater};
 use crate::{App, Tab, PRESETS, SPICE};
 use serde_json::{json, Map, Value};
 use std::fs;
@@ -39,6 +43,7 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{channel, Receiver, TryRecvError};
 use std::time::{Duration, Instant};
+use touchHLE::{custom_levels, looks};
 
 /// One kind of file the Workshop handles.
 pub struct Kind {
@@ -58,26 +63,25 @@ pub struct Kind {
     /// Removes what `add` made for a catalogue id. None: it is not kept as an
     /// item of the Workshop (a save becomes one of the player's saves).
     remove: Option<fn(&mut App, &str) -> Result<(), String>>,
-    /// For the Share page: the choice's label, and the player's own file with
-    /// a (name, nickname) in it.
-    share: Option<(&'static str, ShareFn)>,
+    /// The page a file of the player's own opens on, once it is added.
+    page: Tab,
+    share: Option<Share>,
 }
 
-type ShareFn = fn(&App, &str, &str) -> Result<Vec<u8>, String>;
+/// How the Share page makes a file of the player's own.
+#[derive(Clone, Copy)]
+struct Share {
+    label: &'static str,
+    /// What there is to pick from, as (key, name), the likeliest first.
+    /// None: there is only one, with the key "".
+    choices: Option<fn(&App) -> Vec<(String, String)>>,
+    /// The file for a (key, name, nickname).
+    make: fn(&App, &str, &str, &str) -> Result<Vec<u8>, String>,
+}
 
-/// The kinds that work. Items of any other kind are not shown.
-///
-/// Looks and levels plug in here, for example:
-///
-/// ```ignore
-/// Kind {
-///     id: "look", one: "Look", many: "Looks", ext: "spicelook",
-///     max: 8 << 20, warning: "",
-///     check: |b| looks::check(b),               // -> Ok(name)
-///     add: |_app, _id, b| looks::import_look(b), // -> Ok(message)
-///     remove: None, share: None,
-/// },
-/// ```
+/// The kinds that work. Items of any other kind are not shown. Looks, levels
+/// and saves become the player's own files, which they can change and delete
+/// on those pages, so only themes are removed from here.
 pub const KINDS: &[Kind] = &[
     Kind {
         id: "theme",
@@ -89,7 +93,50 @@ pub const KINDS: &[Kind] = &[
         check: |b| Theme::parse(b).map(|t| t.name),
         add: add_theme,
         remove: Some(|app, id| themes::remove(&app.base, id)),
-        share: Some(("My colours", share_theme)),
+        page: Tab::Workshop,
+        share: Some(Share {
+            label: "Colours",
+            choices: None,
+            make: |app, _, name, author| share_theme(app, name, author),
+        }),
+    },
+    Kind {
+        id: "look",
+        one: "Look",
+        many: "Looks",
+        ext: looks::EXTENSION,
+        max: looks::MAX_LOOK as u64,
+        warning: "",
+        check: |b| looks::import_look(b).map(|l| l.name),
+        add: add_look,
+        remove: None,
+        page: Tab::Cosmetics,
+        share: Some(Share {
+            label: "Look",
+            choices: Some(look_choices),
+            make: share_look,
+        }),
+    },
+    Kind {
+        id: "level",
+        one: "Level",
+        many: "Levels",
+        ext: custom_levels::EXTENSION,
+        max: custom_levels::MAX_BYTES as u64,
+        warning: "",
+        check: |b| custom_levels::import_level(b).map(|l| l.name),
+        add: add_level,
+        remove: None,
+        page: Tab::Levels,
+        share: Some(Share {
+            label: "Level",
+            choices: Some(|app| {
+                let all = level_files::list(&app.base).into_iter();
+                all.map(|(p, l)| (p.to_string_lossy().into_owned(), l.name))
+                    .collect()
+            }),
+            make: share_level,
+        }),
     },
     Kind {
         id: "save",
@@ -103,14 +150,24 @@ pub const KINDS: &[Kind] = &[
         check: |b| Shared::parse(b).map(|s| s.name),
         add: add_save,
         remove: None,
-        share: Some(("My save", |app, name, author| {
-            Shared::from_sandbox(&app.sandbox(SPICE), name, author).map(|s| s.to_bytes())
-        })),
+        page: Tab::Workshop,
+        share: Some(Share {
+            label: "Save",
+            choices: None,
+            make: |app, _, name, author| {
+                Shared::from_sandbox(&app.sandbox(SPICE), name, author).map(|s| s.to_bytes())
+            },
+        }),
     },
 ];
 
 /// The endings of every kind, for the file window.
-pub const EXTS: &[&str] = &[themes::EXT, shared_save::EXT];
+pub const EXTS: &[&str] = &[
+    themes::EXT,
+    looks::EXTENSION,
+    custom_levels::EXTENSION,
+    shared_save::EXT,
+];
 
 const STATE_FILE: &str = "launcher_workshop.json";
 const NEW_ISSUE: &str = "https://github.com/mo0n2k/rust-ios/issues/new?template=workshop.yml";
@@ -127,12 +184,12 @@ const SCROLL_ITEMS: u32 = 2302;
 const ID_VIEW: u32 = 2303;
 const ID_KIND: u32 = 2304;
 const ID_SHARE_KIND: u32 = 2305;
-const ID_IMPORT: u32 = 7501;
-const ID_OWN_NAME: u32 = 7502;
-const ID_SEARCH: u32 = 7503;
-const ID_NAME: u32 = 7504;
-const ID_AUTHOR: u32 = 7505;
-const ID_ABOUT: u32 = 7506;
+const ID_IMPORT: u32 = 7511;
+const ID_OWN_NAME: u32 = 7512;
+const ID_SEARCH: u32 = 7513;
+const ID_NAME: u32 = 7514;
+const ID_AUTHOR: u32 = 7515;
+const ID_ABOUT: u32 = 7516;
 
 // ---------- the catalogue ----------
 
@@ -315,6 +372,10 @@ pub struct Page {
     /// 0 all, else the kind + 1.
     kind: usize,
     share: usize,
+    /// What can be shared of that kind (read when it is opened), and the
+    /// picked one.
+    mine: Option<Vec<(String, String)>>,
+    mine_at: usize,
     /// When to check the catalogue next (this run).
     next: Option<Instant>,
     incoming: Option<Receiver<Option<Value>>>,
@@ -406,6 +467,60 @@ fn add_save(app: &mut App, _: Option<&str>, bytes: &[u8]) -> Result<String, Stri
     Ok(format!(
         "Made the save \"{made}\". Switch to it at the bottom left."
     ))
+}
+
+fn add_look(app: &mut App, _: Option<&str>, bytes: &[u8]) -> Result<String, String> {
+    let look = looks::import_look(bytes)?;
+    app.wear_new_look(&look)?;
+    Ok(format!(
+        "Added the look \"{}\". You wear it now; change it on the Cosmetics page.",
+        look.name
+    ))
+}
+
+fn add_level(app: &mut App, _: Option<&str>, bytes: &[u8]) -> Result<String, String> {
+    let level = custom_levels::import_level(bytes)?;
+    let name = level.name.clone();
+    if level_files::list(&app.base).iter().any(|l| l.1 == level) {
+        return Ok(format!("You already have the level \"{name}\"."));
+    }
+    let base = app.base.clone();
+    app.levels.add(&base, level)?;
+    Ok(format!(
+        "Added the level \"{name}\". Play it on the Custom levels page."
+    ))
+}
+
+/// The player's looks, the one they wear first.
+fn look_choices(app: &App) -> Vec<(String, String)> {
+    let worn = looks::active(&app.base);
+    let mut all: Vec<_> = looks::list(&app.base)
+        .into_iter()
+        .map(|(file, l)| (file, l.name))
+        .collect();
+    all.sort_by_key(|(file, _)| Some(file) != worn.as_ref());
+    all
+}
+
+fn share_look(app: &App, file: &str, name: &str, _: &str) -> Result<Vec<u8>, String> {
+    let mut look = looks::load(&app.base, file).ok_or("That look can't be read any more.")?;
+    if look.is_stock() {
+        return Err("This look changes nothing yet.".into());
+    }
+    look.name = name.into();
+    looks::export_look(&look)
+}
+
+fn share_level(_: &App, path: &str, name: &str, _: &str) -> Result<Vec<u8>, String> {
+    let mut level = level_files::read(Path::new(path))?;
+    let playable = !level.entrances.is_empty()
+        && !level.bases.is_empty()
+        && level.waves.iter().any(|w| !w.is_empty());
+    if !playable {
+        return Err("Finish the level first: it needs an entrance, a base and a wave.".into());
+    }
+    level.name = custom_levels::clean_name(name);
+    Ok(custom_levels::export_level(&level))
 }
 
 /// A save name nothing has yet: "Story", then "Story 2"...
@@ -517,7 +632,10 @@ impl App {
             .and_then(|bytes| (k.check)(&bytes).map(|name| (bytes, name)));
         match read {
             Err(e) => self.set_status(false, e),
-            Ok((bytes, _)) if k.warning.is_empty() => self.add_file(kind, None, &bytes),
+            Ok((bytes, _)) if k.warning.is_empty() => {
+                self.tab = k.page;
+                self.add_file(kind, None, &bytes);
+            }
             Ok((bytes, name)) => {
                 self.workshop.ask = Some(Ask {
                     kind,
@@ -603,6 +721,7 @@ impl App {
         let views = ["Themes", "Community", "Share"];
         if let Some(v) = ui.segmented(ID_VIEW, x, y + 2, &views, self.workshop.view) {
             self.workshop.view = v;
+            self.workshop.mine = None;
             self.workshop.remove_ask = None;
         }
         if ui.pill(x + w - 120, y, 120, 30, "Import file", control()) {
@@ -944,19 +1063,60 @@ impl App {
     // ---------- share ----------
 
     fn draw_share(&mut self, ui: &mut Ui, (x, y, w, _h): (i32, i32, i32, i32)) {
-        let kinds: Vec<(&Kind, &str, ShareFn)> = KINDS
+        const CARD_H: i32 = 420;
+        let kinds: Vec<(&Kind, Share)> = KINDS
             .iter()
-            .filter_map(|k| k.share.map(|(label, f)| (k, label, f)))
+            .filter_map(|k| k.share.map(|s| (k, s)))
             .collect();
         let gap = 12;
         let colw = (w - gap) / 2;
         ui.section(x, y, "What to share");
-        ui.canvas.glass_card(x, y + 18, colw, 318, CARD_R);
+        ui.canvas.glass_card(x, y + 18, colw, CARD_H, CARD_R);
         let (fx, fw) = (x + 18, colw - 36);
-        let labels: Vec<&str> = kinds.iter().map(|k| k.1).collect();
+        let labels: Vec<&str> = kinds.iter().map(|k| k.1.label).collect();
         let pick = self.workshop.share.min(kinds.len() - 1);
         if let Some(v) = ui.segmented(ID_SHARE_KIND, fx, y + 34, &labels, pick) {
             self.workshop.share = v;
+            self.workshop.mine = None;
+            return;
+        }
+        let (kind, share) = kinds[pick];
+        // Which one of theirs, for the kinds they can have several of.
+        let mut key = Some(String::new());
+        if let Some(list) = share.choices {
+            if self.workshop.mine.is_none() {
+                self.workshop.mine = Some(list(self));
+                self.workshop.mine_at = 0;
+            }
+            let mine = self.workshop.mine.as_deref().unwrap_or_default();
+            let (n, at) = (mine.len(), self.workshop.mine_at);
+            key = mine.get(at).map(|m| m.0.clone());
+            let text = match mine.get(at) {
+                Some((_, name)) => format!("{name} ({} of {n})", at + 1),
+                None => format!("You have no {} yet.", kind.many.to_lowercase()),
+            };
+            let text = fit(
+                &ui.canvas,
+                &drawable(&ui.canvas, &text),
+                14.0,
+                true,
+                fw - 84,
+            );
+            ui.canvas.text(fx, y + 80, 14.0, text_col(), &text, true);
+            if n > 1 {
+                if ui.pill(fx + fw - 72, y + 74, 32, 28, "<", control()) {
+                    self.workshop.mine_at = (at + n - 1) % n;
+                }
+                if ui.pill(fx + fw - 32, y + 74, 32, 28, ">", control()) {
+                    self.workshop.mine_at = (at + 1) % n;
+                }
+            }
+        } else {
+            let text = match kind.id {
+                "save" => "The save you are playing on.",
+                _ => "The launcher's colours now.",
+            };
+            ui.canvas.text(fx, y + 80, 13.0, muted(), text, false);
         }
         let mut fields = [String::new(), String::new(), String::new()];
         let asks = [
@@ -965,18 +1125,18 @@ impl App {
             (ID_ABOUT, "Short description", "One line about it"),
         ];
         for (n, (id, label, hint)) in asks.iter().enumerate() {
-            let ry = y + 74 + n as i32 * 62;
+            let ry = y + 122 + n as i32 * 62;
             ui.canvas.text(fx, ry, 12.0, section_col(), label, false);
             let max = if n == 2 { MAX_ABOUT } else { themes::MAX_NAME };
             fields[n] = clean(&ui.path_field(*id, fx, ry + 18, fw, hint).0, max, false);
         }
-        let by = y + 18 + 318 - 48;
+        let by = y + 18 + CARD_H - 48;
         let go = ui.pill(fx, by, 110, 32, "Share", accent());
         let only = ui.pill(fx + 122, by, 170, 32, "Only make the file", control());
 
         let sx = x + colw + gap;
         ui.section(sx, y, "How it works");
-        ui.canvas.glass_card(sx, y + 18, colw, 318, CARD_R);
+        ui.canvas.glass_card(sx, y + 18, colw, CARD_H, CARD_R);
         let steps = [
             "1. Share makes a .zip with your file, shows it in its folder and opens a page on \
              GitHub with the form filled in. You need a GitHub account.",
@@ -985,6 +1145,7 @@ impl App {
             "Nothing is sent by itself. The page is public: everyone can see your GitHub name, \
              the nickname and the file.",
             "A shared save holds progress only. Your player name and IDs are left out.",
+            "Looks: only share pictures you made yourself, never pictures from a game.",
         ];
         let mut sy = y + 34;
         for s in steps {
@@ -994,8 +1155,11 @@ impl App {
                 + 10;
         }
         if go || only {
-            let (kind, _, make) = kinds[pick];
-            match self.share_file(kind, make, &fields, go) {
+            let made = match key {
+                Some(key) => self.share_file(kind, share, &key, &fields, go),
+                None => Err("There is nothing to share yet.".into()),
+            };
+            match made {
                 Ok(said) => self.set_status(true, said),
                 Err(e) => self.set_status(false, e),
             }
@@ -1006,7 +1170,8 @@ impl App {
     fn share_file(
         &self,
         kind: &Kind,
-        make: ShareFn,
+        share: Share,
+        key: &str,
         [name, author, about]: &[String; 3],
         online: bool,
     ) -> Result<String, String> {
@@ -1016,7 +1181,7 @@ impl App {
         if online && author.is_empty() {
             return Err("Type the nickname to show first.".into());
         }
-        let bytes = make(self, name, author)?;
+        let bytes = (share.make)(self, key, name, author)?;
         (kind.check)(&bytes)?;
         let dir: PathBuf = self.base.join("workshop").join("shared");
         let id = themes::own_id(name);
@@ -1198,6 +1363,30 @@ mod tests {
             (Some("x"), Some([1, 2, 3, 4]))
         );
         let _ = fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn looks_and_levels_are_checked_by_kind() {
+        let kind = |id| KINDS.iter().find(|k| k.id == id).unwrap();
+        let mut look = looks::Look {
+            name: "Night".into(),
+            ..Default::default()
+        };
+        let blue = looks::Colour {
+            hue: -120,
+            ..Default::default()
+        };
+        look.colours.insert(looks::WHOLE, blue);
+        let look = looks::export_look(&look).unwrap();
+        let level = br#"{"format":"spicelevel","version":1,"name":"Maze","map":304,
+            "money":200,"wave_delay":30000,"enemy_health":0,"hexes":[],"entrances":[[2,3]],
+            "bases":[{"x":4,"y":11,"hp":100,"look":3}],
+            "waves":[{"type":"chain","delay":1000,"enemies":[[1,5,0]]}]}"#;
+        assert_eq!((kind("look").check)(&look), Ok("Night".into()));
+        assert_eq!((kind("level").check)(level), Ok("Maze".into()));
+        assert!((kind("look").check)(level).is_err());
+        assert!((kind("level").check)(&look).is_err());
+        assert!((kind("look").check)(&look[..look.len() - 1]).is_err());
     }
 
     #[test]
