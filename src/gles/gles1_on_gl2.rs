@@ -750,6 +750,16 @@ impl GLES for GLES1OnGL2<'_> {
             panic!("Unexpected glDisable({cap:#x})");
         }
         gl21::Disable(cap);
+        if cap == gl21::STENCIL_TEST {
+            // After stencil-masked drawing, NVIDIA's Windows driver can stop
+            // sampling the bound texture until it is bound again. Spice
+            // Bandits skips binding a texture it thinks is still bound, so in
+            // multiplayer the background of its wave bar went missing.
+            let mut texture = 0;
+            gl21::GetIntegerv(gl21::TEXTURE_BINDING_2D, &mut texture);
+            gl21::BindTexture(gl21::TEXTURE_2D, 0);
+            gl21::BindTexture(gl21::TEXTURE_2D, texture as GLuint);
+        }
     }
     unsafe fn ClientActiveTexture(&mut self, texture: GLenum) {
         gl21::ClientActiveTexture(texture);
