@@ -1178,7 +1178,21 @@ impl Ui {
     /// Animated hover amount (0..1) for a box.
     pub fn hover_t(&mut self, x: i32, y: i32, w: i32, h: i32) -> f32 {
         let hov = self.hover(x, y, w, h);
-        smooth(self.anim(key(1, x, y), hov as u8 as f32, 18.0))
+        smooth(self.anim(self.pos_key(1, x, y), hov as u8 as f32, 18.0))
+    }
+
+    /// Animation key for something drawn at (x, y). Inside a scroll area the
+    /// key uses the position in the content, not on screen: otherwise a
+    /// scrolled row took over the animation state another row left at that
+    /// spot, and switches flickered between on and off while scrolling.
+    fn pos_key(&self, kind: u8, x: i32, y: i32) -> u64 {
+        match self.scroll_stack.last() {
+            Some(f) => {
+                key(kind, x, y + f.pos.round() as i32)
+                    ^ (f.id as u64 + 1).wrapping_mul(0x9e37_79b9_7f4a_7c15)
+            }
+            None => key(kind, x, y),
+        }
     }
 
     /// Call after input is collected and before drawing: an open drop-down
@@ -1251,8 +1265,8 @@ impl Ui {
     /// while hovered.
     pub fn highlight(&mut self, x: i32, y: i32, w: i32, h: i32, r: i32, selected: bool) -> bool {
         let hov = self.hover(x, y, w, h);
-        let ht = smooth(self.anim(key(2, x, y), hov as u8 as f32, 18.0));
-        let st = smooth(self.anim(key(3, x, y), selected as u8 as f32, 14.0));
+        let ht = smooth(self.anim(self.pos_key(2, x, y), hov as u8 as f32, 18.0));
+        let st = smooth(self.anim(self.pos_key(3, x, y), selected as u8 as f32, 14.0));
         let a = (0.55 * ht).max(0.9 * st);
         if a > 0.0 {
             let c = mix(card_hover(), nav_sel(), st);
@@ -1270,7 +1284,7 @@ impl Ui {
     /// draws any icon. Returns true when clicked.
     pub fn nav_item(&mut self, x: i32, y: i32, w: i32, h: i32, label: &str, active: bool) -> bool {
         let hov = self.highlight(x, y, w, h, 6, active);
-        let st = self.anims.get(&key(3, x, y)).map(|e| e.0).unwrap_or(0.0);
+        let st = self.anims.get(&self.pos_key(3, x, y)).map(|e| e.0).unwrap_or(0.0);
         let idle = mix(muted(), text_col(), 0.4);
         let col = mix(if hov { text_col() } else { idle }, text_col(), st);
         self.canvas.row_text(x + 40, y, h, col, label, active);
@@ -1327,7 +1341,7 @@ impl Ui {
         let (tw, th) = (34, 18);
         let tx = x + w - tw - 18;
         let ty = y + (ROW - th) / 2;
-        let t = smooth(self.anim(key(4, tx, ty), on as u8 as f32, 16.0));
+        let t = smooth(self.anim(self.pos_key(4, tx, ty), on as u8 as f32, 16.0));
         let hov = self.hover_t(x, y, w, ROW);
         let c = &mut self.canvas;
         let off = mix(toggle_off(), mix(toggle_off(), text_col(), 0.06), hov);
