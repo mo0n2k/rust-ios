@@ -373,6 +373,7 @@ pub fn on_message(env: &mut Environment, receiver: id, selector: SEL) -> SEL {
         if params != nil {
             award_star(env, params);
             record_win(env, params);
+            crate::quit_prompt::level_won();
         }
         *env.cpu.regs_mut() = regs;
         return selector;

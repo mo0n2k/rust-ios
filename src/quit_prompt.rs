@@ -37,6 +37,21 @@ impl Kind {
     }
 }
 
+/// The open level is won and saved, so leaving it loses nothing.
+static WON: AtomicBool = AtomicBool::new(false);
+
+/// The game reported the open level as won.
+pub fn level_won() {
+    WON.store(true, Ordering::Relaxed);
+}
+
+/// Every frame: forget the win once the level is closed.
+pub fn tick(env: &Environment) {
+    if WON.load(Ordering::Relaxed) && crate::hotkeys::waves(env).is_none() {
+        WON.store(false, Ordering::Relaxed);
+    }
+}
+
 static SHOWING: AtomicBool = AtomicBool::new(false);
 static KIND: Mutex<Kind> = Mutex::new(Kind::Level);
 /// Where the buttons were last drawn, in viewport pixels: (x, y, w, h) of
@@ -82,7 +97,8 @@ pub fn should_ask(env: &Environment) -> bool {
         log!("Quit: confirmed.");
         return false;
     }
-    let kind = if crate::hotkeys::waves(env).is_some() || crate::p2p::game::in_game() {
+    let won = WON.load(Ordering::Relaxed);
+    let kind = if !won && (crate::hotkeys::waves(env).is_some() || crate::p2p::game::in_game()) {
         Kind::Level
     } else if save_failed() {
         Kind::SaveFailed
