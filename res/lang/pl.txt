@@ -631,7 +631,6 @@ Address == Adres
 IP or IP:port, {s} pastes == IP lub IP:port, {1} wkleja
 Join == Dołącz
 Type the host's address first. == Najpierw wpisz adres hosta.
-Keep it in Saved servers == Zachowaj w Zapisanych serwerach
 Server {n} == Serwer {1}
 Saved. Click the name to rename it. == Zapisano. Kliknij nazwę, aby ją zmienić.
 That address is already saved or not valid. == Ten adres jest już zapisany lub nieprawidłowy.
@@ -711,7 +710,6 @@ Open {s} == Otwórz: {1}
 Choose the game (.ipa) == Wybierz grę (.ipa)
 Choose a picture == Wybierz obraz
 Choose the server files (.zip) == Wybierz pliki serwera (.zip)
-Choose the server files folder == Wybierz folder plików serwera
 No file window is available here: type or paste the path. == Nie ma tu okna plików: wpisz lub wklej ścieżkę.
 Or right-click the file and choose Copy as path, then paste here (Windows 10: hold Shift while right-clicking). == Albo kliknij plik prawym przyciskiem, wybierz Kopiuj jako ścieżkę i wklej tutaj (Windows 10: przytrzymaj Shift).
 Or select the file in Finder, press Option + Command + C, then paste here with Command + V. == Albo zaznacz plik w Finderze, naciśnij Option + Command + C i wklej tutaj przez Command + V.
@@ -822,7 +820,6 @@ Before you turn it on: == Zanim włączysz:
 Your friends can see your IP address, because your PCs connect to each other. A friend code can contain your address too, if you choose to put it in; then everyone who gets the code can see it. == Znajomi widzą twój adres IP, bo komputery łączą się ze sobą. Kod znajomego też może zawierać twój adres, jeśli tak wybierzesz; wtedy zobaczy go każdy, kto ma kod.
 While it is on, the launcher listens on port {n} (TCP, and UDP {n} to find friends at home), and your system's firewall may ask about it. The launcher never changes your firewall or router. == Gdy to działa, launcher nasłuchuje na porcie {1} (TCP, oraz UDP {2}, by znaleźć znajomych w domu), a zapora może o to zapytać. Launcher nigdy nie zmienia zapory ani routera.
 Only people you added are told anything about you. Strangers and people you block get no answer, though others on your network could tell that a launcher is running. == Informacje o tobie dostają tylko dodane osoby. Obcy i zablokowani nie dostają odpowiedzi, choć inni w twojej sieci mogą zauważyć, że launcher działa.
-Messages are signed, so nobody can pose as a friend, but not encrypted yet: someone on the same network could see who you talk to and which game you host. == Wiadomości są podpisane, więc nikt nie poda się za znajomego, ale jeszcze nieszyfrowane: ktoś w tej samej sieci może zobaczyć, z kim rozmawiasz i jaką grę hostujesz.
 A friend can show you an invite and nothing else. Nothing starts unless you press Join. == Znajomy może tylko pokazać ci zaproszenie. Nic się nie uruchomi, dopóki nie klikniesz Dołącz.
 Turn on == Włącz
 Pick a port from 1024 to 65535, but not 8518 or 8519. == Wybierz port od 1024 do 65535, ale nie 8518 ani 8519.
@@ -1076,6 +1073,506 @@ Spice is now {n}. == Przyprawa: {1}.
 Upgrade points is now {n}. == Punkty ulepszeń: {1}.
 Money is now {n}. == Pieniądze: {1}.
 Not the stock 1.14 IPA (this is {s}). It may still run. == To nie oryginalny IPA 1.14 (to {1}). Może mimo to działać.
+{s}/ (open folder) == {1}/ (otwórz folder)
+Could not read the file: {s} == Nie można odczytać pliku: {1}
+The file is too big. == Plik jest za duży.
+Custom looks are off. Turn them on in Extras. == Własne wyglądy są wyłączone. Włącz je w Dodatkach.
+In Original mode they are always off. == W trybie oryginalnym są zawsze wyłączone.
+Colours == Kolory
+You wear the game's own outfit. Make a new look to change its colours or add your own pictures. The game's files and your save stay as they are. == Nosisz strój z gry. Utwórz wygląd, by zmienić kolory lub dodać własne obrazy. Pliki gry i zapis się nie zmienią.
+Looks == Wyglądy
+The game's own == Z gry
+New look == Nowy wygląd
+Look {n} == Wygląd {1}
+Import a look == Importuj wygląd
+Now wearing "{s}" == Teraz nosisz „{1}”
+Part == Część
+Strength == Siła
+Brightness == Jasność
+Paint it in one colour == Pomaluj jednym kolorem
+Back to the game's colours == Wróć do kolorów gry
+Same as everything else == Tak jak cała reszta
+Keep the game's colours == Zostaw kolory gry
+Your own picture == Własny obraz
+Change PNG == Zmień PNG
+Choose a PNG == Wybierz PNG
+Left or right == Lewo lub prawo
+Up or down == Góra lub dół
+Replaces the whole character. A 512 by 512 picture with a see-through background fits best. == Zastępuje całą postać. Najlepszy jest obraz 512 na 512 z przezroczystym tłem.
+Worn instead of the game's. A 512 by 512 picture stays where it is, others are placed for you. == Noszone zamiast części z gry. Obraz 512 na 512 zostaje na miejscu, inne ustawimy za ciebie.
+Preview == Podgląd
+Add the game first to see your character here. == Najpierw dodaj grę, by zobaczyć tu swoją postać.
+Share == Udostępnij
+Saved as {s} == Zapisano jako {1}
+Really delete? == Na pewno usunąć?
+In multiplayer others see your colours on the game's outfit. Your own pictures stay on this computer. Changes show the next time you start the game. == W trybie wieloosobowym inni widzą twoje kolory na stroju z gry. Twoje obrazy zostają na tym komputerze. Zmiany zobaczysz po następnym uruchomieniu gry.
+There are too many files with that name. == Jest za dużo plików o tej nazwie.
+Could not delete it: {t} == Nie można usunąć: {1}
+Private id, {s}, read only. == Prywatny identyfikator, {1}, tylko do odczytu.
+Stored as {s}. == Zapisane jako {1}.
+Record replays == Nagrywaj powtórki
+Watch your levels again on the Replays page. == Obejrzyj swoje poziomy na stronie Powtórki.
+Show damage numbers over enemies == Pokazuj obrażenia nad wrogami
+Show what each tower has done == Pokazuj, co zrobiła każda wieża
+Select a tower for its damage and kills. Pause for all towers. == Wybierz wieżę, by zobaczyć jej obrażenia i zabitych. Pauza pokazuje wszystkie.
+Endless mode == Tryb bez końca
+Single player. After you win, waves keep coming until you lose. == Dla jednego gracza. Po wygranej fale idą, aż przegrasz.
+Online workshop catalogue == Katalog warsztatu online
+Off: nothing is downloaded for the Workshop page. == Wył.: strona Warsztat niczego nie pobiera.
+Controls == Sterowanie
+Play with a controller == Graj kontrolerem
+Works here too. The buttons are on the Help page. == Działa też tutaj. Przyciski są na stronie Pomoc.
+Controller cursor speed == Prędkość kursora kontrolera
+Slow == Wolno
+Fast == Szybko
+Very fast == Bardzo szybko
+Vibrate when your base is hit == Wibruj, gdy baza oberwie
+Let friends watch == Pozwól znajomym oglądać
+They can look at games you host, but not play. == Mogą oglądać gry, które hostujesz, ale nie grać.
+Accessibility == Ułatwienia dostępu
+Game colours == Kolory gry
+Easier to tell apart if you are colour blind. == Łatwiejsze do odróżnienia przy ślepocie barw.
+Deuteranopia == Deuteranopia
+Protanopia == Protanopia
+Tritanopia == Tritanopia
+Overlay text == Tekst nakładki
+The text the launcher adds on top of the game. == Tekst, który launcher dodaje na grze.
+Large == Duży
+Extra large == Bardzo duży
+Mouse cursor == Kursor myszy
+In the game and here. == W grze i tutaj.
+High contrast launcher == Launcher o wysokim kontraście
+Stronger text and lines. == Mocniejszy tekst i linie.
+Less motion == Mniej ruchu
+No launcher animations, and bases don't shake when hit. == Bez animacji launchera, a bazy nie trzęsą się od trafień.
+Cosmetics and seasons == Kosmetyka i sezony
+Custom looks == Własne wyglądy
+Yours, and the colours of others in multiplayer == Twoje i kolory innych w trybie wieloosobowym
+Ranked seasons == Sezony rankingowe
+A monthly ladder with your friends == Miesięczny ranking ze znajomymi
+Season pass == Karnet sezonowy
+Free rewards for playing == Darmowe nagrody za grę
+Workshop: themes and shared files == Warsztat: motywy i udostępnione pliki
+Invite links == Linki z zaproszeniem
+Replays == Powtórki
+Sync saves between computers == Synchronizuj zapisy między komputerami
+Custom levels == Własne poziomy
+Cosmetics == Kosmetyka
+Season == Sezon
+Custom levels never change your story progress, medals or XP. == Własne poziomy nigdy nie zmieniają postępu, medali ani XP.
+Open == Wolne
+No towers == Bez wież
+Entrance == Wejście
+Base == Baza
+Erase == Usuń
+Obstacles stop enemies and towers. New ones show as palm trees in the game. == Przeszkody zatrzymują wrogów i wieże. Nowe to w grze palmy.
+Enemies walk here and towers can stand here. == Tędy idą wrogowie i mogą tu stać wieże.
+Enemies walk here, but no towers. == Tędy idą wrogowie, ale bez wież.
+Where enemies come in. They take the shortest way to a base. == Stąd wchodzą wrogowie. Idą najkrótszą drogą do bazy.
+What the player defends. Click a base to change it. == To, czego broni gracz. Kliknij bazę, by ją zmienić.
+Click to take something away. A right click always does this. == Kliknij, by coś zabrać. Prawy klik zawsze to robi.
+That is the most hexes a level can change. == Poziom nie może zmienić więcej pól.
+There is a base on this hex. == Na tym polu jest baza.
+A level can have at most 8 entrances. == Poziom może mieć najwyżej 8 wejść.
+There is an entrance on this hex. == Na tym polu jest wejście.
+A level can have at most 8 bases. == Poziom może mieć najwyżej 8 baz.
+Added {s}. == Dodano {1}.
+Add Spice Bandits on the Library page first. == Najpierw dodaj Spice Bandits na stronie Biblioteka.
+New level == Nowy poziom
+Open folder == Otwórz folder
+Unknown map == Nieznana mapa
+No levels yet. Make a new one, or drop a level file on this window. == Nie ma jeszcze poziomów. Utwórz nowy lub upuść plik poziomu na to okno.
+New name, then Enter == Nowa nazwa, potem Enter
+Delete this level? This can't be undone. == Usunąć ten poziom? Nie można tego cofnąć.
+Deleted {s}. == Usunięto {1}.
+Edit == Edytuj
+To share it, send the file {s} from the levels folder. == Aby go udostępnić, wyślij plik {1} z folderu poziomów.
+Your game has no maps to build on. == Twoja gra nie ma map do budowania.
+Choose a map to build on == Wybierz mapę do budowania
+Use this map == Użyj tej mapy
+This map can't be read. == Nie można odczytać tej mapy.
+Save your changes to this level? == Zapisać zmiany w tym poziomie?
+Discard == Odrzuć
+Go back == Wróć
+Redo == Ponów
+Saved the level. == Poziom zapisany.
+Map == Mapa
+Waves == Fale
+Ready to play == Gotowy do gry
+And {s} more. == I jeszcze {1}.
+Base {n} == Baza {1}
+Health == Zdrowie
+Look {n} of {n} == Wygląd {1} z {2}
+Wave {n} == Fala {1}
+Up == W górę
+Down == W dół
+Add a wave to start. == Dodaj falę, by zacząć.
+{n} s apart == co {1} s
+Gap == Przerwa
+All entrances == Wszystkie wejścia
+Entrance {n} == Wejście {1}
+Click an enemy below to add it. == Kliknij wroga poniżej, by go dodać.
+{n} of {n} places used. Click an enemy to add it. == Zajęte miejsca: {1} z {2}. Kliknij wroga, by go dodać.
+A gap: nobody comes for a moment. == Przerwa: przez chwilę nikt nie idzie.
+Enemy {n} == Wróg {1}
+Starting money == Pieniądze na start
+Seconds between waves == Sekundy między falami
+Enemy health == Zdrowie wrogów
+Players use the towers they own. The game's levels have no list of allowed towers, so a level can't choose them. Items used in a custom level are used up, as in any level. == Gracze używają własnych wież. Poziomy gry nie mają listy dozwolonych wież, więc poziom nie może ich wybrać. Przedmioty użyte na własnym poziomie zużywają się jak zawsze.
+Original mode is on. Turn it off in Settings to play custom levels. == Tryb oryginalny jest włączony. Wyłącz go w Ustawieniach, by grać na własnych poziomach.
+Turn on Offline fix on the Debug page to play custom levels. == Włącz poprawkę offline na stronie Debug, by grać na własnych poziomach.
+Starting {s}. It opens by itself after loading. == Uruchamianie {1}. Otworzy się samo po wczytaniu.
+The level file can't be opened. == Nie można otworzyć pliku poziomu.
+The level file can't be read. == Nie można odczytać pliku poziomu.
+Could not save the level: {s} == Nie można zapisać poziomu: {1}
+Could not make the levels folder: {s} == Nie można utworzyć folderu poziomów: {1}
+The game file can't be read. == Nie można odczytać pliku gry.
+Map {n} == Mapa {1}
+The files of this map are missing. Get them on the Server files page. == Brakuje plików tej mapy. Pobierz je na stronie Pliki serwera.
+This is not a working invite link. Ask for it again. == Ten link z zaproszeniem nie działa. Poproś o nowy.
+Use an IP or a name, like 203.0.113.7 or 203.0.113.7:8518 == Użyj IP lub nazwy, np. 203.0.113.7 lub 203.0.113.7:8518
+This address is too long. == Ten adres jest za długi.
+Nobody can join at this address. == Pod tym adresem nikt nie dołączy.
+Could not save this: {t}. == Nie można tego zapisać: {1}.
+Could not find the launcher: {s}. == Nie znaleziono launchera: {1}.
+Windows did not allow it (error {n}). == Windows na to nie pozwolił (błąd {1}).
+Only the app from the download can open links. == Linki może otwierać tylko pobrana aplikacja.
+Move the launcher to a folder with a simpler name first. == Najpierw przenieś launcher do folderu o prostszej nazwie.
+There is no home folder. == Nie ma folderu domowego.
+Could not write {s}: {s}. == Nie można zapisać {1}: {2}.
+Could not remove {s}: {s}. == Nie można usunąć {1}: {2}.
+Your desktop did not accept it (xdg-mime is needed). == Twój pulpit tego nie przyjął (potrzebny xdg-mime).
+Invite with a link == Zaproś linkiem
+Your address == Twój adres
+IP or name == IP lub nazwa
+Type your address first == Najpierw wpisz swój adres
+Copied. Send it to the people you want to play with. == Skopiowano. Wyślij go osobom, z którymi chcesz grać.
+This link works on your home network. To invite someone over the Internet, type your public IP or name. == Ten link działa w sieci domowej. Aby zaprosić kogoś przez internet, wpisz swoje publiczne IP lub nazwę.
+Over the Internet, your router must forward TCP port {n} to this PC, the same as for hosting without a link. == Przez internet router musi przekierować port TCP {1} na ten PC, tak jak przy hostowaniu bez linku.
+Host a game on the Multiplayer page first. The link works while your game is open. == Najpierw hostuj grę na stronie Wieloosobowy. Link działa, póki gra jest otwarta.
+Everyone who gets the link can see the address in it. == Każdy, kto dostanie link, zobaczy w nim adres.
+Join with a link == Dołącz linkiem
+rust-ios://join/..., {s} pastes == rust-ios://join/..., {1} wkleja
+Click to join == Kliknij, by dołączyć
+Open invite links with this launcher == Otwieraj zaproszenia tym launcherem
+With this on, clicking an invite link opens the launcher and asks if you want to join. With it off, links do nothing. == Gdy włączone, kliknięcie zaproszenia otwiera launcher i pyta, czy chcesz dołączyć. Gdy wyłączone, linki nic nie robią.
+With this on, clicking an invite link opens the launcher and asks if you want to join. It is set for your account only, and turning it off removes it again. Turn it off before you delete the launcher. == Gdy włączone, kliknięcie zaproszenia otwiera launcher i pyta, czy chcesz dołączyć. Dotyczy tylko twojego konta, a wyłączenie to usuwa. Wyłącz to przed usunięciem launchera.
+You are always asked first. A link never starts a game by itself. == Zawsze najpierw pytamy. Link nigdy sam nie uruchamia gry.
+Join this game? == Dołączyć do tej gry?
+Close your game first. == Najpierw zamknij swoją grę.
+This comes from an invite link. Only join people you know: they will see your IP address. == To pochodzi z linku z zaproszeniem. Dołączaj tylko do znanych osób: zobaczą twój adres IP.
+Colours and clothes for your character == Kolory i ubrania dla twojej postaci
+Ranked and rewards, new every month == Ranking i nagrody, co miesiąc nowe
+Send a link to your game, or join with one == Wyślij link do swojej gry lub dołącz linkiem
+Workshop == Warsztat
+Themes and files made by players == Motywy i pliki od graczy
+Watch your levels again == Obejrzyj swoje poziomy
+Save sync == Synchronizacja zapisu
+The same save on each of your computers == Ten sam zapis na każdym komputerze
+Build your own and play them == Buduj własne i graj
+Opening the game to watch... == Otwieranie gry do oglądania...
+Only watch, or keep it == Tylko obejrzyj lub zachowaj
+Watch == Oglądaj
+Invite link == Link z zaproszeniem
+Choose a custom level == Wybierz własny poziom
+Choose a workshop file == Wybierz plik warsztatu
+Choose the folder for your saves == Wybierz folder na zapisy
+Choose a folder == Wybierz folder
+Choose a look (.spicelook) == Wybierz wygląd (.spicelook)
+Workshop files == Pliki warsztatu
+Custom levels (*.spicelevel) == Własne poziomy (*.spicelevel)
+Looks (*.spicelook) == Wyglądy (*.spicelook)
+The list is full ({n} friends). == Lista jest pełna (znajomi: {1}).
+{s} is damaged. Delete it to start with a new code. == Plik {1} jest uszkodzony. Usuń go, by zacząć z nowym kodem.
+Could not read {s}: {s}. == Nie można odczytać {1}: {2}.
+wrong size == zły rozmiar
+What friends' launchers tell each other is encrypted. Others on your network can see that two PCs connect, but not who you talk to or what you host. The game itself isn't encrypted once you play. == To, co przesyłają launchery znajomych, jest szyfrowane. Inni w twojej sieci widzą, że dwa PC się łączą, ale nie z kim rozmawiasz ani co hostujesz. Sama gra nie jest szyfrowana.
+Unknown level == Nieznany poziom
+{n} players == Gracze: {1}
+Recording == Nagrywanie
+Record the levels I play == Nagrywaj poziomy, w które gram
+Nothing yet. Levels you play from now on show up here. == Jeszcze nic. Poziomy, w które teraz zagrasz, pojawią się tutaj.
+Nothing yet. Turn recording on, then play a level. == Jeszcze nic. Włącz nagrywanie i zagraj poziom.
+Can't be played == Nie można odtworzyć
+Delete it? == Usunąć?
+The oldest replays are deleted when they take more than 200 MB. == Najstarsze powtórki są usuwane, gdy zajmą ponad 200 MB.
+Replay deleted. == Powtórka usunięta.
+Could not delete the replay: {s} == Nie można usunąć powtórki: {1}
+Opening the replay... == Otwieranie powtórki...
+Before taking a synced save == Przed wzięciem zsynchronizowanego zapisu
+Not kept: from your other computer == Niezachowany: z drugiego komputera
+Platinum == Platyna
+Legend == Legenda
+{t}, level {n} == {1}, poziom {2}
+{t} last season == {1} w zeszłym sezonie
+{t}, {s} of {n} last season == {1}, {2} z {3} w zeszłym sezonie
+Seasons and the season pass are off. Turn them on in Extras. == Sezony i karnet są wyłączone. Włącz je w Dodatkach.
+Ranked == Ranking
+Last day == Ostatni dzień
+{n} days left == Pozostało dni: {1}
+{n} points == {1} pkt
+{n} points to {t} == {1} pkt do: {2}
+The highest tier == Najwyższa ranga
+This save is marked as modified, so its games don't count. == Ten zapis jest oznaczony jako zmieniony, więc jego gry się nie liczą.
+The season file was changed. It starts again with your next game. == Plik sezonu został zmieniony. Zacznie się od nowa z następną grą.
+{n} won, {n} lost == Wygrane: {1}, przegrane: {2}
+Multiplayer only: {n} points for a win, {n} off for a loss. == Tylko tryb wieloosobowy: {1} pkt za wygraną, minus {2} za przegraną.
+You and your friends == Ty i znajomi
+Nobody has played this month. Win a multiplayer game to get on the board. Friends show up once your launchers have been connected. == Nikt nie grał w tym miesiącu. Wygraj grę wieloosobową, by trafić do rankingu. Znajomi pojawią się, gdy wasze launchery się połączą.
+Earlier == Wcześniej
+Level {n} of {n} == Poziom {1} z {2}
+All done == Wszystko zrobione
+{n} XP to the next level == {1} XP do następnego poziomu
+This season is over. You keep what you earned. == Ten sezon się skończył. Zachowujesz to, co zdobyte.
+Ring == Pierścień
+Badge == Odznaka
+Click something you earned to wear it. Rings and badges go on your profile, colours become a look on the Cosmetics page. == Kliknij coś zdobytego, by to nosić. Pierścienie i odznaki trafiają na profil, a kolory stają się wyglądem na stronie Kosmetyka.
+Free, always. {n} XP for a wave, {n} for a win, plus the XP the game gives you. == Zawsze za darmo. {1} XP za falę, {2} za wygraną, plus XP z gry.
+This is not a shared save file. == To nie jest plik udostępnionego zapisu.
+This file is too big for a save. == Ten plik jest za duży jak na zapis.
+This save needs a newer launcher. Update first. == Ten zapis wymaga nowszego launchera. Najpierw zaktualizuj.
+This save has no name. == Ten zapis nie ma nazwy.
+Something in this save file is out of place. == Coś w tym pliku zapisu jest nie na miejscu.
+This save can't be shared. == Tego zapisu nie można udostępnić.
+Could not read your save: {t} == Nie można odczytać zapisu: {1}
+Your save is too large to sync. == Twój zapis jest za duży do synchronizacji.
+The save has a file name that is not allowed. == Zapis ma niedozwoloną nazwę pliku.
+The save from the folder was not written correctly. == Zapis z folderu nie został dobrze zapisany.
+A save in the folder has not arrived completely. Check that your sync app is running, then try again. == Zapis w folderze nie dotarł w całości. Sprawdź, czy aplikacja do synchronizacji działa, i spróbuj ponownie.
+The sync folder was not found. == Nie znaleziono folderu synchronizacji.
+Could not read the sync folder: {s} == Nie można odczytać folderu synchronizacji: {1}
+another computer == inny komputer
+Could not write to the sync folder: {s} == Nie można zapisać w folderze synchronizacji: {1}
+The sync folder did not keep the save correctly. == Folder synchronizacji źle przechował zapis.
+Could not save the sync settings. == Nie można zapisać ustawień synchronizacji.
+This computer == Ten komputer
+Sync == Synchronizacja
+The game is already open. == Gra jest już otwarta.
+Could not read the sync folder. == Nie można odczytać folderu synchronizacji.
+Your save is up to date in the folder. == Twój zapis w folderze jest aktualny.
+Your save is not in the sync folder yet. {t} == Twojego zapisu nie ma jeszcze w folderze synchronizacji. {1}
+The game seems to be open on {s}. Close it there first, and give the folder a moment to sync. == Gra wydaje się otwarta na: {1}. Najpierw ją tam zamknij i daj folderowi chwilę na synchronizację.
+There is no save to sync yet. == Nie ma jeszcze zapisu do synchronizacji.
+The saves could not be put in order. == Nie udało się uporządkować zapisów.
+Took your save from {s}. == Wzięto zapis z: {1}.
+This takes long. Your sync app may still be downloading your save. == To długo trwa. Aplikacja może jeszcze pobierać zapis.
+The game starts in a moment. == Gra zaraz się uruchomi.
+Looking for a newer save == Szukanie nowszego zapisu
+Your save was not synced == Zapis nie został zsynchronizowany
+Sync my save == Synchronizuj mój zapis
+Choose a folder first. == Najpierw wybierz folder.
+Choose a folder... == Wybierz folder...
+Found on this computer == Znalezione na tym komputerze
+Choose the same synced folder on each computer, such as one in OneDrive, iCloud Drive or Dropbox. == Wybierz ten sam synchronizowany folder na każdym komputerze, np. w OneDrive, iCloud Drive lub Dropbox.
+A newer save is taken from the folder before the game starts, and yours is put there after it closes. == Przed startem gry z folderu brany jest nowszy zapis, a po zamknięciu trafia tam twój.
+Only the save you are playing is synced. Give it the same name on each computer. == Synchronizowany jest tylko zapis, na którym grasz. Nadaj mu tę samą nazwę na każdym komputerze.
+Folder, from {s} == Folder, z: {1}
+No save yet == Brak zapisu
+Level {n}, {n} XP == Poziom {1}, {2} XP
+Sync now == Synchronizuj teraz
+Looking at the folder... == Sprawdzanie folderu...
+Your save is synced when the game closes. == Zapis synchronizuje się po zamknięciu gry.
+Play anyway == Graj mimo to
+Which save do you want to keep? == Który zapis chcesz zachować?
+They are not the same. The other one goes to your backups. == Są różne. Drugi trafi do kopii zapasowych.
+From {s} == Z: {1}
+{n} XP == {1} XP
+Played {s} == Grano: {1}
+Keep this one == Zachowaj ten
+Harbour == Port
+Lagoon == Laguna
+Midnight == Północ
+Slate == Łupek
+Copper == Miedź
+Moss == Mech
+Plum == Śliwka
+Cherry == Wiśnia
+Mint == Mięta
+Dusk == Zmierzch
+Sandstone == Piaskowiec
+Arctic == Arktyka
+Paper == Papier
+This is not a launcher theme file. == To nie jest plik motywu launchera.
+This file is too big for a theme. == Ten plik jest za duży jak na motyw.
+This theme needs a newer launcher. Update first. == Ten motyw wymaga nowszego launchera. Najpierw zaktualizuj.
+This theme has no name. == Ten motyw nie ma nazwy.
+The "{s}" colour in this theme is wrong. == Kolor „{1}” w tym motywie jest błędny.
+Could not save the theme: {t} == Nie można zapisać motywu: {1}
+Could not remove the theme: {s} == Nie można usunąć motywu: {1}
+This file is too big. == Ten plik jest za duży.
+Theme == Motyw
+Themes == Motywy
+My colours == Moje kolory
+This is someone else's progress. It becomes a new save of its own, marked as modified, so it can't join legit-only multiplayer rooms. Your own saves are not changed, and you keep playing on the one you are on. == To postęp innej osoby. Stanie się osobnym nowym zapisem, oznaczonym jako zmieniony, więc nie wejdzie do pokoi tylko dla uczciwych. Twoje zapisy się nie zmienią i grasz dalej na obecnym.
+My save == Mój zapis
+The file is not the one in the catalogue, so it was not used. == To nie jest plik z katalogu, więc go nie użyto.
+Made the save "{s}". Switch to it at the bottom left. == Utworzono zapis „{1}”. Przełącz się na niego w lewym dolnym rogu.
+Shared == Udostępnione
+Text is hard to read with these colours. Change them a little first. == W tych kolorach tekst jest nieczytelny. Najpierw trochę je zmień.
+Workshop: {s} == Warsztat: {1}
+Using {t}. == W użyciu: {1}.
+Removed the theme. == Motyw usunięty.
+The Workshop can't use this kind of file. == Warsztat nie obsługuje tego rodzaju pliku.
+Could not download it. Check your connection and try again. == Nie udało się pobrać. Sprawdź połączenie i spróbuj ponownie.
+The download stopped. == Pobieranie przerwane.
+Community == Społeczność
+Import file == Importuj plik
+Trying {t}. It is not saved until you press Use. == Próbujesz: {1}. Zapisze się dopiero po kliknięciu Użyj.
+Use == Użyj
+Add the {t} "{s}"? == Dodać {1} „{2}”?
+Name for your colours == Nazwa twoich kolorów
+Save my colours == Zapisz moje kolory
+Back to last theme == Wróć do ostatniego motywu
+the theme from before == poprzedni motyw
+Type a name for your colours first. == Najpierw wpisz nazwę swoich kolorów.
+Saved "{s}". Open folder shows its file. == Zapisano „{1}”. Otwórz folder pokaże plik.
+Your themes == Twoje motywy
+Built in == Wbudowane
+The online catalogue is off, so nothing is downloaded. == Katalog online jest wyłączony, więc nic nie jest pobierane.
+Open Extras == Otwórz Dodatki
+Search == Szukaj
+The catalogue could not be loaded. This is the last copy. == Nie udało się wczytać katalogu. To ostatnia kopia.
+Loading the catalogue... == Wczytywanie katalogu...
+Nothing to show yet. These themes are built in. == Jeszcze nic nie ma. Te motywy są wbudowane.
+Nothing found. == Nic nie znaleziono.
+{t} by {s} == {1}, autor: {2}
+Downloading... == Pobieranie...
+Removed "{s}". == Usunięto „{1}”.
+What to share == Co udostępnić
+e.g. Deep sea == np. Głębia morza
+Nickname to show == Pokazywany pseudonim
+Not your real name == Nie twoje prawdziwe imię
+Short description == Krótki opis
+One line about it == Jedna linijka o tym
+Only make the file == Tylko utwórz plik
+How it works == Jak to działa
+1. Share makes a .zip with your file, shows it in its folder and opens a page on GitHub with the form filled in. You need a GitHub account. == 1. Udostępnij tworzy .zip z twoim plikiem, pokazuje go w folderze i otwiera stronę GitHub z wypełnionym formularzem. Potrzebne jest konto GitHub.
+2. Drag the .zip into the File box on that page, then press Create. == 2. Przeciągnij .zip do pola File na tej stronie i kliknij Create.
+3. We look at it, and add it to the catalogue if it fits. == 3. Obejrzymy go i dodamy do katalogu, jeśli pasuje.
+Nothing is sent by itself. The page is public: everyone can see your GitHub name, the nickname and the file. == Nic nie wysyła się samo. Strona jest publiczna: każdy widzi twoją nazwę GitHub, pseudonim i plik.
+A shared save holds progress only. Your player name and IDs are left out. == Udostępniony zapis zawiera tylko postęp. Bez nazwy gracza i identyfikatorów.
+Type a name first. == Najpierw wpisz nazwę.
+Type the nickname to show first. == Najpierw wpisz pseudonim.
+Could not write the file: {s} == Nie można zapisać pliku: {1}
+Made {s}. You can send it to a friend. == Utworzono {1}. Możesz wysłać go znajomemu.
+Could not make the .zip. == Nie udało się utworzyć .zip.
+Made {s}. Drag it into the File box on GitHub. == Utworzono {1}. Przeciągnij go do pola File na GitHubie.
+In use == W użyciu
+Trying it == Próbujesz
+by {s} == autor: {1}
+Level won and saved. More waves are coming == Poziom wygrany i zapisany. Nadchodzą kolejne fale
+Endless: reached wave {n} == Bez końca: dotarto do fali {1}
+Endless wave {n} == Bez końca, fala {1}
+{n} damage   {n} kills == Obrażenia: {1}   Zabici: {2}
+{n} more == Jeszcze {1}
+Mines and magic == Miny i magia
+Tower == Wieża
+Damage per second == Obrażenia na sekundę
+Total damage == Łączne obrażenia
+Kills == Zabici
+Boss == Boss
+No type == Bez typu
+This level file is too big. == Ten plik poziomu jest za duży.
+This is not a level file. == To nie jest plik poziomu.
+This level was made with a newer launcher. Update yours to open it. == Ten poziom powstał w nowszym launcherze. Zaktualizuj swój, by go otworzyć.
+This level file has an unknown version. == Ten plik poziomu ma nieznaną wersję.
+The level's name can't be used. == Tej nazwy poziomu nie można użyć.
+A wave has more than {n} enemies. == Fala ma więcej niż {1} wrogów.
+This level file is damaged. == Ten plik poziomu jest uszkodzony.
+Something is outside the map. == Coś jest poza mapą.
+Add an entrance for the enemies. == Dodaj wejście dla wrogów.
+Add a base to defend. == Dodaj bazę do obrony.
+Two entrances or bases are on the same hex. == Dwa wejścia lub bazy są na tym samym polu.
+A base is too close to the edge of the map. == Baza jest za blisko krawędzi mapy.
+Entrance {n} is on a blocked hex. == Wejście {1} jest na zablokowanym polu.
+Enemies from entrance {n} can't reach a base. == Wrogowie z wejścia {1} nie dojdą do żadnej bazy.
+Add a wave. == Dodaj falę.
+There can be at most {n} waves. == Może być najwyżej {1} fal.
+Wave {n} has no enemies. == Fala {1} nie ma wrogów.
+Wave {n} is too long: {n} of at most {n}. == Fala {1} jest za długa: {2}, a może być {3}.
+Wave {n} uses an entrance that is gone. == Fala {1} używa wejścia, którego już nie ma.
+Watching a replay at {n}x. Click here to change the speed. == Powtórka, prędkość {1}x. Kliknij tutaj, by ją zmienić.
+Watching == Oglądasz
+You will watch this game when it starts. == Zobaczysz tę grę, gdy się zacznie.
+Getting ready to watch. This takes about a minute. == Przygotowanie do oglądania. Potrwa to około minuty.
+You don't have the files for this level. Get them on the launcher's Server files page. == Nie masz plików tego poziomu. Pobierz je na stronie Pliki serwera w launcherze.
+Can't host: port {n} is already in use. Close the other game or program using it, or pick another port in the launcher. == Nie można hostować: port {1} jest zajęty. Zamknij inną grę lub program, który go używa, albo wybierz inny port w launcherze.
+Can't host on port {n}: {s} == Nie można hostować na porcie {1}: {2}
+this level takes fewer players == ten poziom mieści mniej graczy
+The replay is over. == Powtórka się skończyła.
+{s} could not join: {t} == {1} nie może dołączyć: {2}
+their save is edited and Only legit players is on. == zapis jest zmieniony, a włączono Tylko uczciwi gracze.
+Joined {s} == Dołączono do: {1}
+the host == gospodarz
+The host refused the connection. == Gospodarz odrzucił połączenie.
+The game is over. == Gra się skończyła.
+The host closed the game. == Gospodarz zamknął grę.
+Could not reach the host at {s}:{s} ({s}). Check the address, that the host is hosting, and that their port is open. The launcher's "It's not working" button can help. == Brak połączenia z gospodarzem {1}:{2} ({3}). Sprawdź adres, czy gospodarz hostuje i czy jego port jest otwarty. Może pomóc przycisk „Nie działa” w launcherze.
+Lost the connection to the host. == Utracono połączenie z gospodarzem.
+Lost the connection to the host. Reconnecting... == Utracono połączenie z gospodarzem. Łączenie ponowne...
+Connecting == Łączenie
+Connected == Połączono
+Hosting ({n} players) == Hostujesz (gracze: {1})
+Reconnecting ({n}) == Łączenie ponowne ({1})
+Disconnected == Rozłączono
+This level could not be opened. == Nie udało się otworzyć tego poziomu.
+Single player == Jeden gracz
+{s} joined. == Nowy gracz: {1}.
+{s} left the game. == {1} opuszcza grę.
+The host's multiplayer version is {s} and yours is {s}. {s} needs to update: both players need the same touchHLE build. == Wersja gospodarza to {1}, a twoja {2}. Aktualizacji wymaga: {3}. Obaj gracze muszą mieć tę samą wersję touchHLE.
+The host == Gospodarz
+You and the host run different touchHLE builds (host {s}, you {s}). Both players need the same build: update with the launcher, or use the same release. == Ty i gospodarz macie różne wersje touchHLE (gospodarz {1}, ty {2}). Potrzebna jest ta sama: zaktualizuj launcherem lub użyjcie tego samego wydania.
+You and the host use different copies of the game (host {s}, you {s}). Both players need the stock Spice Bandits HD 1.14 IPA. == Ty i gospodarz macie różne kopie gry (gospodarz {1}, ty {2}). Obaj potrzebujecie oryginalnego IPA Spice Bandits HD 1.14.
+Sorry, this host only lets in players with unedited saves (Only legit players is on). Your save was changed by the save editor or a gameplay hack, so you can't join this game. Try another host. == Ten gospodarz wpuszcza tylko niezmienione zapisy (włączono Tylko uczciwi gracze). Twój zmienił edytor lub cheat, więc nie możesz dołączyć. Spróbuj u kogoś innego.
+This game is full. == Ta gra jest pełna.
+This game has already started. Wait for the next one. == Ta gra już się zaczęła. Poczekaj na następną.
+This host does not let others watch. == Ten gospodarz nie pozwala oglądać.
+Too many people are watching this game already. == Tę grę ogląda już za dużo osób.
+stock 1.14 == oryginalna 1.14
+address not found == nie znaleziono adresu
+the other side closed the connection == druga strona zamknęła połączenie
+This replay was made by another version and can't be played. == Ta powtórka pochodzi z innej wersji i nie da się jej odtworzyć.
+This replay file is damaged. == Ten plik powtórki jest uszkodzony.
+Lost == Przegrana
+Won == Wygrana
+Not finished == Nieukończona
+This file is not a replay. == Ten plik nie jest powtórką.
+This replay can't be opened. == Nie można otworzyć tej powtórki.
+This replay is too big. == Ta powtórka jest za duża.
+Everything == Wszystko
+Tie or pipe == Krawat lub fajka
+That is not a PNG picture. == To nie jest obraz PNG.
+The picture is too big. {n} by {n} pixels is the most. == Obraz jest za duży. Najwyżej {1} na {2} pikseli.
+The picture is damaged. == Obraz jest uszkodzony.
+The picture's file is too big. 8 MB is the most. == Plik obrazu jest za duży. Najwyżej 8 MB.
+The picture has too much detail. Try a simpler one. == Obraz ma za dużo szczegółów. Spróbuj prostszego.
+Give the look a name first. == Najpierw nadaj wyglądowi nazwę.
+This look is too big to share. Use fewer or simpler pictures. == Ten wygląd jest za duży, by go udostępnić. Użyj mniej lub prostszych obrazów.
+This look is incomplete or changed. == Ten wygląd jest niepełny lub zmieniony.
+This look is too big. == Ten wygląd jest za duży.
+That is not a look file. == To nie jest plik wyglądu.
+This look is from a newer launcher. Update to use it. == Ten wygląd pochodzi z nowszego launchera. Zaktualizuj, by go użyć.
+Could not save it: {t}. == Nie można zapisać: {1}.
+{t} · {t} == {1} · {2}
+{s}, {n} health == {1}, zdrowie: {2}
+{s}, {n} health, flies == {1}, zdrowie: {2}, lata
+Level {n}, {n} XP, {s} == Poziom {1}, {2} XP, {3}
+Added "{s}" to your themes. == Dodano „{1}” do twoich motywów.
+Added "{s}" to your themes. Some text may be hard to read with it. == Dodano „{1}” do twoich motywów. Część tekstu może być z nim nieczytelna.
+{t}   Best {n} == {1}   Rekord {2}
+{s} (sold) == {1} (sprzedana)
+January {n} == Styczeń {1}
+February {n} == Luty {1}
+March {n} == Marzec {1}
+April {n} == Kwiecień {1}
+May {n} == Maj {1}
+June {n} == Czerwiec {1}
+July {n} == Lipiec {1}
+August {n} == Sierpień {1}
+September {n} == Wrzesień {1}
+October {n} == Październik {1}
+November {n} == Listopad {1}
+December {n} == Grudzień {1}
 
 [game]
 Play == Graj

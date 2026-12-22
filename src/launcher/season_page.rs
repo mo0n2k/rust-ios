@@ -567,7 +567,12 @@ impl App {
             let col = if r.me { accent() } else { text_col() };
             ui.canvas
                 .text(tx, ry + 9, 13.0, section_col(), &n.to_string(), true);
-            let name = crate::editor_page::elide(&ui.canvas, 13.5, &r.name, true, tw - 170);
+            let name = if r.me {
+                r.name.clone()
+            } else {
+                touchHLE::lang::raw(&r.name)
+            };
+            let name = crate::editor_page::elide(&ui.canvas, 13.5, &name, true, tw - 170);
             ui.canvas.text(tx + 28, ry + 9, 13.5, col, &name, true);
             let pts = r.month.points.to_string();
             let pw = ui.canvas.text_width(13.5, &pts, true);

@@ -631,7 +631,6 @@ Address == Adresas
 IP or IP:port, {s} pastes == IP arba IP:prievadas, {1} įklijuoja
 Join == Jungtis
 Type the host's address first. == Pirma įrašyk šeimininko adresą.
-Keep it in Saved servers == Laikyti prie Įrašytų serverių
 Server {n} == Serveris {1}
 Saved. Click the name to rename it. == Įrašyta. Spustelėk pavadinimą, kad pakeistum.
 That address is already saved or not valid. == Tas adresas jau įrašytas arba netinkamas.
@@ -711,7 +710,6 @@ Open {s} == Atidaryti: {1}
 Choose the game (.ipa) == Pasirink žaidimą (.ipa)
 Choose a picture == Pasirink paveikslėlį
 Choose the server files (.zip) == Pasirink serverio failus (.zip)
-Choose the server files folder == Pasirink serverio failų aplanką
 No file window is available here: type or paste the path. == Failų lango čia nėra: įrašyk arba įklijuok kelią.
 Or right-click the file and choose Copy as path, then paste here (Windows 10: hold Shift while right-clicking). == Arba dešiniu spustelėk failą, rinkis Kopijuoti kaip kelią ir įklijuok čia (Windows 10: laikyk Shift).
 Or select the file in Finder, press Option + Command + C, then paste here with Command + V. == Arba pažymėk failą Finder, spausk Option + Command + C ir įklijuok čia su Command + V.
@@ -822,7 +820,6 @@ Before you turn it on: == Prieš įjungiant:
 Your friends can see your IP address, because your PCs connect to each other. A friend code can contain your address too, if you choose to put it in; then everyone who gets the code can see it. == Draugai mato tavo IP adresą, nes kompiuteriai jungiasi tiesiogiai. Draugo kode taip pat gali būti tavo adresas, jei taip pasirinksi; tada jį matys visi, kas gaus kodą.
 While it is on, the launcher listens on port {n} (TCP, and UDP {n} to find friends at home), and your system's firewall may ask about it. The launcher never changes your firewall or router. == Kol įjungta, paleidyklė klausosi prievado {1} (TCP, ir UDP {2} draugams namuose rasti), užkarda gali apie tai paklausti. Paleidyklė niekada nekeičia užkardos ar maršrutizatoriaus.
 Only people you added are told anything about you. Strangers and people you block get no answer, though others on your network could tell that a launcher is running. == Apie tave sužino tik tavo pridėti žmonės. Nepažįstami ir užblokuoti atsakymo negauna, bet kiti tinkle gali pastebėti veikiančią paleidyklę.
-Messages are signed, so nobody can pose as a friend, but not encrypted yet: someone on the same network could see who you talk to and which game you host. == Žinutės pasirašytos, todėl niekas neapsimes draugu, bet dar nešifruotos: kažkas tame pačiame tinkle galėtų matyti, su kuo kalbi ir kokį žaidimą kuri.
 A friend can show you an invite and nothing else. Nothing starts unless you press Join. == Draugas gali tik parodyti kvietimą. Niekas neprasideda, kol nepaspaudi Jungtis.
 Turn on == Įjungti
 Pick a port from 1024 to 65535, but not 8518 or 8519. == Pasirink prievadą nuo 1024 iki 65535, bet ne 8518 ar 8519.
@@ -1076,6 +1073,506 @@ Spice is now {n}. == Prieskoniai dabar: {1}.
 Upgrade points is now {n}. == Patobulinimų taškai dabar: {1}.
 Money is now {n}. == Pinigai dabar: {1}.
 Not the stock 1.14 IPA (this is {s}). It may still run. == Ne originalus 1.14 IPA (tai {1}). Vis tiek gali veikti.
+{s}/ (open folder) == {1}/ (atverti aplanką)
+Could not read the file: {s} == Nepavyko perskaityti failo: {1}
+The file is too big. == Failas per didelis.
+Custom looks are off. Turn them on in Extras. == Savos išvaizdos išjungtos. Įjunk jas skiltyje Priedai.
+In Original mode they are always off. == Originaliame režime jos visada išjungtos.
+Colours == Spalvos
+You wear the game's own outfit. Make a new look to change its colours or add your own pictures. The game's files and your save stay as they are. == Dėvi paties žaidimo aprangą. Sukurk išvaizdą, kad pakeistum spalvas ar pridėtum savo paveikslėlių. Žaidimo failai ir išsaugojimas nesikeičia.
+Looks == Išvaizdos
+The game's own == Žaidimo
+New look == Nauja išvaizda
+Look {n} == Išvaizda {1}
+Import a look == Importuoti išvaizdą
+Now wearing "{s}" == Dabar dėvi „{1}“
+Part == Dalis
+Strength == Stiprumas
+Brightness == Ryškumas
+Paint it in one colour == Nuspalvinti viena spalva
+Back to the game's colours == Grąžinti žaidimo spalvas
+Same as everything else == Kaip visa kita
+Keep the game's colours == Palikti žaidimo spalvas
+Your own picture == Tavo paveikslėlis
+Change PNG == Keisti PNG
+Choose a PNG == Pasirinkti PNG
+Left or right == Kairėn ar dešinėn
+Up or down == Aukštyn ar žemyn
+Replaces the whole character. A 512 by 512 picture with a see-through background fits best. == Pakeičia visą veikėją. Geriausiai tinka 512 x 512 paveikslėlis permatomu fonu.
+Worn instead of the game's. A 512 by 512 picture stays where it is, others are placed for you. == Dėvima vietoj žaidimo dalies. 512 x 512 paveikslėlis lieka vietoje, kiti sudedami už tave.
+Preview == Peržiūra
+Add the game first to see your character here. == Pirma pridėk žaidimą, kad čia matytum savo veikėją.
+Share == Dalytis
+Saved as {s} == Išsaugota kaip {1}
+Really delete? == Tikrai ištrinti?
+In multiplayer others see your colours on the game's outfit. Your own pictures stay on this computer. Changes show the next time you start the game. == Žaidžiant su kitais jie mato tavo spalvas ant žaidimo aprangos. Tavo paveikslėliai lieka šiame kompiuteryje. Pakeitimai matysis kitą kartą paleidus žaidimą.
+There are too many files with that name. == Per daug failų tokiu pavadinimu.
+Could not delete it: {t} == Nepavyko ištrinti: {1}
+Private id, {s}, read only. == Privatus ID, {1}, tik skaityti.
+Stored as {s}. == Išsaugota kaip {1}.
+Record replays == Įrašyti pakartojimus
+Watch your levels again on the Replays page. == Peržiūrėk savo lygius puslapyje Pakartojimai.
+Show damage numbers over enemies == Rodyti žalą virš priešų
+Show what each tower has done == Rodyti, ką nuveikė kiekvienas bokštas
+Select a tower for its damage and kills. Pause for all towers. == Pasirink bokštą ir matysi jo žalą bei nukautus. Pauzėje matysi visus.
+Endless mode == Begalinis režimas
+Single player. After you win, waves keep coming until you lose. == Vienam žaidėjui. Laimėjus bangos eina, kol pralaimėsi.
+Online workshop catalogue == Dirbtuvių katalogas internete
+Off: nothing is downloaded for the Workshop page. == Išjungta: puslapiui Dirbtuvės niekas nesiunčiama.
+Controls == Valdymas
+Play with a controller == Žaisti su pulteliu
+Works here too. The buttons are on the Help page. == Veikia ir čia. Mygtukai aprašyti puslapyje Žinynas.
+Controller cursor speed == Pultelio žymeklio greitis
+Slow == Lėtas
+Fast == Greitas
+Very fast == Labai greitas
+Vibrate when your base is hit == Vibruoti, kai pataikoma į bazę
+Let friends watch == Leisti draugams stebėti
+They can look at games you host, but not play. == Jie gali matyti tavo kuriamus žaidimus, bet ne žaisti.
+Accessibility == Prieinamumas
+Game colours == Žaidimo spalvos
+Easier to tell apart if you are colour blind. == Lengviau atskiriamos neskiriantiems spalvų.
+Deuteranopia == Deuteranopija
+Protanopia == Protanopija
+Tritanopia == Tritanopija
+Overlay text == Tekstas virš žaidimo
+The text the launcher adds on top of the game. == Tekstas, kurį paleidyklė prideda virš žaidimo.
+Large == Didelis
+Extra large == Labai didelis
+Mouse cursor == Pelės žymeklis
+In the game and here. == Žaidime ir čia.
+High contrast launcher == Didelio kontrasto paleidyklė
+Stronger text and lines. == Ryškesnis tekstas ir linijos.
+Less motion == Mažiau judesio
+No launcher animations, and bases don't shake when hit. == Paleidyklė be animacijų, o bazės nedreba nuo smūgių.
+Cosmetics and seasons == Kosmetika ir sezonai
+Custom looks == Savos išvaizdos
+Yours, and the colours of others in multiplayer == Tavo ir kitų žaidėjų spalvos žaidžiant kartu
+Ranked seasons == Reitingo sezonai
+A monthly ladder with your friends == Mėnesio lentelė su draugais
+Season pass == Sezono bilietas
+Free rewards for playing == Nemokami prizai už žaidimą
+Workshop: themes and shared files == Dirbtuvės: temos ir bendrinami failai
+Invite links == Kvietimo nuorodos
+Replays == Pakartojimai
+Sync saves between computers == Sinchronizuoti išsaugojimus tarp kompiuterių
+Custom levels == Savi lygiai
+Cosmetics == Kosmetika
+Season == Sezonas
+Custom levels never change your story progress, medals or XP. == Savi lygiai niekada nekeičia pažangos, medalių ar XP.
+Open == Laisva
+No towers == Be bokštų
+Entrance == Įėjimas
+Base == Bazė
+Erase == Trinti
+Obstacles stop enemies and towers. New ones show as palm trees in the game. == Kliūtys sustabdo priešus ir bokštus. Naujos žaidime atrodo kaip palmės.
+Enemies walk here and towers can stand here. == Čia eina priešai ir gali stovėti bokštai.
+Enemies walk here, but no towers. == Čia eina priešai, bet bokštų statyti negalima.
+Where enemies come in. They take the shortest way to a base. == Iš čia ateina priešai. Jie eina trumpiausiu keliu į bazę.
+What the player defends. Click a base to change it. == Ką gina žaidėjas. Spustelėk bazę, kad ją pakeistum.
+Click to take something away. A right click always does this. == Spustelėk, kad ką nors pašalintum. Dešinysis klavišas visada tai daro.
+That is the most hexes a level can change. == Daugiau laukelių lygis pakeisti negali.
+There is a base on this hex. == Šiame laukelyje yra bazė.
+A level can have at most 8 entrances. == Lygis gali turėti daugiausia 8 įėjimus.
+There is an entrance on this hex. == Šiame laukelyje yra įėjimas.
+A level can have at most 8 bases. == Lygis gali turėti daugiausia 8 bazes.
+Added {s}. == Pridėta: {1}.
+Add Spice Bandits on the Library page first. == Pirma pridėk Spice Bandits puslapyje Biblioteka.
+New level == Naujas lygis
+Open folder == Atverti aplanką
+Unknown map == Nežinomas žemėlapis
+No levels yet. Make a new one, or drop a level file on this window. == Lygių dar nėra. Sukurk naują arba numesk lygio failą ant šio lango.
+New name, then Enter == Naujas pavadinimas, tada Enter
+Delete this level? This can't be undone. == Ištrinti šį lygį? To atšaukti nepavyks.
+Deleted {s}. == Ištrinta: {1}.
+Edit == Redaguoti
+To share it, send the file {s} from the levels folder. == Kad pasidalytum, nusiųsk failą {1} iš lygių aplanko.
+Your game has no maps to build on. == Tavo žaidimas neturi žemėlapių statybai.
+Choose a map to build on == Pasirink žemėlapį statybai
+Use this map == Naudoti šį žemėlapį
+This map can't be read. == Šio žemėlapio nepavyksta perskaityti.
+Save your changes to this level? == Išsaugoti šio lygio pakeitimus?
+Discard == Atmesti
+Go back == Grįžti
+Redo == Grąžinti
+Saved the level. == Lygis išsaugotas.
+Map == Žemėlapis
+Waves == Bangos
+Ready to play == Galima žaisti
+And {s} more. == Ir dar {1}.
+Base {n} == Bazė {1}
+Health == Sveikata
+Look {n} of {n} == Išvaizda {1} iš {2}
+Wave {n} == Banga {1}
+Up == Aukštyn
+Down == Žemyn
+Add a wave to start. == Pridėk bangą, kad pradėtum.
+{n} s apart == kas {1} s
+Gap == Tarpas
+All entrances == Visi įėjimai
+Entrance {n} == Įėjimas {1}
+Click an enemy below to add it. == Spustelėk priešą apačioje, kad jį pridėtum.
+{n} of {n} places used. Click an enemy to add it. == Užimta vietų: {1} iš {2}. Spustelėk priešą, kad jį pridėtum.
+A gap: nobody comes for a moment. == Tarpas: kurį laiką niekas neateina.
+Enemy {n} == Priešas {1}
+Starting money == Pradiniai pinigai
+Seconds between waves == Sekundės tarp bangų
+Enemy health == Priešų sveikata
+Players use the towers they own. The game's levels have no list of allowed towers, so a level can't choose them. Items used in a custom level are used up, as in any level. == Žaidėjai naudoja savo turimus bokštus. Žaidimo lygiai neturi leidžiamų bokštų sąrašo, todėl lygis jų parinkti negali. Savame lygyje panaudoti daiktai sunaudojami kaip visur.
+Original mode is on. Turn it off in Settings to play custom levels. == Įjungtas originalus režimas. Išjunk jį Nustatymuose, kad žaistum savus lygius.
+Turn on Offline fix on the Debug page to play custom levels. == Įjunk veikimą be interneto puslapyje Derinimas, kad žaistum savus lygius.
+Starting {s}. It opens by itself after loading. == Paleidžiama: {1}. Įkėlus atsidarys savaime.
+The level file can't be opened. == Lygio failo nepavyksta atverti.
+The level file can't be read. == Lygio failo nepavyksta perskaityti.
+Could not save the level: {s} == Nepavyko išsaugoti lygio: {1}
+Could not make the levels folder: {s} == Nepavyko sukurti lygių aplanko: {1}
+The game file can't be read. == Žaidimo failo nepavyksta perskaityti.
+Map {n} == Žemėlapis {1}
+The files of this map are missing. Get them on the Server files page. == Trūksta šio žemėlapio failų. Gauk juos puslapyje Serverio failai.
+This is not a working invite link. Ask for it again. == Ši kvietimo nuoroda neveikia. Paprašyk naujos.
+Use an IP or a name, like 203.0.113.7 or 203.0.113.7:8518 == Naudok IP arba vardą, pvz., 203.0.113.7 arba 203.0.113.7:8518
+This address is too long. == Šis adresas per ilgas.
+Nobody can join at this address. == Šiuo adresu niekas negali prisijungti.
+Could not save this: {t}. == Nepavyko išsaugoti: {1}.
+Could not find the launcher: {s}. == Nepavyko rasti paleidyklės: {1}.
+Windows did not allow it (error {n}). == Windows to neleido (klaida {1}).
+Only the app from the download can open links. == Nuorodas gali atverti tik parsisiųsta programa.
+Move the launcher to a folder with a simpler name first. == Pirma perkelk paleidyklę į aplanką paprastesniu pavadinimu.
+There is no home folder. == Nėra namų aplanko.
+Could not write {s}: {s}. == Nepavyko įrašyti {1}: {2}.
+Could not remove {s}: {s}. == Nepavyko pašalinti {1}: {2}.
+Your desktop did not accept it (xdg-mime is needed). == Tavo darbalaukis to nepriėmė (reikia xdg-mime).
+Invite with a link == Pakviesti nuoroda
+Your address == Tavo adresas
+IP or name == IP arba vardas
+Type your address first == Pirma įvesk savo adresą
+Copied. Send it to the people you want to play with. == Nukopijuota. Nusiųsk tiems, su kuriais nori žaisti.
+This link works on your home network. To invite someone over the Internet, type your public IP or name. == Ši nuoroda veikia namų tinkle. Kad pakviestum internetu, įvesk savo viešą IP arba vardą.
+Over the Internet, your router must forward TCP port {n} to this PC, the same as for hosting without a link. == Internetu maršrutizatorius turi persiųsti TCP prievadą {1} į šį kompiuterį, kaip ir kuriant be nuorodos.
+Host a game on the Multiplayer page first. The link works while your game is open. == Pirma sukurk žaidimą puslapyje Kelių žaidėjų. Nuoroda veikia, kol žaidimas atidarytas.
+Everyone who gets the link can see the address in it. == Visi gavę nuorodą gali matyti joje esantį adresą.
+Join with a link == Prisijungti nuoroda
+rust-ios://join/..., {s} pastes == rust-ios://join/..., {1} įklijuoja
+Click to join == Spustelėk ir prisijunk
+Open invite links with this launcher == Atverti kvietimo nuorodas šia paleidykle
+With this on, clicking an invite link opens the launcher and asks if you want to join. With it off, links do nothing. == Įjungus, spustelėta kvietimo nuoroda atveria paleidyklę ir klausia, ar nori prisijungti. Išjungus, nuorodos nieko nedaro.
+With this on, clicking an invite link opens the launcher and asks if you want to join. It is set for your account only, and turning it off removes it again. Turn it off before you delete the launcher. == Įjungus, spustelėta kvietimo nuoroda atveria paleidyklę ir klausia, ar nori prisijungti. Galioja tik tavo paskyrai, o išjungus pašalinama. Išjunk prieš trindamas paleidyklę.
+You are always asked first. A link never starts a game by itself. == Visada pirma klausiama. Nuoroda niekada pati nepaleidžia žaidimo.
+Join this game? == Prisijungti prie šio žaidimo?
+Close your game first. == Pirma uždaryk savo žaidimą.
+This comes from an invite link. Only join people you know: they will see your IP address. == Tai iš kvietimo nuorodos. Junkis tik prie pažįstamų: jie matys tavo IP adresą.
+Colours and clothes for your character == Spalvos ir drabužiai tavo veikėjui
+Ranked and rewards, new every month == Reitingas ir prizai, kas mėnesį nauji
+Send a link to your game, or join with one == Nusiųsk nuorodą į savo žaidimą arba prisijunk ja
+Workshop == Dirbtuvės
+Themes and files made by players == Žaidėjų sukurtos temos ir failai
+Watch your levels again == Vėl pažiūrėk savo lygius
+Save sync == Išsaugojimų sinchronizavimas
+The same save on each of your computers == Tas pats išsaugojimas visuose tavo kompiuteriuose
+Build your own and play them == Kurk savus ir žaisk
+Opening the game to watch... == Atveriamas stebimas žaidimas...
+Only watch, or keep it == Tik stebėti ar pasilikti
+Watch == Stebėti
+Invite link == Kvietimo nuoroda
+Choose a custom level == Pasirink savą lygį
+Choose a workshop file == Pasirink dirbtuvių failą
+Choose the folder for your saves == Pasirink aplanką išsaugojimams
+Choose a folder == Pasirink aplanką
+Choose a look (.spicelook) == Pasirink išvaizdą (.spicelook)
+Workshop files == Dirbtuvių failai
+Custom levels (*.spicelevel) == Savi lygiai (*.spicelevel)
+Looks (*.spicelook) == Išvaizdos (*.spicelook)
+The list is full ({n} friends). == Sąrašas pilnas (draugų: {1}).
+{s} is damaged. Delete it to start with a new code. == Failas {1} sugadintas. Ištrink jį, kad pradėtum su nauju kodu.
+Could not read {s}: {s}. == Nepavyko perskaityti {1}: {2}.
+wrong size == netinkamas dydis
+What friends' launchers tell each other is encrypted. Others on your network can see that two PCs connect, but not who you talk to or what you host. The game itself isn't encrypted once you play. == Draugų paleidyklių ryšys šifruojamas. Kiti tavo tinkle mato, kad du kompiuteriai jungiasi, bet ne su kuo kalbi ar ką kuri. Pats žaidimas nešifruojamas.
+Unknown level == Nežinomas lygis
+{n} players == Žaidėjų: {1}
+Recording == Įrašymas
+Record the levels I play == Įrašyti lygius, kuriuos žaidžiu
+Nothing yet. Levels you play from now on show up here. == Dar nieko nėra. Čia atsiras lygiai, kuriuos žaisi nuo šiol.
+Nothing yet. Turn recording on, then play a level. == Dar nieko nėra. Įjunk įrašymą ir sužaisk lygį.
+Can't be played == Negalima paleisti
+Delete it? == Ištrinti?
+The oldest replays are deleted when they take more than 200 MB. == Seniausi pakartojimai trinami, kai užima daugiau nei 200 MB.
+Replay deleted. == Pakartojimas ištrintas.
+Could not delete the replay: {s} == Nepavyko ištrinti pakartojimo: {1}
+Opening the replay... == Atveriamas pakartojimas...
+Before taking a synced save == Prieš paimant sinchronizuotą išsaugojimą
+Not kept: from your other computer == Nepasiliktas: iš kito tavo kompiuterio
+Platinum == Platina
+Legend == Legenda
+{t}, level {n} == {1}, {2} lygis
+{t} last season == {1} praėjusį sezoną
+{t}, {s} of {n} last season == {1}, {2} iš {3} praėjusį sezoną
+Seasons and the season pass are off. Turn them on in Extras. == Sezonai ir sezono bilietas išjungti. Įjunk juos skiltyje Priedai.
+Ranked == Reitingas
+Last day == Paskutinė diena
+{n} days left == Liko dienų: {1}
+{n} points == Taškų: {1}
+{n} points to {t} == Taškų trūksta: {1} iki {2}
+The highest tier == Aukščiausias rangas
+This save is marked as modified, so its games don't count. == Šis išsaugojimas pažymėtas kaip pakeistas, todėl jo žaidimai nesiskaito.
+The season file was changed. It starts again with your next game. == Sezono failas buvo pakeistas. Jis prasidės iš naujo su kitu žaidimu.
+{n} won, {n} lost == Laimėta: {1}, pralaimėta: {2}
+Multiplayer only: {n} points for a win, {n} off for a loss. == Tik žaidžiant su kitais: {1} taškų už pergalę, minus {2} už pralaimėjimą.
+You and your friends == Tu ir draugai
+Nobody has played this month. Win a multiplayer game to get on the board. Friends show up once your launchers have been connected. == Šį mėnesį dar niekas nežaidė. Laimėk žaidimą su kitais, kad patektum į lentelę. Draugai atsiras, kai jūsų paleidyklės susijungs.
+Earlier == Anksčiau
+Level {n} of {n} == Lygis {1} iš {2}
+All done == Viskas atlikta
+{n} XP to the next level == Iki kito lygio: {1} XP
+This season is over. You keep what you earned. == Šis sezonas baigėsi. Ką pelnei, lieka tau.
+Ring == Žiedas
+Badge == Ženklelis
+Click something you earned to wear it. Rings and badges go on your profile, colours become a look on the Cosmetics page. == Spustelėk pelnytą daiktą, kad jį dėvėtum. Žiedai ir ženkleliai rodomi profilyje, o spalvos tampa išvaizda puslapyje Kosmetika.
+Free, always. {n} XP for a wave, {n} for a win, plus the XP the game gives you. == Visada nemokamai. {1} XP už bangą, {2} už pergalę ir dar žaidimo duodami XP.
+This is not a shared save file. == Tai ne bendrinamo išsaugojimo failas.
+This file is too big for a save. == Šis failas per didelis išsaugojimui.
+This save needs a newer launcher. Update first. == Šiam išsaugojimui reikia naujesnės paleidyklės. Pirma atnaujink.
+This save has no name. == Šis išsaugojimas neturi pavadinimo.
+Something in this save file is out of place. == Šiame išsaugojimo faile kažkas ne vietoje.
+This save can't be shared. == Šiuo išsaugojimu dalytis negalima.
+Could not read your save: {t} == Nepavyko perskaityti išsaugojimo: {1}
+Your save is too large to sync. == Tavo išsaugojimas per didelis sinchronizuoti.
+The save has a file name that is not allowed. == Išsaugojime yra neleistinas failo pavadinimas.
+The save from the folder was not written correctly. == Išsaugojimas iš aplanko įrašytas netinkamai.
+A save in the folder has not arrived completely. Check that your sync app is running, then try again. == Išsaugojimas aplanke dar nevisas. Patikrink, ar veikia sinchronizavimo programa, ir bandyk dar kartą.
+The sync folder was not found. == Sinchronizavimo aplankas nerastas.
+Could not read the sync folder: {s} == Nepavyko perskaityti sinchronizavimo aplanko: {1}
+another computer == kitas kompiuteris
+Could not write to the sync folder: {s} == Nepavyko įrašyti į sinchronizavimo aplanką: {1}
+The sync folder did not keep the save correctly. == Sinchronizavimo aplankas netinkamai išlaikė išsaugojimą.
+Could not save the sync settings. == Nepavyko išsaugoti sinchronizavimo nustatymų.
+This computer == Šis kompiuteris
+Sync == Sinchronizuoti
+The game is already open. == Žaidimas jau atidarytas.
+Could not read the sync folder. == Nepavyko perskaityti sinchronizavimo aplanko.
+Your save is up to date in the folder. == Tavo išsaugojimas aplanke yra naujausias.
+Your save is not in the sync folder yet. {t} == Tavo išsaugojimo dar nėra sinchronizavimo aplanke. {1}
+The game seems to be open on {s}. Close it there first, and give the folder a moment to sync. == Atrodo, žaidimas atidarytas čia: {1}. Pirma uždaryk jį ten ir leisk aplankui susisinchronizuoti.
+There is no save to sync yet. == Dar nėra ką sinchronizuoti.
+The saves could not be put in order. == Nepavyko surikiuoti išsaugojimų.
+Took your save from {s}. == Išsaugojimas paimtas iš: {1}.
+This takes long. Your sync app may still be downloading your save. == Tai užtrunka. Galbūt sinchronizavimo programa jį dar siunčiasi.
+The game starts in a moment. == Žaidimas tuoj prasidės.
+Looking for a newer save == Ieškoma naujesnio išsaugojimo
+Your save was not synced == Išsaugojimas nesinchronizuotas
+Sync my save == Sinchronizuoti mano išsaugojimą
+Choose a folder first. == Pirma pasirink aplanką.
+Choose a folder... == Pasirinkti aplanką...
+Found on this computer == Rasta šiame kompiuteryje
+Choose the same synced folder on each computer, such as one in OneDrive, iCloud Drive or Dropbox. == Kiekviename kompiuteryje pasirink tą patį sinchronizuojamą aplanką, pvz., OneDrive, iCloud Drive ar Dropbox.
+A newer save is taken from the folder before the game starts, and yours is put there after it closes. == Prieš žaidimą iš aplanko paimamas naujesnis išsaugojimas, o uždarius ten padedamas tavo.
+Only the save you are playing is synced. Give it the same name on each computer. == Sinchronizuojamas tik žaidžiamas išsaugojimas. Kiekviename kompiuteryje pavadink jį vienodai.
+Folder, from {s} == Aplankas, iš: {1}
+No save yet == Išsaugojimo dar nėra
+Level {n}, {n} XP == Lygis {1}, {2} XP
+Sync now == Sinchronizuoti dabar
+Looking at the folder... == Žiūrima į aplanką...
+Your save is synced when the game closes. == Išsaugojimas sinchronizuojamas uždarius žaidimą.
+Play anyway == Vis tiek žaisti
+Which save do you want to keep? == Kurį išsaugojimą nori pasilikti?
+They are not the same. The other one goes to your backups. == Jie skiriasi. Kitas keliaus į atsargines kopijas.
+From {s} == Iš: {1}
+{n} XP == {1} XP
+Played {s} == Žaista {1}
+Keep this one == Pasilikti šį
+Harbour == Uostas
+Lagoon == Lagūna
+Midnight == Vidurnaktis
+Slate == Skalūnas
+Copper == Varis
+Moss == Samanos
+Plum == Slyva
+Cherry == Vyšnia
+Mint == Mėta
+Dusk == Sutemos
+Sandstone == Smiltainis
+Arctic == Arktis
+Paper == Popierius
+This is not a launcher theme file. == Tai ne paleidyklės temos failas.
+This file is too big for a theme. == Šis failas per didelis temai.
+This theme needs a newer launcher. Update first. == Šiai temai reikia naujesnės paleidyklės. Pirma atnaujink.
+This theme has no name. == Ši tema neturi pavadinimo.
+The "{s}" colour in this theme is wrong. == Spalva „{1}“ šioje temoje netinkama.
+Could not save the theme: {t} == Nepavyko išsaugoti temos: {1}
+Could not remove the theme: {s} == Nepavyko pašalinti temos: {1}
+This file is too big. == Šis failas per didelis.
+Theme == Tema
+Themes == Temos
+My colours == Mano spalvos
+This is someone else's progress. It becomes a new save of its own, marked as modified, so it can't join legit-only multiplayer rooms. Your own saves are not changed, and you keep playing on the one you are on. == Tai kito žmogaus pažanga. Ji taps atskiru nauju išsaugojimu, pažymėtu kaip pakeistas, todėl neįeis į kambarius tik sąžiningiems. Tavo išsaugojimai nesikeičia, ir toliau žaidi dabartinį.
+My save == Mano išsaugojimas
+The file is not the one in the catalogue, so it was not used. == Failas ne toks kaip kataloge, todėl nepanaudotas.
+Made the save "{s}". Switch to it at the bottom left. == Sukurtas išsaugojimas „{1}“. Persijunk į jį apačioje kairėje.
+Shared == Bendrinama
+Text is hard to read with these colours. Change them a little first. == Su šiomis spalvomis tekstą sunku skaityti. Pirma jas šiek tiek pakeisk.
+Workshop: {s} == Dirbtuvės: {1}
+Using {t}. == Naudojama: {1}.
+Removed the theme. == Tema pašalinta.
+The Workshop can't use this kind of file. == Dirbtuvės negali naudoti tokio failo.
+Could not download it. Check your connection and try again. == Nepavyko parsisiųsti. Patikrink ryšį ir bandyk dar kartą.
+The download stopped. == Siuntimas sustojo.
+Community == Bendruomenė
+Import file == Importuoti failą
+Trying {t}. It is not saved until you press Use. == Bandoma: {1}. Neišsaugoma, kol nepaspausi Naudoti.
+Use == Naudoti
+Add the {t} "{s}"? == Pridėti: {1} „{2}“?
+Name for your colours == Tavo spalvų pavadinimas
+Save my colours == Išsaugoti mano spalvas
+Back to last theme == Grįžti prie ankstesnės temos
+the theme from before == ankstesnė tema
+Type a name for your colours first. == Pirma įvesk savo spalvų pavadinimą.
+Saved "{s}". Open folder shows its file. == Išsaugota „{1}“. Atverti aplanką parodys failą.
+Your themes == Tavo temos
+Built in == Įtaisytos
+The online catalogue is off, so nothing is downloaded. == Internetinis katalogas išjungtas, todėl niekas nesiunčiama.
+Open Extras == Atverti Priedus
+Search == Ieškoti
+The catalogue could not be loaded. This is the last copy. == Nepavyko įkelti katalogo. Čia paskutinė kopija.
+Loading the catalogue... == Įkeliamas katalogas...
+Nothing to show yet. These themes are built in. == Dar nieko nėra. Šios temos įtaisytos.
+Nothing found. == Nieko nerasta.
+{t} by {s} == {1}, autorius {2}
+Downloading... == Siunčiama...
+Removed "{s}". == Pašalinta „{1}“.
+What to share == Kuo dalytis
+e.g. Deep sea == pvz., Jūros gelmė
+Nickname to show == Rodomas slapyvardis
+Not your real name == Ne tavo tikras vardas
+Short description == Trumpas aprašymas
+One line about it == Viena eilutė apie tai
+Only make the file == Tik sukurti failą
+How it works == Kaip tai veikia
+1. Share makes a .zip with your file, shows it in its folder and opens a page on GitHub with the form filled in. You need a GitHub account. == 1. Dalytis sukuria .zip su tavo failu, parodo jį aplanke ir atveria GitHub puslapį su užpildyta forma. Reikia GitHub paskyros.
+2. Drag the .zip into the File box on that page, then press Create. == 2. Nutempk .zip į to puslapio laukelį File ir spausk Create.
+3. We look at it, and add it to the catalogue if it fits. == 3. Peržiūrėsime ir įdėsime į katalogą, jei tiks.
+Nothing is sent by itself. The page is public: everyone can see your GitHub name, the nickname and the file. == Niekas nesiunčiama savaime. Puslapis viešas: visi mato tavo GitHub vardą, slapyvardį ir failą.
+A shared save holds progress only. Your player name and IDs are left out. == Bendrinamame išsaugojime yra tik pažanga. Žaidėjo vardas ir ID neįtraukiami.
+Type a name first. == Pirma įvesk pavadinimą.
+Type the nickname to show first. == Pirma įvesk rodomą slapyvardį.
+Could not write the file: {s} == Nepavyko įrašyti failo: {1}
+Made {s}. You can send it to a friend. == Sukurta: {1}. Gali nusiųsti draugui.
+Could not make the .zip. == Nepavyko sukurti .zip.
+Made {s}. Drag it into the File box on GitHub. == Sukurta: {1}. Nutempk į GitHub laukelį File.
+In use == Naudojama
+Trying it == Bandoma
+by {s} == autorius {1}
+Level won and saved. More waves are coming == Lygis laimėtas ir išsaugotas. Ateina daugiau bangų
+Endless: reached wave {n} == Begalinis: pasiekta banga {1}
+Endless wave {n} == Begalinė banga {1}
+{n} damage   {n} kills == Žala: {1}   Nukauta: {2}
+{n} more == Dar {1}
+Mines and magic == Minos ir magija
+Tower == Bokštas
+Damage per second == Žala per sekundę
+Total damage == Visa žala
+Kills == Nukauta
+Boss == Bosas
+No type == Be tipo
+This level file is too big. == Šis lygio failas per didelis.
+This is not a level file. == Tai ne lygio failas.
+This level was made with a newer launcher. Update yours to open it. == Šis lygis sukurtas naujesne paleidykle. Atnaujink savąją, kad jį atvertum.
+This level file has an unknown version. == Šio lygio failo versija nežinoma.
+The level's name can't be used. == Tokio lygio pavadinimo naudoti negalima.
+A wave has more than {n} enemies. == Bangoje daugiau nei {1} priešų.
+This level file is damaged. == Šis lygio failas sugadintas.
+Something is outside the map. == Kažkas yra už žemėlapio ribų.
+Add an entrance for the enemies. == Pridėk įėjimą priešams.
+Add a base to defend. == Pridėk bazę, kurią reikės ginti.
+Two entrances or bases are on the same hex. == Du įėjimai arba bazės yra tame pačiame laukelyje.
+A base is too close to the edge of the map. == Bazė per arti žemėlapio krašto.
+Entrance {n} is on a blocked hex. == Įėjimas {1} yra užblokuotame laukelyje.
+Enemies from entrance {n} can't reach a base. == Priešai iš įėjimo {1} nepasiekia jokios bazės.
+Add a wave. == Pridėk bangą.
+There can be at most {n} waves. == Bangų gali būti daugiausia {1}.
+Wave {n} has no enemies. == Bangoje {1} nėra priešų.
+Wave {n} is too long: {n} of at most {n}. == Banga {1} per ilga: {2}, o gali būti {3}.
+Wave {n} uses an entrance that is gone. == Banga {1} naudoja įėjimą, kurio nebėra.
+Watching a replay at {n}x. Click here to change the speed. == Pakartojimas {1}x greičiu. Spustelėk čia, kad jį pakeistum.
+Watching == Stebima
+You will watch this game when it starts. == Matysi šį žaidimą, kai jis prasidės.
+Getting ready to watch. This takes about a minute. == Ruošiamasi stebėti. Tai trunka apie minutę.
+You don't have the files for this level. Get them on the launcher's Server files page. == Neturi šio lygio failų. Gauk juos paleidyklės puslapyje Serverio failai.
+Can't host: port {n} is already in use. Close the other game or program using it, or pick another port in the launcher. == Negalima kurti: prievadas {1} jau naudojamas. Uždaryk kitą jį naudojantį žaidimą ar programą arba paleidyklėje pasirink kitą prievadą.
+Can't host on port {n}: {s} == Negalima kurti prievade {1}: {2}
+this level takes fewer players == šiame lygyje telpa mažiau žaidėjų
+The replay is over. == Pakartojimas baigėsi.
+{s} could not join: {t} == {1} negali prisijungti: {2}
+their save is edited and Only legit players is on. == jo išsaugojimas pakeistas, o Tik sąžiningi žaidėjai įjungta.
+Joined {s} == Prisijungta: {1}
+the host == šeimininkas
+The host refused the connection. == Šeimininkas atmetė ryšį.
+The game is over. == Žaidimas baigėsi.
+The host closed the game. == Šeimininkas uždarė žaidimą.
+Could not reach the host at {s}:{s} ({s}). Check the address, that the host is hosting, and that their port is open. The launcher's "It's not working" button can help. == Nepavyko pasiekti šeimininko {1}:{2} ({3}). Patikrink adresą, ar šeimininkas sukūrė žaidimą ir ar jo prievadas atviras. Gali padėti paleidyklės mygtukas „Neveikia“.
+Lost the connection to the host. == Ryšys su šeimininku nutrūko.
+Lost the connection to the host. Reconnecting... == Ryšys su šeimininku nutrūko. Jungiamasi iš naujo...
+Connecting == Jungiamasi
+Connected == Prisijungta
+Hosting ({n} players) == Žaidimas sukurtas (žaidėjų: {1})
+Reconnecting ({n}) == Jungiamasi iš naujo ({1})
+Disconnected == Atsijungta
+This level could not be opened. == Šio lygio nepavyko atverti.
+Single player == Vienas žaidėjas
+{s} joined. == {1} prisijungė.
+{s} left the game. == {1} paliko žaidimą.
+The host's multiplayer version is {s} and yours is {s}. {s} needs to update: both players need the same touchHLE build. == Šeimininko versija yra {1}, o tavo {2}. Atnaujinti turi: {3}. Abiem žaidėjams reikia tos pačios touchHLE versijos.
+The host == Šeimininkas
+You and the host run different touchHLE builds (host {s}, you {s}). Both players need the same build: update with the launcher, or use the same release. == Tavo ir šeimininko touchHLE versijos skiriasi (šeimininko {1}, tavo {2}). Reikia tos pačios: atnaujink paleidykle arba naudokite tą pačią versiją.
+You and the host use different copies of the game (host {s}, you {s}). Both players need the stock Spice Bandits HD 1.14 IPA. == Tavo ir šeimininko žaidimo kopijos skiriasi (šeimininko {1}, tavo {2}). Abiem reikia originalaus Spice Bandits HD 1.14 IPA.
+Sorry, this host only lets in players with unedited saves (Only legit players is on). Your save was changed by the save editor or a gameplay hack, so you can't join this game. Try another host. == Šis šeimininkas priima tik nepakeistus išsaugojimus (Tik sąžiningi žaidėjai įjungta). Tavąjį pakeitė redaktorius ar sukčiavimas, todėl prisijungti negali. Pabandyk kitur.
+This game is full. == Šis žaidimas pilnas.
+This game has already started. Wait for the next one. == Šis žaidimas jau prasidėjo. Palauk kito.
+This host does not let others watch. == Šis šeimininkas neleidžia stebėti.
+Too many people are watching this game already. == Šį žaidimą jau stebi per daug žmonių.
+stock 1.14 == originali 1.14
+address not found == adresas nerastas
+the other side closed the connection == kita pusė uždarė ryšį
+This replay was made by another version and can't be played. == Šis pakartojimas sukurtas kita versija, todėl jo paleisti negalima.
+This replay file is damaged. == Šis pakartojimo failas sugadintas.
+Lost == Pralaimėta
+Won == Laimėta
+Not finished == Nebaigta
+This file is not a replay. == Šis failas nėra pakartojimas.
+This replay can't be opened. == Šio pakartojimo nepavyksta atverti.
+This replay is too big. == Šis pakartojimas per didelis.
+Everything == Viskas
+Tie or pipe == Kaklaraištis ar pypkė
+That is not a PNG picture. == Tai ne PNG paveikslėlis.
+The picture is too big. {n} by {n} pixels is the most. == Paveikslėlis per didelis. Daugiausia {1} x {2} pikselių.
+The picture is damaged. == Paveikslėlis sugadintas.
+The picture's file is too big. 8 MB is the most. == Paveikslėlio failas per didelis. Daugiausia 8 MB.
+The picture has too much detail. Try a simpler one. == Paveikslėlis per daug detalus. Pabandyk paprastesnį.
+Give the look a name first. == Pirma pavadink išvaizdą.
+This look is too big to share. Use fewer or simpler pictures. == Ši išvaizda per didelė dalytis. Naudok mažiau ar paprastesnių paveikslėlių.
+This look is incomplete or changed. == Ši išvaizda nepilna arba pakeista.
+This look is too big. == Ši išvaizda per didelė.
+That is not a look file. == Tai ne išvaizdos failas.
+This look is from a newer launcher. Update to use it. == Ši išvaizda iš naujesnės paleidyklės. Atnaujink, kad ją naudotum.
+Could not save it: {t}. == Nepavyko išsaugoti: {1}.
+{t} · {t} == {1} · {2}
+{s}, {n} health == {1}, sveikata {2}
+{s}, {n} health, flies == {1}, sveikata {2}, skraido
+Level {n}, {n} XP, {s} == Lygis {1}, {2} XP, {3}
+Added "{s}" to your themes. == „{1}“ pridėta prie tavo temų.
+Added "{s}" to your themes. Some text may be hard to read with it. == „{1}“ pridėta prie tavo temų. Su ja kai kurį tekstą gali būti sunku skaityti.
+{t}   Best {n} == {1}   Rekordas {2}
+{s} (sold) == {1} (parduotas)
+January {n} == {1} m. sausis
+February {n} == {1} m. vasaris
+March {n} == {1} m. kovas
+April {n} == {1} m. balandis
+May {n} == {1} m. gegužė
+June {n} == {1} m. birželis
+July {n} == {1} m. liepa
+August {n} == {1} m. rugpjūtis
+September {n} == {1} m. rugsėjis
+October {n} == {1} m. spalis
+November {n} == {1} m. lapkritis
+December {n} == {1} m. gruodis
 
 [game]
 Play == Žaisti

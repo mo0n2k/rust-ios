@@ -133,10 +133,12 @@ pub(crate) fn elide(c: &Canvas, size: f32, s: &str, bold: bool, max: i32) -> Str
     if c.text_width(size, s, bold) <= max {
         return s.to_string();
     }
-    let mut t: Vec<char> = s.chars().collect();
+    // Cut the translation, as the cut English has none.
+    let mut t: Vec<char> = touchHLE::lang::tr(s).chars().collect();
     while !t.is_empty() {
         t.pop();
-        let cand: String = t.iter().collect::<String>().trim_end().to_string() + "...";
+        let cut = t.iter().collect::<String>();
+        let cand = touchHLE::lang::raw(&format!("{}...", cut.trim_end()));
         if c.text_width(size, &cand, bold) <= max {
             return cand;
         }

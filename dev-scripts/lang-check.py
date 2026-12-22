@@ -24,7 +24,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 LANG = ROOT / "res" / "lang"
 # Files outside the launcher whose text is translated too.
-GAME = ["src/perf_overlay/waves.rs", "src/save_status.rs", "src/quit_prompt.rs"]
+GAME = ["src/perf_overlay/waves.rs", "src/perf_overlay/combat/endless.rs", "src/perf_overlay/combat/towers.rs", "src/save_status.rs", "src/quit_prompt.rs", "src/custom_levels.rs", "src/custom_play.rs", "src/season.rs", "src/p2p/watch.rs", "src/p2p/game.rs", "src/p2p/room.rs", "src/p2p/proto.rs", "src/p2p/net.rs", "src/p2p/replay.rs", "src/looks.rs"]
 # Crash reports are for the developers, and stay English.
 SKIP = ["src/launcher/crash/"]
 
@@ -61,7 +61,8 @@ def shape(s):
 
 def shown(s):
     """Whether a literal reads like text for the player."""
-    if not re.search(r"[A-Za-z]{2}", re.sub(r"\{[^{}]*\}", "", s)) or s.startswith("http"):
+    s = re.sub(r"\{[^{}]*\}", "{}", s)
+    if not re.search(r"[A-Za-z]{2}", s) or s.startswith("http"):
         return False
     if re.search(r"[A-Za-z]_[A-Za-z]|::|^[./#-]|[<>]|=\{|\.(?:exe|txt|json|png|ipa|zip|rs)$", s):
         return False

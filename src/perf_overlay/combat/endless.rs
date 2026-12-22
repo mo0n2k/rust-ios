@@ -436,11 +436,12 @@ pub fn pictures(view: (f32, f32), draw: &mut impl FnMut(&Picture, (f32, f32))) {
         let px = text_size(view);
         let vm = font().v_metrics(rusttype::Scale::uniform(px));
         let (pad_x, pad_y) = ((px * 0.8).round(), (px * 0.35).round());
-        let w = text_width(&text, px) + pad_x * 2.0;
+        let shown = crate::lang::tr(&text).into_owned();
+        let w = text_width(&shown, px) + pad_x * 2.0;
         let tall = vm.ascent - vm.descent + pad_y * 2.0;
         let mut c = Canvas::new(w.ceil() as u32, tall.ceil() as u32);
         c.panel(0.72, (px * 0.5).min(10.0));
-        c.text(&text, pad_x, pad_y + vm.ascent, px, [1.0; 3], 1.0);
+        c.text(&shown, pad_x, pad_y + vm.ascent, px, [1.0; 3], 1.0);
         l.drawn = Some((h, text, c.into_picture()));
     }
     // In the middle, just below the game's wave bar.

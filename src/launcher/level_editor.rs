@@ -17,6 +17,7 @@ use crate::{App, SPICE};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use touchHLE::custom_levels::{self as cl, Base, Group, Hex, Level, Map, Pos, Wave};
+use touchHLE::lang::raw;
 
 const ID_LIST: u32 = 2400;
 const ID_MAPS: u32 = 2401;
@@ -388,7 +389,7 @@ impl Page {
                 self.sel = i;
                 (self.renaming, self.deleting) = (false, false);
             }
-            let name = elide(&ui.canvas, 14.0, name, true, lw - 48);
+            let name = elide(&ui.canvas, 14.0, &raw(name), true, lw - 48);
             ui.canvas
                 .text(x + 18, ry + 7, 14.0, text_col(), &name, true);
             let about = elide(&ui.canvas, 12.0, about, false, lw - 48);
@@ -620,7 +621,7 @@ impl Page {
                 }
                 ed.leaving = true;
             }
-            let name = elide(&ui.canvas, 15.0, &ed.level.name, true, w - 84 - 340);
+            let name = elide(&ui.canvas, 15.0, &raw(&ed.level.name), true, w - 84 - 340);
             let end = ui.canvas.text(x + 84, y + 8, 15.0, text_col(), &name, true);
             if dirty {
                 ui.canvas.circle(
