@@ -57,6 +57,7 @@ mod perf_overlay;
 mod paths;
 #[doc(hidden)]
 pub mod records; // Also used by the launcher (Achievements page).
+pub mod presence; // Also used by the launcher (is it available?).
 mod spice_levels;
 mod stack;
 mod window;

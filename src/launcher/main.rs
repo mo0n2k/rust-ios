@@ -16,6 +16,7 @@ mod assets;
 mod avatar;
 mod crash;
 mod dirs;
+mod discord;
 mod editor;
 mod editor_page;
 mod friends_page;
@@ -115,6 +116,8 @@ struct Settings {
     avatar: String,
     /// The News card on the Library page (off: nothing is fetched).
     news: bool,
+    /// Show what is being played on the Discord profile.
+    discord: bool,
 }
 
 /// Shown when someone turns on "Play every wave on timed levels".
@@ -172,6 +175,7 @@ impl Default for Settings {
             keys: keybinds::Keys::default(),
             avatar: String::new(),
             news: true,
+            discord: false,
         }
     }
 }
@@ -246,6 +250,7 @@ impl Settings {
                 "selected" => s.selected = v,
                 "avatar" => s.avatar = v,
                 "news" => s.news = b,
+                "discord" => s.discord = b,
                 k if s.keys.load_line(k, &v) => (),
                 _ => (),
             }
@@ -310,6 +315,7 @@ impl Settings {
         );
         let text = format!("{text}{}", self.keys.save_lines());
         let text = format!("{text}news={}\n", b(self.news));
+        let text = format!("{text}discord={}\n", b(self.discord));
         let _ = fs::write(Self::path(base), text);
     }
 }
@@ -990,6 +996,7 @@ impl App {
             "TOUCHHLE_ACCENT",
             "TOUCHHLE_PLAYER_NAME",
             "TOUCHHLE_AVATAR",
+            discord::ENV,
         ]
         .into_iter()
         .chain(multiplayer::ENV_VARS)
@@ -1016,6 +1023,9 @@ impl App {
         let avatar = self.base.join(avatar::FILE);
         if !s.avatar.is_empty() && avatar.is_file() {
             cmd.env("TOUCHHLE_AVATAR", avatar);
+        }
+        if s.discord {
+            cmd.env(discord::ENV, "1");
         }
         if s.window_pos == "bottom" {
             cmd.env("TOUCHHLE_WINDOW_POS", "bottom");
@@ -1965,6 +1975,7 @@ impl App {
             self.settings.save(&self.base);
             self.set_status(true, "Restart the launcher to switch the glass.");
         }
+        self.draw_discord(ui, rx, sy + 18 + ROW + 4 + 26, colw);
     }
 
     /// Properties of the performance overlay, in a floating panel.

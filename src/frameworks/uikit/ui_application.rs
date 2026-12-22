@@ -500,6 +500,7 @@ pub(super) fn exit(env: &mut Environment) {
         let _: () = msg![env; pool drain];
     };
 
+    crate::presence::shutdown();
     std::process::exit(0);
 }
 

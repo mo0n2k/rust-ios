@@ -77,6 +77,11 @@ pub fn install(objc: &crate::objc::ObjC) {
     }
 }
 
+/// True once Spice Bandits HD 1.14 is running.
+pub fn enabled() -> bool {
+    ENABLED.load(Ordering::Relaxed)
+}
+
 /// The key of every action, in [ACTIONS] order.
 fn keys() -> &'static [String] {
     static KEYS: OnceLock<Vec<String>> = OnceLock::new();
@@ -215,8 +220,9 @@ fn read_cstr(env: &Environment, addr: u32) -> String {
     s
 }
 
-/// The CRoom of the level being played, if one is running.
-fn room(env: &Environment) -> Option<u32> {
+/// The CRoom of the level that is open, even before it starts or after it
+/// ends.
+fn open_room(env: &Environment) -> Option<u32> {
     let view = VIEW.load(Ordering::Relaxed);
     if view == 0 {
         return None;
@@ -226,9 +232,12 @@ fn room(env: &Environment) -> Option<u32> {
         return None;
     }
     let room = read_u32(env, view + offset + 0x10);
-    if room == 0 {
-        return None;
-    }
+    (room != 0).then_some(room)
+}
+
+/// The CRoom of the level being played, if one is running.
+fn room(env: &Environment) -> Option<u32> {
+    let room = open_room(env)?;
     let state = read_u32(env, room + 0x384);
     if state == 0 || read_u32(env, state) < 2 {
         return None;
@@ -240,6 +249,16 @@ fn room(env: &Environment) -> Option<u32> {
 fn pause_open(env: &Environment, room: u32) -> bool {
     let pause = read_u32(env, room + 0x390);
     pause != 0 && f32::from_bits(read_u32(env, pause + 8)) > 0.0
+}
+
+/// The current wave (0 before the first) and how many there are, while a
+/// level is open (its end screen too). CRoom starts with its vector of waves,
+/// and +0x238 is the number of the newest one launched.
+pub fn waves(env: &Environment) -> Option<(u32, u32)> {
+    let room = open_room(env)?;
+    let (begin, end) = (read_u32(env, room), read_u32(env, room + 4));
+    let total = end.saturating_sub(begin) / 4;
+    Some((read_u32(env, room + 0x238), total))
 }
 
 /// The selected tower and its panel, if the tower panel is open.

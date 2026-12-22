@@ -102,6 +102,7 @@ Built for this fork by [mo0n2k](https://github.com/mo0n2k), on top of upstream t
 * A Help page with a searchable guide to every feature.
 * A News card with the latest updates, read from a public file in this repo. It can be turned off.
 * An updater: shows new versions with their release notes, and installs them when you say yes.
+* An optional Discord status (off by default) that shows the level, mode, wave and time played on your profile.
 
 ## Help and how-tos
 
