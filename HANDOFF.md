@@ -15,7 +15,7 @@ performance overlay and watermark, optional cheats, and peer-to-peer multiplayer
 
 | Work | State | Next |
 | --- | --- | --- |
-| v1.0.0-beta.5 | Draft: the Extras page and everything on it, seasons, looks, custom levels, replays, watching, save sync, Workshop, controllers, 14 languages | Owner publishes; check a real controller, a Steam Deck and sync between two real computers |
+| v1.0.0-beta.5 | Released: the Extras page and everything on it, seasons, looks, custom levels, replays, watching, save sync, Workshop, controllers, 14 languages | Check a real controller, a Steam Deck and sync between two real computers |
 | Mac towers | On an M4 only the bases showed in beta 3, so the big tower sheet is lost or not drawn. Beta 4 flushes between GL contexts, waits for big uploads, sends a lost one again and logs it (`GL big texture` lines) | Read the owner's log; if the driver holds the picture, look at the corners and colour in the same lines |
 | Discord status | Built with the owner's application ID, unverified against real Discord | Upload the launcher icon as `spice_launcher` under Rich Presence, Art Assets |
 | Multiplayer | 2 to 4 players tested live, see `docs/MULTIPLAYER_COMPAT.md` | Internet play, mixed systems, the walk to the lobby when joining from the launcher, both players "won" on a same-moment finish |
